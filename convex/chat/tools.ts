@@ -7,11 +7,11 @@ import { createCourseRequestInput, showCoursesInput } from './validators';
 import type { CreateCourseRequestOutcome, ShowCoursesOutcome } from '../lib/types';
 import type { ChatToolContext } from './types';
 
-export function buildChatTools({ actionContext, userId }: ChatToolContext) {
+export function buildChatTools({ actionContext, userId, chatId }: ChatToolContext) {
   return {
     create_course_request: tool({
       description:
-        'Record a request for a new course on a topic. The card it returns shows the person how their own Claude picks the request up.',
+        'Record a request for a new course on a topic. The card it returns shows the person how their own Claude picks the request up. Each chat holds one course, so when this chat already has one the request starts in a new chat and isInNewChat is true.',
       inputSchema: createCourseRequestInput,
       execute: async ({ topic, goal }): Promise<CreateCourseRequestOutcome> => {
         const normalizedTopic = normalizeTopic(topic);
@@ -22,13 +22,14 @@ export function buildChatTools({ actionContext, userId }: ChatToolContext) {
         const goalProblem = readGoalProblem(normalizedGoal);
         if (goalProblem) return { kind: 'rejected', problem: goalProblem };
 
-        const requestId = await actionContext.runMutation(internal.courseRequests.createForOwner, {
+        const placement = await actionContext.runMutation(internal.courseRequests.createInChat, {
           ownerId: userId,
+          chatId,
           topic: normalizedTopic,
           ...(normalizedGoal ? { goal: normalizedGoal } : {}),
           origin: 'chat'
         });
-        return { kind: 'created', requestId, topic: normalizedTopic };
+        return { kind: 'created', topic: normalizedTopic, ...placement };
       }
     }),
     show_courses: tool({

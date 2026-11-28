@@ -22,5 +22,9 @@ export const showCoursesInput = z.object({
 });
 
 export const chatRequestBody = z.object({
-  messages: z.array(z.unknown()).min(1).max(200)
+  chatId: z.string().max(64).optional(),
+  message: z.object({
+    role: z.literal('user'),
+    parts: z.array(z.unknown()).min(1).max(20)
+  })
 });

@@ -1,8 +1,10 @@
-import type { Infer } from 'convex/values';
+import type { UIMessage } from 'ai';
+import type { Infer, ObjectType } from 'convex/values';
 
 import type { Id } from '../_generated/dataModel';
 import type { courseCardFilter } from './courseCards';
 import type { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './courseRequests';
+import type { courseRequestFields } from './courseRequests';
 import type { articleCheckInOutcome, conceptActivityDetail, conceptActivityInput } from './validators';
 import type { conceptActivityRow, masteryCard, masteryRow } from './validators';
 
@@ -214,8 +216,49 @@ export interface ChatMessageAllowance {
 }
 
 export type CreateCourseRequestOutcome =
-  | { kind: 'created'; requestId: string; topic: string }
+  | { kind: 'created'; requestId: string; topic: string; chatId: string; isInNewChat: boolean }
   | { kind: 'rejected'; problem: string };
+
+export type CourseRequestFields = ObjectType<typeof courseRequestFields>;
+
+export interface CourseRequestPlacement {
+  requestId: Id<'courseRequests'>;
+  chatId: Id<'chats'>;
+  isInNewChat: boolean;
+}
+
+export interface ChatOwnership {
+  ownerId: string;
+}
+
+export interface ChatCourseLink {
+  courseId?: string;
+  requestId?: Id<'courseRequests'>;
+}
+
+export interface StoredChatMessage {
+  _id: string;
+  role: 'user' | 'assistant';
+  parts: unknown[];
+}
+
+export interface ChatTurn {
+  chatId: Id<'chats'>;
+  messages: UIMessage[];
+}
+
+export interface ChatSummary {
+  id: Id<'chats'>;
+  title: string;
+  courseId: string | null;
+  requestId: Id<'courseRequests'> | null;
+  updatedAt: number;
+}
+
+export interface ChatWithMessages {
+  chat: ChatSummary;
+  messages: UIMessage[];
+}
 
 export interface ShowCoursesOutcome {
   kind: 'listed';

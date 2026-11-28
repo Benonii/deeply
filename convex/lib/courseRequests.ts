@@ -15,6 +15,13 @@ export const courseRequestStatus = v.union(courseRequestStage, v.literal('failed
 
 export const courseRequestOrigin = v.union(v.literal('claude'), v.literal('chat'));
 
+export const courseRequestFields = {
+  ownerId: v.string(),
+  topic: v.string(),
+  goal: v.optional(v.string()),
+  origin: courseRequestOrigin
+};
+
 export const COURSE_REQUEST_STAGES = courseRequestStage.members.map((member) => member.value);
 
 export const TOPIC_MIN_LENGTH = 3;

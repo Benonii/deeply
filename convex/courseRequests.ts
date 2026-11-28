@@ -1,10 +1,13 @@
 import { v } from 'convex/values';
 
-import { internalMutation, internalQuery, type QueryCtx } from './_generated/server';
-import { courseRequestOrigin } from './lib/courseRequests';
+import { internalMutation, internalQuery } from './_generated/server';
+import { insertChat, loadChatForOwner } from './chats';
+import { hasCourse } from './lib/chats';
+import { courseRequestFields } from './lib/courseRequests';
 
 import type { Doc, Id } from './_generated/dataModel';
-import type { CourseRequestView } from './lib/types';
+import type { MutationCtx, QueryCtx } from './_generated/server';
+import type { CourseRequestFields, CourseRequestPlacement, CourseRequestView } from './lib/types';
 
 const LIST_LIMIT = 25;
 
@@ -54,16 +57,38 @@ export const getForOwner = internalQuery({
   }
 });
 
+async function insertRequest(context: MutationCtx, fields: CourseRequestFields, chatId: Id<'chats'>) {
+  const requestId = await context.db.insert('courseRequests', {
+    ownerId: fields.ownerId,
+    topic: fields.topic,
+    ...(fields.goal ? { goal: fields.goal } : {}),
+    status: 'queued',
+    stepsDone: [],
+    origin: fields.origin,
+    chatId,
+    updatedAt: Date.now()
+  });
+  await context.db.patch(chatId, { requestId, updatedAt: Date.now() });
+  return requestId;
+}
+
+async function placeInNewChat(context: MutationCtx, fields: CourseRequestFields): Promise<CourseRequestPlacement> {
+  const chatId = await insertChat(context, fields.ownerId, fields.topic);
+  const requestId = await insertRequest(context, fields, chatId);
+  return { requestId, chatId, isInNewChat: true };
+}
+
 export const createForOwner = internalMutation({
-  args: { ownerId: v.string(), topic: v.string(), goal: v.optional(v.string()), origin: courseRequestOrigin },
-  handler: (context, { ownerId, topic, goal, origin }): Promise<Id<'courseRequests'>> =>
-    context.db.insert('courseRequests', {
-      ownerId,
-      topic,
-      ...(goal ? { goal } : {}),
-      status: 'queued',
-      stepsDone: [],
-      origin,
-      updatedAt: Date.now()
-    })
+  args: courseRequestFields,
+  handler: async (context, fields): Promise<Id<'courseRequests'>> => (await placeInNewChat(context, fields)).requestId
+});
+
+export const createInChat = internalMutation({
+  args: { ...courseRequestFields, chatId: v.string() },
+  handler: async (context, { chatId, ...fields }): Promise<CourseRequestPlacement> => {
+    const chat = await loadChatForOwner(context, fields.ownerId, chatId);
+    if (!chat || hasCourse(chat)) return placeInNewChat(context, fields);
+    const requestId = await insertRequest(context, fields, chat._id);
+    return { requestId, chatId: chat._id, isInNewChat: false };
+  }
 });
