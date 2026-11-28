@@ -855,6 +855,9 @@ li {
   color: var(--code-fg);
   tab-size: 2;
 }
+.code pre code {
+  font: inherit;
+}
 .code-note {
   padding: 10px 14px;
   border-top: 1px solid var(--line);
@@ -2671,14 +2674,27 @@ li {
 .runner {
   display: grid;
 }
+.runner-editor {
+  position: relative;
+  background: var(--code-bg);
+}
+.runner-editor .runner-highlight {
+  position: absolute;
+  inset: 0;
+  padding: 16px 58px 56px 18px;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
 .runner-code {
+  position: relative;
   display: block;
   width: 100%;
   margin: 0;
   padding: 16px 18px;
   border: 0;
-  background: var(--code-bg);
-  color: var(--code-fg);
+  background: transparent;
+  color: transparent;
   caret-color: var(--accent);
   font: var(--font-size-sm) / 1.6 var(--font-mono);
   tab-size: 2;

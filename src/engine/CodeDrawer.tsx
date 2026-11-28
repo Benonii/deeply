@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { buildPrompt, CopyBtn, highlight, registerCodeOpener } from './kit';
+import { buildPrompt, CopyBtn, registerCodeOpener } from './kit';
+import { highlight } from './highlight';
 import { allRefs, lineMap } from './codeRegistry';
 import { refUrl, type CodeRef } from './codeTypes';
 
