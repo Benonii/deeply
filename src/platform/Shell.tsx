@@ -124,7 +124,6 @@ function PlatformNav() {
     <nav aria-label="Deeply">
       <div className="nav-label">Explore</div>
       {item('/', 'Chat', '◈', route === '/')}
-      {item('/courses', 'All courses', '◇', route.startsWith('/courses'))}
       {item('/create', 'Create a course', '+', route.startsWith('/create'))}
       {item('/account', 'Account & credits', '◎', route.startsWith('/account'))}
       {client && <PublishedCourseLinks />}

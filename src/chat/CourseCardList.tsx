@@ -1,6 +1,5 @@
 import { useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
-import { Link } from '@farm.js/core/client';
 
 import { CourseCard } from './CourseCard';
 import { CourseCardSkeleton } from './CourseCardSkeleton';
@@ -28,11 +27,7 @@ export const CourseCardList = ({ filter }: CourseCardListProps) => {
     );
   }
   if (cards.length === 0) {
-    return (
-      <p className="chat-note">
-        {EMPTY_LINES[filter]} Ask for one here, or <Link href="/courses">browse the catalog</Link>.
-      </p>
-    );
+    return <p className="chat-note">{EMPTY_LINES[filter]} Ask for one here.</p>;
   }
   return (
     <div className="ccard-list">

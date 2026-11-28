@@ -3,6 +3,7 @@ import { anyApi } from 'convex/server';
 import { usePathname } from '@farm.js/core/navigation';
 import { DEEPLY_BRAND } from '../engine/theme';
 import { useConvexClient } from './convexClient';
+import { CourseChatOpener } from './CourseChatOpener';
 import { CourseRoutes } from './CourseRoutes';
 import { CourseSkeleton } from './CourseSkeleton';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -33,7 +34,12 @@ function GeneratedCourse({ slug, section }: { slug: string; section?: CourseSect
       </PlatformScreen>
     );
   }
-  return <CourseRoutes course={course} section={section} />;
+  return (
+    <>
+      <CourseChatOpener kind="generated" courseId={slug} title={course.title} />
+      <CourseRoutes course={course} section={section} />
+    </>
+  );
 }
 
 export function GeneratedCourseScreen({ slug, section }: { slug: string; section?: CourseSection }) {

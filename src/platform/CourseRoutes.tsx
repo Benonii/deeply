@@ -38,10 +38,6 @@ export function CourseRoutes({ course, section }: { course: ShellCourse; section
                 <span className="nav-n">◈</span>
                 <span className="nav-t">Chat</span>
               </Link>
-              <Link href="/courses" className="nav-item">
-                <span className="nav-n">◇</span>
-                <span className="nav-t">All courses</span>
-              </Link>
               <Link href="/create" className="nav-item">
                 <span className="nav-n">+</span>
                 <span className="nav-t">Create a course</span>
