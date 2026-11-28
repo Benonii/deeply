@@ -20,6 +20,8 @@ const COURSE_STATUS_STAGES: Record<Doc<'courses'>['status'], CourseRequestStage>
   failed: 'queued'
 };
 
+const GENERATED_LEARNER_COURSE_PREFIX = 'g-';
+
 const WAITING_TAGLINE = 'Waiting for your Claude to pick this up.';
 
 const STAGE_IN_PROGRESS: Record<CourseRequestStage, CourseRequestStage> = {
@@ -30,6 +32,10 @@ const STAGE_IN_PROGRESS: Record<CourseRequestStage, CourseRequestStage> = {
   checking: 'published',
   published: 'published'
 };
+
+export function readGeneratedLearnerCourseId(slug: string): string {
+  return `${GENERATED_LEARNER_COURSE_PREFIX}${slug}`;
+}
 
 function readStepsBefore(stage: CourseRequestStage): CourseRequestStage[] {
   return COURSE_REQUEST_STAGES.slice(0, COURSE_REQUEST_STAGES.indexOf(stage));
@@ -61,7 +67,7 @@ export async function readCourseModuleProgress(
   };
 }
 
-function readCourseText(course: Doc<'courses'>): { title: string; tagline: string } {
+export function readCourseText(course: Doc<'courses'>): { title: string; tagline: string } {
   const meta = course.meta;
   if (typeof meta !== 'object' || meta === null) return { title: course.topic, tagline: '' };
   const title = 'title' in meta && typeof meta.title === 'string' ? meta.title : course.topic;
@@ -69,7 +75,7 @@ function readCourseText(course: Doc<'courses'>): { title: string; tagline: strin
   return { title, tagline };
 }
 
-function readCourseStatus(course: Doc<'courses'>): CourseCardStatus {
+export function readCourseStatus(course: Doc<'courses'>): CourseCardStatus {
   if (course.status === 'ready') return { kind: 'ready' };
   if (course.status === 'failed') return { kind: 'failed', reason: course.error ?? null };
   const stage = COURSE_STATUS_STAGES[course.status];

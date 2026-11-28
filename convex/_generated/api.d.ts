@@ -18,6 +18,7 @@ import type * as chat_prompt from "../chat/prompt.js";
 import type * as chat_tools from "../chat/tools.js";
 import type * as chat_types from "../chat/types.js";
 import type * as chat_validators from "../chat/validators.js";
+import type * as chatCourses from "../chatCourses.js";
 import type * as chats from "../chats.js";
 import type * as checks_actions from "../checks/actions.js";
 import type * as checks_answerKeys_check from "../checks/answerKeys/check.js";
@@ -172,6 +173,7 @@ declare const fullApi: ApiFromModules<{
   "chat/tools": typeof chat_tools;
   "chat/types": typeof chat_types;
   "chat/validators": typeof chat_validators;
+  chatCourses: typeof chatCourses;
   chats: typeof chats;
   "checks/actions": typeof checks_actions;
   "checks/answerKeys/check": typeof checks_answerKeys_check;

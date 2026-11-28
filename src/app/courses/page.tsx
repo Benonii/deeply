@@ -1,3 +1,5 @@
-import { PlatformHomePage } from '@/pages/PlatformHomePage';
+import { redirect } from '@farm.js/core/navigation';
 
-export default PlatformHomePage;
+export default function CoursesPage() {
+  redirect('/');
+}

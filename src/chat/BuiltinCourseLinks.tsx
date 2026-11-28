@@ -11,9 +11,6 @@ export const BuiltinCourseLinks = () => (
           <Link href={`/c/${builtinCourse.id}`}>{builtinCourse.title}</Link>
         </li>
       ))}
-      <li>
-        <Link href="/courses">All courses</Link>
-      </li>
     </ul>
   </nav>
 );

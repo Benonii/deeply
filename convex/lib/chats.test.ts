@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { hasCourse, readChatTitle, readOwnedChat } from './chats';
+import { countPassedConcepts, hasCourse, isBuiltinCourseId } from './chats';
+import { readChatTitle, readOwnedChat } from './chats';
 import { readSavableParts, readUserText, toUIMessage } from './chats';
 
 import type { UIMessage } from 'ai';
@@ -94,5 +95,25 @@ describe('toUIMessage', () => {
   it('loads a saved row back as the message the chat renders', () => {
     const message = toUIMessage({ _id: 'message-1', role: 'assistant', parts: [courseRequestPart] });
     assert.deepEqual(message, { id: 'message-1', role: 'assistant', parts: [courseRequestPart] });
+  });
+});
+
+describe('isBuiltinCourseId', () => {
+  it('accepts the ids the hand-written courses use', () => {
+    assert.equal(isBuiltinCourseId('convex'), true);
+    assert.equal(isBuiltinCourseId('python-generators'), true);
+  });
+
+  it('turns away ids that could not name a course', () => {
+    assert.equal(isBuiltinCourseId(''), false);
+    assert.equal(isBuiltinCourseId('../account'), false);
+    assert.equal(isBuiltinCourseId('a'.repeat(65)), false);
+  });
+});
+
+describe('countPassedConcepts', () => {
+  it('counts only the concepts whose last check passed', () => {
+    const rows = [{ lastResult: 'pass' }, { lastResult: 'fail' }, { lastResult: 'pass' }] as const;
+    assert.equal(countPassedConcepts([...rows]), 2);
   });
 });

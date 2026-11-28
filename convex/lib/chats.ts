@@ -1,11 +1,14 @@
 import { shorten } from '../checks/moduleText';
 
 import type { UIMessage } from 'ai';
-import type { ChatCourseLink, ChatOwnership, StoredChatMessage } from './types';
+import type { ChatCourseLink, ChatOwnership, MasteryResultRow } from './types';
+import type { StoredChatMessage } from './types';
 
 export const CHAT_TITLE_MAX_LENGTH = 80;
 
 export const NEW_CHAT_TITLE = 'New chat';
+
+const BUILTIN_COURSE_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 const FINISHED_TOOL_STATES = new Set(['output-available', 'output-error']);
 
@@ -30,6 +33,14 @@ export function readOwnedChat<Chat extends ChatOwnership>(chat: Chat | null, own
 
 export function hasCourse(chat: ChatCourseLink): boolean {
   return chat.courseId !== undefined || chat.requestId !== undefined;
+}
+
+export function isBuiltinCourseId(courseId: string): boolean {
+  return BUILTIN_COURSE_ID_PATTERN.test(courseId);
+}
+
+export function countPassedConcepts(rows: MasteryResultRow[]): number {
+  return rows.filter((row) => row.lastResult === 'pass').length;
 }
 
 export function readSavableParts(parts: UIMessage['parts']): UIMessage['parts'] {

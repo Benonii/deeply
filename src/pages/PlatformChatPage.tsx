@@ -1,8 +1,7 @@
 'use client';
 
 import { ClientOnly } from '../components/ClientOnly';
-import { ChatHome } from '../chat/ChatHome';
-import { PlatformScreen } from '../platform/Shell';
+import { ChatShell } from '../chat/ChatShell';
 
 import type { ChatRouteParams } from '../types';
 
@@ -12,8 +11,6 @@ interface PlatformChatPageProps {
 
 export const PlatformChatPage = ({ params }: PlatformChatPageProps) => (
   <ClientOnly>
-    <PlatformScreen>
-      <ChatHome chatId={params?.id} />
-    </PlatformScreen>
+    <ChatShell routeChatId={params?.id} />
   </ClientOnly>
 );

@@ -1,8 +1,10 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { useMutation, useQuery } from 'convex/react';
+import { useConvexAuth, useMutation, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 import { postDesktopSession, postDesktopSignIn } from './api';
 import { buildConnectURL, createPairingCode, formatCheckCode } from './desktopPairing';
+
+import type { CourseChatOpening } from '../../convex/lib/types';
 
 const api = anyApi;
 
@@ -98,4 +100,32 @@ export function useDesktopPairing() {
     isFinishing: isApproved && !error,
     error
   };
+}
+
+function readMediaQueryMatch(query: string) {
+  return window.matchMedia?.(query).matches ?? false;
+}
+
+export function useMediaQuery(query: string) {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mediaQuery = window.matchMedia?.(query);
+      mediaQuery?.addEventListener('change', onChange);
+      return () => mediaQuery?.removeEventListener('change', onChange);
+    },
+    () => readMediaQueryMatch(query),
+    () => false
+  );
+}
+
+export function useOpenCourseChat(opening: CourseChatOpening) {
+  const { isAuthenticated } = useConvexAuth();
+  const openForCourse = useMutation(api.chats.openForCourse);
+  const { kind, courseId, title } = opening;
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    openForCourse({ kind, courseId, title }).catch((caughtError: unknown) => {
+      console.error(caughtError instanceof Error ? caughtError.message : String(caughtError));
+    });
+  }, [isAuthenticated, openForCourse, kind, courseId, title]);
 }

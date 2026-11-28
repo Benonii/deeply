@@ -30,6 +30,10 @@ export function readStageLabel(stage: CourseRequestStage): string {
   return STAGE_LABELS[stage];
 }
 
+export function readStatusName(status: CourseCardStatus): string {
+  return STATUS_LABELS[status.kind];
+}
+
 export function readStatusLabel(status: CourseCardStatus): string {
   return status.kind === 'building' ? STAGE_IN_PROGRESS_LABELS[status.stage] : STATUS_LABELS[status.kind];
 }
