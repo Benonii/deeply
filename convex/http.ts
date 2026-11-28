@@ -6,12 +6,19 @@ import { creditsForOrder, polar } from './billing';
 import { resignPolarWebhook } from './lib/polarWebhook';
 import { handleChatRequest } from './chat/endpoint';
 import { handleAgentRequest, rejectAgentStream } from './mcp/endpoint';
+import { serveAuthorizationServerMetadata, serveProtectedResourceMetadata } from './mcp/oauthDiscovery';
+import {
+  AUTH_BASE_PATH,
+  AUTHORIZATION_SERVER_METADATA_PATH,
+  MCP_PATH,
+  PROTECTED_RESOURCE_METADATA_PATH
+} from './lib/mcpOAuth';
 
 import type { HttpActionInternals } from './lib/types';
 
 const http = httpRouter();
 
-authComponent.registerRoutes(http, createAuth);
+authComponent.registerRoutesLazy(http, createAuth, { basePath: AUTH_BASE_PATH });
 
 let polarHandler: PublicHttpAction | undefined;
 const capturePolarRoute = {
@@ -53,5 +60,12 @@ http.route({ path: '/chat', method: 'POST', handler: handleChatRequest });
 http.route({ path: '/mcp', method: 'POST', handler: handleAgentRequest });
 http.route({ path: '/mcp', method: 'GET', handler: rejectAgentStream });
 http.route({ path: '/mcp', method: 'DELETE', handler: rejectAgentStream });
+
+for (const path of [AUTHORIZATION_SERVER_METADATA_PATH, `${AUTHORIZATION_SERVER_METADATA_PATH}${AUTH_BASE_PATH}`]) {
+  http.route({ path, method: 'GET', handler: serveAuthorizationServerMetadata });
+}
+for (const path of [PROTECTED_RESOURCE_METADATA_PATH, `${PROTECTED_RESOURCE_METADATA_PATH}${MCP_PATH}`]) {
+  http.route({ path, method: 'GET', handler: serveProtectedResourceMetadata });
+}
 
 export default http;

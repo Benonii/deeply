@@ -25,5 +25,6 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
   agentKeyCreate: { kind: 'fixed window', rate: 10, period: HOUR },
   agentCall: { kind: 'token bucket', rate: 120, period: MINUTE, capacity: 40 },
   agentCallGlobal: { kind: 'token bucket', rate: 3000, period: MINUTE, capacity: 600, shards: 4 },
-  walletCreateGlobal: { kind: 'token bucket', rate: 300, period: HOUR, capacity: 100 }
+  walletCreateGlobal: { kind: 'token bucket', rate: 300, period: HOUR, capacity: 100 },
+  oauthClientRegisterGlobal: { kind: 'token bucket', rate: 600, period: HOUR, capacity: 120 }
 });

@@ -226,3 +226,34 @@ export interface WebFetchOptions {
   method?: 'GET' | 'HEAD';
   accept?: string;
 }
+
+export interface ProtectedResourceMetadata {
+  resource: string;
+  authorization_servers: string[];
+  scopes_supported: string[];
+  bearer_methods_supported: string[];
+  resource_name: string;
+}
+
+export type McpAccessTokenCheck =
+  | { status: 'active'; userId: string; clientId: string; scopes: string[]; audience: unknown }
+  | { status: 'inactive' };
+
+export interface ConnectedAppView {
+  clientId: string;
+  name: string;
+  scopes: string[];
+  connectedAt: number;
+}
+
+export interface OAuthConsentRow {
+  clientId: string;
+  userId?: string | null;
+  scopes: string[];
+  createdAt: Date | number;
+}
+
+export interface OAuthClientRow {
+  clientId: string;
+  name?: string | null;
+}
