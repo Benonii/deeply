@@ -855,6 +855,9 @@ li {
   color: var(--code-fg);
   tab-size: 2;
 }
+.code pre code {
+  font: inherit;
+}
 .code-note {
   padding: 10px 14px;
   border-top: 1px solid var(--line);
@@ -2682,9 +2685,6 @@ li {
   overflow: hidden;
   pointer-events: none;
   user-select: none;
-}
-.runner-highlight code {
-  font: inherit;
 }
 .runner-code {
   position: relative;
