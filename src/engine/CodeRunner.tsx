@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { CodeEditor } from './CodeEditor';
 import { CodeRunPanel } from './CodeRunPanel';
 import { isRuntimeReady, runCodeBlock } from './codeWorkers';
 
@@ -7,6 +8,7 @@ import type { CodeRunState, RunnableLanguage } from '../types';
 
 interface CodeRunnerProps {
   language: RunnableLanguage;
+  lang: string;
   code: string;
   expectedOutput?: string;
 }
@@ -21,7 +23,7 @@ const MAXIMUM_ROWS = 26;
 
 const countRows = (code: string): number => Math.min(Math.max(code.split('\n').length, MINIMUM_ROWS), MAXIMUM_ROWS);
 
-export const CodeRunner = ({ language, code, expectedOutput }: CodeRunnerProps) => {
+export const CodeRunner = ({ language, lang, code, expectedOutput }: CodeRunnerProps) => {
   const [draft, setDraft] = useState(code);
   const [state, setState] = useState<CodeRunState>({ kind: 'idle' });
   const isWaiting = state.kind === 'booting' || state.kind === 'running';
@@ -42,19 +44,13 @@ export const CodeRunner = ({ language, code, expectedOutput }: CodeRunnerProps) 
 
   return (
     <div className="runner">
-      <textarea
-        className="runner-code"
+      <CodeEditor
         value={draft}
+        lang={lang}
+        label={LANGUAGE_COPY[language].label}
         rows={countRows(draft)}
-        spellCheck={false}
-        autoComplete="off"
-        aria-label={LANGUAGE_COPY[language].label}
-        onChange={(event) => setDraft(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return;
-          event.preventDefault();
-          void runDraft();
-        }}
+        onChange={setDraft}
+        onRun={() => void runDraft()}
       />
       <div className="runner-bar">
         <button

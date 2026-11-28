@@ -208,6 +208,20 @@ export type CodeRunState =
 export type CodeRunOutcome = Extract<CodeRunState, { kind: 'printed' | 'raised' }>;
 export type ActiveCodeRunState = Exclude<CodeRunState, { kind: 'idle' }>;
 
+export interface TextSelection {
+  value: string;
+  start: number;
+  end: number;
+}
+
+export interface TextEdit {
+  start: number;
+  end: number;
+  text: string;
+  selectionStart: number;
+  selectionEnd: number;
+}
+
 export interface PyodideStreamOptions {
   batched: (text: string) => void;
 }
