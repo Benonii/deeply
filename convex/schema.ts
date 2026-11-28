@@ -3,7 +3,8 @@ import { v } from 'convex/values';
 import { askRow } from './player/validators';
 import { checkMode } from './checks/validators';
 import { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './lib/courseRequests';
-import { conceptActivityRow, masteryRow } from './lib/validators';
+import { chatMessageRole, conceptActivityRow, conceptScore } from './lib/validators';
+import { masteryRow, quizAttemptAnswer } from './lib/validators';
 
 export default defineSchema({
   progress: defineTable({
@@ -91,10 +92,40 @@ export default defineSchema({
     courseId: v.optional(v.id('courses')),
     origin: courseRequestOrigin,
     error: v.optional(v.string()),
+    chatId: v.optional(v.id('chats')),
     updatedAt: v.number()
   })
     .index('by_owner', ['ownerId'])
     .index('by_course', ['courseId']),
+
+  chats: defineTable({
+    ownerId: v.string(),
+    title: v.string(),
+    courseId: v.optional(v.string()),
+    requestId: v.optional(v.id('courseRequests')),
+    updatedAt: v.number()
+  })
+    .index('by_owner_updated', ['ownerId', 'updatedAt'])
+    .index('by_owner_course', ['ownerId', 'courseId'])
+    .index('by_request', ['requestId']),
+
+  chatMessages: defineTable({
+    chatId: v.id('chats'),
+    role: chatMessageRole,
+    parts: v.array(v.any()),
+    createdAt: v.number()
+  }).index('by_chat', ['chatId', 'createdAt']),
+
+  quizAttempts: defineTable({
+    chatId: v.id('chats'),
+    courseId: v.string(),
+    moduleId: v.string(),
+    answers: v.array(quizAttemptAnswer),
+    scoreByConcept: v.record(v.string(), conceptScore),
+    completedAt: v.number()
+  })
+    .index('by_chat', ['chatId', 'completedAt'])
+    .index('by_course_module', ['courseId', 'moduleId', 'completedAt']),
 
   agentKeys: defineTable({
     userId: v.string(),

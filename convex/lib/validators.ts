@@ -82,3 +82,14 @@ export const conceptActivityRow = v.object({
   detail: conceptActivityDetail,
   updatedAt: v.number()
 });
+
+export const chatMessageRole = v.union(v.literal('user'), v.literal('assistant'));
+
+export const quizAttemptAnswer = v.object({
+  questionId: v.string(),
+  conceptId: v.string(),
+  choice: v.number(),
+  isCorrect: v.boolean()
+});
+
+export const conceptScore = v.object({ correct: v.number(), total: v.number() });
