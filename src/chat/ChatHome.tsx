@@ -1,39 +1,27 @@
-import { useMemo } from 'react';
-import { AssistantRuntimeProvider } from '@assistant-ui/react';
-import { useChatRuntime } from '@assistant-ui/react-ai-sdk';
 import { useConvexAuth } from 'convex/react';
 
 import { useConvexClient } from '../platform/convexClient';
+import { ChatLoading } from './ChatLoading';
 import { ChatOffline } from './ChatOffline';
-import { ChatThread } from './ChatThread';
-import { CourseCardSkeleton } from './CourseCardSkeleton';
+import { ChatSession } from './ChatSession';
+import { SavedChat } from './SavedChat';
 import { SignedOutChat } from './SignedOutChat';
-import { createChatTransport } from './transport';
 import './chat.css';
 
-const ChatLoading = () => (
-  <div className="chat-column chat-loading">
-    <CourseCardSkeleton />
-    <CourseCardSkeleton />
-  </div>
-);
+interface ChatHomeProps {
+  chatId?: string;
+}
 
-const ChatSurface = () => {
+const ChatSurface = ({ chatId }: ChatHomeProps) => {
   const { isLoading, isAuthenticated } = useConvexAuth();
-  const transport = useMemo(createChatTransport, []);
-  const runtime = useChatRuntime({ transport });
-
   if (isLoading) return <ChatLoading />;
   if (!isAuthenticated) return <SignedOutChat />;
-  return (
-    <AssistantRuntimeProvider runtime={runtime}>
-      <ChatThread />
-    </AssistantRuntimeProvider>
-  );
+  if (chatId) return <SavedChat key={chatId} chatId={chatId} />;
+  return <ChatSession chatId={null} requestId={null} savedMessages={[]} />;
 };
 
-export const ChatHome = () => {
+export const ChatHome = ({ chatId }: ChatHomeProps) => {
   const client = useConvexClient();
   if (!client) return <ChatOffline />;
-  return <ChatSurface />;
+  return <ChatSurface chatId={chatId} />;
 };

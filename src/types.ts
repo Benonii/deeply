@@ -68,6 +68,15 @@ export interface BuiltinCourseLink {
   title: string;
 }
 
+export interface ChatRouteParams {
+  id?: string;
+}
+
+export interface ChatTransportOptions {
+  readChatId: () => string | null;
+  onChatStarted: (chatId: string) => void;
+}
+
 export interface CourseRouteParams {
   course: string;
   module?: string;
