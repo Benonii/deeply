@@ -6,10 +6,15 @@ import { components } from './_generated/api';
 import type { DataModel } from './_generated/dataModel';
 import { query } from './_generated/server';
 import authConfig from './auth.config';
+import authSchema from './betterAuth/schema';
+import { limitClientRegistration } from './lib/clientRegistrationLimit';
+import { connectedApps } from './lib/connectedApps';
+import { DISABLED_OAUTH_PATHS, mcpOAuthProvider } from './lib/mcpOAuthProvider';
+import { readSiteURL } from './lib/mcpOAuth';
 
-const siteUrl = process.env.SITE_URL ?? 'http://localhost:3000';
-
-export const authComponent = createClient<DataModel>(components.betterAuth);
+export const authComponent = createClient<DataModel, typeof authSchema>(components.betterAuth, {
+  local: { schema: authSchema }
+});
 
 function socialProviders(): BetterAuthOptions['socialProviders'] {
   const providers: NonNullable<BetterAuthOptions['socialProviders']> = {};
@@ -22,15 +27,21 @@ function socialProviders(): BetterAuthOptions['socialProviders'] {
   return providers;
 }
 
-export const createAuth = (context: GenericCtx<DataModel>) =>
-  betterAuth({
-    baseURL: siteUrl,
-    trustedOrigins: [siteUrl],
+export const createAuthOptions = (context: GenericCtx<DataModel>) => {
+  const siteURL = readSiteURL();
+  return {
+    baseURL: siteURL,
+    trustedOrigins: [siteURL],
+    disabledPaths: DISABLED_OAUTH_PATHS,
     database: authComponent.adapter(context),
     socialProviders: socialProviders(),
     emailAndPassword: { enabled: process.env.AUTH_DEV_PASSWORD === '1', requireEmailVerification: false },
-    plugins: [convex({ authConfig }), oneTimeToken()]
-  });
+    hooks: { before: limitClientRegistration(context) },
+    plugins: [convex({ authConfig }), oneTimeToken(), mcpOAuthProvider(siteURL), connectedApps()]
+  } satisfies BetterAuthOptions;
+};
+
+export const createAuth = (context: GenericCtx<DataModel>) => betterAuth(createAuthOptions(context));
 
 export async function currentUser(context: GenericCtx<DataModel>) {
   return (await authComponent.safeGetAuthUser(context)) ?? null;

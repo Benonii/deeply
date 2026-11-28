@@ -4,11 +4,13 @@ import { anyApi } from 'convex/server';
 import { getAuthClient } from '../lib/authClient';
 import { formatCheckCode, readPairingCodeFromURL } from '../lib/desktopPairing';
 import { PAIRING_CODE_PATTERN } from '../../convex/lib/desktopPairing';
-import { DesktopConnectFrame } from './DesktopConnectFrame';
+import { ConnectFrame } from './ConnectFrame';
 import { requestSignIn } from './host';
 import './account.css';
 
 const api = anyApi;
+
+const DESKTOP_CONNECT_TITLE = 'Connect the desktop app';
 
 export const DesktopConnect = () => {
   const [pairingCode] = useState(readPairingCodeFromURL);
@@ -36,27 +38,27 @@ export const DesktopConnect = () => {
 
   if (!PAIRING_CODE_PATTERN.test(pairingCode)) {
     return (
-      <DesktopConnectFrame>
+      <ConnectFrame title={DESKTOP_CONNECT_TITLE}>
         <p className="acc-muted">This link is not valid. Start signing in from the Deeply desktop app.</p>
-      </DesktopConnectFrame>
+      </ConnectFrame>
     );
   }
   if (isConnected) {
     return (
-      <DesktopConnectFrame>
+      <ConnectFrame title={DESKTOP_CONNECT_TITLE}>
         <p className="acc-lede">You're signed in on the desktop app. You can close this tab.</p>
-      </DesktopConnectFrame>
+      </ConnectFrame>
     );
   }
   if (isLoading) {
     return (
-      <DesktopConnectFrame>
+      <ConnectFrame title={DESKTOP_CONNECT_TITLE}>
         <p className="acc-muted">Loading your account…</p>
-      </DesktopConnectFrame>
+      </ConnectFrame>
     );
   }
   return (
-    <DesktopConnectFrame>
+    <ConnectFrame title={DESKTOP_CONNECT_TITLE}>
       <p className="acc-lede">
         Only continue if the Deeply desktop app on your computer shows{' '}
         <span className="acc-code">{formatCheckCode(pairingCode)}</span>.
@@ -75,6 +77,6 @@ export const DesktopConnect = () => {
         </button>
       )}
       {error && <p className="acc-error">{error}</p>}
-    </DesktopConnectFrame>
+    </ConnectFrame>
   );
 };

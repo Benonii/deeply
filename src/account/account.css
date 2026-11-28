@@ -408,3 +408,39 @@
 .acc-keys-revoke button:hover {
   color: var(--fg);
 }
+
+.acc-consent {
+  display: grid;
+  gap: 16px;
+  max-width: 60ch;
+}
+.acc-consent .acc-lede {
+  margin: 0;
+}
+.acc-consent-scopes {
+  margin: 0;
+  padding: 14px 16px 14px 34px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  gap: 6px;
+  font-size: var(--font-size-md);
+}
+.acc-consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.acc-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.acc-link:hover {
+  color: var(--fg);
+}

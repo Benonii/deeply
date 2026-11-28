@@ -1,10 +1,11 @@
 import { createAuthClient } from 'better-auth/react';
 import { convexClient } from '@convex-dev/better-auth/client/plugins';
 import { oneTimeTokenClient } from 'better-auth/client/plugins';
+import { oauthProviderClient } from '@better-auth/oauth-provider/client';
 
 export function makeAuthClient() {
   return createAuthClient({
-    plugins: [convexClient(), oneTimeTokenClient()]
+    plugins: [convexClient(), oneTimeTokenClient(), oauthProviderClient()]
   });
 }
 export type AuthClient = ReturnType<typeof makeAuthClient>;

@@ -11,9 +11,18 @@ import {
 import { rateLimiter } from './rateLimits';
 
 import type { Doc } from './_generated/dataModel';
-import type { AgentKeyAuthResult, AgentKeyView, CreateAgentKeyResult } from './lib/types';
+import type { MutationCtx } from './_generated/server';
+import type { AgentCallAdmission, AgentKeyAuthResult, AgentKeyView, CreateAgentKeyResult } from './lib/types';
 
 const LIST_LIMIT = 50;
+
+async function admitAgentCall(context: MutationCtx, callerKey: string): Promise<AgentCallAdmission> {
+  const perCaller = await rateLimiter.limit(context, 'agentCall', { key: callerKey });
+  if (!perCaller.ok) return { status: 'rateLimited', retryAfterMs: perCaller.retryAfter ?? 60_000 };
+  const everyone = await rateLimiter.limit(context, 'agentCallGlobal');
+  if (!everyone.ok) return { status: 'rateLimited', retryAfterMs: everyone.retryAfter ?? 60_000 };
+  return { status: 'admitted' };
+}
 
 function toView(key: Doc<'agentKeys'>): AgentKeyView {
   return {
@@ -90,12 +99,15 @@ export const authenticate = internalMutation({
     if (!key) return { status: 'unknownKey' };
     if (key.revokedAt) return { status: 'revokedKey' };
 
-    const perKey = await rateLimiter.limit(context, 'agentCall', { key: key._id });
-    if (!perKey.ok) return { status: 'rateLimited', retryAfterMs: perKey.retryAfter ?? 60_000 };
-    const everyone = await rateLimiter.limit(context, 'agentCallGlobal');
-    if (!everyone.ok) return { status: 'rateLimited', retryAfterMs: everyone.retryAfter ?? 60_000 };
+    const admission = await admitAgentCall(context, key._id);
+    if (admission.status === 'rateLimited') return admission;
 
     await context.db.patch(key._id, { lastUsedAt: Date.now() });
     return { status: 'authenticated', userId: key.userId };
   }
+});
+
+export const admitAccessTokenCall = internalMutation({
+  args: { clientId: v.string() },
+  handler: async (context, { clientId }): Promise<AgentCallAdmission> => admitAgentCall(context, `oauth:${clientId}`)
 });

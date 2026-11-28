@@ -94,8 +94,10 @@ import type * as lib_agentKeys from "../lib/agentKeys.js";
 import type * as lib_brand from "../lib/brand.js";
 import type * as lib_brandContrast from "../lib/brandContrast.js";
 import type * as lib_chat from "../lib/chat.js";
+import type * as lib_clientRegistrationLimit from "../lib/clientRegistrationLimit.js";
 import type * as lib_conceptMapLint from "../lib/conceptMapLint.js";
 import type * as lib_conceptMapSchema from "../lib/conceptMapSchema.js";
+import type * as lib_connectedApps from "../lib/connectedApps.js";
 import type * as lib_courseCards from "../lib/courseCards.js";
 import type * as lib_courseDocuments from "../lib/courseDocuments.js";
 import type * as lib_courseRequests from "../lib/courseRequests.js";
@@ -107,6 +109,8 @@ import type * as lib_fixtures_pythonGeneratorsModules from "../lib/fixtures/pyth
 import type * as lib_lessonLint from "../lib/lessonLint.js";
 import type * as lib_lessonMarks from "../lib/lessonMarks.js";
 import type * as lib_mastery from "../lib/mastery.js";
+import type * as lib_mcpOAuth from "../lib/mcpOAuth.js";
+import type * as lib_mcpOAuthProvider from "../lib/mcpOAuthProvider.js";
 import type * as lib_model from "../lib/model.js";
 import type * as lib_outputText from "../lib/outputText.js";
 import type * as lib_polarWebhook from "../lib/polarWebhook.js";
@@ -126,6 +130,7 @@ import type * as mcp_finderTools from "../mcp/finderTools.js";
 import type * as mcp_format from "../mcp/format.js";
 import type * as mcp_moduleBrief from "../mcp/moduleBrief.js";
 import type * as mcp_moduleTools from "../mcp/moduleTools.js";
+import type * as mcp_oauthDiscovery from "../mcp/oauthDiscovery.js";
 import type * as mcp_publishTools from "../mcp/publishTools.js";
 import type * as mcp_researchTools from "../mcp/researchTools.js";
 import type * as mcp_server from "../mcp/server.js";
@@ -241,8 +246,10 @@ declare const fullApi: ApiFromModules<{
   "lib/brand": typeof lib_brand;
   "lib/brandContrast": typeof lib_brandContrast;
   "lib/chat": typeof lib_chat;
+  "lib/clientRegistrationLimit": typeof lib_clientRegistrationLimit;
   "lib/conceptMapLint": typeof lib_conceptMapLint;
   "lib/conceptMapSchema": typeof lib_conceptMapSchema;
+  "lib/connectedApps": typeof lib_connectedApps;
   "lib/courseCards": typeof lib_courseCards;
   "lib/courseDocuments": typeof lib_courseDocuments;
   "lib/courseRequests": typeof lib_courseRequests;
@@ -254,6 +261,8 @@ declare const fullApi: ApiFromModules<{
   "lib/lessonLint": typeof lib_lessonLint;
   "lib/lessonMarks": typeof lib_lessonMarks;
   "lib/mastery": typeof lib_mastery;
+  "lib/mcpOAuth": typeof lib_mcpOAuth;
+  "lib/mcpOAuthProvider": typeof lib_mcpOAuthProvider;
   "lib/model": typeof lib_model;
   "lib/outputText": typeof lib_outputText;
   "lib/polarWebhook": typeof lib_polarWebhook;
@@ -273,6 +282,7 @@ declare const fullApi: ApiFromModules<{
   "mcp/format": typeof mcp_format;
   "mcp/moduleBrief": typeof mcp_moduleBrief;
   "mcp/moduleTools": typeof mcp_moduleTools;
+  "mcp/oauthDiscovery": typeof mcp_oauthDiscovery;
   "mcp/publishTools": typeof mcp_publishTools;
   "mcp/researchTools": typeof mcp_researchTools;
   "mcp/server": typeof mcp_server;
@@ -323,7 +333,7 @@ export declare const internal: FilterApi<
 >;
 
 export declare const components: {
-  betterAuth: import("@convex-dev/better-auth/_generated/component.js").ComponentApi<"betterAuth">;
+  betterAuth: import("../betterAuth/_generated/component.js").ComponentApi<"betterAuth">;
   polar: import("@convex-dev/polar/_generated/component.js").ComponentApi<"polar">;
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
 };
