@@ -135,6 +135,7 @@ export const saveMap = internalMutation({
       level: 'info'
     });
     await context.db.patch(request._id, { courseId });
+    if (request.chatId) await context.db.patch(request.chatId, { courseId: slug, updatedAt: Date.now() });
     await reachStage(context, request, 'mapping');
     return { status: 'saved', slug, courseId };
   }

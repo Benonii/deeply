@@ -18,6 +18,7 @@ export type RoutePath =
   | `/c/${string}`
   | `/c/${string}/m/${string}`
   | `/c/${string}/p/${string}`
+  | `/chat/${string}`
   | "/connect"
   | "/courses"
   | "/create"
@@ -32,6 +33,7 @@ export type RoutePattern =
   | "/c/[course]"
   | "/c/[course]/m/[module]"
   | "/c/[course]/p/[page]"
+  | "/chat/[id]"
   | "/connect"
   | "/courses"
   | "/create"
@@ -46,6 +48,7 @@ export type RouteModulePattern =
   | "/c/[course]"
   | "/c/[course]/m/[module]"
   | "/c/[course]/p/[page]"
+  | "/chat/[id]"
   | "/connect"
   | "/courses"
   | "/create"
