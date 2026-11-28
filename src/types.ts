@@ -1,3 +1,4 @@
+import type { RemoteThreadListAdapter } from '@assistant-ui/react';
 import type { convexBetterAuth } from '@farm.js/convex/better-auth';
 import type { Block, Challenge } from '../convex/lib/courseSchema';
 import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/types';
@@ -72,10 +73,20 @@ export interface ChatRouteParams {
   id?: string;
 }
 
-export interface ChatTransportOptions {
-  readChatId: () => string | null;
-  onChatStarted: (chatId: string) => void;
+export interface ChatRowProgress {
+  label: string;
+  detail: string;
+  percent: number | null;
 }
+
+export interface ModulesDone {
+  done: number;
+  total: number;
+}
+
+export type ChatThreadMetadata = Awaited<ReturnType<RemoteThreadListAdapter['fetch']>>;
+
+export type ChatTitleStream = Awaited<ReturnType<RemoteThreadListAdapter['generateTitle']>>;
 
 export interface CourseRouteParams {
   course: string;

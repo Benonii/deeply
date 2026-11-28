@@ -1,27 +1,21 @@
+import { useAuiState } from '@assistant-ui/react';
 import { useConvexAuth } from 'convex/react';
 
-import { useConvexClient } from '../platform/convexClient';
 import { ChatLoading } from './ChatLoading';
-import { ChatOffline } from './ChatOffline';
-import { ChatSession } from './ChatSession';
-import { SavedChat } from './SavedChat';
+import { ChatMissing } from './ChatMissing';
+import { ChatThread } from './ChatThread';
 import { SignedOutChat } from './SignedOutChat';
-import './chat.css';
+import { useActiveChatId, useChatRows } from './chatHooks';
 
-interface ChatHomeProps {
-  chatId?: string;
-}
-
-const ChatSurface = ({ chatId }: ChatHomeProps) => {
+export const ChatHome = () => {
   const { isLoading, isAuthenticated } = useConvexAuth();
+  const hasSwitchError = useAuiState((state) => state.threads.switchError !== undefined);
+  const isThreadLoading = useAuiState((state) => state.thread.isLoading);
+  const chatId = useActiveChatId();
+  const { rowsByID } = useChatRows();
   if (isLoading) return <ChatLoading />;
   if (!isAuthenticated) return <SignedOutChat />;
-  if (chatId) return <SavedChat key={chatId} chatId={chatId} />;
-  return <ChatSession chatId={null} requestId={null} savedMessages={[]} />;
-};
-
-export const ChatHome = ({ chatId }: ChatHomeProps) => {
-  const client = useConvexClient();
-  if (!client) return <ChatOffline />;
-  return <ChatSurface chatId={chatId} />;
+  if (hasSwitchError) return <ChatMissing />;
+  if (isThreadLoading) return <ChatLoading />;
+  return <ChatThread requestId={(chatId ? rowsByID.get(chatId)?.requestId : null) ?? null} />;
 };

@@ -1,0 +1,30 @@
+import { ChatOffline } from './ChatOffline';
+import { ChatWorkspace } from './ChatWorkspace';
+import { CodeDrawer } from '../engine/CodeDrawer';
+import { Toaster } from '../engine/kit';
+import { DEEPLY_BRAND } from '../engine/theme';
+import { useConvexClient } from '../platform/convexClient';
+import { PlatformScreen, Themed } from '../platform/Shell';
+import './chat.css';
+
+interface ChatShellProps {
+  routeChatId: string | undefined;
+}
+
+export const ChatShell = ({ routeChatId }: ChatShellProps) => {
+  const client = useConvexClient();
+  if (!client) {
+    return (
+      <PlatformScreen>
+        <ChatOffline />
+      </PlatformScreen>
+    );
+  }
+  return (
+    <Themed brand={DEEPLY_BRAND}>
+      <ChatWorkspace routeChatId={routeChatId} />
+      <CodeDrawer />
+      <Toaster />
+    </Themed>
+  );
+};

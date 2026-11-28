@@ -1,13 +1,7 @@
-import { ThreadPrimitive } from '@assistant-ui/react';
+import { SuggestionPrimitive, ThreadPrimitive } from '@assistant-ui/react';
 
 import { BuiltinCourseLinks } from './BuiltinCourseLinks';
 import { CourseCardList } from './CourseCardList';
-
-const SUGGESTIONS = [
-  'Make me a course on WebGPU compute shaders',
-  'Make me a course on how Postgres indexes work',
-  'Show my courses'
-];
 
 export const ChatWelcome = () => (
   <div className="chat-welcome">
@@ -16,11 +10,13 @@ export const ChatWelcome = () => (
       Ask in plain words. Your own Claude researches and writes the course; the card here follows every step.
     </p>
     <div className="chat-chips">
-      {SUGGESTIONS.map((suggestion) => (
-        <ThreadPrimitive.Suggestion key={suggestion} className="chat-chip" prompt={suggestion} send>
-          {suggestion}
-        </ThreadPrimitive.Suggestion>
-      ))}
+      <ThreadPrimitive.Suggestions>
+        {() => (
+          <SuggestionPrimitive.Trigger className="chat-chip" send>
+            <SuggestionPrimitive.Title />
+          </SuggestionPrimitive.Trigger>
+        )}
+      </ThreadPrimitive.Suggestions>
     </div>
     <section className="chat-yours">
       <h2 className="chat-section-head">Your courses and builds</h2>

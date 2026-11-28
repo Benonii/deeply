@@ -14,7 +14,7 @@ import { NotFound } from './NotFound';
 
 import type { OwnedCourseSummary } from '../types';
 
-function Wordmark() {
+export function Wordmark() {
   return (
     <Link href="/" className="brand" aria-label="Deeply home">
       <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden>
@@ -26,7 +26,7 @@ function Wordmark() {
   );
 }
 
-function Themed({ brand, children }: { brand: Brand; children: React.ReactNode }) {
+export function Themed({ brand, children }: { brand: Brand; children: React.ReactNode }) {
   useBrandFonts(brand);
   const style = useMemo(
     () => ({ ...brandVars(brand), colorScheme: isLight(brand.colors.bg) ? 'light' : 'dark' }) as React.CSSProperties,
@@ -39,6 +39,20 @@ function Themed({ brand, children }: { brand: Brand; children: React.ReactNode }
   return (
     <div className="themed" style={style}>
       {children}
+    </div>
+  );
+}
+
+export function SideFoot() {
+  return (
+    <div className="side-foot">
+      <AccountButton />
+      <span className="side-legal">
+        Open source. Course content about third-party projects is unofficial.{' '}
+        <a href="https://github.com/Benonii/deeply" target="_blank" rel="noreferrer">
+          GitHub
+        </a>
+      </span>
     </div>
   );
 }
@@ -61,15 +75,7 @@ export function Shell({ brand, nav, children }: { brand: Brand; nav: React.React
         <aside className={`sidebar ${open ? 'open' : ''}`}>
           <Wordmark />
           {nav}
-          <div className="side-foot">
-            <AccountButton />
-            <span className="side-legal">
-              Open source. Course content about third-party projects is unofficial.{' '}
-              <a href="https://github.com/Benonii/deeply" target="_blank" rel="noreferrer">
-                GitHub
-              </a>
-            </span>
-          </div>
+          <SideFoot />
         </aside>
         <main className="main">{children}</main>
       </div>

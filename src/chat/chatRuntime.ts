@@ -1,0 +1,39 @@
+import { useMemo } from 'react';
+import { useAui, useRemoteThreadListRuntime } from '@assistant-ui/react';
+import { useChatRuntime } from '@assistant-ui/react-ai-sdk';
+import { useConvex } from 'convex/react';
+
+import { createChatHistoryAdapter, createChatThreadListAdapter } from './chatThreadList';
+import { createChatTransport } from './transport';
+
+import type { RuntimeAdapters } from '@assistant-ui/react';
+
+function useChatAdapters(): RuntimeAdapters {
+  const aui = useAui();
+  const client = useConvex();
+  return useMemo(
+    () => ({
+      history: createChatHistoryAdapter(client, () =>
+        aui.threadListItem.source ? aui.threadListItem.getState().remoteId : undefined
+      )
+    }),
+    [aui, client]
+  );
+}
+
+const chatTransport = createChatTransport();
+
+function useChatThreadRuntime() {
+  return useChatRuntime({ transport: chatTransport });
+}
+
+export function useChatListRuntime(chatId: string | undefined, onChatIdChange: (chatId: string | undefined) => void) {
+  const client = useConvex();
+  const adapter = useMemo(() => createChatThreadListAdapter(client, useChatAdapters), [client]);
+  return useRemoteThreadListRuntime({
+    runtimeHook: useChatThreadRuntime,
+    adapter,
+    threadId: chatId,
+    onThreadIdChange: onChatIdChange
+  });
+}

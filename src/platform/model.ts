@@ -4,6 +4,7 @@ import type React from 'react';
 import type { Brand, Challenge, CoursePack, ModulePack } from '../../convex/lib/courseSchema';
 import type { BuiltinCourse, CoursePage } from '../engine/course';
 import { sanitizeBrand } from '../engine/theme';
+import { readGeneratedLearnerCourseId } from '../../convex/lib/courseCards';
 import type { GeneratedCourseMeta, GeneratedModuleDetails } from '../types';
 
 export type ShellModule = {
@@ -36,6 +37,11 @@ export type ShellCourse = {
 
 function packModules(pack: CoursePack): ShellModule[] {
   return pack.modules.map((courseModule) => ({ ...courseModule, status: 'ready' as const, pack: courseModule }));
+}
+
+export function readBuiltinModuleIds(course: BuiltinCourse): string[] {
+  const modules = course.format === 'react' ? course.modules : course.pack.modules;
+  return modules.map((courseModule) => courseModule.id);
 }
 
 function registerPackRefs(refs: Record<string, unknown> | undefined) {
@@ -102,7 +108,7 @@ export function fromGenerated(doc: GeneratedCourseDoc, fallbackBrand: Brand): Sh
   const meta: GeneratedCourseMeta = doc.course.meta ?? {};
   return {
     base: `/g/${doc.course.slug}`,
-    id: `g-${doc.course.slug}`,
+    id: readGeneratedLearnerCourseId(doc.course.slug),
     title: meta.title ?? doc.course.topic,
     subject: doc.course.repo?.name ?? readCourseSubject(meta.title ?? doc.course.topic),
     tagline: meta.tagline ?? '',
