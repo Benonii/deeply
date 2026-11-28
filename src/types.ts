@@ -337,6 +337,19 @@ export interface CreditLedgerRow {
   reason: string;
 }
 
+export interface AuthorizationRequestView {
+  clientID: string;
+  scopes: string[];
+  redirectHost: string;
+  isLoopbackRedirect: boolean;
+}
+
+export interface PublicOAuthClient {
+  client_id: string;
+  client_name?: string;
+  client_uri?: string;
+}
+
 export interface OAuthRedirect {
   redirect: boolean;
   url: string;

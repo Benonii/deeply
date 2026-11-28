@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 
-interface DesktopConnectFrameProps {
+interface ConnectFrameProps {
+  title: string;
   children: ReactNode;
 }
 
-export const DesktopConnectFrame = ({ children }: DesktopConnectFrameProps) => (
+export const ConnectFrame = ({ title, children }: ConnectFrameProps) => (
   <div className="acc-page">
     <header className="acc-head">
-      <h1>Connect the desktop app</h1>
+      <h1>{title}</h1>
     </header>
     {children}
   </div>

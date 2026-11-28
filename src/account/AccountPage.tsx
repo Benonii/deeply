@@ -7,6 +7,7 @@ import { PRODUCTION_WEB_URL } from '../lib/deployment';
 import { useConvexClient } from '../platform/convexClient';
 import { countCourses } from '../../convex/lib/pricing';
 import { AgentKeys } from './AgentKeys';
+import { ConnectedApps } from './ConnectedApps';
 import { Avatar, formatCredits, openSignIn, readCredits } from './index';
 
 import type { AccountProfile, CreditLedgerRow, CreditPack } from '../types';
@@ -157,6 +158,8 @@ function AccountPageInner() {
         {error && <p className="acc-error">{error}</p>}
         <p className="acc-fine">Payments are handled by Polar. Credits don't expire.</p>
       </section>
+
+      <ConnectedApps />
 
       <AgentKeys />
 

@@ -42,7 +42,7 @@ export function NewAgentKey({ secret, mcpURL, keyName }: NewAgentKeyProps) {
         </button>
       </div>
       <p className="acc-fine">
-        In the Claude desktop app, add a connector with the same URL and the same Authorization header.{' '}
+        In claude.ai or the Claude desktop app, use Connected apps above instead: add the connector URL and sign in.{' '}
         <a href="/api/skill" download="deeply-skill.zip">
           Get the Claude skill
         </a>
