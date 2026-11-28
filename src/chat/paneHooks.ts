@@ -1,22 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
-import { useSearchParams } from '@farm.js/core/navigation';
+import { usePathname, useSearchParams } from '@farm.js/core/navigation';
+import { asString, useQueryState } from '@farm.js/core/query/client';
 
 import { builtinCourses } from '../courses';
 import { useMediaQuery } from '../lib/hooks';
+import { readChatPath } from '../lib/routes';
 import { DEEPLY_BRAND } from '../engine/theme';
 import { fromBuiltin, fromGenerated } from '../platform/model';
 import { PANE_CLOSE_MILLISECONDS, REDUCED_MOTION_QUERY, SHEET_CLOSE_DISTANCE } from './layout';
 import { isOtherLayerOpen, isTypingInPane } from './paneDom';
-import { readPaneModuleParam } from './paneParams';
+import { PANE_MODULE_PARAM, readPaneModuleValue } from './paneParams';
 
 import type { PointerEvent } from 'react';
 import type { ChatListRow } from '../../convex/lib/types';
 import type { GeneratedCourseDoc, ShellCourse } from '../platform/model';
 
-export function usePaneModuleParam(): string | null {
-  return readPaneModuleParam(useSearchParams());
+export function usePaneModuleParam(routeChatId: string | undefined) {
+  const [, pushModuleParam] = useQueryState(PANE_MODULE_PARAM, asString);
+  const [, replaceModuleParam] = useQueryState(PANE_MODULE_PARAM, asString, { history: 'replaceState' });
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const isSettled = routeChatId !== undefined && pathname === readChatPath(routeChatId);
+  const moduleParam = isSettled ? readPaneModuleValue(searchParams.get(PANE_MODULE_PARAM)) : null;
+  return { moduleParam, isSettled, pushModuleParam, replaceModuleParam };
 }
 
 function useBuiltinPaneCourse(courseId: string | null): ShellCourse | null {

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { formatPaneModuleParam, isCardForChat, isCourseReady } from './paneParams';
-import { readAdjacentModuleIndex, readCourseLinkTarget, readPaneModuleParam } from './paneParams';
-import { readPanePath, resolvePaneModuleIndex } from './paneParams';
+import { readAdjacentModuleIndex, readCourseLinkTarget, readPaneModuleValue } from './paneParams';
+import { readExpandedModulePath, resolvePaneModuleIndex } from './paneParams';
 
 import type { ChatListRow } from '../../convex/lib/types';
 import type { PaneModuleEntry } from '../types';
@@ -23,13 +23,13 @@ const readyRow = {
   course: { kind: 'generated', status: { kind: 'ready' }, modules: null, conceptsPassed: 0 }
 } as unknown as ChatListRow;
 
-describe('readPaneModuleParam', () => {
-  it('reads the module from ?m and treats an empty or missing value as a closed pane', () => {
-    assert.equal(readPaneModuleParam('?m=2'), '2');
-    assert.equal(readPaneModuleParam(new URLSearchParams('m=beyond-lists&x=1')), 'beyond-lists');
-    assert.equal(readPaneModuleParam('?m='), null);
-    assert.equal(readPaneModuleParam('?m=%20'), null);
-    assert.equal(readPaneModuleParam(''), null);
+describe('readPaneModuleValue', () => {
+  it('keeps the module from ?m and treats an empty or missing value as a closed pane', () => {
+    assert.equal(readPaneModuleValue('2'), '2');
+    assert.equal(readPaneModuleValue(' beyond-lists '), 'beyond-lists');
+    assert.equal(readPaneModuleValue(''), null);
+    assert.equal(readPaneModuleValue('  '), null);
+    assert.equal(readPaneModuleValue(null), null);
   });
 });
 
@@ -71,10 +71,10 @@ describe('readAdjacentModuleIndex', () => {
   });
 });
 
-describe('readPanePath', () => {
-  it('adds the module to the chat path, or leaves it off to close the pane', () => {
-    assert.equal(readPanePath('chat-1', '2'), '/chat/chat-1?m=2');
-    assert.equal(readPanePath('chat-1', null), '/chat/chat-1');
+describe('readExpandedModulePath', () => {
+  it('points at the module in the expanded course view', () => {
+    assert.equal(readExpandedModulePath('/g/python', 'beyond-lists'), '/g/python/m/beyond-lists');
+    assert.equal(readExpandedModulePath('/c/convex', 'a b'), '/c/convex/m/a%20b');
   });
 });
 

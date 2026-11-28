@@ -1,8 +1,7 @@
 import { createContext, useCallback, useContext, useEffect } from 'react';
-import { navigateTo } from '@farm.js/core/client';
 
 import { useChatIsEmpty, usePaneModuleParam } from './paneHooks';
-import { isCourseReady, readPanePath } from './paneParams';
+import { isCourseReady } from './paneParams';
 
 import type { ChatListRow } from '../../convex/lib/types';
 import type { PaneControl } from '../types';
@@ -29,14 +28,11 @@ function useAutoOpen(routeChatId: string | undefined, shouldCheck: boolean, open
 }
 
 export function useCoursePane(routeChatId: string | undefined, activeRow: ChatListRow | undefined) {
-  const moduleParam = usePaneModuleParam();
+  const { moduleParam, isSettled, pushModuleParam, replaceModuleParam } = usePaneModuleParam(routeChatId);
   const isReady = isCourseReady(activeRow);
   const showModule = useCallback(
-    (param: string | null, shouldReplace = false) => {
-      if (!routeChatId) return;
-      navigateTo(readPanePath(routeChatId, param), { scroll: false, replace: shouldReplace });
-    },
-    [routeChatId]
+    (param: string | null, shouldReplace = false) => (shouldReplace ? replaceModuleParam : pushModuleParam)(param),
+    [pushModuleParam, replaceModuleParam]
   );
   const openPane = useCallback(
     (param?: string) => showModule(param ?? lastModuleByChat.get(routeChatId ?? '') ?? FIRST_MODULE_PARAM),
@@ -48,7 +44,9 @@ export function useCoursePane(routeChatId: string | undefined, activeRow: ChatLi
     lastModuleByChat.set(routeChatId, moduleParam);
     checkedChats.add(routeChatId);
   }, [routeChatId, moduleParam]);
-  const shouldCheck = Boolean(routeChatId && isReady && moduleParam === null && !checkedChats.has(routeChatId));
+  const shouldCheck = Boolean(
+    routeChatId && isSettled && isReady && moduleParam === null && !checkedChats.has(routeChatId)
+  );
   useAutoOpen(routeChatId, shouldCheck, autoOpenPane);
   return {
     moduleParam: isReady ? moduleParam : null,
