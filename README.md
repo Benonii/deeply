@@ -1,6 +1,6 @@
 # Deeply
 
-**Live:** https://deeply-six.vercel.app
+**Live:** https://learndeeply.vercel.app
 
 Open-source deep-dive courses on how things really work. Each course has animated, step-through diagrams of every moving part, the real source code behind them (for codebases), quick checks, challenges, and a **Simplify** button on every block for when an explanation gets too dense.
 
