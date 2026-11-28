@@ -336,3 +336,8 @@ export interface CreditLedgerRow {
   delta: number;
   reason: string;
 }
+
+export interface OAuthRedirect {
+  redirect: boolean;
+  url: string;
+}

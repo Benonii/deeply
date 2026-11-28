@@ -4,12 +4,14 @@ import { convexBetterAuth } from '@farm.js/convex/better-auth';
 import { defineConfig } from '@farm.js/core';
 import { withDesktopSession } from './src/desktop/desktopAuth';
 import { deriveConvexSiteURL, isDesktopTarget, readConvexURL } from './src/lib/deployment';
+import { withNavigationRedirects } from './src/lib/authNavigation';
+import { oauthDiscovery } from './src/lib/oauthDiscovery';
 
 const readOptionalValue = (value: string | undefined) => value ?? '';
 
 const convexURL = readConvexURL();
 const convexSiteURL = deriveConvexSiteURL(convexURL);
-const auth = withDesktopSession(convexBetterAuth({ siteURL: convexSiteURL }), convexSiteURL);
+const auth = withNavigationRedirects(withDesktopSession(convexBetterAuth({ siteURL: convexSiteURL }), convexSiteURL));
 
 export default defineConfig({
   desktop: {
@@ -31,6 +33,7 @@ export default defineConfig({
       token: auth.token,
       provider: { module: '@/platform/convexClient', export: 'ConvexClientProvider' }
     }),
-    auth: betterAuth({ instance: auth })
+    auth: betterAuth({ instance: auth }),
+    oauthDiscovery: oauthDiscovery()
   }
 });
