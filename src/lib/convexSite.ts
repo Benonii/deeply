@@ -1,21 +1,30 @@
 import { deriveConvexSiteURL, readConvexURL } from './deployment';
 
 const FORWARDED_REQUEST_HEADERS = ['authorization', 'content-type', 'accept', 'mcp-protocol-version'];
+const DROPPED_RESPONSE_HEADERS = ['content-encoding', 'content-length', 'transfer-encoding'];
 
 export function readConvexSiteURL(): string {
   return deriveConvexSiteURL(readConvexURL());
 }
 
+async function copyResponse(response: Response): Promise<Response> {
+  const headers = new Headers(response.headers);
+  for (const name of DROPPED_RESPONSE_HEADERS) headers.delete(name);
+  const body = await response.arrayBuffer();
+  return new Response(body, { status: response.status, statusText: response.statusText, headers });
+}
+
 export async function forwardToConvexSite(request: Request, path: string): Promise<Response> {
-  const headers = new Headers();
+  const headers = new Headers({ 'accept-encoding': 'identity' });
   for (const name of FORWARDED_REQUEST_HEADERS) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
-  return fetch(`${readConvexSiteURL()}${path}`, {
+  const response = await fetch(`${readConvexSiteURL()}${path}`, {
     method: request.method,
     headers,
     body: hasBody ? await request.text() : undefined
   });
+  return copyResponse(response);
 }
