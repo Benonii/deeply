@@ -3,6 +3,7 @@ import type { convexBetterAuth } from '@farm.js/convex/better-auth';
 import type { Block, Challenge } from '../convex/lib/courseSchema';
 import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/types';
 import type { ConceptActivityRow, MasteryRow } from '../convex/lib/types';
+import type { ChatListRow } from '../convex/lib/types';
 import type { GradeResult } from '../convex/player/types';
 
 export interface GeneratedCourseMeta {
@@ -425,3 +426,15 @@ export interface PaneModuleEntry {
   id: string;
   status: 'ready' | 'pending' | 'writing' | 'failed';
 }
+
+export interface PaneControl {
+  activeRow: ChatListRow | undefined;
+  openPane: (moduleParam?: string) => void;
+}
+
+export interface ShownPane {
+  row: ChatListRow;
+  moduleParam: string;
+}
+
+export type PaneIconName = 'previous' | 'next' | 'share' | 'expand' | 'close' | 'menu';

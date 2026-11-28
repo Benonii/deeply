@@ -6,21 +6,22 @@ import { useChatListReload, useChatRows } from './chatHooks';
 
 interface ChatSidebarProps {
   isHidden: boolean;
-  onNavigate: () => void;
+  isRail: boolean;
+  onOpenChat: (chatId: string | undefined) => void;
 }
 
-export const ChatSidebar = ({ isHidden, onNavigate }: ChatSidebarProps) => {
+export const ChatSidebar = ({ isHidden, isRail, onOpenChat }: ChatSidebarProps) => {
   const { rows } = useChatRows();
   useChatListReload(rows);
   return (
-    <aside id="chat-side" className="chat-side" aria-label="Chats" inert={isHidden}>
+    <aside id="chat-side" className={`chat-side ${isRail ? 'is-rail' : ''}`} aria-label="Chats" inert={isHidden}>
       <Wordmark />
       <ThreadListPrimitive.Root className="chat-side-list">
-        <ThreadListPrimitive.New className="chat-new" onClick={onNavigate}>
-          <span aria-hidden>+</span> New chat
+        <ThreadListPrimitive.New className="chat-new" title="New chat" onClick={() => onOpenChat(undefined)}>
+          <span aria-hidden>+</span> <span className="chat-new-label">New chat</span>
         </ThreadListPrimitive.New>
         <h2 className="nav-label chat-side-label">Chats</h2>
-        <ChatList rows={rows} onNavigate={onNavigate} />
+        <ChatList rows={rows} onOpenChat={onOpenChat} />
       </ThreadListPrimitive.Root>
       <SideFoot />
     </aside>

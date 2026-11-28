@@ -7,12 +7,12 @@ import type { ChatListRow } from '../../convex/lib/types';
 
 interface ChatListProps {
   rows: ChatListRow[] | undefined;
-  onNavigate: () => void;
+  onOpenChat: (chatId: string | undefined) => void;
 }
 
 const SKELETON_WIDTHS = ['82%', '64%', '73%'];
 
-export const ChatList = ({ rows, onNavigate }: ChatListProps) => {
+export const ChatList = ({ rows, onOpenChat }: ChatListProps) => {
   const { isLoading, isAuthenticated } = useConvexAuth();
   if (isLoading || (isAuthenticated && rows === undefined)) {
     return (
@@ -29,7 +29,7 @@ export const ChatList = ({ rows, onNavigate }: ChatListProps) => {
   }
   return (
     <div className="chat-items">
-      <ThreadListPrimitive.Items>{() => <ChatListItem onNavigate={onNavigate} />}</ThreadListPrimitive.Items>
+      <ThreadListPrimitive.Items>{() => <ChatListItem onOpenChat={onOpenChat} />}</ThreadListPrimitive.Items>
     </div>
   );
 };

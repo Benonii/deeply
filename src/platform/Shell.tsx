@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import type React from 'react';
 import { useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 import { Link } from '@farm.js/core/client';
@@ -8,7 +9,7 @@ import { AccountButton } from '../account';
 import { builtinCourseLinks } from '../courses/catalog';
 import { CodeDrawer } from '../engine/CodeDrawer';
 import { Toaster } from '../engine/kit';
-import { brandVars, DEEPLY_BRAND, isLight, useBrandFonts } from '../engine/theme';
+import { DEEPLY_BRAND, isLight, readThemedStyle, useBrandFonts } from '../engine/theme';
 import { useConvexClient } from './convexClient';
 import { NotFound } from './NotFound';
 
@@ -28,10 +29,7 @@ export function Wordmark() {
 
 export function Themed({ brand, children }: { brand: Brand; children: React.ReactNode }) {
   useBrandFonts(brand);
-  const style = useMemo(
-    () => ({ ...brandVars(brand), colorScheme: isLight(brand.colors.bg) ? 'light' : 'dark' }) as React.CSSProperties,
-    [brand]
-  );
+  const style = useMemo(() => readThemedStyle(brand), [brand]);
   useEffect(() => {
     document.body.style.background = brand.colors.bg;
     document.documentElement.style.colorScheme = isLight(brand.colors.bg) ? 'light' : 'dark';

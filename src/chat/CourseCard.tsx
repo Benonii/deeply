@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from '@farm.js/core/client';
 
 import { BuildStages } from './BuildStages';
+import { CourseCardOpen } from './CourseCardOpen';
 import { readModulesWritingProgress, readStageProgress, readStatusLabel } from './labels';
 import { TOTAL_STAGES } from './labels';
 
@@ -53,11 +54,7 @@ export const CourseCard = ({ card }: CourseCardProps) => {
       )}
 
       <div className="ccard-foot">
-        {card.href && (
-          <Link className="btn primary ccard-open" href={card.href}>
-            Open
-          </Link>
-        )}
+        <CourseCardOpen card={card} />
         <button
           className="ccard-more"
           type="button"
