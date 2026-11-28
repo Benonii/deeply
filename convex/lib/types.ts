@@ -146,7 +146,11 @@ export type PublishCourseResult =
   | { status: 'modulesPending'; pending: CourseModuleView[] }
   | { status: 'alreadyPublished'; slug: string };
 
-export type BearerSecretReading = { kind: 'missing' } | { kind: 'malformed' } | { kind: 'present'; secret: string };
+export type BearerCredentialReading =
+  | { kind: 'missing' }
+  | { kind: 'malformed' }
+  | { kind: 'agentKey'; secret: string }
+  | { kind: 'accessToken'; token: string };
 
 export interface AgentKeyView {
   id: Id<'agentKeys'>;
@@ -161,6 +165,10 @@ export type AgentKeyAuthResult =
   | { status: 'unknownKey' }
   | { status: 'revokedKey' }
   | { status: 'rateLimited'; retryAfterMs: number };
+
+export type CallerAuthResult = { status: 'authenticated'; userId: string } | { status: 'rejected'; response: Response };
+
+export type AgentCallAdmission = { status: 'admitted' } | { status: 'rateLimited'; retryAfterMs: number };
 
 export type CreateAgentKeyResult =
   | { status: 'created'; secret: string; key: AgentKeyView }
