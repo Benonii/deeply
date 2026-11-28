@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { formatPaneModuleParam, isCardForChat, isCourseReady } from './paneParams';
+import { readAdjacentModuleIndex, readCourseLinkTarget, readPaneModuleParam } from './paneParams';
+import { readPanePath, resolvePaneModuleIndex } from './paneParams';
+
+import type { ChatListRow } from '../../convex/lib/types';
+import type { PaneModuleEntry } from '../types';
+
+const modules: PaneModuleEntry[] = [
+  { id: 'building-lists', status: 'ready' },
+  { id: 'beyond-lists', status: 'ready' },
+  { id: 'generators', status: 'failed' }
+];
+
+const readyRow = {
+  id: 'chat-1',
+  title: 'Python list comprehensions',
+  courseId: 'python-list-comprehensions',
+  requestId: 'request-1',
+  updatedAt: 1,
+  course: { kind: 'generated', status: { kind: 'ready' }, modules: null, conceptsPassed: 0 }
+} as unknown as ChatListRow;
+
+describe('readPaneModuleParam', () => {
+  it('reads the module from ?m and treats an empty or missing value as a closed pane', () => {
+    assert.equal(readPaneModuleParam('?m=2'), '2');
+    assert.equal(readPaneModuleParam(new URLSearchParams('m=beyond-lists&x=1')), 'beyond-lists');
+    assert.equal(readPaneModuleParam('?m='), null);
+    assert.equal(readPaneModuleParam('?m=%20'), null);
+    assert.equal(readPaneModuleParam(''), null);
+  });
+});
+
+describe('resolvePaneModuleIndex', () => {
+  it('maps a 1-based module number to its position', () => {
+    assert.equal(resolvePaneModuleIndex(modules, '1'), 0);
+    assert.equal(resolvePaneModuleIndex(modules, '3'), 2);
+  });
+
+  it('maps a module id to its position', () => {
+    assert.equal(resolvePaneModuleIndex(modules, 'beyond-lists'), 1);
+  });
+
+  it('falls back to the first ready module for a number out of range or an unknown id', () => {
+    assert.equal(resolvePaneModuleIndex(modules, '0'), 0);
+    assert.equal(resolvePaneModuleIndex(modules, '9'), 0);
+    assert.equal(resolvePaneModuleIndex(modules, 'nope'), 0);
+    const writingFirst: PaneModuleEntry[] = [{ id: 'a', status: 'writing' }, ...modules];
+    assert.equal(resolvePaneModuleIndex(writingFirst, 'nope'), 1);
+  });
+
+  it('has nothing to show for a course without modules', () => {
+    assert.equal(resolvePaneModuleIndex([], '1'), null);
+  });
+
+  it('round-trips through the param it writes', () => {
+    for (const index of [0, 1, 2]) {
+      assert.equal(resolvePaneModuleIndex(modules, formatPaneModuleParam(index)), index);
+    }
+  });
+});
+
+describe('readAdjacentModuleIndex', () => {
+  it('steps within the course and stops at both ends', () => {
+    assert.equal(readAdjacentModuleIndex(3, 0, -1), null);
+    assert.equal(readAdjacentModuleIndex(3, 0, 1), 1);
+    assert.equal(readAdjacentModuleIndex(3, 2, 1), null);
+    assert.equal(readAdjacentModuleIndex(3, 2, -1), 1);
+  });
+});
+
+describe('readPanePath', () => {
+  it('adds the module to the chat path, or leaves it off to close the pane', () => {
+    assert.equal(readPanePath('chat-1', '2'), '/chat/chat-1?m=2');
+    assert.equal(readPanePath('chat-1', null), '/chat/chat-1');
+  });
+});
+
+describe('readCourseLinkTarget', () => {
+  it('turns a module link of this course into a module to open in the pane', () => {
+    assert.deepEqual(readCourseLinkTarget('/g/python', '/g/python/m/beyond-lists'), { moduleId: 'beyond-lists' });
+    assert.deepEqual(readCourseLinkTarget('/c/convex', '/c/convex/m/m2/'), { moduleId: 'm2' });
+  });
+
+  it('marks other pages of the course and leaves other links alone', () => {
+    assert.equal(readCourseLinkTarget('/g/python', '/g/python/p/challenges'), 'course');
+    assert.equal(readCourseLinkTarget('/g/python', '/g/python'), 'course');
+    assert.equal(readCourseLinkTarget('/g/python', '/g/python-two/m/a'), null);
+    assert.equal(readCourseLinkTarget('/g/python', '/account'), null);
+  });
+});
+
+describe('isCourseReady', () => {
+  it('is true only for a chat whose course is ready', () => {
+    assert.equal(isCourseReady(readyRow), true);
+    assert.equal(isCourseReady(undefined), false);
+    const building = {
+      ...readyRow,
+      course: { ...readyRow.course, status: { kind: 'building', stage: 'writing', stepsDone: [] } }
+    } as ChatListRow;
+    assert.equal(isCourseReady(building), false);
+    assert.equal(isCourseReady({ ...readyRow, courseId: null, course: null }), false);
+  });
+});
+
+describe('isCardForChat', () => {
+  it('matches the card of the request or course this chat holds', () => {
+    assert.equal(isCardForChat({ requestId: 'request-1', href: null }, readyRow), true);
+    assert.equal(isCardForChat({ requestId: null, href: '/g/python-list-comprehensions' }, readyRow), true);
+    assert.equal(isCardForChat({ requestId: 'request-2', href: '/g/other' }, readyRow), false);
+    assert.equal(isCardForChat({ requestId: null, href: null }, { ...readyRow, requestId: null }), false);
+  });
+});

@@ -420,3 +420,8 @@ export interface OAuthRedirect {
   redirect: boolean;
   url: string;
 }
+
+export interface PaneModuleEntry {
+  id: string;
+  status: 'ready' | 'pending' | 'writing' | 'failed';
+}
