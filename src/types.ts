@@ -208,6 +208,38 @@ export type CodeRunState =
 export type CodeRunOutcome = Extract<CodeRunState, { kind: 'printed' | 'raised' }>;
 export type ActiveCodeRunState = Exclude<CodeRunState, { kind: 'idle' }>;
 
+export type TokenClass = 'tk-com' | 'tk-str' | 'tk-num' | 'tk-fn' | 'tk-kw' | 'tk-ctx';
+
+export type TokenRuleKind =
+  | 'comment'
+  | 'string'
+  | 'number'
+  | 'decorator'
+  | 'variable'
+  | 'key'
+  | 'command'
+  | 'call'
+  | 'word';
+
+export interface TokenRule {
+  kind: TokenRuleKind;
+  pattern: RegExp;
+}
+
+export interface HighlightLanguage {
+  rules: TokenRule[];
+  keywords: Set<string>;
+  builtins: Set<string>;
+  contextNames: Set<string>;
+  isCaseInsensitive: boolean;
+}
+
+export interface CodeToken {
+  text: string;
+  start: number;
+  className: TokenClass | null;
+}
+
 export interface TextSelection {
   value: string;
   start: number;
