@@ -3,8 +3,7 @@ import { v } from 'convex/values';
 import { askRow } from './player/validators';
 import { checkMode } from './checks/validators';
 import { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './lib/courseRequests';
-import { chatMessageRole, conceptActivityRow, conceptScore } from './lib/validators';
-import { masteryRow, quizAttemptAnswer } from './lib/validators';
+import { chatMessageRole, conceptActivityRow, conceptScore, masteryRow, quizAttemptAnswer } from './lib/validators';
 
 export default defineSchema({
   progress: defineTable({
