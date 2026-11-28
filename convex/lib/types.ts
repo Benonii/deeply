@@ -7,6 +7,7 @@ import type { courseRequestOrigin, courseRequestStage, courseRequestStatus } fro
 import type { courseRequestFields } from './courseRequests';
 import type { articleCheckInOutcome, conceptActivityDetail, conceptActivityInput } from './validators';
 import type { conceptActivityRow, masteryCard, masteryRow } from './validators';
+import type { chatCourseKind, courseChatOpening } from './validators';
 
 export type ModelProvider = 'openai' | 'anthropic';
 
@@ -253,6 +254,25 @@ export interface ChatSummary {
   courseId: string | null;
   requestId: Id<'courseRequests'> | null;
   updatedAt: number;
+}
+
+export type ChatCourseKind = Infer<typeof chatCourseKind>;
+
+export type CourseChatOpening = Infer<typeof courseChatOpening>;
+
+export interface ChatCourseState {
+  kind: ChatCourseKind;
+  status: CourseCardStatus;
+  modules: CourseModuleProgress | null;
+  conceptsPassed: number;
+}
+
+export interface MasteryResultRow {
+  lastResult: 'pass' | 'fail';
+}
+
+export interface ChatListRow extends ChatSummary {
+  course: ChatCourseState | null;
 }
 
 export interface ChatWithMessages {

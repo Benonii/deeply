@@ -1,13 +1,19 @@
 import { v } from 'convex/values';
 
-import { internalMutation, query } from './_generated/server';
+import { internalMutation, mutation, query } from './_generated/server';
 import { currentUser } from './auth';
-import { readChatTitle, readOwnedChat, toUIMessage } from './lib/chats';
+import { readChatCourseState, readCourseBySlug } from './chatCourses';
+import { isBuiltinCourseId, NEW_CHAT_TITLE, readChatTitle } from './lib/chats';
+import { readOwnedChat } from './lib/chats';
+import { toUIMessage } from './lib/chats';
+import { readCourseText } from './lib/courseCards';
+import { courseChatOpening } from './lib/validators';
 
 import type { UIMessage } from 'ai';
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
-import type { ChatSummary, ChatTurn, ChatWithMessages } from './lib/types';
+import type { ChatCourseLink, ChatListRow, ChatSummary } from './lib/types';
+import type { ChatTurn, ChatWithMessages, CourseChatOpening } from './lib/types';
 
 const CHAT_LIST_LIMIT = 50;
 
@@ -25,8 +31,13 @@ export async function loadChatForOwner(
   return readOwnedChat(await context.db.get(id), ownerId);
 }
 
-export function insertChat(context: MutationCtx, ownerId: string, title: string): Promise<Id<'chats'>> {
-  return context.db.insert('chats', { ownerId, title: readChatTitle(title), updatedAt: Date.now() });
+export function insertChat(
+  context: MutationCtx,
+  ownerId: string,
+  title: string,
+  courseLink: ChatCourseLink = {}
+): Promise<Id<'chats'>> {
+  return context.db.insert('chats', { ownerId, title: readChatTitle(title), ...courseLink, updatedAt: Date.now() });
 }
 
 async function listRecentMessages(context: QueryCtx, chatId: Id<'chats'>, limit: number): Promise<UIMessage[]> {
@@ -58,29 +69,87 @@ async function saveMessage(context: MutationCtx, chatId: Id<'chats'>, message: P
 async function openChatForTurn(context: MutationCtx, ownerId: string, chatId: string | undefined, text: string) {
   if (chatId === undefined) return insertChat(context, ownerId, text);
   const chat = await loadChatForOwner(context, ownerId, chatId);
-  return chat?._id ?? null;
+  if (!chat) return null;
+  if (chat.title === NEW_CHAT_TITLE) await context.db.patch(chat._id, { title: readChatTitle(text) });
+  return chat._id;
+}
+
+async function readOwnerId(context: QueryCtx): Promise<string | null> {
+  const user = await currentUser(context);
+  return user ? String(user._id) : null;
+}
+
+async function toChatListRow(context: QueryCtx, chat: Doc<'chats'>): Promise<ChatListRow> {
+  return { ...toChatSummary(chat), course: await readChatCourseState(context, chat) };
+}
+
+async function findCourseChat(context: QueryCtx, ownerId: string, courseId: string) {
+  return context.db
+    .query('chats')
+    .withIndex('by_owner_course', (indexRange) => indexRange.eq('ownerId', ownerId).eq('courseId', courseId))
+    .first();
+}
+
+async function findUnlinkedCourseRequest(context: QueryCtx, ownerId: string, course: Doc<'courses'>) {
+  const requests = await context.db
+    .query('courseRequests')
+    .withIndex('by_course', (indexRange) => indexRange.eq('courseId', course._id))
+    .collect();
+  return requests.find((request) => request.ownerId === ownerId && !request.chatId) ?? null;
+}
+
+async function openGeneratedCourseChat(context: MutationCtx, ownerId: string, course: Doc<'courses'>) {
+  const request = await findUnlinkedCourseRequest(context, ownerId, course);
+  const requestLink = request ? { requestId: request._id } : {};
+  const chatId = await insertChat(context, ownerId, readCourseText(course).title, {
+    courseId: course.slug,
+    ...requestLink
+  });
+  if (request) await context.db.patch(request._id, { chatId });
+  return chatId;
+}
+
+async function openCourseChat(context: MutationCtx, ownerId: string, opening: CourseChatOpening) {
+  if (opening.kind === 'builtin') {
+    if (!isBuiltinCourseId(opening.courseId)) return null;
+    return insertChat(context, ownerId, opening.title, { courseId: opening.courseId });
+  }
+  const course = await readCourseBySlug(context, opening.courseId);
+  if (course?.ownerId !== ownerId) return null;
+  return openGeneratedCourseChat(context, ownerId, course);
 }
 
 export const mine = query({
   args: {},
-  handler: async (context): Promise<ChatSummary[]> => {
-    const user = await currentUser(context);
-    if (!user) return [];
+  handler: async (context): Promise<ChatListRow[]> => {
+    const ownerId = await readOwnerId(context);
+    if (!ownerId) return [];
     const chats = await context.db
       .query('chats')
-      .withIndex('by_owner_updated', (indexRange) => indexRange.eq('ownerId', String(user._id)))
+      .withIndex('by_owner_updated', (indexRange) => indexRange.eq('ownerId', ownerId))
       .order('desc')
       .take(CHAT_LIST_LIMIT);
-    return chats.map(toChatSummary);
+    return Promise.all(chats.map((chat) => toChatListRow(context, chat)));
+  }
+});
+
+export const openForCourse = mutation({
+  args: courseChatOpening,
+  handler: async (context, opening): Promise<Id<'chats'> | null> => {
+    const ownerId = await readOwnerId(context);
+    if (!ownerId) return null;
+    const existing = await findCourseChat(context, ownerId, opening.courseId);
+    if (existing) return existing._id;
+    return openCourseChat(context, ownerId, opening);
   }
 });
 
 export const get = query({
   args: { chatId: v.string() },
   handler: async (context, { chatId }): Promise<ChatWithMessages | null> => {
-    const user = await currentUser(context);
-    if (!user) return null;
-    const chat = await loadChatForOwner(context, String(user._id), chatId);
+    const ownerId = await readOwnerId(context);
+    if (!ownerId) return null;
+    const chat = await loadChatForOwner(context, ownerId, chatId);
     if (!chat) return null;
     return { chat: toChatSummary(chat), messages: await listRecentMessages(context, chat._id, SHOWN_MESSAGE_LIMIT) };
   }
@@ -102,5 +171,22 @@ export const saveReply = internalMutation({
     const chat = await loadChatForOwner(context, ownerId, chatId);
     if (!chat || parts.length === 0) return;
     await saveMessage(context, chat._id, { role: 'assistant', parts });
+  }
+});
+
+export const create = mutation({
+  args: {},
+  handler: async (context): Promise<Id<'chats'> | null> => {
+    const ownerId = await readOwnerId(context);
+    return ownerId ? insertChat(context, ownerId, NEW_CHAT_TITLE) : null;
+  }
+});
+
+export const rename = mutation({
+  args: { chatId: v.string(), title: v.string() },
+  handler: async (context, { chatId, title }): Promise<void> => {
+    const ownerId = await readOwnerId(context);
+    const chat = ownerId ? await loadChatForOwner(context, ownerId, chatId) : null;
+    if (chat) await context.db.patch(chat._id, { title: readChatTitle(title) });
   }
 });
