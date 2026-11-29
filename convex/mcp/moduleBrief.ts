@@ -4,6 +4,7 @@ import { CHECK_REGISTRY } from '../checks/registry';
 import { MAX_RETRIES } from '../checks/runner';
 import { CheckSubmission } from '../checks/submissionSchema';
 import { loadThresholds } from '../checks/load/thresholds';
+import { readableNamesRule } from '../checks/readableNames/prompt';
 import { ModulePack } from '../lib/courseSchema';
 import { MARK_SYNTAX } from './engineText';
 
@@ -114,6 +115,7 @@ export function buildModuleBrief({ map, plan, earlierModules }: BriefInput): str
     `- At most ${loadThresholds.maxNewConcepts} new concepts per module, at most ${loadThresholds.maxWordsPerSection} words per section.`,
     '- Every check block needs a conceptId from this module or an earlier one.',
     '- Every video block needs endSec greater than startSec, and every link must load.',
+    `- ${readableNamesRule}`,
     `- ${MAX_RETRIES} rewrites are allowed. After that the module publishes with an unverified mark.`,
     '',
     '## The pack',
@@ -122,7 +124,7 @@ export function buildModuleBrief({ map, plan, earlierModules }: BriefInput): str
     PACK_SCHEMA,
     '',
     '## The checks',
-    'Run every check below before you call submit_module, and send the results together as `submission` in the same call. The order, load and links-and-videos checks run on the server; you do not answer those. A check you leave out fails, so answer all of them.',
+    'Run every check below before you call submit_module, and send the results together as `submission` in the same call. The order, load, readable-names and links-and-videos checks run on the server; you do not answer those. A check you leave out fails, so answer all of them.',
     '',
     'submission must match this JSON Schema:',
     '',
