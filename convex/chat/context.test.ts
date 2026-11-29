@@ -6,7 +6,7 @@ import { listModuleQuestions } from '../lib/quiz';
 import { buildQuizReview, buildQuizReviewPart } from '../lib/quizReview';
 import { fitText } from '../lib/textBudget';
 import { buildChatContext, CONTEXT_BUDGETS, selectRecentTurns } from './context';
-import { renderCourseBrief } from './contextLayers';
+import { GLOSSARY_HEADING, renderCourseBrief } from './contextLayers';
 
 import type { QuizAttemptView, StoredChatRow } from '../lib/types';
 import type { CourseSource } from '../player/types';
@@ -56,7 +56,7 @@ describe('buildChatContext', () => {
     const context = buildChatContext(input());
     assert.ok(context.brief.startsWith('<course-brief>\nCourse: Python generators, Deeply'));
     assert.match(context.brief, /Concept map:\nCourse goal: /);
-    assert.match(context.brief, /Glossary:\n- iterable: /);
+    assert.ok(context.brief.includes(`${GLOSSARY_HEADING}\n- [[iterable]] iterable: `));
     assert.match(context.brief, /1\. The iterator protocol \(id iterator-protocol\)/);
     assert.match(context.brief, /2\. Writing generators \(id writing-generators\)/);
     assert.equal(context.parts[0]?.name, 'brief');

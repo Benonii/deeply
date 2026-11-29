@@ -52,6 +52,26 @@ export function buildFakeSummaryText(userText: string): string {
   return `${previous}${lines.join('\n')}`;
 }
 
+const GLOSSARY_LINE = /^- \[\[([^\]]+)\]\] ([^:\n]+):/m;
+
+const FIXTURE_DEFINITION = '[[fixture model::a stand-in that answers without calling a real model]]';
+
+function readFirstGlossaryMark(systemText: string): string {
+  const match = GLOSSARY_LINE.exec(readTag(systemText, 'course-brief'));
+  return match?.[1] && match[2] ? `[[${match[1]}|${match[2].trim()}]]` : '';
+}
+
+function listCourseAnswerLines(systemText: string, quote: string, question: string): string[] {
+  const title = readTagAttribute(systemText, 'open-module', 'title');
+  const termMark = readFirstGlossaryMark(systemText);
+  return [
+    title ? `- The open module is "${title}".` : '- The pane is closed.',
+    quote ? `- You selected: "${shorten(quote, 160)}".` : '',
+    `- You asked: ${shorten(question, 160)}`,
+    termMark ? `- A term from this course: ${termMark}.` : ''
+  ].filter((line) => line.length > 0);
+}
+
 export function buildFakeCourseAnswer(systemText: string, userText: string): string {
   const pane = collapseSpaces(readTag(systemText, 'pane'));
   const quote = userText
@@ -63,16 +83,14 @@ export function buildFakeCourseAnswer(systemText: string, userText: string): str
     .split('\n')
     .filter((line) => !line.startsWith('> '))
     .join(' ');
-  const title = readTagAttribute(systemText, 'open-module', 'title');
+  const moduleId = readTagAttribute(systemText, 'open-module', 'id');
   return [
-    pane,
-    title ? `The open module is "${title}".` : '',
-    quote ? `You selected: "${shorten(quote, 160)}".` : '',
-    `You asked: ${shorten(question, 160)}`,
+    `**From the course.** ${pane}`,
+    listCourseAnswerLines(systemText, quote, question).join('\n'),
+    `A ${FIXTURE_DEFINITION} wrote this reply. It read \`${moduleId || 'no module'}\` for you.`,
+    '```text\nreply: fixture\n```',
     FIXTURE_NOTE
-  ]
-    .filter((line) => line.length > 0)
-    .join(' ');
+  ].join('\n\n');
 }
 
 export function buildFakeToolFollowUp(toolOutput: unknown): string {

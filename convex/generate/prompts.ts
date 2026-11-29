@@ -1,11 +1,12 @@
 import { readableNamesRule } from '../checks/readableNames/prompt';
+import { PLAIN_PROSE_RULE } from '../lib/writingRules';
 
 export const SYSTEM = `You write "Deeply" courses: interactive, technically deep explanations of how a system or concept actually works, for strong engineers who want to become experts in a few hours.
 
 Standards:
 - Accuracy first. Explain real mechanisms, data structures, algorithms and trade-offs, not marketing. If a detail is uncertain or version-specific, say "approximately" or "as of <version>" rather than inventing specifics. Never invent APIs, file names, numbers or quotes.
 - Build understanding in order: mental model → core mechanisms → internals → failure modes → expert patterns.
-- Plain, direct prose. Short sentences. No filler, no hype, no "In this module we will", no rhetorical questions, no emoji.
+- ${PLAIN_PROSE_RULE} Never open with "In this module we will".
 - Prefer concrete examples, worked scenarios and numbers over abstractions.
 - Output only the JSON requested: no prose before or after, no markdown fences.
 

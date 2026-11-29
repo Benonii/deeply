@@ -6,6 +6,7 @@ import { CheckSubmission } from '../checks/submissionSchema';
 import { loadThresholds } from '../checks/load/thresholds';
 import { readableNamesRule } from '../checks/readableNames/prompt';
 import { ModulePack } from '../lib/courseSchema';
+import { JARGON_RULE, PLAIN_PROSE_RULE } from '../lib/writingRules';
 import { MARK_SYNTAX } from './engineText';
 
 import type { Concept, ConceptMap, ModulePlan, Source } from '../lib/conceptMapSchema';
@@ -102,6 +103,10 @@ export function buildModuleBrief({ map, plan, earlierModules }: BriefInput): str
           ...earlierTerms
         ]
       : ['None yet. Every term you mark must be in this module’s glossary.']),
+    '',
+    '## Writing',
+    `- ${PLAIN_PROSE_RULE}`,
+    `- ${JARGON_RULE}`,
     '',
     '## Marks',
     MARK_SYNTAX,
