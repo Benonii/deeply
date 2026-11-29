@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 
+import { useReadingPosition } from '../chat/paneReading';
 import { readThemedStyle, useBrandFonts } from '../engine/theme';
 import { CourseHome, ModulePage, PageView } from '../platform/CoursePages';
 
@@ -9,13 +10,14 @@ import type { CourseSection } from '../types';
 interface ExpandedReaderProps {
   course: ShellCourse;
   section: CourseSection | undefined;
+  chatId: string | null;
 }
 
 function readSectionKey(section: CourseSection | undefined): string {
   return section ? `${section.kind}:${section.id}` : 'home';
 }
 
-export const ExpandedReader = ({ course, section }: ExpandedReaderProps) => {
+export const ExpandedReader = ({ course, section, chatId }: ExpandedReaderProps) => {
   const scrollRef = useRef<HTMLElement>(null);
   const style = useMemo(() => readThemedStyle(course.brand), [course.brand]);
   useBrandFonts(course.brand);
@@ -26,6 +28,7 @@ export const ExpandedReader = ({ course, section }: ExpandedReaderProps) => {
     scrolledKeyRef.current = sectionKey;
     scrollRef.current?.scrollTo({ top: 0 });
   }, [sectionKey]);
+  useReadingPosition(scrollRef, chatId, course, section?.kind === 'm' ? section.id : null);
   return (
     <main ref={scrollRef} className="themed xwin-read" style={style}>
       {!section && <CourseHome course={course} />}

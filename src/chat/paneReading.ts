@@ -24,13 +24,13 @@ export function readReadingLabel(course: ShellCourse, moduleId: string, sectionI
 
 export function useReadingPosition(
   scrollRef: RefObject<HTMLElement | null>,
-  chatId: string,
+  chatId: string | null,
   course: ShellCourse,
-  moduleId: string
+  moduleId: string | null
 ) {
   useEffect(() => {
     const container = scrollRef.current;
-    if (!container) return;
+    if (!container || !chatId || !moduleId) return;
     let frame = 0;
     const record = () => {
       frame = 0;
