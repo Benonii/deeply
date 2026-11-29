@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { useAui, useAuiState } from '@assistant-ui/react';
-import { useConvexAuth, useQuery } from 'convex/react';
+import { useConvexAuth, useMutation, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 
 import { builtinCourses } from '../courses';
@@ -44,4 +44,15 @@ export function useBuiltinModulesDone(courseId: string): ModulesDone | null {
   if (!course) return null;
   const moduleIds = readBuiltinModuleIds(course);
   return { done: moduleIds.filter((moduleId) => progress.done[moduleId]).length, total: moduleIds.length };
+}
+
+export function useAdoptCourseChats() {
+  const { isAuthenticated } = useConvexAuth();
+  const adoptCourses = useMutation(anyApi.chats.adoptCourses);
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    adoptCourses({}).catch((caughtError: unknown) => {
+      console.error(caughtError instanceof Error ? caughtError.message : String(caughtError));
+    });
+  }, [isAuthenticated, adoptCourses]);
 }
