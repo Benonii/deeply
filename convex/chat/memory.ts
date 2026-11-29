@@ -1,0 +1,68 @@
+import { v } from 'convex/values';
+
+import { internal } from '../_generated/api';
+import { internalAction, internalMutation, internalQuery } from '../_generated/server';
+import { renderStoredMessage } from '../lib/chatHistory';
+import { fitText } from '../lib/textBudget';
+import { CONTEXT_BUDGETS } from './context';
+import { generateChatText } from './model';
+import { buildSummaryPrompt, SUMMARY_SYSTEM } from './prompt';
+
+import type { OlderTurns } from './types';
+
+const OLDER_ROW_LIMIT = 200;
+
+const OLDER_TURNS_CHARACTERS = 60000;
+
+const SUMMARY_OUTPUT_TOKENS = 500;
+
+export const readOlderTurns = internalQuery({
+  args: { chatId: v.id('chats'), until: v.number() },
+  handler: async (context, { chatId, until }): Promise<OlderTurns | null> => {
+    const chat = await context.db.get(chatId);
+    if (!chat) return null;
+    const coveredUntil = chat.memory?.coveredUntil ?? 0;
+    if (until <= coveredUntil) return null;
+    const rows = await context.db
+      .query('chatMessages')
+      .withIndex('by_chat', (indexRange) =>
+        indexRange.eq('chatId', chatId).gt('createdAt', coveredUntil).lt('createdAt', until)
+      )
+      .take(OLDER_ROW_LIMIT);
+    const lines = rows.map(
+      (row) => `${row.role === 'user' ? 'Person' : 'Assistant'}: ${renderStoredMessage({ ...row, id: row._id })}`
+    );
+    return { previousSummary: chat.memory?.text ?? '', text: lines.join('\n') };
+  }
+});
+
+export const saveMemory = internalMutation({
+  args: { chatId: v.id('chats'), text: v.string(), coveredUntil: v.number() },
+  handler: async (context, { chatId, text, coveredUntil }) => {
+    const chat = await context.db.get(chatId);
+    if (!chat || (chat.memory?.coveredUntil ?? 0) >= coveredUntil) return;
+    await context.db.patch(chatId, { memory: { text, coveredUntil } });
+  }
+});
+
+export const refresh = internalAction({
+  args: { chatId: v.id('chats'), until: v.number() },
+  handler: async (actionContext, { chatId, until }) => {
+    const older = await actionContext.runQuery(internal.chat.memory.readOlderTurns, { chatId, until });
+    if (!older?.text) return;
+    try {
+      const turns = fitText(older.text, OLDER_TURNS_CHARACTERS).text;
+      const prompt = buildSummaryPrompt(older.previousSummary, turns);
+      const summary = await generateChatText(
+        SUMMARY_SYSTEM,
+        [{ role: 'user', content: prompt }],
+        SUMMARY_OUTPUT_TOKENS
+      );
+      if (!summary) return;
+      const text = fitText(summary, CONTEXT_BUDGETS.summary).text;
+      await actionContext.runMutation(internal.chat.memory.saveMemory, { chatId, text, coveredUntil: until });
+    } catch (error) {
+      console.error('chat summary failed', error instanceof Error ? error.message : String(error));
+    }
+  }
+});

@@ -1,5 +1,8 @@
 import { MockLanguageModelV4, simulateReadableStream } from 'ai/test';
 
+import { buildFakeCourseAnswer, buildFakeReviewText, buildFakeSummaryText } from './fakeReplies';
+import { buildFakeToolFollowUp, hasCourseContext, readSystemText } from './fakeReplies';
+
 import type { LanguageModelV4Prompt, LanguageModelV4StreamPart, LanguageModelV4Usage } from '@ai-sdk/provider';
 import type { CourseCardFilter } from '../lib/types';
 
@@ -37,6 +40,12 @@ const FILTER_PATTERNS: [CourseCardFilter, RegExp][] = [
 const FALLBACK_TEXT =
   'I can start a course on any topic, or show you the ones you already have. Try "make me a course on WebGPU".';
 
+const MODULE_READ_PATTERN = /\bread module\s+([a-z0-9-]+)/i;
+
+const COURSE_SEARCH_PATTERN = /\bsearch (?:the course )?for\s+(.+)/i;
+
+const FOLLOW_UP_TOOLS = new Set(['read_module', 'search_course']);
+
 function readLastUserText(prompt: LanguageModelV4Prompt): string {
   for (let index = prompt.length - 1; index >= 0; index -= 1) {
     const message = prompt[index];
@@ -44,7 +53,7 @@ function readLastUserText(prompt: LanguageModelV4Prompt): string {
     return message.content
       .filter((part) => part.type === 'text')
       .map((part) => part.text)
-      .join(' ');
+      .join('\n');
   }
   return '';
 }
@@ -89,12 +98,35 @@ function toolCallParts(toolName: string, input: object): LanguageModelV4StreamPa
   ];
 }
 
+function planToolFollowUp(prompt: LanguageModelV4Prompt): LanguageModelV4StreamPart[] {
+  const last = prompt.at(-1);
+  const result = last?.role === 'tool' ? last.content.find((part) => part.type === 'tool-result') : undefined;
+  if (!result || !FOLLOW_UP_TOOLS.has(result.toolName)) return [FINISH_AFTER_TEXT];
+  return textParts(buildFakeToolFollowUp(result.output));
+}
+
+function planLearningReply(text: string, systemText: string): LanguageModelV4StreamPart[] | null {
+  if (text.includes('<older-turns>')) return textParts(buildFakeSummaryText(text));
+  if (text.includes('<quiz-attempt')) return textParts(buildFakeReviewText(text));
+  if (!hasCourseContext(systemText)) return null;
+  const moduleReference = MODULE_READ_PATTERN.exec(text)?.[1];
+  if (moduleReference) return toolCallParts('read_module', { module: moduleReference });
+  const query = COURSE_SEARCH_PATTERN.exec(text)?.[1];
+  if (query) return toolCallParts('search_course', { query: query.replace(/[.?!]+$/, '') });
+  return null;
+}
+
 function planFakeReply(prompt: LanguageModelV4Prompt): LanguageModelV4StreamPart[] {
+  if (prompt.at(-1)?.role === 'tool') return planToolFollowUp(prompt);
   const text = readLastUserText(prompt);
+  const systemText = readSystemText(prompt);
+  const learning = planLearningReply(text, systemText);
+  if (learning) return learning;
   const topic = readCourseTopic(text);
   if (topic) return toolCallParts('create_course_request', { topic });
   const filter = readCoursesFilter(text);
   if (filter) return toolCallParts('show_courses', { filter });
+  if (hasCourseContext(systemText)) return textParts(buildFakeCourseAnswer(systemText, text));
   return textParts(FALLBACK_TEXT);
 }
 

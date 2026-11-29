@@ -6,6 +6,7 @@ import { readChatCourseState, readCourseBySlug } from './chatCourses';
 import { isBuiltinCourseId, NEW_CHAT_TITLE, readChatTitle } from './lib/chats';
 import { readOwnedChat } from './lib/chats';
 import { toUIMessage } from './lib/chats';
+import { buildQuotePart } from './lib/chatHistory';
 import { readCourseText } from './lib/courseCards';
 import { courseChatOpening } from './lib/validators';
 
@@ -18,8 +19,6 @@ import type { ChatTurn, ChatWithMessages, CourseChatOpening } from './lib/types'
 const CHAT_LIST_LIMIT = 50;
 
 const SHOWN_MESSAGE_LIMIT = 200;
-
-const MODEL_HISTORY_LIMIT = 40;
 
 export async function loadChatForOwner(
   context: QueryCtx,
@@ -41,7 +40,7 @@ export function insertChat(
   return context.db.insert('chats', { ownerId, title: readChatTitle(title), ...courseLink, updatedAt });
 }
 
-async function listRecentMessages(context: QueryCtx, chatId: Id<'chats'>, limit: number): Promise<UIMessage[]> {
+export async function listRecentMessages(context: QueryCtx, chatId: Id<'chats'>, limit: number): Promise<UIMessage[]> {
   const rows = await context.db
     .query('chatMessages')
     .withIndex('by_chat', (indexRange) => indexRange.eq('chatId', chatId))
@@ -60,7 +59,11 @@ function toChatSummary(chat: Doc<'chats'>): ChatSummary {
   };
 }
 
-async function saveMessage(context: MutationCtx, chatId: Id<'chats'>, message: Pick<UIMessage, 'role' | 'parts'>) {
+export async function saveMessage(
+  context: MutationCtx,
+  chatId: Id<'chats'>,
+  message: Pick<UIMessage, 'role' | 'parts'>
+) {
   const now = Date.now();
   if (message.role === 'system') return;
   await context.db.insert('chatMessages', { chatId, role: message.role, parts: message.parts, createdAt: now });
@@ -75,7 +78,7 @@ async function openChatForTurn(context: MutationCtx, ownerId: string, chatId: st
   return chat._id;
 }
 
-async function readOwnerId(context: QueryCtx): Promise<string | null> {
+export async function readOwnerId(context: QueryCtx): Promise<string | null> {
   const user = await currentUser(context);
   return user ? String(user._id) : null;
 }
@@ -179,12 +182,14 @@ export const get = query({
 });
 
 export const beginTurn = internalMutation({
-  args: { ownerId: v.string(), chatId: v.optional(v.string()), text: v.string() },
-  handler: async (context, { ownerId, chatId, text }): Promise<ChatTurn | null> => {
+  args: { ownerId: v.string(), chatId: v.optional(v.string()), text: v.string(), quote: v.optional(v.string()) },
+  handler: async (context, { ownerId, chatId, text, quote }): Promise<ChatTurn | null> => {
     const openChatId = await openChatForTurn(context, ownerId, chatId, text);
     if (!openChatId) return null;
-    await saveMessage(context, openChatId, { role: 'user', parts: [{ type: 'text', text }] });
-    return { chatId: openChatId, messages: await listRecentMessages(context, openChatId, MODEL_HISTORY_LIMIT) };
+    const textPart = { type: 'text' as const, text };
+    const parts = quote ? [buildQuotePart(quote), textPart] : [textPart];
+    await saveMessage(context, openChatId, { role: 'user', parts: parts as UIMessage['parts'] });
+    return { chatId: openChatId };
   }
 });
 
