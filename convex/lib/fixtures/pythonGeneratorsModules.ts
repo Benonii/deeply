@@ -135,7 +135,7 @@ export const writingGeneratorsModule: ModulePack = {
           title: 'The same shape in JavaScript',
           lang: 'javascript',
           runnable: 'javascript',
-          code: 'function* countdown(start) {\n  for (let value = start; value > 0; value -= 1) yield value;\n}\nconst counter = countdown(3);\nconsole.log(counter.next().value);\nconsole.log(counter.next().value);\nconsole.log(counter.next().done);',
+          code: 'function* countdown(start) {\n  for (let remaining = start; remaining > 0; remaining -= 1) yield remaining;\n}\nconst counter = countdown(3);\nconsole.log(counter.next().value);\nconsole.log(counter.next().value);\nconsole.log(counter.next().done);',
           expectedOutput: '3\n2\nfalse\n',
           note: 'done stays false until a next() call runs off the end of the body.'
         },

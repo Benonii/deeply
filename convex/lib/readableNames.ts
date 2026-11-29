@@ -49,7 +49,6 @@ export const ABBREVIATIONS: Record<string, string> = {
   obj: 'what the object represents',
   opt: 'option',
   opts: 'options',
-  out: 'what it holds',
   param: 'parameter',
   params: 'parameters',
   pkt: 'packet',
@@ -127,6 +126,26 @@ export const ALLOWED_TERMS = new Set([
   'xml'
 ]);
 
+export const VAGUE_WORDS = new Set([
+  'data',
+  'element',
+  'elements',
+  'info',
+  'item',
+  'items',
+  'object',
+  'out',
+  'output',
+  'result',
+  'results',
+  'stuff',
+  'temp',
+  'thing',
+  'things',
+  'value',
+  'values'
+]);
+
 const COORDINATE_NAMES = new Set(['x', 'y', 'z']);
 
 export function splitNameWords(name: string): string[] {
@@ -149,5 +168,7 @@ export function findNameProblem(name: string): string | null {
     const suggestion = ABBREVIATIONS[word];
     if (suggestion !== undefined) return `"${word}" in "${name}" is abbreviated: use ${suggestion}`;
   }
+  if (splitNameWords(trimmed).every((word) => VAGUE_WORDS.has(word)))
+    return `"${name}" is vague: name what the value holds`;
   return null;
 }
