@@ -59,16 +59,20 @@ export function shaderColors(brand: Brand) {
 const COLOR = /^(#[0-9a-fA-F]{3,8}|(rgb|hsl|oklch|oklab)a?\([0-9.,%\s/-]+\))$/;
 const FONT = /^[A-Za-z0-9 ]{2,40}$/;
 const SHADER_KINDS = ['mesh', 'grain', 'dither'] as const;
-const isShaderKind = (value: unknown): value is (typeof SHADER_KINDS)[number] =>
-  SHADER_KINDS.some((kind) => kind === value);
+const isShaderKind = (candidate: unknown): candidate is (typeof SHADER_KINDS)[number] =>
+  SHADER_KINDS.some((kind) => kind === candidate);
 export function sanitizeBrand(input: unknown, fallback: Brand = DEEPLY_BRAND): Brand {
   if (!input || typeof input !== 'object') return fallback;
   const brand = input as UntrustedBrand;
-  const readColor = (value: unknown) =>
-    typeof value === 'string' && COLOR.test(value.trim()) ? value.trim() : undefined;
-  const readFont = (value: unknown) => (typeof value === 'string' && FONT.test(value) ? value : undefined);
+  const readColor = (candidate: unknown) =>
+    typeof candidate === 'string' && COLOR.test(candidate.trim()) ? candidate.trim() : undefined;
+  const readFont = (candidate: unknown) =>
+    typeof candidate === 'string' && FONT.test(candidate) ? candidate : undefined;
   const colors = Object.fromEntries(
-    Object.entries(fallback.colors).map(([key, value]) => [key, readColor(brand.colors?.[key]) ?? value])
+    Object.entries(fallback.colors).map(([key, fallbackColor]) => [
+      key,
+      readColor(brand.colors?.[key]) ?? fallbackColor
+    ])
   ) as Brand['colors'];
   const font = (fontKey: keyof Brand['fonts']) => readFont(brand.fonts?.[fontKey]) ?? fallback.fonts[fontKey];
   const shaderColors = Array.isArray(brand.shader?.colors)

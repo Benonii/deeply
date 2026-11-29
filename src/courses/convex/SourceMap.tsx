@@ -76,17 +76,17 @@ export function SourceMap() {
       </header>
       <div className="srcmap-groups">
         {GROUPS.map((group) => {
-          const items = refs.filter(
+          const groupReferences = refs.filter(
             (codeReference) =>
               group.prefix.some((prefix) => codeReference.id.startsWith(prefix)) && match(codeReference)
           );
-          if (!items.length) return null;
+          if (!groupReferences.length) return null;
           return (
             <section key={group.title} className="srcmap-group">
               <h2>{group.title}</h2>
               <p className="muted">{group.blurb}</p>
               <div className="srcmap-list">
-                {items.map((codeReference) => (
+                {groupReferences.map((codeReference) => (
                   <button
                     key={codeReference.id}
                     className="srcmap-item"

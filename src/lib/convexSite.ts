@@ -17,8 +17,8 @@ async function copyResponse(response: Response): Promise<Response> {
 export async function forwardToConvexSite(request: Request, path: string): Promise<Response> {
   const headers = new Headers({ 'accept-encoding': 'identity' });
   for (const name of FORWARDED_REQUEST_HEADERS) {
-    const value = request.headers.get(name);
-    if (value) headers.set(name, value);
+    const headerValue = request.headers.get(name);
+    if (headerValue) headers.set(name, headerValue);
   }
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
   const response = await fetch(`${readConvexSiteURL()}${path}`, {

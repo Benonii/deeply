@@ -13,9 +13,12 @@ let stdout = '';
 let stderr = '';
 let loadingRuntime: Promise<PyodideRuntime> | null = null;
 
-function isPyodideModule(value: unknown): value is PyodideModule {
+function isPyodideModule(candidate: unknown): candidate is PyodideModule {
   return (
-    typeof value === 'object' && value !== null && 'loadPyodide' in value && typeof value.loadPyodide === 'function'
+    typeof candidate === 'object' &&
+    candidate !== null &&
+    'loadPyodide' in candidate &&
+    typeof candidate.loadPyodide === 'function'
   );
 }
 

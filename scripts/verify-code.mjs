@@ -7,7 +7,7 @@ const root = process.argv[2];
 const { clientRefs } = await import(path.resolve('src/courses/convex/code/client.ts'));
 const { backendRefs } = await import(path.resolve('src/courses/convex/code/backend.ts'));
 const refs = { ...clientRefs, ...backendRefs };
-const result = {};
+const lineNumbersByKey = {};
 let bad = 0;
 for (const [key, reference] of Object.entries(refs)) {
   const file = path.join(root, reference.repo, reference.path);
@@ -51,8 +51,8 @@ for (const [key, reference] of Object.entries(refs)) {
   }
   if (found.length && Math.abs(found[0] - reference.startLine) > 2)
     console.log(`~ ${key}: startLine ${reference.startLine} but first match at ${found[0]}`);
-  result[key] = nums;
+  lineNumbersByKey[key] = nums;
 }
-fs.writeFileSync('src/courses/convex/code/lines.json', JSON.stringify(result));
+fs.writeFileSync('src/courses/convex/code/lines.json', JSON.stringify(lineNumbersByKey));
 console.log(`${Object.keys(refs).length} refs checked, ${bad} with problems`);
 if (bad) process.exit(1);

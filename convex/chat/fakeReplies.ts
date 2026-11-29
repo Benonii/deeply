@@ -75,8 +75,8 @@ export function buildFakeCourseAnswer(systemText: string, userText: string): str
     .join(' ');
 }
 
-export function buildFakeToolFollowUp(output: unknown): string {
-  return `From the course: ${shorten(JSON.stringify(output ?? null), PREVIEW_LENGTH)}`;
+export function buildFakeToolFollowUp(toolOutput: unknown): string {
+  return `From the course: ${shorten(JSON.stringify(toolOutput ?? null), PREVIEW_LENGTH)}`;
 }
 
 export function hasCourseContext(systemText: string): boolean {

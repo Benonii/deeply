@@ -132,13 +132,13 @@ const submitModule = defineAgentTool({
       attempt: begun.attempt,
       fate: verdict.kind,
       ...(verdict.kind === 'retry' ? {} : { pack: parsedPack.data }),
-      results: results.map((result) => ({
-        checkId: result.checkId,
-        version: result.version,
-        mode: result.mode,
-        pass: result.pass,
-        problems: result.problems,
-        fixNote: result.fixNote
+      results: results.map((checkResult) => ({
+        checkId: checkResult.checkId,
+        version: checkResult.version,
+        mode: checkResult.mode,
+        pass: checkResult.pass,
+        problems: checkResult.problems,
+        fixNote: checkResult.fixNote
       }))
     });
     if (finished.status !== 'stored')

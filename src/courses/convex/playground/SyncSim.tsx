@@ -99,7 +99,7 @@ export function SyncSim() {
     { name: 'Bob', ts: 1000, color: 'var(--red)' },
     { name: 'Carol', ts: 1000, color: 'var(--purple)' }
   ]);
-  const [results, setResults] = useState<Record<number, string>>(() =>
+  const [queryResults, setResults] = useState<Record<number, string>>(() =>
     Object.fromEntries(SUBS.map((subscription) => [subscription.qid, runQuery(subscription, initialDocs)]))
   );
   const [status, setStatus] = useState<Record<number, Status>>({});
@@ -176,8 +176,8 @@ export function SyncSim() {
           if (status[subscription.qid] === 'invalidated') next[subscription.qid] = runQuery(subscription, docs);
         });
         const changed: Record<string, number> = {};
-        Object.entries(next).forEach(([queryId, value]) => {
-          if (results[+queryId] !== value) changed[queryId] = Date.now();
+        Object.entries(next).forEach(([queryId, rerunResult]) => {
+          if (queryResults[+queryId] !== rerunResult) changed[queryId] = Date.now();
         });
         setFlash(changed);
         setResults((currentResults) => ({ ...currentResults, ...next }));
@@ -221,7 +221,7 @@ export function SyncSim() {
   const targetMessage = docs.find((message) => message._id === target);
 
   const stateText = () =>
-    `Sync simulator state at ts ${ts}.\nTable messages (index by_channel):\n${docs.map((message) => `  ${message._id} channel=${message.channel} body="${message.body}"`).join('\n')}\nSubscriptions:\n${SUBS.map((subscription) => `  q${subscription.qid} ${subscription.client} ${subscription.functionName}(${subscription.argumentsText}) read set: ${readSetLabel(subscription.read)} → ${results[subscription.qid]} [${status[subscription.qid] ?? 'idle'}]`).join('\n')}\nRecent log:\n${log
+    `Sync simulator state at ts ${ts}.\nTable messages (index by_channel):\n${docs.map((message) => `  ${message._id} channel=${message.channel} body="${message.body}"`).join('\n')}\nSubscriptions:\n${SUBS.map((subscription) => `  q${subscription.qid} ${subscription.client} ${subscription.functionName}(${subscription.argumentsText}) read set: ${readSetLabel(subscription.read)} → ${queryResults[subscription.qid]} [${status[subscription.qid] ?? 'idle'}]`).join('\n')}\nRecent log:\n${log
       .slice(0, 8)
       .map((logLine) => `  [${logLine.ts}] ${logLine.text}`)
       .join(
@@ -408,7 +408,7 @@ export function SyncSim() {
                   className={`pg-result ${flash[subscription.qid] ? 'flash' : ''}`}
                 >
                   <span className="pg-muted">useQuery({subscription.functionName})</span>
-                  <span className="pg-mono">{results[subscription.qid]}</span>
+                  <span className="pg-mono">{queryResults[subscription.qid]}</span>
                 </div>
               ))}
             </div>

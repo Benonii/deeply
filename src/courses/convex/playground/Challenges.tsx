@@ -5,15 +5,15 @@ import { challenges, Challenge, ChoiceChallenge, OrderChallenge, TOPIC_LABEL, To
 
 const optionLetter = (index: number) => String.fromCharCode(65 + index);
 
-function shuffle<T>(items: T[], seed: string) {
+function shuffle<T>(entries: T[], seed: string) {
   let state = [...seed].reduce((total, character) => total + character.charCodeAt(0), 7);
   const random = () => (state = (state * 9301 + 49297) % 233280) / 233280;
-  const shuffled = items.map((item, index) => ({ item, index }));
+  const shuffled = entries.map((entry, index) => ({ entry, index }));
   for (let index = shuffled.length - 1; index > 0; index--) {
     const swapIndex = Math.floor(random() * (index + 1));
     [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
   }
-  if (shuffled.every((entry, position) => entry.index === position)) shuffled.reverse();
+  if (shuffled.every((slot, position) => slot.index === position)) shuffled.reverse();
   return shuffled;
 }
 
@@ -84,15 +84,15 @@ function OrderCard({
   solved: boolean;
   onSolve: () => void;
 }) {
-  const pool = useMemo(() => shuffle(challenge.items, challenge.id), [challenge]);
+  const pool = useMemo(() => shuffle(challenge.steps, challenge.id), [challenge]);
   const [seq, setSeq] = useState<number[]>([]);
-  const done = seq.length === challenge.items.length;
+  const done = seq.length === challenge.steps.length;
   const correct = done && seq.every((entry, position) => entry === position);
   const copy = () =>
     buildPrompt(
       'Convex',
       ['Playground', 'Ordering challenge', challenge.title],
-      `${challenge.question}\nCorrect order:\n${challenge.items.map((x, index) => `${index + 1}. ${x}`).join('\n')}\n\nMy order:\n${seq.map((itemIndex, position) => `${position + 1}. ${challenge.items[itemIndex]}`).join('\n') || '(none yet)'}\n\nExplain why each step must happen in this order, and what component of Convex performs it.`
+      `${challenge.question}\nCorrect order:\n${challenge.steps.map((x, index) => `${index + 1}. ${x}`).join('\n')}\n\nMy order:\n${seq.map((itemIndex, position) => `${position + 1}. ${challenge.steps[itemIndex]}`).join('\n') || '(none yet)'}\n\nExplain why each step must happen in this order, and what component of Convex performs it.`
     );
   return (
     <>
@@ -101,7 +101,7 @@ function OrderCard({
       </div>
       <div className="pg-order">
         <div className="pg-order-pool">
-          {pool.map(({ item, index }) => (
+          {pool.map(({ entry, index }) => (
             <button
               key={index}
               disabled={seq.includes(index)}
@@ -109,20 +109,20 @@ function OrderCard({
                 const nextSequence = [...seq, index];
                 setSeq(nextSequence);
                 if (
-                  nextSequence.length === challenge.items.length &&
+                  nextSequence.length === challenge.steps.length &&
                   nextSequence.every((entry, position) => entry === position)
                 )
                   onSolve();
               }}
             >
-              {item}
+              {entry}
             </button>
           ))}
         </div>
         <ol className="pg-order-seq">
           {seq.map((itemIndex, position) => (
             <li key={itemIndex} className={done ? (itemIndex === position ? 'right' : 'wrong') : ''}>
-              {challenge.items[itemIndex]}
+              {challenge.steps[itemIndex]}
             </li>
           ))}
           {!done && <li className="pg-placeholder">…</li>}
@@ -133,7 +133,7 @@ function OrderCard({
           <b>{correct ? 'Correct order.' : 'Some steps are out of place (red).'}</b> {challenge.explain}
           {!correct && (
             <ol className="pg-small">
-              {challenge.items.map((x) => (
+              {challenge.steps.map((x) => (
                 <li key={x}>{x}</li>
               ))}
             </ol>

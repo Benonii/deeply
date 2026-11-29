@@ -10,27 +10,30 @@ const check = (pack: ModulePack) => orderCheck.run({ pack, map: pythonGenerators
 
 describe('check 4, order', () => {
   it('passes a module that only names concepts taught by then', async () => {
-    const result = await check(orderExamples.passing);
-    assert.equal(result.pass, true);
-    assert.deepEqual(result.problems, []);
+    const checkResult = await check(orderExamples.passing);
+    assert.equal(checkResult.pass, true);
+    assert.deepEqual(checkResult.problems, []);
   });
 
   it('fails a module that names a concept a later module teaches', async () => {
-    const result = await check(orderExamples.failingEarlyConcept);
-    assert.equal(result.pass, false);
-    assert.match(result.problems[0].message, /uses "lazy evaluation", which module writing-generators teaches later/);
-    assert.match(result.fixNote, /cut the mention, or move lazy-evaluation into an earlier module/);
+    const checkResult = await check(orderExamples.failingEarlyConcept);
+    assert.equal(checkResult.pass, false);
+    assert.match(
+      checkResult.problems[0].message,
+      /uses "lazy evaluation", which module writing-generators teaches later/
+    );
+    assert.match(checkResult.fixNote, /cut the mention, or move lazy-evaluation into an earlier module/);
   });
 
   it('fails a glossary term that points at a later module', async () => {
-    const result = await check(orderExamples.failingForwardTerm);
-    assert.equal(result.pass, false);
-    assert.match(result.problems[0].message, /glossary term yield points at module writing-generators/);
+    const checkResult = await check(orderExamples.failingForwardTerm);
+    assert.equal(checkResult.pass, false);
+    assert.match(checkResult.problems[0].message, /glossary term yield points at module writing-generators/);
   });
 
   it('fails a module the concept map never planned', async () => {
-    const result = await check({ ...orderExamples.passing, id: 'not-in-the-map' });
-    assert.equal(result.pass, false);
-    assert.match(result.fixNote, /not in the concept map/);
+    const checkResult = await check({ ...orderExamples.passing, id: 'not-in-the-map' });
+    assert.equal(checkResult.pass, false);
+    assert.match(checkResult.fixNote, /not in the concept map/);
   });
 });

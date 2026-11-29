@@ -63,12 +63,12 @@ export const finishAttempt = internalMutation({
     const courseModules = await listCourseModules(context, request.courseId);
     const courseModule = findModuleRow(courseModules, input.moduleId);
     if (!courseModule) return { status: 'unknownModule' };
-    for (const result of input.results)
+    for (const checkResult of input.results)
       await context.db.insert('checkRuns', {
         requestId: request._id,
         moduleId: input.moduleId,
         attempt: input.attempt,
-        ...result
+        ...checkResult
       });
     if (input.fate !== 'retry')
       await context.db.patch(courseModule._id, {

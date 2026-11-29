@@ -27,9 +27,9 @@ function saveStoredCookies(cookies: Record<string, string>) {
 
 function isExpiredCookie(attributes: string[]): boolean {
   return attributes.some((attribute) => {
-    const [name, value = ''] = attribute.trim().split('=');
-    if (name.toLowerCase() === 'max-age') return Number(value) <= 0;
-    if (name.toLowerCase() === 'expires') return Date.parse(value) <= Date.now();
+    const [name, attributeValue = ''] = attribute.trim().split('=');
+    if (name.toLowerCase() === 'max-age') return Number(attributeValue) <= 0;
+    if (name.toLowerCase() === 'expires') return Date.parse(attributeValue) <= Date.now();
     return false;
   });
 }
@@ -42,10 +42,10 @@ export function storeResponseCookies(response: Response) {
     const [pair, ...attributes] = setCookieHeader.split(';');
     const separatorIndex = pair.indexOf('=');
     const name = pair.slice(0, separatorIndex).trim();
-    const value = pair.slice(separatorIndex + 1).trim();
+    const cookieValue = pair.slice(separatorIndex + 1).trim();
     if (!name) return;
-    if (!value || isExpiredCookie(attributes)) delete cookies[name];
-    else cookies[name] = value;
+    if (!cookieValue || isExpiredCookie(attributes)) delete cookies[name];
+    else cookies[name] = cookieValue;
   });
   saveStoredCookies(cookies);
 }
@@ -53,5 +53,5 @@ export function storeResponseCookies(response: Response) {
 export function buildCookieHeader(): string | undefined {
   const cookies = Object.entries(loadStoredCookies());
   if (cookies.length === 0) return undefined;
-  return cookies.map(([name, value]) => `${name}=${value}`).join('; ');
+  return cookies.map(([name, cookieValue]) => `${name}=${cookieValue}`).join('; ');
 }

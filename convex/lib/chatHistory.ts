@@ -39,8 +39,8 @@ export function isQuotePart(part: unknown): boolean {
 
 export function readQuoteText(parts: unknown[]): string | null {
   const part = parts.find((candidate) => readPartType(candidate) === QUOTE_PART_TYPE) as LoosePart | undefined;
-  const data = part?.data as { text?: unknown } | undefined;
-  return typeof data?.text === 'string' ? data.text : null;
+  const quotePayload = part?.data as { text?: unknown } | undefined;
+  return typeof quotePayload?.text === 'string' ? quotePayload.text : null;
 }
 
 export function buildQuotePart(text: string) {
@@ -59,13 +59,13 @@ function formatExplainBackGrade(grade: ExplainBackGradeView): string {
 }
 
 function formatToolPart(type: string, part: LoosePart): string {
-  const output = part.output;
-  if (type === QUIZ_REVIEW_PART_TYPE) return formatQuizReviewForModel(output as QuizReview);
-  if (type === EXPLAIN_BACK_PART_TYPE) return formatExplainBackPrompt(output as ExplainBackPrompt);
-  if (type === EXPLAIN_BACK_GRADE_PART_TYPE) return formatExplainBackGrade(output as ExplainBackGradeView);
+  const toolOutput = part.output;
+  if (type === QUIZ_REVIEW_PART_TYPE) return formatQuizReviewForModel(toolOutput as QuizReview);
+  if (type === EXPLAIN_BACK_PART_TYPE) return formatExplainBackPrompt(toolOutput as ExplainBackPrompt);
+  if (type === EXPLAIN_BACK_GRADE_PART_TYPE) return formatExplainBackGrade(toolOutput as ExplainBackGradeView);
   const toolName = type.slice('tool-'.length);
-  const result = shorten(JSON.stringify(output ?? null), TOOL_RESULT_PREVIEW_LENGTH);
-  return `[${toolName} ${JSON.stringify(part.input ?? {})} returned ${result}]`;
+  const preview = shorten(JSON.stringify(toolOutput ?? null), TOOL_RESULT_PREVIEW_LENGTH);
+  return `[${toolName} ${JSON.stringify(part.input ?? {})} returned ${preview}]`;
 }
 
 function formatPart(part: unknown): string {

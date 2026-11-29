@@ -40,9 +40,9 @@ function useAvailable() {
   return !!simplifier;
 }
 
-export function readableText(element: HTMLElement | null | undefined) {
-  if (!element) return '';
-  const clone = element.cloneNode(true) as HTMLElement;
+export function readableText(container: HTMLElement | null | undefined) {
+  if (!container) return '';
+  const clone = container.cloneNode(true) as HTMLElement;
   clone
     .querySelectorAll('.copy-btn, .simp, .simplified, .copyable-bar, .code-actions')
     .forEach((node) => node.remove());
@@ -63,16 +63,17 @@ export function useSimplify(getText: () => string, context: () => string) {
     if (!text) return;
     setState({ kind: 'loading', level });
     try {
-      const result = await simplifier({ text, level, context: context() });
-      if (result.status === 'ok') setState({ kind: 'done', level, text: result.text, cached: result.cached });
-      else if (result.status === 'auth') {
+      const simplified = await simplifier({ text, level, context: context() });
+      if (simplified.status === 'ok')
+        setState({ kind: 'done', level, text: simplified.text, cached: simplified.cached });
+      else if (simplified.status === 'auth') {
         setState({
           kind: 'msg',
           level,
           message: `Sign in to simplify explanations. New accounts get ${FREE_COURSES_TEXT}.`
         });
         handlers.onAuth();
-      } else if (result.status === 'credits')
+      } else if (simplified.status === 'credits')
         setState({
           kind: 'msg',
           level,
@@ -82,13 +83,13 @@ export function useSimplify(getText: () => string, context: () => string) {
             </>
           )
         });
-      else if (result.status === 'rate')
+      else if (simplified.status === 'rate')
         setState({
           kind: 'msg',
           level,
-          message: `That's a lot of simplifying at once. Try again in ${Math.max(1, Math.ceil(result.retryAfterMs / 1000))}s.`
+          message: `That's a lot of simplifying at once. Try again in ${Math.max(1, Math.ceil(simplified.retryAfterMs / 1000))}s.`
         });
-      else setState({ kind: 'msg', level, message: `Couldn't simplify this: ${result.message}` });
+      else setState({ kind: 'msg', level, message: `Couldn't simplify this: ${simplified.message}` });
     } catch (error) {
       setState({ kind: 'msg', level, message: 'Couldn’t reach the simplifier. Check your connection and try again.' });
     }

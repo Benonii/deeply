@@ -21,9 +21,9 @@ const MODULE_STATUS_LABELS: Record<ShellModule['status'], string> = {
 };
 
 function focusMenuItem(list: HTMLElement | null, position: number) {
-  const items = [...(list?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
-  if (items.length === 0) return;
-  items[(position + items.length) % items.length]?.focus();
+  const menuItems = [...(list?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+  if (menuItems.length === 0) return;
+  menuItems[(position + menuItems.length) % menuItems.length]?.focus();
 }
 
 function readFocusedPosition(list: HTMLElement): number {

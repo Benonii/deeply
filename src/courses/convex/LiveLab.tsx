@@ -152,11 +152,11 @@ function Chat({ room, setRoom }: { room: string; setRoom: (roomName: string) => 
 }
 
 function Counter() {
-  const value = useQuery(api.lab.getCounter, { name: 'hot' });
+  const counter = useQuery(api.lab.getCounter, { name: 'hot' });
   const inc = useMutation(api.lab.increment);
   const [busy, setBusy] = useState<string | null>(null);
   const burst = async (count: number) => {
-    const before = value ?? 0;
+    const before = counter ?? 0;
     const t0 = performance.now();
     setBusy(`Firing ${count} concurrent increments…`);
     await Promise.all(Array.from({ length: count }, () => inc({ name: 'hot' })));
@@ -171,7 +171,7 @@ function Counter() {
           Hot document: <code className="ic">lab.increment</code>
         </h3>
       </div>
-      <div className="counter">{value ?? '…'}</div>
+      <div className="counter">{counter ?? '…'}</div>
       <div className="row">
         <button onClick={() => inc({ name: 'hot' })}>+1</button>
         <button onClick={() => burst(25)}>Burst ×25</button>

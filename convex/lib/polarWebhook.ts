@@ -1,9 +1,9 @@
 const encoder = new TextEncoder();
 const TOLERANCE_SECONDS = 5 * 60;
 
-function decodeBase64(value: string): Uint8Array<ArrayBuffer> | null {
+function decodeBase64(encoded: string): Uint8Array<ArrayBuffer> | null {
   try {
-    const raw = atob(value);
+    const raw = atob(encoded);
     const bytes = new Uint8Array(new ArrayBuffer(raw.length));
     for (let index = 0; index < raw.length; index++) bytes[index] = raw.charCodeAt(index);
     return bytes;

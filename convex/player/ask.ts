@@ -40,7 +40,7 @@ class AskError extends Error {}
 
 async function streamAnswer(actionContext: ActionCtx, askId: Id<'asks'>, prompt: string): Promise<string> {
   const { model, providerOptions } = selectAskModel();
-  const result = streamText({
+  const stream = streamText({
     model,
     system: ASK_SYSTEM,
     prompt,
@@ -50,13 +50,13 @@ async function streamAnswer(actionContext: ActionCtx, askId: Id<'asks'>, prompt:
   });
   let answer = '';
   let flushedAt = 0;
-  for await (const delta of result.textStream) {
+  for await (const delta of stream.textStream) {
     answer += delta;
     if (Date.now() - flushedAt < FLUSH_MILLISECONDS) continue;
     flushedAt = Date.now();
     await actionContext.runMutation(internal.player.asks.update, { askId, answer, status: 'answering' });
   }
-  if ((await result.finishReason) === 'content-filter')
+  if ((await stream.finishReason) === 'content-filter')
     throw new AskError('The model would not answer that. Try asking it another way.');
   const finished = answer.trim();
   if (finished.length === 0) throw new AskError('The model returned nothing. Ask again.');

@@ -75,7 +75,7 @@ function describeRejected(rejected: RejectedTarget[]): string[] {
 function describePicks(picks: (ScoredVideo | ScoredArticle)[]): string[] {
   return picks.map((pick) => {
     const parts = Object.entries(pick.parts)
-      .map(([name, value]) => `${name} ${value.toFixed(2)}`)
+      .map(([name, score]) => `${name} ${score.toFixed(2)}`)
       .join(', ');
     const label = pick.type === 'video' ? `${pick.youtubeId} ${pick.startSec}-${pick.endSec}s` : pick.url;
     return `- ${label} scored ${pick.score.toFixed(3)} (${parts})`;

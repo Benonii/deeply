@@ -3,7 +3,7 @@ import { stepCountIs, streamText } from 'ai';
 import { internal } from '../_generated/api';
 import { httpAction } from '../_generated/server';
 import { currentUser } from '../auth';
-import { CHAT_ID_HEADER, CHAT_MISSING_MESSAGE, CHAT_SIGN_IN_MESSAGE } from '../lib/chat';
+import { CHAT_ID_HEADER, CHAT_MISSING_MESSAGE, CHAT_SIGNED_OUT_MESSAGE } from '../lib/chat';
 import { CHAT_MESSAGE_TOO_LONG_MESSAGE, CHAT_UNAVAILABLE_MESSAGE, USER_MESSAGE_MAX_LENGTH } from '../lib/chat';
 import { readAskCapMessage, readMessageCapMessage } from '../lib/chat';
 import { readQuoteFromMetadata, readSavableParts, readUserText } from '../lib/chats';
@@ -64,21 +64,21 @@ async function streamReply(
   chatId: Id<'chats'>,
   pane: PanePosition | undefined
 ): Promise<Response> {
-  const data = await actionContext.runQuery(internal.chat.turnData.read, { ownerId: userId, chatId, pane });
-  if (!data) return textResponse(404, CHAT_MISSING_MESSAGE);
-  const context = buildChatContext(data);
+  const turnData = await actionContext.runQuery(internal.chat.turnData.read, { ownerId: userId, chatId, pane });
+  if (!turnData) return textResponse(404, CHAT_MISSING_MESSAGE);
+  const context = buildChatContext(turnData);
   logChatContext('chat context', chatId, context);
   const { model, providerOptions } = selectChatModel();
-  const result = streamText({
+  const stream = streamText({
     model,
     providerOptions,
     instructions: buildChatInstructions(context),
     messages: context.messages,
-    tools: buildChatTools({ actionContext, userId, chatId, course: data.course }),
+    tools: buildChatTools({ actionContext, userId, chatId, course: turnData.course }),
     stopWhen: stepCountIs(MAX_STEPS),
     maxOutputTokens: MAX_OUTPUT_TOKENS
   });
-  return result.toUIMessageStreamResponse({
+  return stream.toUIMessageStreamResponse({
     headers: { [CHAT_ID_HEADER]: chatId },
     onEnd: async ({ responseMessage }) => {
       const parts = readSavableParts(responseMessage.parts);
@@ -92,7 +92,7 @@ async function streamReply(
 
 export const handleChatRequest = httpAction(async (actionContext, request) => {
   const userId = await readUserId(actionContext);
-  if (!userId) return textResponse(401, CHAT_SIGN_IN_MESSAGE);
+  if (!userId) return textResponse(401, CHAT_SIGNED_OUT_MESSAGE);
 
   const body = chatRequestBody.safeParse(await request.json().catch(() => null));
   if (!body.success) return textResponse(400, BAD_REQUEST_MESSAGE);

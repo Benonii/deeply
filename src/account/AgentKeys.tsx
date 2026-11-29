@@ -36,13 +36,13 @@ export function AgentKeys() {
     setIsCreating(true);
     setError(null);
     try {
-      const result = (await createKey({ name })) as CreateAgentKeyResult;
-      if (result.status === 'created') {
-        setCreated({ secret: result.secret, name: result.key.name });
+      const created = (await createKey({ name })) as CreateAgentKeyResult;
+      if (created.status === 'created') {
+        setCreated({ secret: created.secret, name: created.key.name });
         setName('');
-      } else if (result.status === 'invalid') {
-        setError(result.message);
-      } else if (result.status === 'rateLimited') {
+      } else if (created.status === 'invalid') {
+        setError(created.message);
+      } else if (created.status === 'rateLimited') {
         setError('That is a lot of keys at once. Try again later.');
       } else {
         setError('Sign in again, then create the key.');

@@ -43,9 +43,9 @@ function readStepsBefore(stage: CourseRequestStage): CourseRequestStage[] {
 
 function readConceptIds(pack: unknown): string[] {
   if (typeof pack !== 'object' || pack === null || !('conceptIds' in pack)) return [];
-  const value: unknown = pack.conceptIds;
-  if (!Array.isArray(value)) return [];
-  return value.filter((entry): entry is string => typeof entry === 'string');
+  const conceptIds: unknown = pack.conceptIds;
+  if (!Array.isArray(conceptIds)) return [];
+  return conceptIds.filter((entry): entry is string => typeof entry === 'string');
 }
 
 export async function readCourseModuleProgress(

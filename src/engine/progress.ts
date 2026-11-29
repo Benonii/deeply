@@ -11,7 +11,7 @@ const listeners = new Set<(progress: Progress) => void>();
 function migrate(progress: Progress): Progress {
   const addNamespace = (record: Record<string, boolean>) =>
     Object.fromEntries(
-      Object.entries(record).map(([key, value]) => [key.includes(':') ? key : `convex:${key}`, value])
+      Object.entries(record).map(([key, progressEntry]) => [key.includes(':') ? key : `convex:${key}`, progressEntry])
     );
   return { done: addNamespace(progress.done ?? {}), challenges: addNamespace(progress.challenges ?? {}) };
 }
@@ -46,7 +46,7 @@ function scoped(record: Record<string, boolean>, namespace: string) {
   return Object.fromEntries(
     Object.entries(record)
       .filter(([key]) => key.startsWith(prefix))
-      .map(([key, value]) => [key.slice(prefix.length), value])
+      .map(([key, progressEntry]) => [key.slice(prefix.length), progressEntry])
   );
 }
 

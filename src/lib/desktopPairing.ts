@@ -8,7 +8,7 @@ export const DESKTOP_CONNECT_PATH = '/desktop/connect';
 
 export function createPairingCode(): string {
   const randomValues = crypto.getRandomValues(new Uint8Array(PAIRING_CODE_LENGTH));
-  return Array.from(randomValues, (value) => PAIRING_ALPHABET[value % PAIRING_ALPHABET.length]).join('');
+  return Array.from(randomValues, (randomByte) => PAIRING_ALPHABET[randomByte % PAIRING_ALPHABET.length]).join('');
 }
 
 export function formatCheckCode(pairingCode: string): string {

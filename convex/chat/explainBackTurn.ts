@@ -15,22 +15,22 @@ const GRADE_TOOL_NAME = 'explain_back_grade';
 const MISSING_MESSAGE = 'That explain-back is not in this course any more, so it could not be marked.';
 
 function toGradeView(outcome: GradeOutcome, subject: ExplainBackSubject): ExplainBackGradeView {
-  const result = outcome.result;
-  if (result.status === 'graded') {
+  const gradeResult = outcome.result;
+  if (gradeResult.status === 'graded') {
     const points = subject.rubric.map((point, index) => ({
       point,
       isMet: outcome.points[index]?.isMet ?? false,
       note: outcome.points[index]?.note ?? ''
     }));
-    return { status: 'graded', isPass: result.isPass, conceptId: subject.conceptId, points };
+    return { status: 'graded', isPass: gradeResult.isPass, conceptId: subject.conceptId, points };
   }
-  if (result.status === 'rate')
+  if (gradeResult.status === 'rate')
     return {
       status: 'problem',
-      message: `Marking is used up for today. It comes back in ${formatWait(result.retryAfterMs)}.`
+      message: `Marking is used up for today. It comes back in ${formatWait(gradeResult.retryAfterMs)}.`
     };
-  if (result.status === 'alreadyGraded') return { status: 'problem', message: 'That answer was already marked.' };
-  if (result.status === 'error') return { status: 'problem', message: result.message };
+  if (gradeResult.status === 'alreadyGraded') return { status: 'problem', message: 'That answer was already marked.' };
+  if (gradeResult.status === 'error') return { status: 'problem', message: gradeResult.message };
   return { status: 'problem', message: MISSING_MESSAGE };
 }
 

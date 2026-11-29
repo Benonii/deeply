@@ -5,8 +5,8 @@ type CalloutKind = Extract<Block, { type: 'callout' }>['kind'];
 
 export const paragraph = (text: string): Block => ({ type: 'p', text });
 export const h3 = (text: string): Block => ({ type: 'h3', text });
-export const ul = (...items: string[]): Block => ({ type: 'list', items });
-export const ol = (...items: string[]): Block => ({ type: 'list', ordered: true, items });
+export const ul = (...entries: string[]): Block => ({ type: 'list', items: entries });
+export const ol = (...entries: string[]): Block => ({ type: 'list', ordered: true, items: entries });
 export const callout = (kind: CalloutKind, title: string, text: string): Block => ({
   type: 'callout',
   kind,

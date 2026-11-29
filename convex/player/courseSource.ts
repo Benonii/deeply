@@ -21,8 +21,8 @@ const BUILTIN_SOURCES: Record<string, CourseSource> = {
 
 function readMetaText(meta: unknown, key: 'title' | 'tagline' | 'summary'): string {
   if (typeof meta !== 'object' || meta === null) return '';
-  const value = (meta as Record<string, unknown>)[key];
-  return typeof value === 'string' ? value : '';
+  const metaText = (meta as Record<string, unknown>)[key];
+  return typeof metaText === 'string' ? metaText : '';
 }
 
 async function readStoredMap(context: QueryCtx, courseId: Id<'courses'>): Promise<ConceptMap | null> {

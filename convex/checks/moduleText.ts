@@ -22,11 +22,11 @@ const MARKDOWN_LINK = /\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g;
 
 const INLINE_CODE = /`[^`\n]*`/g;
 
-const collectProseStrings = (value: unknown): string[] => {
-  if (typeof value === 'string') return [value];
-  if (Array.isArray(value)) return value.flatMap(collectProseStrings);
-  if (value === null || typeof value !== 'object') return [];
-  return Object.entries(value)
+const collectProseStrings = (node: unknown): string[] => {
+  if (typeof node === 'string') return [node];
+  if (Array.isArray(node)) return node.flatMap(collectProseStrings);
+  if (node === null || typeof node !== 'object') return [];
+  return Object.entries(node)
     .filter(([key]) => !KEYS_OUTSIDE_PROSE.has(key))
     .flatMap(([, entry]) => collectProseStrings(entry));
 };

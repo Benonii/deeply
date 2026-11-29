@@ -4,29 +4,29 @@ import { listDisagreements, scoreResults } from './score';
 import type { EvalReport, RunEvalInput } from './types';
 
 async function mapWithConcurrency<Item, Result>(
-  items: Item[],
+  inputs: Item[],
   concurrency: number,
-  work: (item: Item) => Promise<Result>
+  work: (input: Item) => Promise<Result>
 ): Promise<Result[]> {
-  const results: Result[] = new Array(items.length);
+  const outputs: Result[] = new Array(inputs.length);
   let next = 0;
   const runWorker = async () => {
-    while (next < items.length) {
+    while (next < inputs.length) {
       const index = next;
       next += 1;
-      results[index] = await work(items[index]);
+      outputs[index] = await work(inputs[index]);
     }
   };
-  await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, items.length)) }, runWorker));
-  return results;
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, inputs.length)) }, runWorker));
+  return outputs;
 }
 
 export async function runEval({ target, cases, judge, concurrency, onResult }: RunEvalInput): Promise<EvalReport> {
   const startedAt = new Date().toISOString();
-  const results = await mapWithConcurrency(cases, concurrency, async (prepared) => {
-    const result = await evaluateCase(target, prepared, judge);
-    onResult?.(result);
-    return result;
+  const caseResults = await mapWithConcurrency(cases, concurrency, async (prepared) => {
+    const caseResult = await evaluateCase(target, prepared, judge);
+    onResult?.(caseResult);
+    return caseResult;
   });
   return {
     checkId: target.check.checkId,
@@ -34,9 +34,9 @@ export async function runEval({ target, cases, judge, concurrency, onResult }: R
     judge: judge.name,
     knownLimit: target.knownLimit,
     startedAt,
-    score: scoreResults(results),
-    costUSD: results.reduce((total, result) => total + (result.costUSD ?? 0), 0),
-    disagreements: listDisagreements(results),
-    results
+    score: scoreResults(caseResults),
+    costUSD: caseResults.reduce((total, caseResult) => total + (caseResult.costUSD ?? 0), 0),
+    disagreements: listDisagreements(caseResults),
+    caseResults
   };
 }

@@ -65,8 +65,8 @@ function readMetaValues(html: string): Map<string, string> {
 
 function readPublishedDate(html: string, meta: Map<string, string>): string | undefined {
   for (const key of PUBLISHED_META_KEYS) {
-    const value = meta.get(key);
-    if (value !== undefined && !Number.isNaN(Date.parse(value))) return value;
+    const publishedText = meta.get(key);
+    if (publishedText !== undefined && !Number.isNaN(Date.parse(publishedText))) return publishedText;
   }
   const timeMatch = TIME_ELEMENT.exec(html);
   const timeValue = timeMatch === null ? undefined : (timeMatch[1] ?? timeMatch[2]);

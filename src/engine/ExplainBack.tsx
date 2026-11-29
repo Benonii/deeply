@@ -12,18 +12,18 @@ interface ExplainBackProps {
   subjectId: string;
 }
 
-function readProblem(result: GradeResult): MarkPhase {
-  if (result.status === 'graded' || result.status === 'alreadyGraded') return { kind: 'marked' };
-  if (result.status === 'auth')
+function readProblem(gradeResult: GradeResult): MarkPhase {
+  if (gradeResult.status === 'graded' || gradeResult.status === 'alreadyGraded') return { kind: 'marked' };
+  if (gradeResult.status === 'auth')
     return { kind: 'problem', message: 'Your answer is saved. Sign in to have it marked against the rubric.' };
-  if (result.status === 'rate')
+  if (gradeResult.status === 'rate')
     return {
       kind: 'problem',
-      message: `Marking is used up for today. It comes back in ${formatWait(result.retryAfterMs)}.`
+      message: `Marking is used up for today. It comes back in ${formatWait(gradeResult.retryAfterMs)}.`
     };
-  if (result.status === 'unsupported')
+  if (gradeResult.status === 'unsupported')
     return { kind: 'problem', message: 'Your answer is saved. This course cannot be marked yet.' };
-  return { kind: 'problem', message: result.message };
+  return { kind: 'problem', message: gradeResult.message };
 }
 
 const ACTION_HINTS: Record<Exclude<ExplainAction, 'none'>, string> = {
@@ -89,11 +89,11 @@ export const ExplainBack = ({ block, subjectId }: ExplainBackProps) => {
       {grade && !isWriting ? (
         <ul className="explain-points">
           {block.rubric.map((point, index) => {
-            const result = grade.points[index];
+            const pointResult = grade.points[index];
             return (
               <li
                 key={point}
-                className={result?.isMet ? 'met' : 'missed'}
+                className={pointResult?.isMet ? 'met' : 'missed'}
                 style={{ animationDelay: `${index * 70}ms` }}
               >
                 <svg
@@ -105,11 +105,11 @@ export const ExplainBack = ({ block, subjectId }: ExplainBackProps) => {
                   strokeWidth="2.5"
                   aria-hidden
                 >
-                  {result?.isMet ? <path d="M5 13l4 4L19 7" /> : <path d="M6 12h12" />}
+                  {pointResult?.isMet ? <path d="M5 13l4 4L19 7" /> : <path d="M6 12h12" />}
                 </svg>
                 <span className="explain-point">
                   <span className="explain-point-text">{point}</span>
-                  {result && <span className="explain-point-note">{result.note}</span>}
+                  {pointResult && <span className="explain-point-note">{pointResult.note}</span>}
                 </span>
               </li>
             );

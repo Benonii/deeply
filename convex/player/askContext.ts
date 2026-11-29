@@ -23,7 +23,7 @@ function renderBlock(block: Block): string {
     case 'h3':
       return `### ${block.text}`;
     case 'list':
-      return block.items.map((item) => `- ${item}`).join('\n');
+      return block.items.map((listEntry) => `- ${listEntry}`).join('\n');
     case 'callout':
       return block.title ? `${block.title}: ${block.text}` : block.text;
     case 'keyterms':

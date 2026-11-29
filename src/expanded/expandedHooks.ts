@@ -19,8 +19,8 @@ import type { MouseEvent } from 'react';
 import type { BackToChatLink, CourseChatState, ModuleProgress } from '../types';
 
 export function useChatDrawerParameter() {
-  const [value, setValue] = useQueryState(CHAT_DRAWER_PARAMETER, asString);
-  const isOpen = isChatDrawerParameterOpen(value);
+  const [drawerParameter, setValue] = useQueryState(CHAT_DRAWER_PARAMETER, asString);
+  const isOpen = isChatDrawerParameterOpen(drawerParameter);
   const setIsOpen = useCallback((shouldOpen: boolean) => setValue(readChatDrawerParameter(shouldOpen)), [setValue]);
   return { isOpen, setIsOpen };
 }
@@ -64,8 +64,8 @@ export function useModuleProgress(course: ShellCourse): Map<string, ModuleProgre
   return new Map(
     course.modules.map((courseModule) => {
       const conceptIDs = courseModule.pack?.conceptIds ?? [];
-      const results = conceptIDs.map((conceptID) => masteryByConcept.get(conceptID)?.lastResult ?? null);
-      return [courseModule.id, readModuleProgress(results, progress.done[courseModule.id] === true)];
+      const conceptResults = conceptIDs.map((conceptID) => masteryByConcept.get(conceptID)?.lastResult ?? null);
+      return [courseModule.id, readModuleProgress(conceptResults, progress.done[courseModule.id] === true)];
     })
   );
 }

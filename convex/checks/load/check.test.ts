@@ -11,22 +11,22 @@ const check = (pack: ModulePack) => loadCheck.run({ pack, map: pythonGeneratorsM
 
 describe('check 6, load', () => {
   it('passes a module of two concepts and short sections', async () => {
-    const result = await check(loadExamples.passing);
-    assert.equal(result.pass, true);
-    assert.deepEqual(result.problems, []);
+    const checkResult = await check(loadExamples.passing);
+    assert.equal(checkResult.pass, true);
+    assert.deepEqual(checkResult.problems, []);
   });
 
   it('fails a module that teaches four new concepts', async () => {
-    const result = await check(loadExamples.failingTooManyConcepts);
-    assert.equal(result.pass, false);
-    assert.match(result.problems[0].message, /teaches 4 new concepts, at most 3 allowed/);
-    assert.match(result.fixNote, /move the rest to their own module/);
+    const checkResult = await check(loadExamples.failingTooManyConcepts);
+    assert.equal(checkResult.pass, false);
+    assert.match(checkResult.problems[0].message, /teaches 4 new concepts, at most 3 allowed/);
+    assert.match(checkResult.fixNote, /move the rest to their own module/);
   });
 
   it('fails a section over the word limit and names the count', async () => {
-    const result = await check(loadExamples.failingTooLongSection);
-    assert.equal(result.pass, false);
-    assert.match(result.problems[0].message, new RegExp(`the limit is ${loadThresholds.maxWordsPerSection}`));
-    assert.match(result.fixNote, /split it into two sections/);
+    const checkResult = await check(loadExamples.failingTooLongSection);
+    assert.equal(checkResult.pass, false);
+    assert.match(checkResult.problems[0].message, new RegExp(`the limit is ${loadThresholds.maxWordsPerSection}`));
+    assert.match(checkResult.fixNote, /split it into two sections/);
   });
 });

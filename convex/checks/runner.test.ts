@@ -16,7 +16,7 @@ const fakeCheck = (checkId: CheckID, stage: CheckStage, pass: boolean): CheckMod
   run: () => ({ pass, problems: pass ? [] : [{ where: 'here', message: 'no' }], fixNote: pass ? '' : `fix ${checkId}` })
 });
 
-const result = (checkId: CheckID, mode: CheckResult['mode'], pass: boolean): CheckResult => ({
+const checkResult = (checkId: CheckID, mode: CheckResult['mode'], pass: boolean): CheckResult => ({
   checkId,
   version: '0.0.1',
   mode,
@@ -106,18 +106,18 @@ describe('runChecks', () => {
 
 describe('decideModuleFate', () => {
   it('passes a module whose blocking checks all pass', () => {
-    const results = [result('order', 'on', true), result('jargon', 'shadow', false)];
-    assert.deepEqual(decideModuleFate({ results, attempt: 1 }), { kind: 'pass' });
+    const checkResults = [checkResult('order', 'on', true), checkResult('jargon', 'shadow', false)];
+    assert.deepEqual(decideModuleFate({ checkResults, attempt: 1 }), { kind: 'pass' });
   });
 
   it('never blocks on a shadow failure', () => {
-    const results = [result('jargon', 'shadow', false)];
-    assert.deepEqual(decideModuleFate({ results, attempt: 3 }), { kind: 'pass' });
+    const checkResults = [checkResult('jargon', 'shadow', false)];
+    assert.deepEqual(decideModuleFate({ checkResults, attempt: 3 }), { kind: 'pass' });
   });
 
   it('asks for a retry with the fix notes of the failed blocking checks', () => {
-    const results = [result('code-runs', 'on', false), result('jargon', 'shadow', false)];
-    assert.deepEqual(decideModuleFate({ results, attempt: 1 }), {
+    const checkResults = [checkResult('code-runs', 'on', false), checkResult('jargon', 'shadow', false)];
+    assert.deepEqual(decideModuleFate({ checkResults, attempt: 1 }), {
       kind: 'retry',
       nextAttempt: 2,
       fixNotes: ['code-runs: fix code-runs']
@@ -125,10 +125,10 @@ describe('decideModuleFate', () => {
   });
 
   it('publishes unverified once the retries are used up', () => {
-    const results = [result('code-runs', 'on', false)];
+    const checkResults = [checkResult('code-runs', 'on', false)];
     for (let attempt = 1; attempt <= MAX_RETRIES; attempt += 1)
-      assert.equal(decideModuleFate({ results, attempt }).kind, 'retry');
-    assert.deepEqual(decideModuleFate({ results, attempt: MAX_RETRIES + 1 }), {
+      assert.equal(decideModuleFate({ checkResults, attempt }).kind, 'retry');
+    assert.deepEqual(decideModuleFate({ checkResults, attempt: MAX_RETRIES + 1 }), {
       kind: 'publish-unverified',
       fixNotes: ['code-runs: fix code-runs']
     });

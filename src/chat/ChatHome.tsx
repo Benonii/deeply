@@ -4,7 +4,7 @@ import { useConvexAuth } from 'convex/react';
 import { ChatLoading } from './ChatLoading';
 import { ChatMissing } from './ChatMissing';
 import { ChatThread } from './ChatThread';
-import { SignInChat } from './SignedOutChat';
+import { SignedOutChat } from './SignedOutChat';
 import { useActiveChatId, useChatRows } from './chatHooks';
 
 export const ChatHome = () => {
@@ -14,7 +14,7 @@ export const ChatHome = () => {
   const chatId = useActiveChatId();
   const { rowsByID } = useChatRows();
   if (isLoading) return <ChatLoading />;
-  if (!isAuthenticated) return <SignInChat />;
+  if (!isAuthenticated) return <SignedOutChat />;
   if (hasSwitchError) return <ChatMissing />;
   if (isThreadLoading) return <ChatLoading />;
   return <ChatThread row={chatId ? rowsByID.get(chatId) : undefined} />;

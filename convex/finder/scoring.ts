@@ -7,14 +7,14 @@ const MILLISECONDS_PER_MONTH = 30 * 86_400 * 1000;
 
 const MILLISECONDS_PER_YEAR = 365 * 86_400 * 1000;
 
-export function clampToUnit(value: number): number {
-  if (!Number.isFinite(value)) return 0;
-  return Math.min(1, Math.max(0, value));
+export function clampToUnit(score: number): number {
+  if (!Number.isFinite(score)) return 0;
+  return Math.min(1, Math.max(0, score));
 }
 
-export function scaleOnLog(value: number, ceiling: number): number {
-  if (value <= 0) return 0;
-  return clampToUnit(Math.log10(1 + value) / Math.log10(1 + ceiling));
+export function scaleOnLog(amount: number, ceiling: number): number {
+  if (amount <= 0) return 0;
+  return clampToUnit(Math.log10(1 + amount) / Math.log10(1 + ceiling));
 }
 
 export function scoreFreshness(publishedAt: string | undefined, now: number): number {

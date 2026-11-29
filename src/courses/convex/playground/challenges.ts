@@ -28,7 +28,7 @@ export type ChoiceChallenge = Base & {
   answer: number;
   explain: string;
 };
-export type OrderChallenge = Base & { kind: 'order'; question: string; items: string[]; explain: string };
+export type OrderChallenge = Base & { kind: 'order'; question: string; steps: string[]; explain: string };
 export type Challenge = ChoiceChallenge | OrderChallenge;
 
 export const challenges: Challenge[] = [
@@ -90,7 +90,7 @@ export const challenges: Challenge[] = [
     kind: 'order',
     title: 'Life of a useQuery',
     question: 'Put the lifecycle of a reactive query in order.',
-    items: [
+    steps: [
       'Component calls useQuery(api.messages.list, { channel })',
       'Client adds the query to its query set and sends ModifyQuerySet over the WebSocket',
       'Server runs the query at a snapshot timestamp and records its read set',
@@ -522,7 +522,7 @@ export const challenges: Challenge[] = [
     kind: 'order',
     title: 'Commit path of a mutation',
     question: 'Order the steps of a mutation commit.',
-    items: [
+    steps: [
       'Mutation begins at a snapshot timestamp',
       'Reads are served from the snapshot and recorded as a read set; writes are buffered',
       'Handler returns; the transaction (read set + write set) is sent to the committer',
@@ -608,7 +608,7 @@ export const challenges: Challenge[] = [
     kind: 'order',
     title: 'Write → every screen',
     question: "Order: how a write reaches other users' screens.",
-    items: [
+    steps: [
       'Mutation commits writes at timestamp T',
       'Subscription manager intersects the write set with all live read sets',
       'Overlapping queries rerun at T (others keep cached results)',
@@ -752,7 +752,7 @@ export const challenges: Challenge[] = [
     kind: 'order',
     title: 'File upload',
     question: 'Order the standard upload flow.',
-    items: [
+    steps: [
       'Client calls a mutation that returns ctx.storage.generateUploadUrl()',
       'Client POSTs the file bytes to that URL',
       'Upload response returns a storageId',

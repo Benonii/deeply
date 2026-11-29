@@ -24,7 +24,7 @@ async function takeGradeAllowance(actionContext: ActionCtx, userId: string) {
 
 async function markAnswer(actionContext: ActionCtx, request: GradeRequest, subject: GradeSubject) {
   const { model, providerOptions } = selectGradeModel();
-  const result = streamText({
+  const stream = streamText({
     model,
     system: GRADE_SYSTEM,
     prompt: buildGradePrompt(subject.block, subject.answer),
@@ -32,7 +32,7 @@ async function markAnswer(actionContext: ActionCtx, request: GradeRequest, subje
     maxRetries: 2,
     providerOptions
   });
-  const reading = readRubricResult(await result.text, subject.block.rubric);
+  const reading = readRubricResult(await stream.text, subject.block.rubric);
   if (reading.status === 'unreadable') throw new Error(`unreadable grade: ${reading.reason}`);
   const saved = await actionContext.runMutation(internal.mastery.saveExplainBackGrade, {
     ...request,

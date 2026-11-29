@@ -16,8 +16,13 @@ export const QuizReviewCard = ({ result }: ToolCallMessagePartProps<unknown, Qui
       </span>
       <p className="lcard-lede">{result.summary}</p>
       <ol className="lcard-items">
-        {result.items.map((item, index) => (
-          <QuizReviewItemRow key={item.questionId} item={item} number={index + 1} onReread={openReread} />
+        {result.items.map((reviewItem, index) => (
+          <QuizReviewItemRow
+            key={reviewItem.questionId}
+            reviewItem={reviewItem}
+            number={index + 1}
+            onReread={openReread}
+          />
         ))}
       </ol>
       {result.reread.length > 0 && (

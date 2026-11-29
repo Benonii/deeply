@@ -90,12 +90,12 @@ export function PackBlock({ block, blockPath = '' }: { block: Block; blockPath?:
         </h3>
       );
     case 'list': {
-      const items = block.items.map((item, index) => (
+      const listEntries = block.items.map((listEntry, index) => (
         <li key={index}>
-          <Inline text={item} />
+          <Inline text={listEntry} />
         </li>
       ));
-      return block.ordered ? <ol>{items}</ol> : <ul>{items}</ul>;
+      return block.ordered ? <ol>{listEntries}</ol> : <ul>{listEntries}</ul>;
     }
     case 'callout':
       return (

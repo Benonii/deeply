@@ -12,8 +12,8 @@ const MIX_STEP = 0.05;
 function readChannels(hex: string): [number, number, number] | null {
   const match = HEX.exec(hex);
   if (!match) return null;
-  const value = Number.parseInt(match[1], 16);
-  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+  const packedColor = Number.parseInt(match[1], 16);
+  return [(packedColor >> 16) & 255, (packedColor >> 8) & 255, packedColor & 255];
 }
 
 function writeHex(channels: number[]): string {

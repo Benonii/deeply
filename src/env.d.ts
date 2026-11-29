@@ -15,7 +15,7 @@ interface YouTubePlayerEvents {
   onStateChange?: (event: YouTubePlayerStateEvent) => void;
 }
 interface YouTubeIframeApi {
-  Player: new (element: HTMLIFrameElement, options: { events: YouTubePlayerEvents }) => YouTubePlayer;
+  Player: new (iframe: HTMLIFrameElement, options: { events: YouTubePlayerEvents }) => YouTubePlayer;
   PlayerState: { PLAYING: number; PAUSED: number; ENDED: number };
 }
 interface Window {

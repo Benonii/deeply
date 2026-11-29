@@ -7,11 +7,11 @@ import { highlight } from './highlight';
 import type { TextEdit } from '../types';
 
 interface CodeEditorProps {
-  value: string;
+  code: string;
   lang: string;
   label: string;
   rows: number;
-  onChange: (value: string) => void;
+  onChange: (code: string) => void;
   onRun: () => void;
 }
 
@@ -33,7 +33,7 @@ const copyScroll = (source: HTMLElement, target: HTMLElement | null) => {
 
 const readKeyEdit = (event: KeyboardEvent<HTMLTextAreaElement>): TextEdit | null => {
   const textarea = event.currentTarget;
-  const selection = { value: textarea.value, start: textarea.selectionStart, end: textarea.selectionEnd };
+  const selection = { text: textarea.value, start: textarea.selectionStart, end: textarea.selectionEnd };
   if (event.key === 'Tab') return event.shiftKey ? outdentLines(selection) : indentLines(selection);
   return breakLineWithIndent(selection);
 };
@@ -43,11 +43,11 @@ const isEditingKey = (event: KeyboardEvent<HTMLTextAreaElement>): boolean => {
   return event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey);
 };
 
-export const CodeEditor = ({ value, lang, label, rows, onChange, onRun }: CodeEditorProps) => {
+export const CodeEditor = ({ code, lang, label, rows, onChange, onRun }: CodeEditorProps) => {
   const highlightReference = useRef<HTMLPreElement>(null);
   const textareaReference = useRef<HTMLTextAreaElement>(null);
   const isTabReleased = useRef(false);
-  const highlighted = useMemo(() => highlight(value, lang), [value, lang]);
+  const highlighted = useMemo(() => highlight(code, lang), [code, lang]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
@@ -79,7 +79,7 @@ export const CodeEditor = ({ value, lang, label, rows, onChange, onRun }: CodeEd
       <textarea
         className="runner-code"
         ref={textareaReference}
-        value={value}
+        value={code}
         rows={rows}
         wrap="off"
         spellCheck={false}

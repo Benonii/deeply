@@ -30,14 +30,14 @@ export const run = internalAction({
     const attempt = await actionContext.runQuery(internal.quizzes.readAttempt, { attemptId });
     if (!attempt) return;
     const pane = { courseId: attempt.courseId, moduleId: attempt.moduleId, sectionId: '' };
-    const data = await actionContext.runQuery(internal.chat.turnData.read, {
+    const turnData = await actionContext.runQuery(internal.chat.turnData.read, {
       ownerId: attempt.ownerId,
       chatId: attempt.chatId,
       pane
     });
-    const pack = data?.course ? findModule(data.course, attempt.moduleId) : null;
-    if (!data || !pack) return;
-    const context = buildChatContext(data);
+    const pack = turnData?.course ? findModule(turnData.course, attempt.moduleId) : null;
+    if (!turnData || !pack) return;
+    const context = buildChatContext(turnData);
     logChatContext('quiz review context', attempt.chatId, context);
     const summary = await writeReviewSummary(context, buildQuizReview(attempt, pack));
     const review = buildQuizReview(attempt, pack, summary);

@@ -69,7 +69,7 @@ const search = (options: StubOptions = {}, extra: Record<string, unknown> = {}) 
     youtubeApiKey: 'test-key',
     now: Date.parse('2026-11-26T00:00:00Z'),
     ...extra
-  }).then((result) => ({ result, calls: stub.calls }));
+  }).then((searchResult) => ({ searchResult, calls: stub.calls }));
 };
 
 describe('hard filters', () => {
@@ -141,11 +141,11 @@ describe('hard filters', () => {
 
 describe('searchVideoCandidates', () => {
   it('spends 100 units a search plus one each for details, comments and channels', async () => {
-    const { result } = await search();
-    assert.deepEqual(result.quota, { search: 2, videos: 1, commentThreads: 1, channels: 1, units: 203 });
-    assert.equal(result.candidates.length, 1);
-    assert.deepEqual(result.candidates[0].topComments, ['This finally made it click']);
-    assert.deepEqual(result.candidates[0].channelRecord, {
+    const { searchResult } = await search();
+    assert.deepEqual(searchResult.quota, { search: 2, videos: 1, commentThreads: 1, channels: 1, units: 203 });
+    assert.equal(searchResult.candidates.length, 1);
+    assert.deepEqual(searchResult.candidates[0].topComments, ['This finally made it click']);
+    assert.deepEqual(searchResult.candidates[0].channelRecord, {
       subscriberCount: 900_000,
       viewCount: 9,
       videoCount: 3
@@ -160,10 +160,10 @@ describe('searchVideoCandidates', () => {
   });
 
   it('vets ids the agent proposes without spending a search unit', async () => {
-    const { result, calls } = await search({}, { searchQueries: [], proposedVideoIds: ['bD05uGo_sVI'] });
-    assert.equal(result.quota.search, 0);
-    assert.equal(result.quota.units, 3);
-    assert.equal(result.candidates.length, 1);
+    const { searchResult, calls } = await search({}, { searchQueries: [], proposedVideoIds: ['bD05uGo_sVI'] });
+    assert.equal(searchResult.quota.search, 0);
+    assert.equal(searchResult.quota.units, 3);
+    assert.equal(searchResult.candidates.length, 1);
     assert.deepEqual(
       calls.filter((call) => call.includes('/search')),
       []
@@ -171,40 +171,40 @@ describe('searchVideoCandidates', () => {
   });
 
   it('reports a refused key and spends nothing', async () => {
-    const { result } = await search({ searchStatus: 400 });
-    assert.match(result.error ?? '', /search answered 400: API key not valid/);
-    assert.equal(result.quota.units, 0);
-    assert.deepEqual(result.candidates, []);
+    const { searchResult } = await search({ searchStatus: 400 });
+    assert.match(searchResult.error ?? '', /search answered 400: API key not valid/);
+    assert.equal(searchResult.quota.units, 0);
+    assert.deepEqual(searchResult.candidates, []);
   });
 
   it('returns no candidates and one search spend when nothing matches', async () => {
-    const { result } = await search({ searchIds: [] });
-    assert.deepEqual(result.candidates, []);
-    assert.equal(result.quota.units, 200);
+    const { searchResult } = await search({ searchIds: [] });
+    assert.deepEqual(searchResult.candidates, []);
+    assert.equal(searchResult.quota.units, 200);
   });
 
   it('keeps a candidate whose comments are turned off', async () => {
-    const { result } = await search({ commentStatus: 403 });
-    assert.equal(result.candidates.length, 1);
-    assert.deepEqual(result.candidates[0].topComments, []);
+    const { searchResult } = await search({ commentStatus: 403 });
+    assert.equal(searchResult.candidates.length, 1);
+    assert.deepEqual(searchResult.candidates[0].topComments, []);
   });
 
   it('lists why each dropped video was dropped', async () => {
-    const { result } = await search({
+    const { searchResult } = await search({
       searchIds: ['bD05uGo_sVI', 'dQw4w9WgXcQ'],
       videos: [facts(), facts({ id: 'dQw4w9WgXcQ', contentDetails: { duration: 'PT30S' } })]
     });
-    assert.deepEqual(result.rejected, [{ target: 'dQw4w9WgXcQ', reason: 'it is a Short (30s)' }]);
+    assert.deepEqual(searchResult.rejected, [{ target: 'dQw4w9WgXcQ', reason: 'it is a Short (30s)' }]);
   });
 });
 
 describe('ids that answer with nothing', () => {
   it('says so when a proposed id is gone or private', async () => {
-    const { result } = await search({}, { searchQueries: [], proposedVideoIds: ['bD05uGo_sVI', 'aaaaaaaaaaa'] });
+    const { searchResult } = await search({}, { searchQueries: [], proposedVideoIds: ['bD05uGo_sVI', 'aaaaaaaaaaa'] });
     assert.deepEqual(
-      result.candidates.map((candidate) => candidate.youtubeId),
+      searchResult.candidates.map((candidate) => candidate.youtubeId),
       ['bD05uGo_sVI']
     );
-    assert.deepEqual(result.rejected, [{ target: 'aaaaaaaaaaa', reason: 'it does not exist, or it is private' }]);
+    assert.deepEqual(searchResult.rejected, [{ target: 'aaaaaaaaaaa', reason: 'it does not exist, or it is private' }]);
   });
 });
