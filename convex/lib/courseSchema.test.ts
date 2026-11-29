@@ -7,7 +7,7 @@ import { ChallengesOutput, ModuleOutput, PlanOutput } from '../generate/shapes';
 import { Block, CoursePack, ModulePack } from './courseSchema';
 import { pythonGeneratorsPack } from './fixtures/pythonGenerators';
 
-const issuesOf = (result: { error?: { issues: unknown[] } }) => result.error?.issues ?? [];
+const issuesOf = (parsed: { error?: { issues: unknown[] } }) => parsed.error?.issues ?? [];
 
 describe('courseSchema version 1 compatibility', () => {
   it('still parses the built-in CRDTs course', () => {
@@ -58,7 +58,7 @@ describe('courseSchema version 2 additions', () => {
   });
 
   it('rejects a video id that is not 11 characters', () => {
-    const result = Block.safeParse({
+    const parsed = Block.safeParse({
       type: 'video',
       youtubeId: 'short',
       title: 'Python generators',
@@ -67,32 +67,32 @@ describe('courseSchema version 2 additions', () => {
       endSec: 60,
       conceptId: 'iterator'
     });
-    assert.equal(result.success, false);
+    assert.equal(parsed.success, false);
   });
 
   it('rejects a runnable language the browser cannot run', () => {
-    const result = Block.safeParse({ type: 'code', lang: 'ruby', code: 'puts 1', runnable: 'ruby' });
-    assert.equal(result.success, false);
+    const parsed = Block.safeParse({ type: 'code', lang: 'ruby', code: 'puts 1', runnable: 'ruby' });
+    assert.equal(parsed.success, false);
   });
 
   it('rejects a concept id that is not kebab case', () => {
-    const result = Block.safeParse({
+    const parsed = Block.safeParse({
       type: 'explainback',
       conceptId: 'Lazy Evaluation',
       prompt: 'Explain where the memory went.',
       rubric: ['Says values are produced on demand']
     });
-    assert.equal(result.success, false);
+    assert.equal(parsed.success, false);
   });
 
   it('rejects an explain-back rubric with more than five points', () => {
-    const result = Block.safeParse({
+    const parsed = Block.safeParse({
       type: 'explainback',
       conceptId: 'lazy-evaluation',
       prompt: 'Explain where the memory went.',
       rubric: ['one', 'two', 'three', 'four', 'five', 'six']
     });
-    assert.equal(result.success, false);
+    assert.equal(parsed.success, false);
   });
 
   it('keeps runnable and expectedOutput on a code block', () => {

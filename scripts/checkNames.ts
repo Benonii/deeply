@@ -2,7 +2,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SyntaxKind } from 'typescript/unstable/ast';
-import type { Node, SourceFile } from 'typescript/unstable/ast';
+import type { BindingPattern, Node, SourceFile } from 'typescript/unstable/ast';
 import { API } from 'typescript/unstable/sync';
 import type { Checker, Program, Type } from 'typescript/unstable/sync';
 import { findNameProblem } from '../convex/lib/readableNames.ts';
@@ -50,14 +50,52 @@ const STORED_COURSE_FIELDS: Record<string, string[]> = {
   'src/types.ts': ['w', 'h']
 };
 
+const CONVEX_FUNCTION_SHAPES: Record<string, string[]> = {
+  'convex/checks/actions.ts': ['data'],
+  'convex/checks/types.ts': ['results'],
+  'convex/finder/cache.ts': ['data'],
+  'convex/finder/picks.ts': ['data'],
+  'convex/finder/types.ts': ['data'],
+  'convex/lib/quizReview.ts': ['items'],
+  'convex/lib/types.ts': ['items'],
+  'convex/player/types.ts': ['result']
+};
+
+const AI_SDK_MESSAGE_PARTS: Record<string, string[]> = {
+  'convex/chat/context.test.ts': ['data'],
+  'convex/chat/explainBackTurn.ts': ['output'],
+  'convex/explainBacks.ts': ['output'],
+  'convex/lib/chatHistory.ts': ['data', 'output'],
+  'convex/lib/chats.test.ts': ['output'],
+  'convex/lib/quizReview.ts': ['output'],
+  'src/types.ts': ['output', 'result']
+};
+
 const OUTSIDE_API_KEYS: Record<string, string[]> = {
   'convex/finder/videoSearch.ts': ['q'],
   'src/pages/BuiltinCoursePage.tsx': ['params'],
   'src/pages/GeneratedCoursePage.tsx': ['params'],
-  'src/pages/PlatformChatPage.tsx': ['params']
+  'src/pages/PlatformChatPage.tsx': ['params'],
+  'convex/checks/linksAndVideos/check.test.ts': ['items'],
+  'convex/finder/videoSearch.test.ts': ['items'],
+  'src/env.d.ts': ['data'],
+  'src/app/api/desktop/session/route.ts': ['data'],
+  'src/app/api/desktop/sign-in/route.ts': ['data']
 };
 
-export const EXCEPTIONS: Record<string, string[]> = { ...STORED_COURSE_FIELDS, ...OUTSIDE_API_KEYS };
+function mergeExceptions(...groups: Record<string, string[]>[]): Record<string, string[]> {
+  const merged: Record<string, string[]> = {};
+  for (const group of groups)
+    for (const [file, names] of Object.entries(group)) merged[file] = [...(merged[file] ?? []), ...names];
+  return merged;
+}
+
+export const EXCEPTIONS = mergeExceptions(
+  STORED_COURSE_FIELDS,
+  CONVEX_FUNCTION_SHAPES,
+  AI_SDK_MESSAGE_PARTS,
+  OUTSIDE_API_KEYS
+);
 
 const VALIDATOR_BUILDERS = new Set(['object', 'defineTable', 'defineSchema']);
 const CONVEX_FUNCTION_BUILDERS =
@@ -217,9 +255,9 @@ function collectBindingNames(checker: Checker, binding: Node | undefined, report
     return;
   }
   if (binding.kind !== SyntaxKind.ObjectBindingPattern && binding.kind !== SyntaxKind.ArrayBindingPattern) return;
-  for (const element of (binding as unknown as { elements: Node[] }).elements) {
-    if (element.kind !== SyntaxKind.BindingElement) continue;
-    const { name, propertyName, dotDotDotToken } = element as unknown as {
+  for (const bindingElement of (binding as unknown as BindingPattern).elements) {
+    if (bindingElement.kind !== SyntaxKind.BindingElement) continue;
+    const { name, propertyName, dotDotDotToken } = bindingElement as unknown as {
       name?: Node;
       propertyName?: Node;
       dotDotDotToken?: Node;

@@ -111,7 +111,7 @@ function listLabelCandidates(points: FlowPoint[], text: string): FlowLabelCandid
   );
 }
 
-function isBeyondBounds(box: FlowBox, bounds: FlowBounds): boolean {
+function isOutOfBounds(box: FlowBox, bounds: FlowBounds): boolean {
   return box.left < 0 || box.top < 0 || box.right > bounds.width || box.bottom > bounds.height;
 }
 
@@ -123,8 +123,8 @@ function scoreLabel(
 ): number {
   const overlapCount = obstacles.filter((box) => boxesOverlap(candidate.box, box)).length;
   const lineCount = segments.filter((segment) => segmentCrossesBox(segment, candidate.box)).length;
-  const beyondBoundsCost = isBeyondBounds(candidate.box, bounds) ? OVERLAP_COST : 0;
-  return candidate.baseCost + overlapCount * OVERLAP_COST + lineCount * LINE_COST + beyondBoundsCost;
+  const outOfBoundsCost = isOutOfBounds(candidate.box, bounds) ? OVERLAP_COST : 0;
+  return candidate.baseCost + overlapCount * OVERLAP_COST + lineCount * LINE_COST + outOfBoundsCost;
 }
 
 export function placeLabels(

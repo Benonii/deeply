@@ -4,17 +4,17 @@ const REPLY_CHARS_SHOWN = 300;
 
 const COUNT_WIDTH = 8;
 
-const formatRatio = (value: number | null) => (value === null ? 'n/a' : `${(value * 100).toFixed(1)}%`);
+const formatRatio = (ratio: number | null) => (ratio === null ? 'n/a' : `${(ratio * 100).toFixed(1)}%`);
 
 const formatCounts = (counts: number[]) => counts.map((count) => String(count).padStart(COUNT_WIDTH)).join('  ');
 
-function describeDisagreement(result: CaseResult): string[] {
-  const found = result.problems.length > 0 ? result.problems.join(' | ') : 'no problems found';
+function describeDisagreement(caseResult: CaseResult): string[] {
+  const found = caseResult.problems.length > 0 ? caseResult.problems.join(' | ') : 'no problems found';
   return [
-    `- ${result.id} (${result.kind}): expected ${result.expected}, got ${result.got}`,
-    `    label: ${result.reason}`,
-    `    check: ${result.error ?? found}`,
-    ...(result.error === undefined ? [] : [`    reply: ${result.reply.slice(0, REPLY_CHARS_SHOWN)}`])
+    `- ${caseResult.id} (${caseResult.kind}): expected ${caseResult.expected}, got ${caseResult.got}`,
+    `    label: ${caseResult.reason}`,
+    `    check: ${caseResult.error ?? found}`,
+    ...(caseResult.error === undefined ? [] : [`    reply: ${caseResult.reply.slice(0, REPLY_CHARS_SHOWN)}`])
   ];
 }
 

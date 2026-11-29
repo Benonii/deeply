@@ -36,7 +36,7 @@ async function askYouTubeApi(
     if (!response.ok) return { error: `the YouTube Data API answered ${response.status}` };
     const parsed = YouTubeVideoListResponse.safeParse(body);
     if (!parsed.success) return { error: 'the YouTube Data API answered in an unexpected shape' };
-    return new Map((parsed.data.items ?? []).map((item) => [item.id, item]));
+    return new Map((parsed.data.items ?? []).map((video) => [video.id, video]));
   } catch (error) {
     return { error: describeFailure(error) };
   } finally {
@@ -81,9 +81,9 @@ export async function inspectLinksAndVideos({
   const unchecked: CheckProblem[] = [];
   const notes: string[] = [];
   for (const link of listLinkTargets(pack)) {
-    const result = await probeUrl(link.url, probeOptions(fetchResponse));
-    if (result.status !== undefined && isLive(result.status)) continue;
-    const reason = result.status === undefined ? `the request failed (${result.error})` : `status ${result.status}`;
+    const probe = await probeUrl(link.url, probeOptions(fetchResponse));
+    if (probe.status !== undefined && isLive(probe.status)) continue;
+    const reason = probe.status === undefined ? `the request failed (${probe.error})` : `status ${probe.status}`;
     blocking.push({ where: link.where, message: `${link.url} is not reachable: ${reason}` });
     notes.push(`the link ${link.url} is not reachable (${reason}); replace it with a page that loads`);
   }
@@ -99,9 +99,9 @@ export async function inspectLinksAndVideos({
         );
   if ('error' in facts) {
     for (const video of videos) {
-      const result = await probeYouTubeOEmbed(video.youtubeId, probeOptions(fetchResponse));
-      if (result.status === undefined || !isLive(result.status)) {
-        const reason = result.status === undefined ? result.error : `status ${result.status}`;
+      const probe = await probeYouTubeOEmbed(video.youtubeId, probeOptions(fetchResponse));
+      if (probe.status === undefined || !isLive(probe.status)) {
+        const reason = probe.status === undefined ? probe.error : `status ${probe.status}`;
         blocking.push({
           where: video.where,
           message: `video ${video.youtubeId} is not public and embeddable: oEmbed answered ${reason}`

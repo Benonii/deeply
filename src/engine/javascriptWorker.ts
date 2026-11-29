@@ -7,28 +7,28 @@ declare function postMessage(event: CodeRunEvent): void;
 let stdout = '';
 let stderr = '';
 
-const formatValue = (value: unknown): string => {
-  if (typeof value === 'string') return value;
-  if (typeof value === 'bigint') return `${value}n`;
-  if (value instanceof Error) return `${value.name}: ${value.message}`;
+const formatValue = (logged: unknown): string => {
+  if (typeof logged === 'string') return logged;
+  if (typeof logged === 'bigint') return `${logged}n`;
+  if (logged instanceof Error) return `${logged.name}: ${logged.message}`;
   try {
-    return JSON.stringify(value) ?? String(value);
+    return JSON.stringify(logged) ?? String(logged);
   } catch {
-    return String(value);
+    return String(logged);
   }
 };
 
-const formatValues = (values: unknown[]): string => `${values.map(formatValue).join(' ')}\n`;
+const formatValues = (loggedValues: unknown[]): string => `${loggedValues.map(formatValue).join(' ')}\n`;
 
 const readThrownLine = (error: unknown): string =>
   error instanceof Error ? `${error.name}: ${error.message}` : `Uncaught ${formatValue(error)}`;
 
-const writeStdout = (...values: unknown[]) => {
-  stdout = appendRunnerOutput(stdout, formatValues(values));
+const writeStdout = (...loggedValues: unknown[]) => {
+  stdout = appendRunnerOutput(stdout, formatValues(loggedValues));
 };
 
-const writeStderr = (...values: unknown[]) => {
-  stderr = appendRunnerOutput(stderr, formatValues(values));
+const writeStderr = (...loggedValues: unknown[]) => {
+  stderr = appendRunnerOutput(stderr, formatValues(loggedValues));
 };
 
 console.log = writeStdout;

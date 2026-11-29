@@ -88,22 +88,22 @@ function Form() {
     if (credits === null) return openSignIn('Sign in to create a course.');
     setBusy(true);
     try {
-      const result = (await create({
+      const creation = (await create({
         topic: kind === 'repo' ? topic || repoUrl : topic,
         kind,
         repoUrl: kind === 'repo' ? repoUrl : undefined
       })) as CreateResult;
-      if (result.status === 'ok') navigateTo(`/create/${result.slug}`);
-      else if (result.status === 'auth') openSignIn('Sign in to create a course.');
-      else if (result.status === 'credits')
+      if (creation.status === 'ok') navigateTo(`/create/${creation.slug}`);
+      else if (creation.status === 'auth') openSignIn('Sign in to create a course.');
+      else if (creation.status === 'credits')
         setProblem(
           <>
-            You need {result.needed} credits to create a course. <Link href="/account">Get more credits</Link>
+            You need {creation.needed} credits to create a course. <Link href="/account">Get more credits</Link>
           </>
         );
-      else if (result.status === 'rate')
-        setProblem(`You've hit the course creation limit. Try again in ${formatWait(result.retryAfterMs)}.`);
-      else setProblem(result.message);
+      else if (creation.status === 'rate')
+        setProblem(`You've hit the course creation limit. Try again in ${formatWait(creation.retryAfterMs)}.`);
+      else setProblem(creation.message);
     } catch {
       setProblem('Something went wrong starting the course. Try again.');
     } finally {
@@ -230,21 +230,21 @@ const STATUS_LABEL: Record<Status, string> = {
 };
 
 function Progress({ slug }: { slug: string }) {
-  const data = useQuery(api.courses.getBySlug, { slug });
-  const events = useQuery(api.courses.events, data ? { courseId: data.course.id } : 'skip');
-  if (data === undefined)
+  const generatedCourse = useQuery(api.courses.getBySlug, { slug });
+  const events = useQuery(api.courses.events, generatedCourse ? { courseId: generatedCourse.course.id } : 'skip');
+  if (generatedCourse === undefined)
     return (
       <div className="cr-note">
         <LoadingState label="Loading" />
       </div>
     );
-  if (data === null)
+  if (generatedCourse === null)
     return (
       <p className="cr-note">
         No course at this address. <Link href="/create">Create one</Link>
       </p>
     );
-  const { course, modules } = data;
+  const { course, modules } = generatedCourse;
   const status = course.status as Status;
   const ready = modules.filter((courseModule: { status: string }) => courseModule.status === 'ready').length;
   const title = course.meta?.title ?? course.topic;

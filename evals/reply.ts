@@ -41,13 +41,13 @@ function parseJSON(text: string): unknown {
 }
 
 export function parseReply(reply: string): ParsedReply {
-  const values = listTopLevelObjects(reply)
+  const candidates = listTopLevelObjects(reply)
     .map(parseJSON)
-    .filter((value) => value !== undefined);
-  if (values.length === 0) return { ok: false, error: 'the reply holds no valid JSON object' };
-  const lastFirst = [...values].reverse();
-  for (const value of lastFirst) {
-    const parsed = CheckSubmission.safeParse(value);
+    .filter((candidate) => candidate !== undefined);
+  if (candidates.length === 0) return { ok: false, error: 'the reply holds no valid JSON object' };
+  const lastFirst = [...candidates].reverse();
+  for (const candidate of lastFirst) {
+    const parsed = CheckSubmission.safeParse(candidate);
     if (parsed.success) return { ok: true, submission: parsed.data };
   }
   const lastError = CheckSubmission.safeParse(lastFirst[0]).error?.message ?? 'unknown';

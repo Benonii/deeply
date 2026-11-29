@@ -4,22 +4,22 @@ import type { CheckResult, ModuleVerdict } from '../checks/types';
 
 const CHECK_ID_COLUMN = 18;
 
-export function describeResults(results: CheckResult[]): string[] {
-  return results.map((result) => {
-    const verdict = result.pass ? 'pass' : 'FAIL';
-    const shadow = result.mode === 'shadow' ? ', shadow so it cannot block' : '';
-    const label = result.pass ? 'note' : 'problem';
+export function describeResults(checkResults: CheckResult[]): string[] {
+  return checkResults.map((checkResult) => {
+    const verdict = checkResult.pass ? 'pass' : 'FAIL';
+    const shadow = checkResult.mode === 'shadow' ? ', shadow so it cannot block' : '';
+    const label = checkResult.pass ? 'note' : 'problem';
     const count =
-      result.problems.length > 0
-        ? `, ${result.problems.length} ${label}${result.problems.length === 1 ? '' : 's'}`
+      checkResult.problems.length > 0
+        ? `, ${checkResult.problems.length} ${label}${checkResult.problems.length === 1 ? '' : 's'}`
         : '';
-    return `  ${result.checkId.padEnd(CHECK_ID_COLUMN)} ${verdict}${count}${shadow}`;
+    return `  ${checkResult.checkId.padEnd(CHECK_ID_COLUMN)} ${verdict}${count}${shadow}`;
   });
 }
 
-export function listProblems(results: CheckResult[]): string[] {
-  return results.flatMap((result) =>
-    result.problems.map((problem) => `${result.checkId} at ${problem.where}: ${problem.message}`)
+export function listProblems(checkResults: CheckResult[]): string[] {
+  return checkResults.flatMap((checkResult) =>
+    checkResult.problems.map((problem) => `${checkResult.checkId} at ${problem.where}: ${problem.message}`)
   );
 }
 

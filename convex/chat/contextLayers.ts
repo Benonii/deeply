@@ -98,10 +98,10 @@ function listMissLines(source: CourseSource, attempts: QuizAttemptView[]): strin
     if (!pack) return [];
     const review = buildQuizReview(attempt, pack);
     return review.items
-      .filter((item) => !item.isCorrect)
+      .filter((reviewItem) => !reviewItem.isCorrect)
       .map(
-        (item) =>
-          `- module ${pack.n}, ${shorten(item.question, MISS_TEXT_LENGTH)}: picked ${item.pickedLetter} "${item.pickedAnswer}", the answer is ${item.correctLetter} "${item.correctAnswer}"`
+        (reviewItem) =>
+          `- module ${pack.n}, ${shorten(reviewItem.question, MISS_TEXT_LENGTH)}: picked ${reviewItem.pickedLetter} "${reviewItem.pickedAnswer}", the answer is ${reviewItem.correctLetter} "${reviewItem.correctAnswer}"`
       );
   });
 }

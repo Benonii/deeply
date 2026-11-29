@@ -10,8 +10,8 @@ import type { YouTubeVideoFacts } from '../lib/youtubeSchema';
 import type { ChannelRecord, QuotaSpend, RejectedTarget, VideoCandidate } from './types';
 import type { VideoSearchOptions, VideoSearchResult } from './types';
 
-const readCount = (value: string | undefined) => {
-  const parsed = Number(value ?? '0');
+const readCount = (countText: string | undefined) => {
+  const parsed = Number(countText ?? '0');
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
@@ -97,8 +97,9 @@ export async function searchVideoCandidates(options: VideoSearchOptions): Promis
     });
     if (answer.kind === 'failed')
       return { candidates: [], rejected: [], quota: spend, searchedQueries, error: answer.error };
-    for (const item of answer.body.items ?? [])
-      if (item.id?.videoId !== undefined && !foundIds.includes(item.id.videoId)) foundIds.push(item.id.videoId);
+    for (const searchHit of answer.body.items ?? [])
+      if (searchHit.id?.videoId !== undefined && !foundIds.includes(searchHit.id.videoId))
+        foundIds.push(searchHit.id.videoId);
   }
   if (foundIds.length === 0) return { candidates: [], rejected: [], quota: spend, searchedQueries };
   const details = await callYouTube({
@@ -160,7 +161,7 @@ async function attachComments(
     });
     if (answer.kind === 'failed') continue;
     candidate.topComments = (answer.body.items ?? [])
-      .map((item) => item.snippet?.topLevelComment?.snippet?.textOriginal ?? '')
+      .map((commentThread) => commentThread.snippet?.topLevelComment?.snippet?.textOriginal ?? '')
       .filter((text) => text.length > 0)
       .map((text) => shorten(text, finderThresholds.commentCharLimit));
   }
@@ -184,12 +185,12 @@ async function attachChannelRecords(
   });
   if (answer.kind === 'failed') return;
   const records = new Map<string, ChannelRecord>(
-    (answer.body.items ?? []).map((item) => [
-      item.id,
+    (answer.body.items ?? []).map((channelStatistics) => [
+      channelStatistics.id,
       {
-        subscriberCount: readCount(item.statistics?.subscriberCount),
-        viewCount: readCount(item.statistics?.viewCount),
-        videoCount: readCount(item.statistics?.videoCount)
+        subscriberCount: readCount(channelStatistics.statistics?.subscriberCount),
+        viewCount: readCount(channelStatistics.statistics?.viewCount),
+        videoCount: readCount(channelStatistics.statistics?.videoCount)
       }
     ])
   );

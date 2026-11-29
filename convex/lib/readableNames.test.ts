@@ -38,6 +38,16 @@ describe('findNameProblem', () => {
       assert.equal(findNameProblem(name), null, name);
   });
 
+  it('flags names made only of vague words', () => {
+    for (const name of ['out', 'data', 'result', 'value', 'dataItems', 'RESULTS'])
+      assert.match(findNameProblem(name) ?? '', /vague: name what the value holds/, name);
+  });
+
+  it('accepts vague words next to a specific word', () => {
+    for (const name of ['outputPath', 'requestData', 'SignedOut', 'isOutOfBounds', 'resultCount'])
+      assert.equal(findNameProblem(name), null, name);
+  });
+
   it('suggests a replacement', () => {
     assert.match(findNameProblem('reqCtx') ?? '', /request/);
   });

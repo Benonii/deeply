@@ -22,9 +22,9 @@ function countQuestions(course: ShellCourse, moduleId: string): number {
   return pack ? listModuleQuestions(pack).length : 0;
 }
 
-function reportPostResult(result: ExplainBackPostResult) {
-  if (result.status === 'auth') showToast('Sign in to answer in the chat.');
-  if (result.status === 'invalid') showToast(result.message);
+function reportPostResult(postResult: ExplainBackPostResult) {
+  if (postResult.status === 'auth') showToast('Sign in to answer in the chat.');
+  if (postResult.status === 'invalid') showToast(postResult.message);
 }
 
 export function usePaneLearningHost({ chatId, course, moduleId, isSheet, onOpenQuiz, onClose }: PaneLearningInput) {
@@ -42,7 +42,7 @@ export function usePaneLearningHost({ chatId, course, moduleId, isSheet, onOpenQ
       postExplainBack: (subjectId) => {
         landInChat();
         postExplainBack({ chatId, courseId: course.id, subjectId })
-          .then((result: ExplainBackPostResult) => reportPostResult(result))
+          .then((postResult: ExplainBackPostResult) => reportPostResult(postResult))
           .catch(() => showToast(POST_FAILED_MESSAGE));
       },
       askInChat: (selection: AskSelection) => {

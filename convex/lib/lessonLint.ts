@@ -6,23 +6,23 @@ import type { LessonLintOptions } from './types';
 
 const KEYS_HOLDING_SOURCE_CODE = new Set(['code']);
 
-function collectStrings(value: unknown): string[] {
-  if (typeof value === 'string') return [value];
-  if (Array.isArray(value)) return value.flatMap(collectStrings);
-  if (value === null || typeof value !== 'object') return [];
-  return Object.entries(value)
+function collectStrings(node: unknown): string[] {
+  if (typeof node === 'string') return [node];
+  if (Array.isArray(node)) return node.flatMap(collectStrings);
+  if (node === null || typeof node !== 'object') return [];
+  return Object.entries(node)
     .filter(([key]) => !KEYS_HOLDING_SOURCE_CODE.has(key))
     .flatMap(([, entry]) => collectStrings(entry));
 }
 
-function collectConceptIds(value: unknown): string[] {
-  if (Array.isArray(value)) return value.flatMap(collectConceptIds);
-  if (value === null || typeof value !== 'object') return [];
+function collectConceptIds(node: unknown): string[] {
+  if (Array.isArray(node)) return node.flatMap(collectConceptIds);
+  if (node === null || typeof node !== 'object') return [];
   const found: string[] = [];
-  for (const [key, entry] of Object.entries(value)) {
+  for (const [key, entry] of Object.entries(node)) {
     if (key === 'conceptId' && typeof entry === 'string') found.push(entry);
     if (key === 'conceptIds' && Array.isArray(entry))
-      found.push(...entry.filter((item): item is string => typeof item === 'string'));
+      found.push(...entry.filter((conceptId): conceptId is string => typeof conceptId === 'string'));
     found.push(...collectConceptIds(entry));
   }
   return found;

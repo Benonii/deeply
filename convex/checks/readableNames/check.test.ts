@@ -25,30 +25,33 @@ describe('readable names', () => {
       [...flaggedNames(examples.keyStorageOriginal, 'python')].sort(),
       [...readableNamesExamples.keyStorageFlagged].sort()
     );
-    const result = await check(readableNamesExamples.keyStorageFailing);
-    assert.equal(result.pass, false);
-    assert.equal(result.problems.length, readableNamesExamples.keyStorageFlagged.length);
-    assert.equal(result.problems[0].where, 'worked-example/seal.py');
-    assert.match(result.fixNote, /code block 1 \(worked-example\/seal\.py\)/);
-    assert.match(result.fixNote, /rename ct \("ct" in "ct" is abbreviated: use ciphertext\)/);
-    assert.match(result.fixNote, /rename enc_key \("enc" in "enc_key" is abbreviated: use encryption or encoded\)/);
-    assert.match(result.fixNote, /rename open_ \("open_" dodges a built-in/);
+    const checkResult = await check(readableNamesExamples.keyStorageFailing);
+    assert.equal(checkResult.pass, false);
+    assert.equal(checkResult.problems.length, readableNamesExamples.keyStorageFlagged.length);
+    assert.equal(checkResult.problems[0].where, 'worked-example/seal.py');
+    assert.match(checkResult.fixNote, /code block 1 \(worked-example\/seal\.py\)/);
+    assert.match(checkResult.fixNote, /rename ct \("ct" in "ct" is abbreviated: use ciphertext\)/);
+    assert.match(
+      checkResult.fixNote,
+      /rename enc_key \("enc" in "enc_key" is abbreviated: use encryption or encoded\)/
+    );
+    assert.match(checkResult.fixNote, /rename open_ \("open_" dodges a built-in/);
     for (const name of readableNamesExamples.keyStorageFlagged)
-      assert.match(result.fixNote, new RegExp(`rename ${name} `));
+      assert.match(checkResult.fixNote, new RegExp(`rename ${name} `));
   });
 
   it('passes the rewritten key-storage snippet', async () => {
     assert.deepEqual(flaggedNames(examples.keyStorageRewritten, 'python'), []);
-    const result = await check(readableNamesExamples.keyStoragePassing);
-    assert.equal(result.pass, true);
-    assert.equal(result.fixNote, '');
+    const checkResult = await check(readableNamesExamples.keyStoragePassing);
+    assert.equal(checkResult.pass, true);
+    assert.equal(checkResult.fixNote, '');
   });
 
   it('never flags library calls and attributes', () => {
     const declared = findDeclaredNames(examples.keyStorageOriginal, 'python').map(({ name }) => name);
     for (const libraryName of ['hmac', 'new', 'to_bytes', 'digest', 'hashlib', 'sha256', 'compare_digest'])
       assert.equal(declared.includes(libraryName), false, libraryName);
-    assert.deepEqual(flaggedNames('fmt.Println(os.Args)\nvalue := strconv.Itoa(len(os.Args))', 'go'), []);
+    assert.deepEqual(flaggedNames('fmt.Println(os.Args)\nargumentCount := strconv.Itoa(len(os.Args))', 'go'), []);
   });
 
   it('flags abbreviated TypeScript names and passes the rewrite', () => {
@@ -89,9 +92,9 @@ describe('readable names', () => {
     assert.ok(flaggedNames(excerpt.code, excerpt.lang).includes('ct'));
     const flow = readableNamesExamples.repoPack.sections[0].blocks.find((block) => block.type === 'flow');
     assert.ok(flow?.type === 'flow' && flow.nodes.some((node) => node.code?.includes(excerpt.id)));
-    const result = await check(readableNamesExamples.repoPack);
-    assert.equal(result.pass, true);
-    assert.deepEqual(result.problems, []);
+    const checkResult = await check(readableNamesExamples.repoPack);
+    assert.equal(checkResult.pass, true);
+    assert.deepEqual(checkResult.problems, []);
   });
 
   it('passes the shipped fixture modules', async () => {

@@ -33,26 +33,32 @@ export async function runChecks(input: CheckInput, options: RunChecksOptions = {
   const ordered = STAGE_ORDER.filter((stage) => stages.includes(stage)).flatMap((stage) =>
     registry.filter((registration) => shouldRun(registration) && registration.check.stage === stage)
   );
-  const results: CheckResult[] = [];
-  for (const registration of ordered) results.push(await runOne(registration, input));
+  const checkResults: CheckResult[] = [];
+  for (const registration of ordered) checkResults.push(await runOne(registration, input));
   return {
-    results,
+    results: checkResults,
     skipped: registry
       .filter((registration) => !shouldRun(registration))
       .map((registration) => registration.check.checkId)
   };
 }
 
-export function listFixNotes(results: CheckResult[]): string[] {
-  return results
-    .filter((result) => result.mode === 'on' && !result.pass && result.fixNote.length > 0)
-    .map((result) => `${result.checkId}: ${result.fixNote}`);
+export function listFixNotes(checkResults: CheckResult[]): string[] {
+  return checkResults
+    .filter((checkResult) => checkResult.mode === 'on' && !checkResult.pass && checkResult.fixNote.length > 0)
+    .map((checkResult) => `${checkResult.checkId}: ${checkResult.fixNote}`);
 }
 
-export function decideModuleFate({ results, attempt }: { results: CheckResult[]; attempt: number }): ModuleVerdict {
-  const blocked = results.some((result) => result.mode === 'on' && !result.pass);
+export function decideModuleFate({
+  checkResults,
+  attempt
+}: {
+  checkResults: CheckResult[];
+  attempt: number;
+}): ModuleVerdict {
+  const blocked = checkResults.some((checkResult) => checkResult.mode === 'on' && !checkResult.pass);
   if (!blocked) return { kind: 'pass' };
-  const fixNotes = listFixNotes(results);
+  const fixNotes = listFixNotes(checkResults);
   if (attempt > MAX_RETRIES) return { kind: 'publish-unverified', fixNotes };
   return { kind: 'retry', nextAttempt: attempt + 1, fixNotes };
 }

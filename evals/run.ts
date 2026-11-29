@@ -14,9 +14,9 @@ const DEFAULT_CONCURRENCY = 4;
 
 const USAGE = 'usage: npm run eval -- <check> [--model name] [--limit n] [--concurrency n]';
 
-function readPositiveInteger(value: string | undefined, name: string): number | undefined {
-  if (value === undefined) return undefined;
-  const parsed = Number(value);
+function readPositiveInteger(rawText: string | undefined, name: string): number | undefined {
+  if (rawText === undefined) return undefined;
+  const parsed = Number(rawText);
   if (!Number.isInteger(parsed) || parsed < 1) throw new Error(`--${name} must be a whole number above 0`);
   return parsed;
 }
@@ -44,13 +44,13 @@ async function writeReportFile(report: EvalReport): Promise<string> {
   return file.pathname;
 }
 
-function createProgressPrinter(total: number): (result: CaseResult) => void {
+function createProgressPrinter(total: number): (caseResult: CaseResult) => void {
   let done = 0;
-  return (result) => {
+  return (caseResult) => {
     done += 1;
-    const agreement = result.got === result.expected ? 'agree' : 'DISAGREE';
+    const agreement = caseResult.got === caseResult.expected ? 'agree' : 'DISAGREE';
     process.stderr.write(
-      `[${done}/${total}] ${result.id}: expected ${result.expected}, got ${result.got} ${agreement}\n`
+      `[${done}/${total}] ${caseResult.id}: expected ${caseResult.expected}, got ${caseResult.got} ${agreement}\n`
     );
   };
 }

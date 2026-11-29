@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CopyButton, buildPrompt } from '../../../engine/kit';
 
 type DocumentId = 'counter' | 'stats';
-type Version = { ts: number; value: number };
+type Version = { ts: number; storedValue: number };
 type Commit = { ts: number; by: string; writes: DocumentId[] };
 type Mut = {
   name: 'A' | 'B';
@@ -17,8 +17,8 @@ const STEP_LABELS = ['begin (snapshot ts)', 'ctx.db.get', 'ctx.db.patch (buffere
 
 export function OccSim() {
   const [hist, setHist] = useState<Record<DocumentId, Version[]>>({
-    counter: [{ ts: 100, value: 5 }],
-    stats: [{ ts: 100, value: 0 }]
+    counter: [{ ts: 100, storedValue: 5 }],
+    stats: [{ ts: 100, storedValue: 0 }]
   });
   const [ts, setTs] = useState(100);
   const [log, setLog] = useState<Commit[]>([{ ts: 100, by: 'seed', writes: ['counter', 'stats'] }]);
@@ -31,8 +31,8 @@ export function OccSim() {
 
   const documentOf = (mutationName: 'A' | 'B'): DocumentId => (mutationName === 'B' && bOther ? 'stats' : 'counter');
   const valueAt = (id: DocumentId, at: number, history = hist) =>
-    [...history[id]].reverse().find((version) => version.ts <= at)!.value;
-  const latest = (id: DocumentId) => hist[id][hist[id].length - 1].value;
+    [...history[id]].reverse().find((version) => version.ts <= at)!.storedValue;
+  const latest = (id: DocumentId) => hist[id][hist[id].length - 1].storedValue;
   const ev = (eventText: string) => setEvents((currentEvents) => [eventText, ...currentEvents].slice(0, 30));
 
   function advance(name: 'A' | 'B') {
@@ -43,9 +43,9 @@ export function OccSim() {
       upd({ step: 1, beginTs: ts, note: `snapshot at ts ${ts}` });
       ev(`${name}: begins, reading from snapshot ts ${ts}.`);
     } else if (mutation.step === 1) {
-      const value = valueAt(id, mutation.beginTs!);
-      upd({ step: 2, read: value, note: `read ${id} = ${value} (read set: {${id}})` });
-      ev(`${name}: ctx.db.get(${id}) → ${value} as of ts ${mutation.beginTs}. Read set now {${id}}.`);
+      const snapshotValue = valueAt(id, mutation.beginTs!);
+      upd({ step: 2, read: snapshotValue, note: `read ${id} = ${snapshotValue} (read set: {${id}})` });
+      ev(`${name}: ctx.db.get(${id}) → ${snapshotValue} as of ts ${mutation.beginTs}. Read set now {${id}}.`);
     } else if (mutation.step === 2) {
       upd({ step: 3, note: `buffered write ${id} = ${mutation.read! + 1}` });
       ev(`${name}: patch ${id} = ${mutation.read! + 1} — buffered in the transaction, invisible to others.`);
@@ -66,7 +66,7 @@ export function OccSim() {
       } else {
         const nts = ts + 1;
         setTs(nts);
-        setHist((history) => ({ ...history, [id]: [...history[id], { ts: nts, value: mutation.read! + 1 }] }));
+        setHist((history) => ({ ...history, [id]: [...history[id], { ts: nts, storedValue: mutation.read! + 1 }] }));
         setLog((currentLog) => [...currentLog, { ts: nts, by: name, writes: [id] }]);
         upd({ step: 4, note: `committed ${id} = ${mutation.read! + 1} at ts ${nts}` });
         ev(`${name}: committed at ts ${nts}. No commit since ts ${mutation.beginTs} touched its read set {${id}}.`);
@@ -84,7 +84,7 @@ export function OccSim() {
     const read = valueAt(id, startTs);
     const nts = ts + 1;
     setTs(nts);
-    setHist((history) => ({ ...history, [id]: [...history[id], { ts: nts, value: read + 1 }] }));
+    setHist((history) => ({ ...history, [id]: [...history[id], { ts: nts, storedValue: read + 1 }] }));
     setLog((currentLog) => [...currentLog, { ts: nts, by: name, writes: [id] }]);
     setMuts((ms) => ({
       ...ms,
@@ -105,7 +105,7 @@ export function OccSim() {
   }
 
   function reset() {
-    setHist({ counter: [{ ts: 100, value: 5 }], stats: [{ ts: 100, value: 0 }] });
+    setHist({ counter: [{ ts: 100, storedValue: 5 }], stats: [{ ts: 100, storedValue: 0 }] });
     setTs(100);
     setLog([{ ts: 100, by: 'seed', writes: ['counter', 'stats'] }]);
     setMuts({ A: fresh('A'), B: fresh('B') });
@@ -122,8 +122,8 @@ export function OccSim() {
     setHist((history) => ({
       ...history,
       counter: [
-        { ts: 100, value: 5 },
-        { ts: 101, value: 6 }
+        { ts: 100, storedValue: 5 },
+        { ts: 101, storedValue: 6 }
       ]
     }));
     setLog([
@@ -134,7 +134,7 @@ export function OccSim() {
   }
 
   const stateText = () =>
-    `OCC simulator. Current ts ${ts}. B reads ${bOther ? 'a DIFFERENT doc (stats)' : 'the SAME doc (counter)'}.\nVersions:\n  counter: ${hist.counter.map((version) => `${version.value}@${version.ts}`).join(', ')}\n  stats: ${hist.stats.map((version) => `${version.value}@${version.ts}`).join(', ')}\nMutation A: step ${muts.A.step}, ${muts.A.note}, retries ${muts.A.attempts}\nMutation B: step ${muts.B.step}, ${muts.B.note}, retries ${muts.B.attempts}\nEvents:\n${events
+    `OCC simulator. Current ts ${ts}. B reads ${bOther ? 'a DIFFERENT doc (stats)' : 'the SAME doc (counter)'}.\nVersions:\n  counter: ${hist.counter.map((version) => `${version.storedValue}@${version.ts}`).join(', ')}\n  stats: ${hist.stats.map((version) => `${version.storedValue}@${version.ts}`).join(', ')}\nMutation A: step ${muts.A.step}, ${muts.A.note}, retries ${muts.A.attempts}\nMutation B: step ${muts.B.step}, ${muts.B.note}, retries ${muts.B.attempts}\nEvents:\n${events
       .slice(0, 8)
       .map((event) => `  ${event}`)
       .join(
@@ -221,7 +221,7 @@ export function OccSim() {
               <span className="pg-mono">{id}</span>
               {hist[id].map((version) => (
                 <span key={version.ts} className="pg-ver">
-                  {version.value}
+                  {version.storedValue}
                   <small>@{version.ts}</small>
                 </span>
               ))}

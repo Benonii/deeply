@@ -276,7 +276,7 @@ export interface CodeToken {
 }
 
 export interface TextSelection {
-  value: string;
+  text: string;
   start: number;
   end: number;
 }
@@ -297,7 +297,7 @@ export interface PyodideRuntime {
   setStdin: (options: { error: boolean }) => void;
   setStdout: (options: PyodideStreamOptions) => void;
   setStderr: (options: PyodideStreamOptions) => void;
-  toPy: (value: unknown) => unknown;
+  toPy: (pythonValue: unknown) => unknown;
   runPythonAsync: (code: string, options?: { globals?: unknown }) => Promise<unknown>;
 }
 

@@ -22,7 +22,7 @@ export function useChatRows() {
 
 export function useActiveChatId(): string | undefined {
   return useAuiState(
-    (state) => state.threads.threadItems.find((item) => item.id === state.threads.mainThreadId)?.remoteId
+    (state) => state.threads.threadItems.find((thread) => thread.id === state.threads.mainThreadId)?.remoteId
   );
 }
 

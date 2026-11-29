@@ -10,8 +10,8 @@ const CHAT_DRAWER_OPEN_VALUE = '1';
 
 export const CHAT_SIGN_IN_REASON = 'Sign in to chat about this course.';
 
-export function isChatDrawerParameterOpen(value: string | null | undefined): boolean {
-  return value === CHAT_DRAWER_OPEN_VALUE;
+export function isChatDrawerParameterOpen(drawerParameter: string | null | undefined): boolean {
+  return drawerParameter === CHAT_DRAWER_OPEN_VALUE;
 }
 
 export function readChatDrawerParameter(isOpen: boolean): string | null {
@@ -38,8 +38,8 @@ export function readBackToChatPath(chatId: string | null, moduleIndex: number | 
 
 export function readModuleProgress(conceptResults: ('pass' | 'fail' | null)[], isMarkedDone: boolean): ModuleProgress {
   if (conceptResults.length === 0) return isMarkedDone ? 'passed' : 'new';
-  if (conceptResults.every((result) => result === 'pass')) return 'passed';
-  return conceptResults.some((result) => result !== null) ? 'started' : 'new';
+  if (conceptResults.every((conceptResult) => conceptResult === 'pass')) return 'passed';
+  return conceptResults.some((conceptResult) => conceptResult !== null) ? 'started' : 'new';
 }
 
 export function isInsideCourse(courseBase: string, pathname: string): boolean {

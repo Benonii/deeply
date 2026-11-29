@@ -45,7 +45,7 @@ export const CodeRunner = ({ language, lang, code, expectedOutput }: CodeRunnerP
   return (
     <div className="runner">
       <CodeEditor
-        value={draft}
+        code={draft}
         lang={lang}
         label={LANGUAGE_COPY[language].label}
         rows={countRows(draft)}

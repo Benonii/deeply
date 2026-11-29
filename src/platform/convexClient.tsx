@@ -34,13 +34,13 @@ const frames: Frame[] = [];
 const frameListeners = new Set<() => void>();
 let frameId = 0;
 
-function record(direction: 'up' | 'down', data: unknown) {
-  if (typeof data !== 'string') return;
+function record(direction: 'up' | 'down', payload: unknown) {
+  if (typeof payload !== 'string') return;
   let type = 'binary';
   try {
-    type = JSON.parse(data).type ?? 'unknown';
+    type = JSON.parse(payload).type ?? 'unknown';
   } catch {}
-  frames.push({ id: frameId++, direction, time: Date.now(), type, raw: data });
+  frames.push({ id: frameId++, direction, time: Date.now(), type, raw: payload });
   if (frames.length > 300) frames.shift();
   frameListeners.forEach((listener) => listener());
 }
@@ -54,9 +54,9 @@ function installWireTap() {
       super(...socketArguments);
       this.addEventListener('message', (event: MessageEvent) => record('down', event.data));
     }
-    send(data: Parameters<WebSocket['send']>[0]) {
-      record('up', data);
-      super.send(data);
+    send(payload: Parameters<WebSocket['send']>[0]) {
+      record('up', payload);
+      super.send(payload);
     }
   }
   window.WebSocket = Tapped;

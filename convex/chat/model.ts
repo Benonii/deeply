@@ -29,8 +29,8 @@ export async function generateChatText(
   maxOutputTokens: number
 ): Promise<string> {
   const { model, providerOptions } = selectChatModel();
-  const result = streamText({ model, providerOptions, instructions, messages, maxOutputTokens, maxRetries: 2 });
-  return (await result.text).trim();
+  const stream = streamText({ model, providerOptions, instructions, messages, maxOutputTokens, maxRetries: 2 });
+  return (await stream.text).trim();
 }
 
 export function logChatContext(label: string, chatId: string, context: ChatContext) {

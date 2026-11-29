@@ -405,8 +405,8 @@ function bindingNames(part: Token[], collect: Collect) {
   if (first.text !== '[' && first.text !== '{') return;
   const close = tokens.findIndex((token, index) => index > 0 && token.depth === first.depth && CLOSERS.has(token.text));
   const inner = tokens.slice(1, close === -1 ? tokens.length : close);
-  for (const element of splitByComma(inner)) {
-    const cleaned = element.filter((token) => token.text !== '...');
+  for (const entryTokens of splitByComma(inner)) {
+    const cleaned = entryTokens.filter((token) => token.text !== '...');
     const keyed = cleaned.findIndex((token) => token.text === ':' && token.depth === cleaned[0].depth);
     if (first.text === '{' && keyed !== -1) bindingNames(cleaned.slice(keyed + 1), collect);
     else bindingNames(cleaned, collect);

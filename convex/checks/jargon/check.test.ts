@@ -12,23 +12,23 @@ const check = (pack: ModulePack, coldReaderWords?: ColdReaderWord[]) =>
 
 describe('check 5, jargon', () => {
   it('passes when every listed word is marked and defined', async () => {
-    const result = await check(jargonExamples.pack, jargonExamples.passing);
-    assert.equal(result.pass, true);
-    assert.deepEqual(result.problems, []);
+    const checkResult = await check(jargonExamples.pack, jargonExamples.passing);
+    assert.equal(checkResult.pass, true);
+    assert.deepEqual(checkResult.problems, []);
   });
 
   it('fails a listed word with no glossary entry', async () => {
-    const result = await check(jargonExamples.pack, jargonExamples.failingUndefined);
-    assert.equal(result.pass, false);
-    assert.equal(result.problems.length, 1);
-    assert.match(result.problems[0].message, /"comprehension" has no glossary entry/);
-    assert.match(result.fixNote, /add a glossary entry for it and mark it \[\[comprehension\]\]/);
+    const checkResult = await check(jargonExamples.pack, jargonExamples.failingUndefined);
+    assert.equal(checkResult.pass, false);
+    assert.equal(checkResult.problems.length, 1);
+    assert.match(checkResult.problems[0].message, /"comprehension" has no glossary entry/);
+    assert.match(checkResult.fixNote, /add a glossary entry for it and mark it \[\[comprehension\]\]/);
   });
 
   it('fails a defined word that is never marked in the text', async () => {
-    const result = await check(jargonExamples.definedButUnmarkedPack, jargonExamples.failingUnmarked);
-    assert.equal(result.pass, false);
-    assert.match(result.problems[0].message, /"cursor" is defined but never marked in the text/);
+    const checkResult = await check(jargonExamples.definedButUnmarkedPack, jargonExamples.failingUnmarked);
+    assert.equal(checkResult.pass, false);
+    assert.match(checkResult.problems[0].message, /"cursor" is defined but never marked in the text/);
   });
 
   it('counts a word as covered when it is the display form of a mark that points at a glossary entry', async () => {
@@ -46,13 +46,13 @@ describe('check 5, jargon', () => {
         }
       ]
     };
-    const result = await check(pack, [
+    const checkResult = await check(pack, [
       { word: 'overfits', where: 'lesson' },
       { word: 'CSRF', where: 'lesson' },
       { word: 'CSRF token', where: 'lesson' },
       { word: 'overfitting', where: 'lesson' }
     ]);
-    assert.deepEqual(result.problems, []);
+    assert.deepEqual(checkResult.problems, []);
   });
 
   it('still fails a word that only shares letters with a glossary term', async () => {
@@ -61,13 +61,13 @@ describe('check 5, jargon', () => {
       glossary: [{ id: 'shard', term: 'shard', definition: 'One part of a dataset on its own server.' }],
       sections: [{ id: 'lesson', title: 'Lesson', blocks: [{ type: 'p', text: 'Each [[shard]] uses sharding keys.' }] }]
     };
-    const result = await check(pack, [{ word: 'sharding', where: 'lesson' }]);
-    assert.match(result.problems[0].message, /"sharding" has no glossary entry/);
+    const checkResult = await check(pack, [{ word: 'sharding', where: 'lesson' }]);
+    assert.match(checkResult.problems[0].message, /"sharding" has no glossary entry/);
   });
 
   it('fails when no word list was submitted', async () => {
-    const result = await check(jargonExamples.pack, undefined);
-    assert.equal(result.pass, false);
-    assert.match(result.fixNote, /list every word a newcomer would not know/);
+    const checkResult = await check(jargonExamples.pack, undefined);
+    assert.equal(checkResult.pass, false);
+    assert.match(checkResult.fixNote, /list every word a newcomer would not know/);
   });
 });

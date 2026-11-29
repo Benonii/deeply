@@ -92,13 +92,13 @@ export function segmentCrossesBox(segment: FlowSegment, box: FlowBox): boolean {
   return boxesOverlap(segmentBox, box);
 }
 
-export function pickCheapest<Item>(items: Item[], measureCost: (item: Item) => number): Item {
-  let cheapest = items[0];
+export function pickCheapest<Item>(candidates: Item[], measureCost: (candidate: Item) => number): Item {
+  let cheapest = candidates[0];
   let cheapestCost = measureCost(cheapest);
-  for (const item of items.slice(1)) {
-    const cost = measureCost(item);
+  for (const candidate of candidates.slice(1)) {
+    const cost = measureCost(candidate);
     if (cost >= cheapestCost) continue;
-    cheapest = item;
+    cheapest = candidate;
     cheapestCost = cost;
   }
   return cheapest;

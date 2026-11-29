@@ -70,7 +70,7 @@ export const plan = internalAction({
               lint: lintPlan,
               maxTokens: 32000
             })
-          ).value;
+          ).parsedJson;
 
       const known = new Set(repo?.files.map((file) => file.path) ?? []);
       const outlines = planOutput.modules.map((plannedModule) => ({
@@ -148,7 +148,7 @@ export const writeModule = internalAction({
             schema: ModuleOutput,
             lint: (pack) => lintModule(pack, new Set(pack.codeRefs.map((codeReference) => codeReference.id)))
           })
-        ).value;
+        ).parsedJson;
       }
 
       const refs: Record<string, CodeReferencePack> = {};
@@ -236,7 +236,7 @@ export const writeChallenges = internalAction({
                   .map((challenge) => `${challenge.id}: answer out of range`),
               maxTokens: 32000
             })
-          ).value;
+          ).parsedJson;
       await actionContext.runMutation(internal.generate.state.challengesResult, {
         courseId,
         challenges: challengeOutput.challenges

@@ -100,9 +100,9 @@ function toolCallParts(toolName: string, input: object): LanguageModelV4StreamPa
 
 function planToolFollowUp(prompt: LanguageModelV4Prompt): LanguageModelV4StreamPart[] {
   const last = prompt.at(-1);
-  const result = last?.role === 'tool' ? last.content.find((part) => part.type === 'tool-result') : undefined;
-  if (!result || !FOLLOW_UP_TOOLS.has(result.toolName)) return [FINISH_AFTER_TEXT];
-  return textParts(buildFakeToolFollowUp(result.output));
+  const toolResult = last?.role === 'tool' ? last.content.find((part) => part.type === 'tool-result') : undefined;
+  if (!toolResult || !FOLLOW_UP_TOOLS.has(toolResult.toolName)) return [FINISH_AFTER_TEXT];
+  return textParts(buildFakeToolFollowUp(toolResult.output));
 }
 
 function planLearningReply(text: string, systemText: string): LanguageModelV4StreamPart[] | null {

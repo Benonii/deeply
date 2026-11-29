@@ -21,18 +21,18 @@ export function extractJson(text: string): unknown {
 export async function generateJson<S extends z.ZodTypeAny>(options: {
   prompt: string;
   schema: S;
-  lint?: (value: z.infer<S>) => string[];
+  lint?: (parsedJson: z.infer<S>) => string[];
   maxTokens?: number;
   effort?: ModelEffort;
-}): Promise<{ value: z.infer<S>; usage: { input: number; output: number } }> {
+}): Promise<{ parsedJson: z.infer<S>; usage: { input: number; outputTokens: number } }> {
   const missingKeyName = findMissingAPIKey();
   if (missingKeyName) throw new GenerationError(`${missingKeyName} is not set on this deployment.`);
   const { model, providerOptions } = selectModel(options.effort ?? 'high');
   const messages: ModelMessage[] = [{ role: 'user', content: options.prompt }];
-  const usage = { input: 0, output: 0 };
+  const usage = { input: 0, outputTokens: 0 };
 
   for (let attempt = 0; attempt < 2; attempt++) {
-    const result = streamText({
+    const stream = streamText({
       model,
       system: SYSTEM,
       messages,
@@ -41,13 +41,13 @@ export async function generateJson<S extends z.ZodTypeAny>(options: {
       providerOptions
     });
     const [text, finishReason, totalUsage, response] = await Promise.all([
-      result.text,
-      result.finishReason,
-      result.totalUsage,
-      result.response
+      stream.text,
+      stream.finishReason,
+      stream.totalUsage,
+      stream.response
     ]);
     usage.input += totalUsage.inputTokens ?? 0;
-    usage.output += totalUsage.outputTokens ?? 0;
+    usage.outputTokens += totalUsage.outputTokens ?? 0;
 
     if (finishReason === 'content-filter') {
       throw new GenerationError('The model declined to write this course. Try rephrasing the topic.');
@@ -59,7 +59,7 @@ export async function generateJson<S extends z.ZodTypeAny>(options: {
         const parsed = options.schema.safeParse(extractJson(text));
         if (parsed.success) {
           errors = options.lint ? options.lint(parsed.data) : [];
-          if (!errors.length) return { value: parsed.data, usage };
+          if (!errors.length) return { parsedJson: parsed.data, usage };
         } else {
           errors = parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
         }

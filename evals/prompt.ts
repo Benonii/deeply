@@ -3,8 +3,8 @@ import { SUBMISSION_SCHEMA } from '../convex/mcp/moduleBrief';
 import type { CheckInput } from '../convex/checks/types';
 import type { EvalTarget } from './types';
 
-export function formatJSONBlock(value: unknown): string {
-  return ['```json', JSON.stringify(value, null, 2), '```'].join('\n');
+export function formatJSONBlock(payload: unknown): string {
+  return ['```json', JSON.stringify(payload, null, 2), '```'].join('\n');
 }
 
 export function buildCheckPrompt(target: EvalTarget, input: CheckInput): string {

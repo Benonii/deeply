@@ -79,7 +79,7 @@ export interface EvalReport {
   score: Score;
   costUSD: number;
   disagreements: CaseResult[];
-  results: CaseResult[];
+  caseResults: CaseResult[];
 }
 
 export interface RunOptions {
@@ -109,5 +109,5 @@ export interface RunEvalInput {
   cases: PreparedCase[];
   judge: Judge;
   concurrency: number;
-  onResult?: (result: CaseResult) => void;
+  onResult?: (caseResult: CaseResult) => void;
 }

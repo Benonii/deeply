@@ -5,8 +5,8 @@ export const PANE_MODULE_PARAMETER = 'm';
 
 const MODULE_POSITION_PATTERN = /^\d{1,4}$/;
 
-export function readPaneModuleValue(value: string | null | undefined): string | null {
-  const trimmed = value?.trim();
+export function readPaneModuleValue(rawParameter: string | null | undefined): string | null {
+  const trimmed = rawParameter?.trim();
   return trimmed ? trimmed : null;
 }
 

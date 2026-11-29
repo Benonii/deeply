@@ -38,7 +38,7 @@ export const SUMMARY_SYSTEM = [
 ].join('\n');
 
 export function buildReviewPrompt(review: QuizReview): string {
-  const misses = review.items.filter((item) => !item.isCorrect).length;
+  const misses = review.items.filter((reviewItem) => !reviewItem.isCorrect).length;
   return [
     wrapInTag('quiz-attempt', formatQuizReviewForModel(review), `module="${review.moduleNumber}"`),
     wrapInTag('score', `${review.correct} of ${review.total}, ${misses} missed`),

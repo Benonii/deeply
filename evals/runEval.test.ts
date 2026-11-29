@@ -21,11 +21,11 @@ describe('a calibration run with a fake judge', () => {
       'ak-typeof-null': 'I think it is "null".'
     });
     const report = await runEval({ target, cases, judge, concurrency: 2 });
-    const outcomes = Object.fromEntries(report.results.map((result) => [result.id, result.got]));
+    const outcomes = Object.fromEntries(report.caseResults.map((caseResult) => [caseResult.id, caseResult.got]));
     assert.deepEqual(outcomes, { 'ak-list-append': 'pass', 'ak-http-not-found': 'fail', 'ak-typeof-null': 'error' });
     assert.equal(report.score.correct, 2);
     assert.deepEqual(
-      report.disagreements.map((result) => result.id),
+      report.disagreements.map((caseResult) => caseResult.id),
       ['ak-typeof-null']
     );
   });
@@ -38,7 +38,7 @@ describe('a calibration run with a fake judge', () => {
         '{"teachingScores": {"objectiveStated": 4, "workedExample": 4, "practice": 1, "mistakeAddressed": 4, "levelFits": 4, "note": "no practice"}}'
     });
     const report = await runEval({ target, cases, judge, concurrency: 1 });
-    assert.equal(report.results[0].got, 'fail');
+    assert.equal(report.caseResults[0].got, 'fail');
     assert.deepEqual(report.disagreements, []);
   });
 
@@ -46,8 +46,8 @@ describe('a calibration run with a fake judge', () => {
     const target = findTarget('jargon');
     const cases = pickCases(await loadCalibration(target), ['jg-plain-settings']);
     const report = await runEval({ target, cases, judge: createFakeJudge({}), concurrency: 1 });
-    assert.equal(report.results[0].got, 'error');
-    assert.match(report.results[0].error ?? '', /no reply for jg-plain-settings/);
+    assert.equal(report.caseResults[0].got, 'error');
+    assert.match(report.caseResults[0].error ?? '', /no reply for jg-plain-settings/);
   });
 });
 

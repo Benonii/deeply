@@ -114,18 +114,18 @@ function PublishedCourseLinks() {
 function PlatformNav() {
   const route = usePathname();
   const client = useConvexClient();
-  const item = (href: string, label: string, icon: string, on: boolean) => (
+  const navItem = (href: string, label: string, icon: string, on: boolean) => (
     <NavItem key={href} href={href} label={label} icon={icon} isOn={on} />
   );
   return (
     <nav aria-label="Deeply">
       <div className="nav-label">Explore</div>
-      {item('/', 'Chat', '◈', route === '/')}
-      {item('/create', 'Create a course', '+', route.startsWith('/create'))}
-      {item('/account', 'Account & credits', '◎', route.startsWith('/account'))}
+      {navItem('/', 'Chat', '◈', route === '/')}
+      {navItem('/create', 'Create a course', '+', route.startsWith('/create'))}
+      {navItem('/account', 'Account & credits', '◎', route.startsWith('/account'))}
       {client && <PublishedCourseLinks />}
       <div className="nav-label">Courses</div>
-      {builtinCourseLinks.map((builtinCourse) => item(`/c/${builtinCourse.id}`, builtinCourse.title, '▸', false))}
+      {builtinCourseLinks.map((builtinCourse) => navItem(`/c/${builtinCourse.id}`, builtinCourse.title, '▸', false))}
     </nav>
   );
 }

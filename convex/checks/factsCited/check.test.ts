@@ -12,45 +12,45 @@ const check = (pack: ModulePack, factualSentences?: FactualSentence[]) =>
 
 describe('check 3, facts cited', () => {
   it('passes when every mark resolves and every flagged fact is supported', async () => {
-    const result = await check(factsCitedExamples.citedPack, factsCitedExamples.passing);
-    assert.equal(result.pass, true);
-    assert.deepEqual(result.problems, []);
+    const checkResult = await check(factsCitedExamples.citedPack, factsCitedExamples.passing);
+    assert.equal(checkResult.pass, true);
+    assert.deepEqual(checkResult.problems, []);
   });
 
   it('fails a mark that is not a source in the concept map', async () => {
-    const result = await check(factsCitedExamples.unknownSourcePack, factsCitedExamples.passing);
-    assert.equal(result.pass, false);
-    assert.match(result.problems[0].message, /\[\^py-tutorial\] is not a source in the concept map/);
+    const checkResult = await check(factsCitedExamples.unknownSourcePack, factsCitedExamples.passing);
+    assert.equal(checkResult.pass, false);
+    assert.match(checkResult.problems[0].message, /\[\^py-tutorial\] is not a source in the concept map/);
   });
 
   it('fails a factual sentence that carries no citation', async () => {
-    const result = await check(factsCitedExamples.uncitedPack, factsCitedExamples.failingUncited);
-    assert.equal(result.pass, false);
-    assert.match(result.fixNote, /states a fact with no \[\^source\] mark/);
+    const checkResult = await check(factsCitedExamples.uncitedPack, factsCitedExamples.failingUncited);
+    assert.equal(checkResult.pass, false);
+    assert.match(checkResult.fixNote, /states a fact with no \[\^source\] mark/);
   });
 
   it('fails when the agent says the source does not support the claim', async () => {
-    const result = await check(factsCitedExamples.citedPack, factsCitedExamples.failingUnsupported);
-    assert.equal(result.pass, false);
-    assert.match(result.problems[0].message, /the cited claim is unsupported/);
-    assert.match(result.fixNote, /returning members one at a time/);
+    const checkResult = await check(factsCitedExamples.citedPack, factsCitedExamples.failingUnsupported);
+    assert.equal(checkResult.pass, false);
+    assert.match(checkResult.problems[0].message, /the cited claim is unsupported/);
+    assert.match(checkResult.fixNote, /returning members one at a time/);
   });
 
   it('fails a flagged sentence that is not in the lesson', async () => {
-    const result = await check(factsCitedExamples.citedPack, factsCitedExamples.failingNotInLesson);
-    assert.equal(result.pass, false);
-    assert.match(result.problems[0].message, /not in the lesson text/);
+    const checkResult = await check(factsCitedExamples.citedPack, factsCitedExamples.failingNotInLesson);
+    assert.equal(checkResult.pass, false);
+    assert.match(checkResult.problems[0].message, /not in the lesson text/);
   });
 
   it('fails an empty list with a note that says to read it again', async () => {
-    const result = await check(factsCitedExamples.citedPack, []);
-    assert.equal(result.pass, false);
-    assert.match(result.fixNote, /only 0 sentences of this module were flagged as factual/);
+    const checkResult = await check(factsCitedExamples.citedPack, []);
+    assert.equal(checkResult.pass, false);
+    assert.match(checkResult.fixNote, /only 0 sentences of this module were flagged as factual/);
   });
 
   it('fails when nothing was flagged', async () => {
-    const result = await check(factsCitedExamples.citedPack, undefined);
-    assert.equal(result.pass, false);
-    assert.match(result.fixNote, /flag every factual sentence/);
+    const checkResult = await check(factsCitedExamples.citedPack, undefined);
+    assert.equal(checkResult.pass, false);
+    assert.match(checkResult.fixNote, /flag every factual sentence/);
   });
 });

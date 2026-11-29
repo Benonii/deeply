@@ -19,13 +19,14 @@ function readProseSelection(prose: HTMLElement | null): AskSelection | null {
   if (quote.length === 0) return null;
   const range = selection.getRangeAt(0);
   const container = range.commonAncestorContainer;
-  const element = container instanceof Element ? container : container.parentElement;
-  if (!element || !prose.contains(element) || element.closest(SKIP_SELECTION_INSIDE)) return null;
+  const selectedElement = container instanceof Element ? container : container.parentElement;
+  if (!selectedElement || !prose.contains(selectedElement) || selectedElement.closest(SKIP_SELECTION_INSIDE))
+    return null;
   const box = range.getBoundingClientRect();
   if (box.width === 0 && box.height === 0) return null;
   return {
     quote: quote.slice(0, MAXIMUM_QUOTE_LENGTH),
-    sectionId: element.closest('section.section')?.id ?? '',
+    sectionId: selectedElement.closest('section.section')?.id ?? '',
     top: box.top,
     left: box.left + box.width / 2
   };
@@ -57,9 +58,9 @@ export function useAskSession(sectionId: string) {
     async (quote: string, question: string) => {
       setRequest({ kind: 'sending' });
       try {
-        const result = (await submitAsk({ courseId, moduleId, sectionId, quote, question })) as AskResult;
-        if (result.status === 'ok') setRequest({ kind: 'sent', askId: result.askId });
-        else setRequest({ kind: 'refused', message: readRefusal(result) });
+        const answer = (await submitAsk({ courseId, moduleId, sectionId, quote, question })) as AskResult;
+        if (answer.status === 'ok') setRequest({ kind: 'sent', askId: answer.askId });
+        else setRequest({ kind: 'refused', message: readRefusal(answer) });
       } catch {
         setRequest({ kind: 'refused', message: "Couldn't reach Deeply. Check your connection and ask again." });
       }
@@ -70,13 +71,13 @@ export function useAskSession(sectionId: string) {
   return { panel, request, ask, reset: () => setRequest({ kind: 'idle' }) };
 }
 
-function readRefusal(result: Exclude<AskResult, { status: 'ok' }>): string {
-  if (result.status === 'rate')
-    return `That is today's last ask. More in ${formatWait(result.retryAfterMs)}, or carry on in Claude.`;
-  if (result.status === 'auth') return 'Sign in to ask about a passage.';
-  if (result.status === 'unsupported') return 'Ask needs a course with a concept map. This one does not have one.';
-  if (result.status === 'invalid') return result.message;
-  return result.message;
+function readRefusal(refusal: Exclude<AskResult, { status: 'ok' }>): string {
+  if (refusal.status === 'rate')
+    return `That is today's last ask. More in ${formatWait(refusal.retryAfterMs)}, or carry on in Claude.`;
+  if (refusal.status === 'auth') return 'Sign in to ask about a passage.';
+  if (refusal.status === 'unsupported') return 'Ask needs a course with a concept map. This one does not have one.';
+  if (refusal.status === 'invalid') return refusal.message;
+  return refusal.message;
 }
 
 export function formatWait(milliseconds: number): string {

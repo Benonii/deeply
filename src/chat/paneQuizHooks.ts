@@ -33,20 +33,20 @@ export function usePaneQuiz({ chatId, courseId, pack, onSent }: PaneQuizInput) {
       choice: draft.choices[question.id] ?? -1
     }));
     try {
-      const result = (await submitQuiz({
+      const submission = (await submitQuiz({
         chatId,
         courseId,
         moduleId: pack.id,
         deviceId: deviceId(),
         choices
       })) as QuizSubmitResult;
-      if (result.status === 'submitted') {
-        setSubmitState({ kind: 'sent', correct: result.correct, total: result.total });
+      if (submission.status === 'submitted') {
+        setSubmitState({ kind: 'sent', correct: submission.correct, total: submission.total });
         onSent();
       } else {
         setSubmitState({
           kind: 'refused',
-          message: result.status === 'auth' ? 'Sign in to take the quiz.' : result.message
+          message: submission.status === 'auth' ? 'Sign in to take the quiz.' : submission.message
         });
       }
     } catch (caughtError) {

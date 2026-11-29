@@ -120,7 +120,7 @@ class RefusalError extends Error {}
 
 async function rewritePassage(source: string, level: 1 | 2 | 3, context: string): Promise<string> {
   const { model, providerOptions } = selectModel('low');
-  const result = await generateText({
+  const generated = await generateText({
     model,
     maxOutputTokens: 4000,
     providerOptions,
@@ -128,10 +128,10 @@ async function rewritePassage(source: string, level: 1 | 2 | 3, context: string)
     prompt: `${LEVELS[level]}\n\nWhere this passage appears: ${context || 'a technical course'}\n\n<passage>\n${source}\n</passage>`
   });
 
-  if (result.finishReason === 'content-filter') {
+  if (generated.finishReason === 'content-filter') {
     throw new RefusalError("This passage couldn't be simplified. Your credit was refunded.");
   }
-  const text = result.text.trim();
+  const text = generated.text.trim();
   if (!text) throw new Error('Empty response');
   return text;
 }

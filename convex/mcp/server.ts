@@ -18,11 +18,11 @@ const SERVER_INSTRUCTIONS = [
   'Every request belongs to the signed-in account: the one that connected this server, or the owner of the API key.'
 ].join(' ');
 
-function toCallToolResult(result: AgentToolResult): CallToolResult {
-  if (result.status === 'failed') {
-    return { content: [{ type: 'text', text: result.message }], isError: true };
+function toCallToolResult(toolResult: AgentToolResult): CallToolResult {
+  if (toolResult.status === 'failed') {
+    return { content: [{ type: 'text', text: toolResult.message }], isError: true };
   }
-  return { content: [{ type: 'text', text: result.text }] };
+  return { content: [{ type: 'text', text: toolResult.text }] };
 }
 
 export function defineAgentTool<TInput extends ZodType>(definition: AgentToolDefinition<TInput>): AgentTool {

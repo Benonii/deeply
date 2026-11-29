@@ -2,18 +2,18 @@ import type { TextEdit, TextSelection } from '../types';
 
 const INDENT = '    ';
 
-const findLineStart = (value: string, index: number): number => value.lastIndexOf('\n', index - 1) + 1;
+const findLineStart = (text: string, index: number): number => text.lastIndexOf('\n', index - 1) + 1;
 
-const findLineEnd = (value: string, index: number): number => {
-  const newlineIndex = value.indexOf('\n', index);
-  return newlineIndex === -1 ? value.length : newlineIndex;
+const findLineEnd = (text: string, index: number): number => {
+  const newlineIndex = text.indexOf('\n', index);
+  return newlineIndex === -1 ? text.length : newlineIndex;
 };
 
-const readSelectedLines = ({ value, start, end }: TextSelection) => {
-  const lastIndex = end > start && value[end - 1] === '\n' ? end - 1 : end;
-  const blockStart = findLineStart(value, start);
-  const blockEnd = findLineEnd(value, lastIndex);
-  return { blockStart, blockEnd, lines: value.slice(blockStart, blockEnd).split('\n') };
+const readSelectedLines = ({ text, start, end }: TextSelection) => {
+  const lastIndex = end > start && text[end - 1] === '\n' ? end - 1 : end;
+  const blockStart = findLineStart(text, start);
+  const blockEnd = findLineEnd(text, lastIndex);
+  return { blockStart, blockEnd, lines: text.slice(blockStart, blockEnd).split('\n') };
 };
 
 const countRemovableIndent = (line: string): number => {
@@ -22,8 +22,8 @@ const countRemovableIndent = (line: string): number => {
 };
 
 export const indentLines = (selection: TextSelection): TextEdit => {
-  const { start, end, value } = selection;
-  if (!value.slice(start, end).includes('\n')) {
+  const { start, end, text } = selection;
+  if (!text.slice(start, end).includes('\n')) {
     const caret = start + INDENT.length;
     return { start, end, text: INDENT, selectionStart: caret, selectionEnd: caret };
   }
@@ -57,9 +57,9 @@ export const outdentLines = (selection: TextSelection): TextEdit | null => {
   };
 };
 
-export const breakLineWithIndent = ({ value, start, end }: TextSelection): TextEdit => {
-  const lineStart = findLineStart(value, start);
-  const indentation = value.slice(lineStart, start).match(/^[ \t]*/)?.[0] ?? '';
+export const breakLineWithIndent = ({ text, start, end }: TextSelection): TextEdit => {
+  const lineStart = findLineStart(text, start);
+  const indentation = text.slice(lineStart, start).match(/^[ \t]*/)?.[0] ?? '';
   const caret = start + 1 + indentation.length;
   return { start, end, text: `\n${indentation}`, selectionStart: caret, selectionEnd: caret };
 };

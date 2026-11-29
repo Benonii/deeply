@@ -9,9 +9,9 @@ import { useConvexClient } from './convexClient';
 
 function useReveal(dependency: unknown) {
   useEffect(() => {
-    const elements = document.querySelectorAll('.reveal:not(.in)');
+    const hiddenElements = document.querySelectorAll('.reveal:not(.in)');
     if (!('IntersectionObserver' in window)) {
-      elements.forEach((element) => element.classList.add('in'));
+      hiddenElements.forEach((hiddenElement) => hiddenElement.classList.add('in'));
       return;
     }
     const observer = new IntersectionObserver(
@@ -25,9 +25,9 @@ function useReveal(dependency: unknown) {
       },
       { rootMargin: '0px 0px -8% 0px' }
     );
-    elements.forEach((element) => observer.observe(element));
+    hiddenElements.forEach((hiddenElement) => observer.observe(hiddenElement));
     const mutationObserver = new MutationObserver(() =>
-      document.querySelectorAll('.reveal:not(.in)').forEach((element) => observer.observe(element))
+      document.querySelectorAll('.reveal:not(.in)').forEach((revealElement) => observer.observe(revealElement))
     );
     mutationObserver.observe(document.body, { childList: true, subtree: true });
     return () => {
