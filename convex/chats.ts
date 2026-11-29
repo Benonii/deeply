@@ -35,9 +35,10 @@ export function insertChat(
   context: MutationCtx,
   ownerId: string,
   title: string,
-  courseLink: ChatCourseLink = {}
+  courseLink: ChatCourseLink = {},
+  updatedAt = Date.now()
 ): Promise<Id<'chats'>> {
-  return context.db.insert('chats', { ownerId, title: readChatTitle(title), ...courseLink, updatedAt: Date.now() });
+  return context.db.insert('chats', { ownerId, title: readChatTitle(title), ...courseLink, updatedAt });
 }
 
 async function listRecentMessages(context: QueryCtx, chatId: Id<'chats'>, limit: number): Promise<UIMessage[]> {
@@ -98,13 +99,16 @@ async function findUnlinkedCourseRequest(context: QueryCtx, ownerId: string, cou
   return requests.find((request) => request.ownerId === ownerId && !request.chatId) ?? null;
 }
 
-async function openGeneratedCourseChat(context: MutationCtx, ownerId: string, course: Doc<'courses'>) {
+async function openGeneratedCourseChat(
+  context: MutationCtx,
+  ownerId: string,
+  course: Doc<'courses'>,
+  updatedAt = Date.now()
+) {
   const request = await findUnlinkedCourseRequest(context, ownerId, course);
   const requestLink = request ? { requestId: request._id } : {};
-  const chatId = await insertChat(context, ownerId, readCourseText(course).title, {
-    courseId: course.slug,
-    ...requestLink
-  });
+  const courseLink = { courseId: course.slug, ...requestLink };
+  const chatId = await insertChat(context, ownerId, readCourseText(course).title, courseLink, updatedAt);
   if (request) await context.db.patch(request._id, { chatId });
   return chatId;
 }
@@ -117,6 +121,25 @@ async function openCourseChat(context: MutationCtx, ownerId: string, opening: Co
   const course = await readCourseBySlug(context, opening.courseId);
   if (course?.ownerId !== ownerId) return null;
   return openGeneratedCourseChat(context, ownerId, course);
+}
+
+async function findRequestChatId(context: QueryCtx, ownerId: string, course: Doc<'courses'>) {
+  const requests = await context.db
+    .query('courseRequests')
+    .withIndex('by_course', (indexRange) => indexRange.eq('courseId', course._id))
+    .collect();
+  return requests.find((request) => request.ownerId === ownerId && request.chatId)?.chatId ?? null;
+}
+
+async function adoptCourse(context: MutationCtx, ownerId: string, course: Doc<'courses'>): Promise<boolean> {
+  if (await findCourseChat(context, ownerId, course.slug)) return false;
+  const requestChatId = await findRequestChatId(context, ownerId, course);
+  if (requestChatId) {
+    await context.db.patch(requestChatId, { courseId: course.slug });
+    return false;
+  }
+  await openGeneratedCourseChat(context, ownerId, course, course._creationTime);
+  return true;
 }
 
 export const mine = query({
@@ -188,5 +211,22 @@ export const rename = mutation({
     const ownerId = await readOwnerId(context);
     const chat = ownerId ? await loadChatForOwner(context, ownerId, chatId) : null;
     if (chat) await context.db.patch(chat._id, { title: readChatTitle(title) });
+  }
+});
+
+export const adoptCourses = mutation({
+  args: {},
+  handler: async (context): Promise<number> => {
+    const ownerId = await readOwnerId(context);
+    if (!ownerId) return 0;
+    const courses = await context.db
+      .query('courses')
+      .withIndex('by_owner', (indexRange) => indexRange.eq('ownerId', ownerId))
+      .collect();
+    let adopted = 0;
+    for (const course of courses) {
+      if (await adoptCourse(context, ownerId, course)) adopted += 1;
+    }
+    return adopted;
   }
 });

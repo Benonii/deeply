@@ -2,7 +2,7 @@ import { ThreadListPrimitive } from '@assistant-ui/react';
 
 import { SideFoot, Wordmark } from '../platform/Shell';
 import { ChatList } from './ChatList';
-import { useChatListReload, useChatRows } from './chatHooks';
+import { useAdoptCourseChats, useChatListReload, useChatRows } from './chatHooks';
 
 interface ChatSidebarProps {
   isHidden: boolean;
@@ -12,6 +12,7 @@ interface ChatSidebarProps {
 export const ChatSidebar = ({ isHidden, onNavigate }: ChatSidebarProps) => {
   const { rows } = useChatRows();
   useChatListReload(rows);
+  useAdoptCourseChats();
   return (
     <aside id="chat-side" className="chat-side" aria-label="Chats" inert={isHidden}>
       <Wordmark />
