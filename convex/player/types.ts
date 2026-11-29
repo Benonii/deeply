@@ -91,3 +91,23 @@ export interface RubricPointResult {
   isMet: boolean;
   note: string;
 }
+
+export interface ModuleTextLimits {
+  budget: number;
+  selectedCharacters: number;
+  nearbyCharacters: number;
+  selectedMarker: string;
+}
+
+export interface GradeRequest {
+  courseId: string;
+  subjectId: string;
+  deviceId: string;
+  userId: string;
+}
+
+export interface GradeOutcome {
+  result: GradeResult;
+  subject: GradeSubject | null;
+  points: RubricPointResult[];
+}

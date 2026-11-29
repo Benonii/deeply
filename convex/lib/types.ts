@@ -8,6 +8,8 @@ import type { courseRequestFields } from './courseRequests';
 import type { articleCheckInOutcome, conceptActivityDetail, conceptActivityInput } from './validators';
 import type { conceptActivityRow, masteryCard, masteryRow } from './validators';
 import type { chatCourseKind, courseChatOpening } from './validators';
+import type { chatMemory, conceptScore, quizAttemptAnswer } from './validators';
+import type { quizChoice } from './validators';
 
 export type ModelProvider = 'openai' | 'anthropic';
 
@@ -245,7 +247,6 @@ export interface StoredChatMessage {
 
 export interface ChatTurn {
   chatId: Id<'chats'>;
-  messages: UIMessage[];
 }
 
 export interface ChatSummary {
@@ -327,4 +328,160 @@ export interface OAuthConsentRow {
 export interface OAuthClientRow {
   clientId: string;
   name?: string | null;
+}
+
+export type QuizAttemptAnswer = Infer<typeof quizAttemptAnswer>;
+
+export type ConceptScore = Infer<typeof conceptScore>;
+
+export type QuizChoice = Infer<typeof quizChoice>;
+
+export type ChatMemory = Infer<typeof chatMemory>;
+
+export interface QuizQuestion {
+  id: string;
+  sectionId: string;
+  sectionTitle: string;
+  conceptId: string;
+  question: string;
+  options: string[];
+  answer: number;
+  explain: string;
+}
+
+export type QuizScoring =
+  | {
+      kind: 'scored';
+      answers: QuizAttemptAnswer[];
+      scoreByConcept: Record<string, ConceptScore>;
+      correct: number;
+      total: number;
+    }
+  | { kind: 'rejected'; problem: string };
+
+export type QuizSubmitResult =
+  | { status: 'submitted'; attemptId: string; correct: number; total: number }
+  | { status: 'auth' }
+  | { status: 'invalid'; message: string };
+
+export interface QuizReviewItem {
+  questionId: string;
+  question: string;
+  pickedLetter: string;
+  pickedAnswer: string;
+  correctLetter: string;
+  correctAnswer: string;
+  isCorrect: boolean;
+  explain: string;
+  sectionId: string;
+  sectionTitle: string;
+}
+
+export interface QuizReviewSection {
+  sectionId: string;
+  sectionTitle: string;
+}
+
+export interface QuizReview {
+  attemptId: string;
+  courseId: string;
+  moduleId: string;
+  moduleNumber: number;
+  moduleTitle: string;
+  correct: number;
+  total: number;
+  summary: string;
+  items: QuizReviewItem[];
+  reread: QuizReviewSection[];
+}
+
+export interface QuizAttemptView {
+  attemptId: string;
+  courseId: string;
+  moduleId: string;
+  answers: QuizAttemptAnswer[];
+}
+
+export interface QuizReviewStatus {
+  isReviewing: boolean;
+}
+
+export interface ExplainBackPrompt {
+  subjectId: string;
+  courseId: string;
+  moduleId: string;
+  moduleNumber: number;
+  moduleTitle: string;
+  conceptId: string;
+  prompt: string;
+  rubric: string[];
+}
+
+export interface ExplainBackPointView {
+  point: string;
+  isMet: boolean;
+  note: string;
+}
+
+export type ExplainBackGradeView =
+  | { status: 'graded'; isPass: boolean; conceptId: string; points: ExplainBackPointView[] }
+  | { status: 'problem'; message: string };
+
+export type ExplainBackPostResult = { status: 'posted' } | { status: 'auth' } | { status: 'invalid'; message: string };
+
+export interface PanePosition {
+  courseId: string;
+  moduleId: string;
+  sectionId: string;
+}
+
+export interface StoredChatRow {
+  id: string;
+  role: 'user' | 'assistant';
+  parts: unknown[];
+  createdAt: number;
+}
+
+export interface ContextPart {
+  name: string;
+  characters: number;
+  isTrimmed: boolean;
+}
+
+export interface FittedText {
+  text: string;
+  isTrimmed: boolean;
+}
+
+export interface ConceptActivityRecord {
+  courseId: string;
+  moduleId: string;
+  conceptId: string;
+  subjectId: string;
+  detail: ConceptActivityInput;
+}
+
+export interface QuizAttemptOwnerView extends QuizAttemptView {
+  chatId: string;
+  ownerId: string;
+}
+
+export interface ScoredQuizAttempt {
+  courseId: string;
+  moduleId: string;
+  answers: QuizAttemptAnswer[];
+}
+
+export interface ExplainBackSubject {
+  courseId: string;
+  moduleId: string;
+  conceptId: string;
+  rubric: string[];
+}
+
+export interface ExplainBackAnswer {
+  chatId: string;
+  subjectId: string;
+  deviceId: string;
+  text: string;
 }

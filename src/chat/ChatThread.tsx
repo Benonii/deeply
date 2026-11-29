@@ -2,6 +2,8 @@ import { AuiIf, ThreadPrimitive } from '@assistant-ui/react';
 
 import { AssistantMessage } from './AssistantMessage';
 import { ChatComposer } from './ChatComposer';
+import { ChatLiveSync } from './ChatLiveSync';
+import { ChatReviewStatus } from './ChatReviewStatus';
 import { ChatThreadStart } from './ChatThreadStart';
 import { UserMessage } from './UserMessage';
 
@@ -26,6 +28,8 @@ export const ChatThread = ({ row }: ChatThreadProps) => (
         <AuiIf condition={(state) => state.thread.isRunning}>
           <p className="chat-thinking">Thinking…</p>
         </AuiIf>
+        <ChatReviewStatus />
+        <ChatLiveSync />
       </div>
     </ThreadPrimitive.Viewport>
     <div className="chat-dock">

@@ -3,7 +3,9 @@ import { describe, it } from 'node:test';
 
 import { countPassedConcepts, hasCourse, isBuiltinCourseId } from './chats';
 import { readChatTitle, readOwnedChat } from './chats';
-import { readSavableParts, readUserText, toUIMessage } from './chats';
+import { readQuoteFromMetadata, readSavableParts, readUserText } from './chats';
+import { toUIMessage } from './chats';
+import { buildQuotePart, isPushedMessage } from './chatHistory';
 
 import type { UIMessage } from 'ai';
 
@@ -115,5 +117,37 @@ describe('countPassedConcepts', () => {
   it('counts only the concepts whose last check passed', () => {
     const rows = [{ lastResult: 'pass' }, { lastResult: 'fail' }, { lastResult: 'pass' }] as const;
     assert.equal(countPassedConcepts([...rows]), 2);
+  });
+});
+
+describe('quoted passages', () => {
+  it('turns a stored quote part back into the message quote the composer sent', () => {
+    const message = toUIMessage({
+      _id: 'message-2',
+      role: 'user',
+      parts: [buildQuotePart('yield hands back a value'), { type: 'text', text: 'why?' }]
+    });
+    assert.deepEqual(message.parts, [{ type: 'text', text: 'why?' }]);
+    assert.deepEqual(message.metadata, {
+      custom: { quote: { text: 'yield hands back a value', messageId: 'message-2' } }
+    });
+  });
+
+  it('reads the quote from the outgoing message metadata, flattened and capped', () => {
+    const metadata = { custom: { quote: { text: `  one\n two ${'x'.repeat(2000)}`, messageId: 'pane' } } };
+    const quote = readQuoteFromMetadata(metadata);
+    assert.ok(quote?.startsWith('one two x'));
+    assert.equal(quote?.length, 1200);
+    assert.equal(readQuoteFromMetadata(undefined), null);
+    assert.equal(readQuoteFromMetadata({ custom: {} }), null);
+  });
+});
+
+describe('isPushedMessage', () => {
+  it('picks out the messages the server posts on its own', () => {
+    assert.equal(isPushedMessage([{ type: 'tool-quiz_review', output: {} }]), true);
+    assert.equal(isPushedMessage([{ type: 'tool-explain_back', output: {} }]), true);
+    assert.equal(isPushedMessage([courseRequestPart]), false);
+    assert.equal(isPushedMessage([{ type: 'text', text: 'hi' }]), false);
   });
 });

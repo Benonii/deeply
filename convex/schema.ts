@@ -3,7 +3,8 @@ import { v } from 'convex/values';
 import { askRow } from './player/validators';
 import { checkMode } from './checks/validators';
 import { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './lib/courseRequests';
-import { chatMessageRole, conceptActivityRow, conceptScore, masteryRow, quizAttemptAnswer } from './lib/validators';
+import { chatMemory, chatMessageRole, conceptActivityRow } from './lib/validators';
+import { conceptScore, masteryRow, quizAttemptAnswer } from './lib/validators';
 
 export default defineSchema({
   progress: defineTable({
@@ -102,6 +103,7 @@ export default defineSchema({
     title: v.string(),
     courseId: v.optional(v.string()),
     requestId: v.optional(v.id('courseRequests')),
+    memory: v.optional(chatMemory),
     updatedAt: v.number()
   })
     .index('by_owner_updated', ['ownerId', 'updatedAt'])

@@ -4,6 +4,7 @@ import { findModule, listCourseGlossary } from './courseSource';
 import type { Block, GlossaryTerm, ModulePack, Section } from '../lib/courseSchema';
 import type { Concept, ConceptMap } from '../lib/conceptMapSchema';
 import type { AskContext, AskContextInput, AskContextPart, CourseSource } from './types';
+import type { ModuleTextLimits } from './types';
 
 const MAXIMUM_CONTEXT_CHARACTERS = 20000;
 const SELECTED_SECTION_CHARACTERS = 6000;
@@ -54,9 +55,9 @@ function renderBlock(block: Block): string {
   }
 }
 
-function renderSection(section: Section, limit: number) {
+export function renderSection(section: Section, limit: number, marker = '') {
   const body = section.blocks.map(renderBlock).join('\n\n');
-  const head = `## ${section.title}`;
+  const head = `## ${section.title}${marker}`;
   if (body.length <= limit) return { text: `${head}\n${body}`, isTrimmed: false };
   return { text: `${head}\n${body.slice(0, limit)}\n[trimmed]`, isTrimmed: true };
 }
@@ -69,7 +70,7 @@ function listRelevantConcepts(map: ConceptMap, conceptIds: string[]): Concept[] 
   return [...ordered, ...rest].slice(0, MAXIMUM_CONCEPTS);
 }
 
-function renderConcepts(map: ConceptMap, concepts: Concept[]): string {
+export function renderConcepts(map: ConceptMap, concepts: Concept[]): string {
   const prerequisites = new Map<string, string[]>();
   for (const edge of map.edges) prerequisites.set(edge.to, [...(prerequisites.get(edge.to) ?? []), edge.from]);
   const lines = concepts.map((concept) => {
@@ -106,14 +107,23 @@ function orderSectionsByDistance(pack: ModulePack, sectionId: string): Section[]
   );
 }
 
-function buildModuleText(pack: ModulePack, sectionId: string, budget: number) {
+const ASK_MODULE_LIMITS: ModuleTextLimits = {
+  budget: MAXIMUM_CONTEXT_CHARACTERS,
+  selectedCharacters: SELECTED_SECTION_CHARACTERS,
+  nearbyCharacters: NEARBY_SECTION_CHARACTERS,
+  selectedMarker: ''
+};
+
+export function buildModuleText(pack: ModulePack, sectionId: string, limits: ModuleTextLimits) {
   const ordered = orderSectionsByDistance(pack, sectionId);
   const kept = new Map<string, string>();
+  const budget = limits.budget;
   let used = 0;
   let isTrimmed = false;
   for (const section of ordered) {
-    const limit = section.id === sectionId ? SELECTED_SECTION_CHARACTERS : NEARBY_SECTION_CHARACTERS;
-    const rendered = renderSection(section, limit);
+    const isSelected = section.id === sectionId;
+    const limit = isSelected ? limits.selectedCharacters : limits.nearbyCharacters;
+    const rendered = renderSection(section, limit, isSelected ? limits.selectedMarker : '');
     if (used + rendered.text.length > budget) {
       isTrimmed = true;
       continue;
@@ -145,7 +155,10 @@ export function buildAskContext({ source, moduleId, sectionId, quote, question }
   const glossaryBlock = terms.map((term) => `- [[${term.id}]] ${term.term} — ${term.definition}`).join('\n');
   const claimBlock = claims.join('\n');
   const fixedCharacters = courseBlock.length + conceptBlock.length + glossaryBlock.length + claimBlock.length;
-  const moduleText = buildModuleText(pack, sectionId, Math.max(0, MAXIMUM_CONTEXT_CHARACTERS - fixedCharacters));
+  const moduleText = buildModuleText(pack, sectionId, {
+    ...ASK_MODULE_LIMITS,
+    budget: Math.max(0, MAXIMUM_CONTEXT_CHARACTERS - fixedCharacters)
+  });
 
   const parts: AskContextPart[] = [
     { name: 'course', characters: courseBlock.length, isTrimmed: false },

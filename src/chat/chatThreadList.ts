@@ -47,7 +47,11 @@ export function createChatHistoryAdapter(
               id: message.id,
               parent_id: messages[index - 1]?.id ?? null,
               format: format.format,
-              content: { role: message.role, parts: message.parts } as unknown as StorageFormat
+              content: {
+                role: message.role,
+                parts: message.parts,
+                metadata: message.metadata
+              } as unknown as StorageFormat
             })
           )
         };

@@ -97,3 +97,7 @@ export const conceptScore = v.object({ correct: v.number(), total: v.number() })
 export const chatCourseKind = v.union(v.literal('builtin'), v.literal('generated'));
 
 export const courseChatOpening = v.object({ kind: chatCourseKind, courseId: v.string(), title: v.string() });
+
+export const quizChoice = v.object({ questionId: v.string(), choice: v.number() });
+
+export const chatMemory = v.object({ text: v.string(), coveredUntil: v.number() });

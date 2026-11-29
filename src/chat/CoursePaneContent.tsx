@@ -4,20 +4,31 @@ import { CoursePaneSheetHeader } from './CoursePaneSheetHeader';
 import { formatPaneModuleParam, resolvePaneModuleIndex } from './paneParams';
 
 import type { ShellCourse } from '../platform/model';
+import type { PaneSectionTarget } from '../types';
 
 interface CoursePaneContentProps {
+  chatId: string;
   course: ShellCourse | null | undefined;
   moduleParam: string;
   isSheet: boolean;
+  quizModuleId: string | null;
+  sectionTarget: PaneSectionTarget | null;
+  onSectionShown: () => void;
   onSelectModule: (moduleParam: string) => void;
+  onOpenQuiz: (moduleId: string | null) => void;
   onClose: () => void;
 }
 
 export const CoursePaneContent = ({
+  chatId,
   course,
   moduleParam,
   isSheet,
+  quizModuleId,
+  sectionTarget,
+  onSectionShown,
   onSelectModule,
+  onOpenQuiz,
   onClose
 }: CoursePaneContentProps) => {
   if (course === undefined) {
@@ -46,7 +57,18 @@ export const CoursePaneContent = ({
   return (
     <>
       <Header course={course} index={index} onSelect={selectIndex} onClose={onClose} />
-      <CoursePaneReader course={course} moduleId={courseModule.id} onOpenModule={openModule} />
+      <CoursePaneReader
+        chatId={chatId}
+        course={course}
+        moduleId={courseModule.id}
+        isSheet={isSheet}
+        quizModuleId={quizModuleId}
+        sectionTarget={sectionTarget}
+        onSectionShown={onSectionShown}
+        onOpenModule={openModule}
+        onOpenQuiz={onOpenQuiz}
+        onClose={onClose}
+      />
     </>
   );
 };
