@@ -34,9 +34,9 @@ function useBuiltinPaneCourse(courseId: string | null): ShellCourse | null {
   }, [courseId]);
 }
 
-export function usePaneCourse(row: ChatListRow): ShellCourse | null | undefined {
-  const isGenerated = row.course?.kind === 'generated';
-  const slug = isGenerated ? row.courseId : null;
+export function usePaneCourse(row: ChatListRow | undefined): ShellCourse | null | undefined {
+  const isGenerated = row?.course?.kind === 'generated';
+  const slug = isGenerated ? row?.courseId : null;
   const generatedCourse = useQuery(anyApi.courses.getBySlug, slug ? { slug } : 'skip') as
     | GeneratedCourseDocument
     | null
@@ -45,7 +45,7 @@ export function usePaneCourse(row: ChatListRow): ShellCourse | null | undefined 
     () => (generatedCourse ? fromGenerated(generatedCourse, DEEPLY_BRAND) : generatedCourse),
     [generatedCourse]
   );
-  const builtin = useBuiltinPaneCourse(isGenerated ? null : row.courseId);
+  const builtin = useBuiltinPaneCourse(isGenerated ? null : (row?.courseId ?? null));
   return isGenerated ? generated : builtin;
 }
 

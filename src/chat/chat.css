@@ -338,6 +338,49 @@
 .chat-text {
   margin: 0;
   color: var(--text-body);
+  overflow-wrap: anywhere;
+}
+.chat-text > :first-child {
+  margin-top: 0;
+}
+.chat-text > :last-child {
+  margin-bottom: 0;
+}
+.chat-text p {
+  margin: 0 0 10px;
+}
+.chat-text ul,
+.chat-text ol {
+  margin: 0 0 10px;
+  padding-left: 22px;
+}
+.chat-text li {
+  margin: 4px 0;
+}
+.chat-text li::marker {
+  color: var(--text-faint);
+}
+.chat-text strong {
+  color: var(--text-strong);
+  font-weight: var(--font-weight-semibold);
+}
+.chat-text a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--line2);
+  text-underline-offset: 3px;
+}
+.chat-text .md-heading {
+  margin: 16px 0 6px;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-strong);
+}
+.chat-text .ic {
+  white-space: normal;
+}
+.chat-text .md-code {
+  margin: 10px 0;
 }
 .chat-thinking {
   margin: 16px 0 0;

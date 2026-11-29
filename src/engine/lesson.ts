@@ -25,7 +25,7 @@ interface LessonStateInput {
   deviceId: string;
 }
 
-const noLesson: LessonState = {
+export const NO_LESSON: LessonState = {
   courseId: '',
   basePath: '',
   moduleId: '',
@@ -37,7 +37,7 @@ const noLesson: LessonState = {
   submitExplainBack: async () => ({ status: 'unsupported' })
 };
 
-export const LessonContext = createContext<LessonState>(noLesson);
+export const LessonContext = createContext<LessonState>(NO_LESSON);
 
 export function useLesson() {
   return useContext(LessonContext);

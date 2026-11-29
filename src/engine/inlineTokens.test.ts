@@ -12,6 +12,14 @@ describe('inline marks', () => {
     ]);
   });
 
+  it('reads an inline definition mark with its own definition', () => {
+    assert.deepEqual(readInlineTokens('a [[thunk::a function that waits]] here'), [
+      { kind: 'text', text: 'a ' },
+      { kind: 'definition', text: 'thunk', definition: 'a function that waits' },
+      { kind: 'text', text: ' here' }
+    ]);
+  });
+
   it('reads a bare term mark', () => {
     assert.deepEqual(readInlineTokens('[[iterator]]'), [{ kind: 'term', termId: 'iterator', text: 'iterator' }]);
   });

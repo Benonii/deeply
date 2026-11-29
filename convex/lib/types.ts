@@ -20,6 +20,11 @@ export interface TermReference {
   display: string;
 }
 
+export interface DefinitionReference {
+  display: string;
+  definition: string;
+}
+
 export interface Citation {
   sourceId: string;
 }

@@ -196,6 +196,12 @@ export interface MarkdownSegment {
   text: string;
 }
 
+export type ProseBlock =
+  | { kind: 'heading'; text: string }
+  | { kind: 'paragraph'; text: string }
+  | { kind: 'unordered'; entries: string[] }
+  | { kind: 'ordered'; entries: string[]; start: number };
+
 export type InlineToken =
   | { kind: 'text'; text: string }
   | { kind: 'code'; text: string }
@@ -203,6 +209,7 @@ export type InlineToken =
   | { kind: 'emphasis'; text: string }
   | { kind: 'citation'; text: string }
   | { kind: 'term'; text: string; termId: string }
+  | { kind: 'definition'; text: string; definition: string }
   | { kind: 'link'; text: string; href: string };
 
 export type CodeBlockData = Extract<Block, { type: 'code' }>;
