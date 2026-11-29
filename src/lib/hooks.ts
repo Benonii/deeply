@@ -5,6 +5,7 @@ import { postDesktopSession, postDesktopSignIn } from './api';
 import { buildConnectURL, createPairingCode, formatCheckCode } from './desktopPairing';
 
 import type { CourseChatOpening } from '../../convex/lib/types';
+import type { CourseChatState } from '../types';
 
 const api = anyApi;
 
@@ -118,14 +119,28 @@ export function useMediaQuery(query: string) {
   );
 }
 
-export function useOpenCourseChat(opening: CourseChatOpening) {
-  const { isAuthenticated } = useConvexAuth();
+export function useCourseChat(opening: CourseChatOpening): CourseChatState {
+  const { isLoading, isAuthenticated } = useConvexAuth();
   const openForCourse = useMutation(api.chats.openForCourse);
+  const [found, setFound] = useState<{ courseId: string; chatId: string | null } | null>(null);
   const { kind, courseId, title } = opening;
   useEffect(() => {
     if (!isAuthenticated) return;
-    openForCourse({ kind, courseId, title }).catch((caughtError: unknown) => {
-      console.error(caughtError instanceof Error ? caughtError.message : String(caughtError));
-    });
+    let isCurrent = true;
+    openForCourse({ kind, courseId, title })
+      .then((chatId: string | null) => {
+        if (isCurrent) setFound({ courseId, chatId });
+      })
+      .catch((caughtError: unknown) => {
+        console.error(caughtError instanceof Error ? caughtError.message : String(caughtError));
+        if (isCurrent) setFound({ courseId, chatId: null });
+      });
+    return () => {
+      isCurrent = false;
+    };
   }, [isAuthenticated, openForCourse, kind, courseId, title]);
+  if (isLoading) return { kind: 'loading' };
+  if (!isAuthenticated) return { kind: 'signed-out' };
+  if (found?.courseId !== courseId) return { kind: 'loading' };
+  return found.chatId ? { kind: 'found', chatId: found.chatId } : { kind: 'missing' };
 }

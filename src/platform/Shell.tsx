@@ -11,7 +11,6 @@ import { CodeDrawer } from '../engine/CodeDrawer';
 import { Toaster } from '../engine/kit';
 import { DEEPLY_BRAND, isLight, readThemedStyle, useBrandFonts } from '../engine/theme';
 import { useConvexClient } from './convexClient';
-import { NotFound } from './NotFound';
 
 import type { OwnedCourseSummary } from '../types';
 
@@ -136,24 +135,5 @@ export function PlatformScreen({ children }: { children: React.ReactNode }) {
     <Shell brand={DEEPLY_BRAND} nav={<PlatformNav />}>
       {children}
     </Shell>
-  );
-}
-
-export function PlatformMessage({ title, lede }: { title: string; lede: string }) {
-  return (
-    <PlatformScreen>
-      <div className="page-head">
-        <h1>{title}</h1>
-        <p className="lede">{lede}</p>
-      </div>
-    </PlatformScreen>
-  );
-}
-
-export function NotFoundScreen() {
-  return (
-    <PlatformScreen>
-      <NotFound what="page" back="/" />
-    </PlatformScreen>
   );
 }

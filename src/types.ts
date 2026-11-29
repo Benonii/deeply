@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import type { RemoteThreadListAdapter } from '@assistant-ui/react';
 import type { convexBetterAuth } from '@farm.js/convex/better-auth';
 import type { Block, Challenge } from '../convex/lib/courseSchema';
@@ -438,3 +439,30 @@ export interface ShownPane {
 }
 
 export type PaneIconName = 'previous' | 'next' | 'share' | 'expand' | 'close' | 'menu';
+
+export type CourseChatState =
+  | { kind: 'offline' }
+  | { kind: 'loading' }
+  | { kind: 'signed-out' }
+  | { kind: 'missing' }
+  | { kind: 'found'; chatId: string };
+
+export type ModuleProgress = 'passed' | 'started' | 'new';
+
+export interface ChatDrawerSeenState {
+  seenAt: number | null;
+  wasOpen: boolean;
+  version: number;
+}
+
+export interface ExpandedChatLink {
+  chat: CourseChatState;
+  hasUnseen: boolean;
+  threadVersion: number;
+}
+
+export interface BackToChatLink {
+  href: string;
+  isWaiting: boolean;
+  onClick: (event: MouseEvent) => void;
+}

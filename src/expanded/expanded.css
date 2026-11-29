@@ -1,0 +1,398 @@
+.xwin {
+  --xchat-width: clamp(340px, 33vw, 520px);
+  --xwin-toc-width: 248px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 0;
+  height: 100dvh;
+  overflow: hidden;
+  transition: grid-template-columns 0.28s var(--ease-out);
+}
+.xwin.is-push.is-chat-open {
+  grid-template-columns: minmax(0, 1fr) var(--xchat-width);
+}
+.xwin-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  height: 100dvh;
+}
+.xwin-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 12px 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.xwin-back {
+  outline-offset: -2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 6px 10px 6px 6px;
+  border-radius: 8px;
+  color: var(--text-subtle);
+  font-size: var(--font-size-md);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.xwin-back:hover {
+  background: var(--panel);
+  color: var(--text-strong);
+}
+.xwin-back-short {
+  display: none;
+}
+.xwin-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-strong);
+}
+.xwin-module-menu {
+  display: none;
+  flex: 1;
+  min-width: 0;
+}
+.xwin-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.xchat-dot {
+  display: block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--accent2);
+  box-sizing: content-box;
+  animation: xchat-dot-in 320ms var(--ease-out) both;
+}
+.xwin-chat-toggle {
+  position: relative;
+  padding: 6px 15px;
+  font-size: var(--font-size-sm);
+}
+.xwin-chat-toggle[aria-expanded='true'] {
+  background: var(--panel2);
+  color: var(--text-strong);
+}
+.xwin-chat-toggle .xchat-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+}
+.xwin-body {
+  display: grid;
+  grid-template-columns: var(--xwin-toc-width) minmax(0, 1fr);
+  min-height: 0;
+}
+.xwin-toc {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 10px 24px;
+  border-right: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.xwin-toc .nav-label {
+  margin: 0;
+  padding: 16px 8px 6px;
+}
+.xwin-toc-item {
+  outline-offset: -2px;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  color: var(--text-subtle);
+  font-size: var(--font-size-md);
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.xwin-toc-item:hover {
+  background: var(--panel);
+  color: var(--text-strong);
+}
+.xwin-toc-item[aria-current='page'] {
+  background: var(--panel2);
+  color: var(--text-strong);
+  font-weight: var(--font-weight-medium);
+}
+.xwin-toc-n {
+  font-size: var(--font-size-2xs);
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.xwin-toc-title {
+  line-height: 1.35;
+}
+.xwin-toc-state {
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-regular);
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+.xwin-toc-item[aria-current='page'] .xwin-toc-n {
+  color: var(--accent);
+}
+.xwin-toc-item.is-passed .xwin-toc-n,
+.xwin-toc-item.is-passed .xwin-toc-state {
+  color: var(--ok);
+}
+.xwin-toc-item.is-started .xwin-toc-state {
+  color: var(--accent);
+}
+.xwin-toc-item.is-failed .xwin-toc-state {
+  color: var(--accent2);
+}
+.xwin-toc-item.is-pending,
+.xwin-toc-item.is-writing {
+  opacity: 0.6;
+}
+.xwin-read {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+}
+.themed.xwin-read {
+  min-height: 0;
+}
+.xwin-read .module-head-inner {
+  padding: 56px clamp(18px, 6cqi, 72px) 40px;
+}
+.xwin-read .module-body {
+  padding: 24px clamp(18px, 6cqi, 72px) 40px;
+}
+.xwin-read .module-foot-inner {
+  padding: 40px clamp(18px, 6cqi, 72px);
+}
+
+.xchat {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  height: 100dvh;
+  overflow: hidden;
+  border-left: 1px solid var(--line);
+  background: var(--bg);
+  outline: none;
+  visibility: hidden;
+  transition: visibility 0s linear 0.28s;
+}
+.is-chat-open .xchat {
+  visibility: visible;
+  transition-delay: 0s;
+}
+.xchat-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  width: var(--xchat-width);
+  height: 100%;
+}
+.xchat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 10px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+.xchat-head-title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-strong);
+}
+.xchat-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+.xchat .chat-column {
+  padding: 22px 16px 20px;
+}
+.xchat .chat-dock .chat-column {
+  padding: 12px 14px 14px;
+}
+.xchat .chat-said {
+  max-width: 88%;
+}
+.xchat-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  border: 0;
+  background: #000a;
+  animation: xchat-fade 240ms var(--ease-out) both;
+}
+.xchat-tab {
+  outline-offset: -2px;
+  position: fixed;
+  top: 50%;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 7px;
+  border: 1px solid var(--line2);
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  background: var(--panel);
+  color: var(--text-body);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  writing-mode: vertical-rl;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.is-chat-open .xchat-tab {
+  display: none;
+}
+.xchat-tab:hover {
+  background: var(--panel2);
+  color: var(--text-strong);
+}
+.xchat-tab .xchat-dot {
+  border-color: var(--panel);
+}
+
+.xwin.is-modal {
+  grid-template-columns: minmax(0, 1fr);
+}
+.is-modal .xchat {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 50;
+  width: min(440px, 88vw);
+  border-left: 1px solid var(--line2);
+  box-shadow: -20px 0 60px #000a;
+  transform: translateX(100%);
+  transition:
+    transform 0.28s var(--ease-out),
+    visibility 0s linear 0.28s;
+}
+.is-modal.is-chat-open .xchat {
+  transform: none;
+  transition:
+    transform 0.28s var(--ease-out),
+    visibility 0s;
+}
+.is-modal .xchat-inner {
+  width: 100%;
+}
+
+@media (max-width: 1023px) {
+  .xwin {
+    --xwin-toc-width: 220px;
+  }
+  .xwin-read {
+    padding-right: 30px;
+  }
+}
+@media (max-width: 640px) {
+  .xwin-back-long,
+  .xwin-title,
+  .xwin-toc {
+    display: none;
+  }
+  .xwin-back-short {
+    display: inline;
+  }
+  .xwin-module-menu {
+    display: block;
+  }
+  .xwin-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .xwin-read {
+    padding-right: 0;
+  }
+  .xwin-read .hero {
+    min-height: 0;
+  }
+  .xwin-read .hero-inner {
+    padding: 72px 20px 32px;
+  }
+  .xwin-read .hero h1 {
+    font-size: var(--font-size-3xl);
+  }
+  .xwin-read .module-head-inner {
+    padding: 32px 20px 24px;
+  }
+  .is-modal .xchat {
+    width: 100%;
+    border-left: 0;
+    box-shadow: none;
+    transform: translateY(100%);
+  }
+  .xchat-tab {
+    top: auto;
+    bottom: 16px;
+    right: 14px;
+    padding: 10px 16px;
+    border: 1px solid var(--line2);
+    border-radius: 999px;
+    writing-mode: horizontal-tb;
+    transform: none;
+    box-shadow: 0 8px 28px #000c;
+  }
+}
+
+@keyframes xchat-dot-in {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes xchat-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xwin,
+  .xchat,
+  .is-modal .xchat,
+  .is-modal.is-chat-open .xchat,
+  .xwin-back,
+  .xwin-toc-item,
+  .xchat-tab {
+    transition: none;
+  }
+  .xchat-dot,
+  .xchat-scrim {
+    animation: none;
+  }
+}
