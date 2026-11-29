@@ -1,15 +1,12 @@
-import type { MouseEvent } from "react";
-import type { RemoteThreadListAdapter } from "@assistant-ui/react";
-import type { convexBetterAuth } from "@farm.js/convex/better-auth";
-import type { Block, Challenge, ModulePack } from "../convex/lib/courseSchema";
-import type {
-  ConceptActivityDetail,
-  ConceptActivityInput,
-} from "../convex/lib/types";
-import type { ConceptActivityRow, MasteryRow } from "../convex/lib/types";
-import type { ChatListRow, PanePosition } from "../convex/lib/types";
-import type { GradeResult } from "../convex/player/types";
-import type { ShellCourse } from "./platform/model";
+import type { MouseEvent } from 'react';
+import type { RemoteThreadListAdapter } from '@assistant-ui/react';
+import type { convexBetterAuth } from '@farm.js/convex/better-auth';
+import type { Block, Challenge, ModulePack } from '../convex/lib/courseSchema';
+import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/types';
+import type { ConceptActivityRow, MasteryRow } from '../convex/lib/types';
+import type { ChatListRow, PanePosition } from '../convex/lib/types';
+import type { GradeResult } from '../convex/player/types';
+import type { ShellCourse } from './platform/model';
 
 export interface GeneratedCourseMeta {
   title?: string;
@@ -32,7 +29,7 @@ export interface PublicCourseListing {
   slug: string;
   title: string;
   tagline: string;
-  kind: "concept" | "repo";
+  kind: 'concept' | 'repo';
   brand: unknown;
   status: string;
   moduleCount: number;
@@ -58,7 +55,7 @@ export interface WireTappedWebSocket {
   isTapped?: boolean;
 }
 
-export type TraceStepState = "done" | "active" | "todo" | "failed";
+export type TraceStepState = 'done' | 'active' | 'todo' | 'failed';
 
 export interface TraceStep {
   label: string;
@@ -66,7 +63,7 @@ export interface TraceStep {
 }
 
 export interface CourseSection {
-  kind: "m" | "p";
+  kind: 'm' | 'p';
   id: string;
 }
 
@@ -90,13 +87,9 @@ export interface ModulesDone {
   total: number;
 }
 
-export type ChatThreadMetadata = Awaited<
-  ReturnType<RemoteThreadListAdapter["fetch"]>
->;
+export type ChatThreadMetadata = Awaited<ReturnType<RemoteThreadListAdapter['fetch']>>;
 
-export type ChatTitleStream = Awaited<
-  ReturnType<RemoteThreadListAdapter["generateTitle"]>
->;
+export type ChatTitleStream = Awaited<ReturnType<RemoteThreadListAdapter['generateTitle']>>;
 
 export interface CourseRouteParams {
   course: string;
@@ -112,7 +105,7 @@ export interface FlowNode {
   y: number;
   w?: number;
   h?: number;
-  tone?: "yellow" | "red" | "purple" | "plain";
+  tone?: 'yellow' | 'red' | 'purple' | 'plain';
   code?: string[];
 }
 
@@ -131,9 +124,9 @@ export interface FlowStep {
   edges?: string[];
 }
 
-export type FlowSide = "left" | "right" | "top" | "bottom";
+export type FlowSide = 'left' | 'right' | 'top' | 'bottom';
 
-export type FlowLabelAnchor = "start" | "middle" | "end";
+export type FlowLabelAnchor = 'start' | 'middle' | 'end';
 
 export interface FlowPoint {
   x: number;
@@ -165,7 +158,7 @@ export interface FlowBounds {
 export interface FlowRouteCandidate {
   startSide: FlowSide;
   endSide: FlowSide;
-  shape: "elbow" | "channel";
+  shape: 'elbow' | 'channel';
   channel: number;
   startOffset: number;
   endOffset: number;
@@ -199,21 +192,21 @@ export interface RoutedFlowEdge {
 }
 
 export interface MarkdownSegment {
-  kind: "prose" | "code";
+  kind: 'prose' | 'code';
   text: string;
 }
 
 export type InlineToken =
-  | { kind: "text"; text: string }
-  | { kind: "code"; text: string }
-  | { kind: "bold"; text: string }
-  | { kind: "emphasis"; text: string }
-  | { kind: "citation"; text: string }
-  | { kind: "term"; text: string; termId: string }
-  | { kind: "link"; text: string; href: string };
+  | { kind: 'text'; text: string }
+  | { kind: 'code'; text: string }
+  | { kind: 'bold'; text: string }
+  | { kind: 'emphasis'; text: string }
+  | { kind: 'citation'; text: string }
+  | { kind: 'term'; text: string; termId: string }
+  | { kind: 'link'; text: string; href: string };
 
-export type CodeBlockData = Extract<Block, { type: "code" }>;
-export type RunnableLanguage = NonNullable<CodeBlockData["runnable"]>;
+export type CodeBlockData = Extract<Block, { type: 'code' }>;
+export type RunnableLanguage = NonNullable<CodeBlockData['runnable']>;
 
 export interface RunCodeBlockOptions {
   language: RunnableLanguage;
@@ -221,13 +214,13 @@ export interface RunCodeBlockOptions {
   onStarted: () => void;
 }
 
-export type CodeRunRequest = { kind: "run"; runID: number; code: string };
+export type CodeRunRequest = { kind: 'run'; runID: number; code: string };
 
 export type CodeRunEvent =
-  | { kind: "started" }
-  | { kind: "printed"; runID: number; stdout: string; stderr: string }
+  | { kind: 'started' }
+  | { kind: 'printed'; runID: number; stdout: string; stderr: string }
   | {
-      kind: "raised";
+      kind: 'raised';
       runID: number;
       stdout: string;
       stderr: string;
@@ -235,37 +228,33 @@ export type CodeRunEvent =
     };
 
 export type CodeRunState =
-  | { kind: "idle" }
-  | { kind: "booting"; startedAt: number }
-  | { kind: "running"; startedAt: number }
-  | { kind: "printed"; stdout: string; stderr: string; milliseconds: number }
+  | { kind: 'idle' }
+  | { kind: 'booting'; startedAt: number }
+  | { kind: 'running'; startedAt: number }
+  | { kind: 'printed'; stdout: string; stderr: string; milliseconds: number }
   | {
-      kind: "raised";
+      kind: 'raised';
       stdout: string;
       stderr: string;
       errorLine: string;
       milliseconds: number;
     };
 
-export type CodeRunOutcome = Extract<
-  CodeRunState,
-  { kind: "printed" | "raised" }
->;
-export type ActiveCodeRunState = Exclude<CodeRunState, { kind: "idle" }>;
+export type CodeRunOutcome = Extract<CodeRunState, { kind: 'printed' | 'raised' }>;
+export type ActiveCodeRunState = Exclude<CodeRunState, { kind: 'idle' }>;
 
-export type TokenClass =
-  "tk-com" | "tk-str" | "tk-num" | "tk-fn" | "tk-kw" | "tk-ctx";
+export type TokenClass = 'tk-com' | 'tk-str' | 'tk-num' | 'tk-fn' | 'tk-kw' | 'tk-ctx';
 
 export type TokenRuleKind =
-  | "comment"
-  | "string"
-  | "number"
-  | "decorator"
-  | "variable"
-  | "key"
-  | "command"
-  | "call"
-  | "word";
+  | 'comment'
+  | 'string'
+  | 'number'
+  | 'decorator'
+  | 'variable'
+  | 'key'
+  | 'command'
+  | 'call'
+  | 'word';
 
 export interface TokenRule {
   kind: TokenRuleKind;
@@ -309,19 +298,16 @@ export interface PyodideRuntime {
   setStdout: (options: PyodideStreamOptions) => void;
   setStderr: (options: PyodideStreamOptions) => void;
   toPy: (value: unknown) => unknown;
-  runPythonAsync: (
-    code: string,
-    options?: { globals?: unknown },
-  ) => Promise<unknown>;
+  runPythonAsync: (code: string, options?: { globals?: unknown }) => Promise<unknown>;
 }
 
 export interface PyodideModule {
   loadPyodide: (options: { indexURL: string }) => Promise<PyodideRuntime>;
 }
 
-export type VideoBlockData = Extract<Block, { type: "video" }>;
-export type ArticleBlockData = Extract<Block, { type: "article" }>;
-export type ExplainBackBlockData = Extract<Block, { type: "explainback" }>;
+export type VideoBlockData = Extract<Block, { type: 'video' }>;
+export type ArticleBlockData = Extract<Block, { type: 'article' }>;
+export type ExplainBackBlockData = Extract<Block, { type: 'explainback' }>;
 
 export interface LessonTerm {
   id: string;
@@ -338,7 +324,7 @@ export interface CourseConcept {
   moduleId: string;
 }
 
-export type ConceptStatus = "untouched" | "attempted" | "passed";
+export type ConceptStatus = 'untouched' | 'attempted' | 'passed';
 
 export interface LessonActivity {
   conceptId: string;
@@ -361,10 +347,7 @@ export interface AskSelection {
   left: number;
 }
 
-export type ExplainBackGrade = Extract<
-  ConceptActivityDetail,
-  { kind: "explainBack"; status: "graded" }
->;
+export type ExplainBackGrade = Extract<ConceptActivityDetail, { kind: 'explainBack'; status: 'graded' }>;
 
 export interface ExplainBackStatus {
   isMarking: boolean;
@@ -374,19 +357,19 @@ export interface ExplainBackStatus {
 }
 
 export type MarkPhase =
-  | { kind: "idle" }
-  | { kind: "marking" }
-  | { kind: "marked" }
-  | { kind: "rewriting" }
-  | { kind: "problem"; message: string };
+  | { kind: 'idle' }
+  | { kind: 'marking' }
+  | { kind: 'marked' }
+  | { kind: 'rewriting' }
+  | { kind: 'problem'; message: string };
 
-export type ExplainAction = "submit" | "mark" | "rewrite" | "none";
+export type ExplainAction = 'submit' | 'mark' | 'rewrite' | 'none';
 
 export type AskRequest =
-  | { kind: "idle" }
-  | { kind: "sending" }
-  | { kind: "sent"; askId: string }
-  | { kind: "refused"; message: string };
+  | { kind: 'idle' }
+  | { kind: 'sending' }
+  | { kind: 'sent'; askId: string }
+  | { kind: 'refused'; message: string };
 
 export interface LessonState {
   courseId: string;
@@ -421,7 +404,7 @@ export interface AccountProfile {
 }
 
 export interface CreditPack {
-  key: "small" | "large";
+  key: 'small' | 'large';
   name: string;
   credits: number;
   priceCents: number | null;
@@ -455,7 +438,7 @@ export interface OAuthRedirect {
 
 export interface PaneModuleEntry {
   id: string;
-  status: "ready" | "pending" | "writing" | "failed";
+  status: 'ready' | 'pending' | 'writing' | 'failed';
 }
 
 export interface PaneControl {
@@ -489,10 +472,10 @@ export interface QuizDraft {
 }
 
 export type QuizSubmitState =
-  | { kind: "answering" }
-  | { kind: "sending" }
-  | { kind: "sent"; correct: number; total: number }
-  | { kind: "refused"; message: string };
+  | { kind: 'answering' }
+  | { kind: 'sending' }
+  | { kind: 'sent'; correct: number; total: number }
+  | { kind: 'refused'; message: string };
 
 export interface SentMessageView {
   role: string;
@@ -514,17 +497,16 @@ export interface ShownPane {
   moduleParam: string;
 }
 
-export type PaneIconName =
-  "previous" | "next" | "share" | "expand" | "close" | "menu";
+export type PaneIconName = 'previous' | 'next' | 'share' | 'expand' | 'close' | 'menu';
 
 export type CourseChatState =
-  | { kind: "offline" }
-  | { kind: "loading" }
-  | { kind: "signed-out" }
-  | { kind: "missing" }
-  | { kind: "found"; chatId: string };
+  | { kind: 'offline' }
+  | { kind: 'loading' }
+  | { kind: 'signed-out' }
+  | { kind: 'missing' }
+  | { kind: 'found'; chatId: string };
 
-export type ModuleProgress = "passed" | "started" | "new";
+export type ModuleProgress = 'passed' | 'started' | 'new';
 
 export interface ChatDrawerSeenState {
   seenAt: number | null;
