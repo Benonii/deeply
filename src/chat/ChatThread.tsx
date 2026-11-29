@@ -1,10 +1,12 @@
 import { AuiIf, ThreadPrimitive } from '@assistant-ui/react';
 
+import { LessonContext } from '../engine/lesson';
 import { AssistantMessage } from './AssistantMessage';
 import { ChatComposer } from './ChatComposer';
 import { ChatLiveSync } from './ChatLiveSync';
 import { ChatReviewStatus } from './ChatReviewStatus';
 import { ChatThreadStart } from './ChatThreadStart';
+import { useChatLesson } from './chatLesson';
 import { UserMessage } from './UserMessage';
 
 import type { MessageState } from '@assistant-ui/react';
@@ -17,25 +19,30 @@ interface ChatThreadProps {
   row: ChatListRow | undefined;
 }
 
-export const ChatThread = ({ row }: ChatThreadProps) => (
-  <ThreadPrimitive.Root className="chat">
-    <ThreadPrimitive.Viewport className="chat-viewport" autoScroll>
-      <div className="chat-column">
-        <AuiIf condition={(state) => state.thread.isEmpty}>
-          <ChatThreadStart row={row} />
-        </AuiIf>
-        <ThreadPrimitive.Messages>{renderMessage}</ThreadPrimitive.Messages>
-        <AuiIf condition={(state) => state.thread.isRunning}>
-          <p className="chat-thinking">Thinking…</p>
-        </AuiIf>
-        <ChatReviewStatus />
-        <ChatLiveSync />
-      </div>
-    </ThreadPrimitive.Viewport>
-    <div className="chat-dock">
-      <div className="chat-column">
-        <ChatComposer />
-      </div>
-    </div>
-  </ThreadPrimitive.Root>
-);
+export const ChatThread = ({ row }: ChatThreadProps) => {
+  const { lesson, openCourseLink } = useChatLesson(row);
+  return (
+    <LessonContext.Provider value={lesson}>
+      <ThreadPrimitive.Root className="chat" onClickCapture={openCourseLink}>
+        <ThreadPrimitive.Viewport className="chat-viewport" autoScroll>
+          <div className="chat-column">
+            <AuiIf condition={(state) => state.thread.isEmpty}>
+              <ChatThreadStart row={row} />
+            </AuiIf>
+            <ThreadPrimitive.Messages>{renderMessage}</ThreadPrimitive.Messages>
+            <AuiIf condition={(state) => state.thread.isRunning}>
+              <p className="chat-thinking">Thinking…</p>
+            </AuiIf>
+            <ChatReviewStatus />
+            <ChatLiveSync />
+          </div>
+        </ThreadPrimitive.Viewport>
+        <div className="chat-dock">
+          <div className="chat-column">
+            <ChatComposer />
+          </div>
+        </div>
+      </ThreadPrimitive.Root>
+    </LessonContext.Provider>
+  );
+};

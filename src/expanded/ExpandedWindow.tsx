@@ -1,10 +1,11 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { usePathname } from '@farm.js/core/navigation';
 
 import { PHONE_MEDIA_QUERY, TABLET_MEDIA_QUERY } from '../chat/layout';
 import { resolvePaneModuleIndex } from '../chat/paneParams';
 import { CodeDrawer } from '../engine/CodeDrawer';
 import { Toaster } from '../engine/kit';
+import { LearningHostContext } from '../engine/learningHost';
 import { LessonContext, useLessonState } from '../engine/lesson';
 import { setProgressNamespace } from '../engine/progress';
 import { DEEPLY_BRAND } from '../engine/theme';
@@ -17,6 +18,7 @@ import { ExpandedHeader } from './ExpandedHeader';
 import { ExpandedModuleList } from './ExpandedModuleList';
 import { ExpandedReader } from './ExpandedReader';
 import { useBackToChatLink, useChatDrawerParameter } from './expandedHooks';
+import { useExpandedLearningHost } from './expandedLearning';
 import { openExpandedPath, switchCourseLinksInPlace } from './expandedNavigation';
 import { isInsideCourse, readSectionFromPath, readSectionModuleIndex } from './expandedParams';
 import '../chat/chat.css';
@@ -24,7 +26,7 @@ import '../chat/pane.css';
 import './expanded.css';
 
 import type { ShellCourse } from '../platform/model';
-import type { CourseSection, ExpandedChatLink } from '../types';
+import type { ChatQuote, CourseSection, ExpandedChatLink } from '../types';
 
 interface ExpandedWindowProps {
   course: ShellCourse;
@@ -66,6 +68,16 @@ export const ExpandedWindow = ({ course, routeSection, chatLink }: ExpandedWindo
   );
   const backLink = useBackToChatLink(chat, moduleIndex);
   const closeChat = useCallback(() => drawer.setIsOpen(false), [drawer.setIsOpen]);
+  const openChat = useCallback(() => drawer.setIsOpen(true), [drawer.setIsOpen]);
+  const [pendingQuote, setPendingQuote] = useState<ChatQuote | null>(null);
+  const clearPendingQuote = useCallback(() => setPendingQuote(null), []);
+  const host = useExpandedLearningHost({
+    course,
+    chat,
+    moduleId: section?.kind === 'm' ? section.id : '',
+    onOpenChat: openChat,
+    onQuote: setPendingQuote
+  });
   const openModuleAt = (index: number, shouldKeepChat: boolean) => {
     const courseModule = course.modules[index];
     if (courseModule) openExpandedPath(`${course.base}/m/${courseModule.id}`, shouldKeepChat);
@@ -98,7 +110,9 @@ export const ExpandedWindow = ({ course, routeSection, chatLink }: ExpandedWindo
             />
             <div className="xwin-body">
               <ExpandedModuleList course={course} section={section} isChatOpen={isChatOpen} />
-              <ExpandedReader course={course} section={section} chatId={chatId} />
+              <LearningHostContext.Provider value={host}>
+                <ExpandedReader course={course} section={section} chatId={chatId} />
+              </LearningHostContext.Provider>
             </div>
           </div>
           {isModalOpen && (
@@ -110,11 +124,13 @@ export const ExpandedWindow = ({ course, routeSection, chatLink }: ExpandedWindo
               isOpen={isChatOpen}
               isModal={isModal}
               threadVersion={threadVersion}
+              pendingQuote={pendingQuote}
+              onQuoteTaken={clearPendingQuote}
               onClose={closeChat}
               onOpenModule={openModuleFromChat}
             />
           )}
-          <ChatDrawerTab chat={chat} hasUnseen={hasUnseen} onOpen={() => drawer.setIsOpen(true)} />
+          <ChatDrawerTab chat={chat} hasUnseen={hasUnseen} onOpen={openChat} />
         </div>
         <CodeDrawer />
         <Toaster />

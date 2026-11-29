@@ -53,7 +53,7 @@ export const CoursePaneReader = ({
   });
   const host = usePaneLearningHost({ chatId, course, moduleId, isSheet, onOpenQuiz, onClose });
   const pack = course.modules.find((courseModule) => courseModule.id === moduleId)?.pack;
-  const isQuizShown = Boolean(host && pack && quizModuleId === moduleId);
+  const isQuizShown = Boolean(host.quiz && pack && quizModuleId === moduleId);
   const scrolledViewReference = useRef(`${moduleId}:${isQuizShown}`);
   useEffect(() => {
     const view = `${moduleId}:${isQuizShown}`;

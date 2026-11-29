@@ -1,15 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useAction, useQuery } from 'convex/react';
-import { anyApi } from 'convex/server';
-
-import { useLesson } from './lesson';
+import { useEffect, useState } from 'react';
 
 import type { RefObject } from 'react';
-import type { AskPanelView, AskResult } from '../../convex/player/types';
-import type { AskRequest, AskSelection } from '../types';
+import type { AskSelection } from '../types';
 
 const MAXIMUM_QUOTE_LENGTH = 1200;
-const SKIP_SELECTION_INSIDE = 'pre, textarea, input, .ask-panel, .copyable-bar, .simp-menu';
+const SKIP_SELECTION_INSIDE = 'pre, textarea, input, .copyable-bar, .simp-menu';
 
 function readProseSelection(prose: HTMLElement | null): AskSelection | null {
   if (!prose) return null;
@@ -46,38 +41,6 @@ export function useProseSelection(proseReference: RefObject<HTMLElement | null>)
     };
   }, [proseReference]);
   return selection;
-}
-
-export function useAskSession(sectionId: string) {
-  const { courseId, moduleId } = useLesson();
-  const panel = useQuery(anyApi.player.asks.listForModule, { courseId, moduleId }) as AskPanelView | undefined;
-  const submitAsk = useAction(anyApi.player.ask.submit);
-  const [request, setRequest] = useState<AskRequest>({ kind: 'idle' });
-
-  const ask = useCallback(
-    async (quote: string, question: string) => {
-      setRequest({ kind: 'sending' });
-      try {
-        const answer = (await submitAsk({ courseId, moduleId, sectionId, quote, question })) as AskResult;
-        if (answer.status === 'ok') setRequest({ kind: 'sent', askId: answer.askId });
-        else setRequest({ kind: 'refused', message: readRefusal(answer) });
-      } catch {
-        setRequest({ kind: 'refused', message: "Couldn't reach Deeply. Check your connection and ask again." });
-      }
-    },
-    [submitAsk, courseId, moduleId, sectionId]
-  );
-
-  return { panel, request, ask, reset: () => setRequest({ kind: 'idle' }) };
-}
-
-function readRefusal(refusal: Exclude<AskResult, { status: 'ok' }>): string {
-  if (refusal.status === 'rate')
-    return `That is today's last ask. More in ${formatWait(refusal.retryAfterMs)}, or carry on in Claude.`;
-  if (refusal.status === 'auth') return 'Sign in to ask about a passage.';
-  if (refusal.status === 'unsupported') return 'Ask needs a course with a concept map. This one does not have one.';
-  if (refusal.status === 'invalid') return refusal.message;
-  return refusal.message;
 }
 
 export function formatWait(milliseconds: number): string {

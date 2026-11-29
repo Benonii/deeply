@@ -3,16 +3,29 @@ import { useEscapeToClose } from '../chat/paneHooks';
 import { ChatDrawerThread } from './ChatDrawerThread';
 import { useDrawerFocus } from './expandedHooks';
 
+import type { ChatQuote } from '../types';
+
 interface ChatDrawerProps {
   chatId: string;
   isOpen: boolean;
   isModal: boolean;
   threadVersion: number;
+  pendingQuote: ChatQuote | null;
+  onQuoteTaken: () => void;
   onClose: () => void;
   onOpenModule: (moduleParameter: string | undefined) => void;
 }
 
-export const ChatDrawer = ({ chatId, isOpen, isModal, threadVersion, onClose, onOpenModule }: ChatDrawerProps) => {
+export const ChatDrawer = ({
+  chatId,
+  isOpen,
+  isModal,
+  threadVersion,
+  pendingQuote,
+  onQuoteTaken,
+  onClose,
+  onOpenModule
+}: ChatDrawerProps) => {
   const drawerReference = useDrawerFocus(isOpen, '.xwin-chat-toggle');
   useEscapeToClose(isOpen, onClose);
   return (
@@ -32,7 +45,13 @@ export const ChatDrawer = ({ chatId, isOpen, isModal, threadVersion, onClose, on
             <PaneIcon name="close" />
           </button>
         </header>
-        <ChatDrawerThread key={threadVersion} chatId={chatId} onOpenModule={onOpenModule} />
+        <ChatDrawerThread
+          key={threadVersion}
+          chatId={chatId}
+          quote={isOpen ? pendingQuote : null}
+          onQuoteTaken={onQuoteTaken}
+          onOpenModule={onOpenModule}
+        />
       </div>
     </aside>
   );

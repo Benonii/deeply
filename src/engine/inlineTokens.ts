@@ -1,4 +1,4 @@
-import { parseTermReferences } from '../../convex/lib/lessonMarks';
+import { parseDefinitionMark, parseTermReferences } from '../../convex/lib/lessonMarks';
 
 import type { InlineToken } from '../types';
 
@@ -8,6 +8,8 @@ const INLINE =
 function readToken(match: RegExpExecArray): InlineToken {
   const [token, code, termMark, citation, bold, emphasis, link, href] = match;
   if (code) return { kind: 'code', text: code.slice(1, -1) };
+  const definition = termMark ? parseDefinitionMark(termMark) : null;
+  if (definition) return { kind: 'definition', text: definition.display, definition: definition.definition };
   if (termMark) {
     const [reference] = parseTermReferences(termMark);
     return { kind: 'term', termId: reference.id, text: reference.display };

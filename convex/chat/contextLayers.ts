@@ -16,6 +16,10 @@ const MISS_LINE_LIMIT = 6;
 
 const MISS_TEXT_LENGTH = 160;
 
+const GLOSSARY_DEFINITION_LENGTH = 140;
+
+export const GLOSSARY_HEADING = 'Glossary, each term with the id to mark it as [[term-id]]:';
+
 function renderModuleOutline(pack: ModulePack): string {
   const sections = pack.sections.map((section) => section.title).join(' · ');
   return `${pack.n}. ${pack.title} (id ${pack.id}): ${pack.summary}\n   Sections: ${sections}`;
@@ -26,13 +30,13 @@ function listBriefSegments(source: CourseSource): TextSegment[] {
   const modules = source.modules.map(renderModuleOutline).join('\n');
   const concepts = source.map ? renderConcepts(source.map, source.map.concepts) : '';
   const glossary = listCourseGlossary(source)
-    .map((term) => `- ${term.term}: ${term.definition}`)
+    .map((term) => `- [[${term.id}]] ${term.term}: ${shorten(term.definition, GLOSSARY_DEFINITION_LENGTH)}`)
     .join('\n');
   return [
     { name: 'header', text: header },
     { name: 'modules', text: `Modules:\n${modules}` },
-    { name: 'concepts', text: concepts ? `Concept map:\n${concepts}` : '' },
-    { name: 'glossary', text: glossary ? `Glossary:\n${glossary}` : '' }
+    { name: 'glossary', text: glossary ? `${GLOSSARY_HEADING}\n${glossary}` : '' },
+    { name: 'concepts', text: concepts ? `Concept map:\n${concepts}` : '' }
   ].filter((segment) => segment.text.length > 0);
 }
 

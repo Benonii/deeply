@@ -1,7 +1,9 @@
+import { DefinitionMark } from './DefinitionMark';
 import { readInlineTokens } from './inlineTokens';
+import { readProseBlocks } from './proseBlocks';
 import { TermMark } from './TermMark';
 
-import type { InlineToken, MarkdownSegment } from '../types';
+import type { InlineToken, MarkdownSegment, ProseBlock } from '../types';
 
 function InlineBit({ token }: { token: InlineToken }) {
   switch (token.kind) {
@@ -9,6 +11,8 @@ function InlineBit({ token }: { token: InlineToken }) {
       return <code className="ic">{token.text}</code>;
     case 'term':
       return <TermMark termId={token.termId} display={token.text} />;
+    case 'definition':
+      return <DefinitionMark display={token.text} definition={token.definition} />;
     case 'citation':
       return (
         <sup className="cite-mark" aria-hidden>
@@ -70,44 +74,34 @@ export function Markdown({ text }: { text: string }) {
   );
 }
 
+function ProseBlockView({ block }: { block: ProseBlock }) {
+  if (block.kind === 'heading')
+    return (
+      <h4 className="md-heading">
+        <Inline text={block.text} />
+      </h4>
+    );
+  if (block.kind === 'paragraph')
+    return (
+      <p>
+        <Inline text={block.text} />
+      </p>
+    );
+  const listEntries = block.entries.map((entry, entryIndex) => (
+    <li key={entryIndex}>
+      <Inline text={entry} />
+    </li>
+  ));
+  if (block.kind === 'unordered') return <ul>{listEntries}</ul>;
+  return <ol start={block.start === 1 ? undefined : block.start}>{listEntries}</ol>;
+}
+
 function Prose({ text }: { text: string }) {
-  const blocks = text
-    .trim()
-    .split(/\n\s*\n/)
-    .filter((block) => block.trim());
   return (
     <>
-      {blocks.map((block, blockIndex) => {
-        const lines = block
-          .split('\n')
-          .map((line) => line.trim())
-          .filter(Boolean);
-        if (lines.length && lines.every((line) => /^[-*•] /.test(line)))
-          return (
-            <ul key={blockIndex}>
-              {lines.map((line, lineIndex) => (
-                <li key={lineIndex}>
-                  <Inline text={line.replace(/^[-*•] /, '')} />
-                </li>
-              ))}
-            </ul>
-          );
-        if (lines.length && lines.every((line) => /^\d+[.)] /.test(line)))
-          return (
-            <ol key={blockIndex}>
-              {lines.map((line, lineIndex) => (
-                <li key={lineIndex}>
-                  <Inline text={line.replace(/^\d+[.)] /, '')} />
-                </li>
-              ))}
-            </ol>
-          );
-        return (
-          <p key={blockIndex}>
-            <Inline text={lines.join(' ')} />
-          </p>
-        );
-      })}
+      {readProseBlocks(text).map((block, blockIndex) => (
+        <ProseBlockView key={blockIndex} block={block} />
+      ))}
     </>
   );
 }

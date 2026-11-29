@@ -2,13 +2,12 @@ import type { AskSelection } from '../types';
 
 interface AskChipProps {
   selection: AskSelection;
-  label?: string;
   onOpen: () => void;
 }
 
 const CHIP_OFFSET = 10;
 
-export const AskChip = ({ selection, label = 'Ask', onOpen }: AskChipProps) => (
+export const AskChip = ({ selection, onOpen }: AskChipProps) => (
   <button
     type="button"
     className="ask-chip"
@@ -23,6 +22,6 @@ export const AskChip = ({ selection, label = 'Ask', onOpen }: AskChipProps) => (
       <path d="M12 17.4h.01" />
       <path d="M4 5.5h16v11H13l-4.5 3.5v-3.5H4z" />
     </svg>
-    <span>{label}</span>
+    <span>Ask in chat</span>
   </button>
 );

@@ -144,6 +144,7 @@ import type * as lib_textBudget from "../lib/textBudget.js";
 import type * as lib_types from "../lib/types.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as lib_webFetch from "../lib/webFetch.js";
+import type * as lib_writingRules from "../lib/writingRules.js";
 import type * as lib_youtube from "../lib/youtube.js";
 import type * as lib_youtubeSchema from "../lib/youtubeSchema.js";
 import type * as mastery from "../mastery.js";
@@ -323,6 +324,7 @@ declare const fullApi: ApiFromModules<{
   "lib/types": typeof lib_types;
   "lib/validators": typeof lib_validators;
   "lib/webFetch": typeof lib_webFetch;
+  "lib/writingRules": typeof lib_writingRules;
   "lib/youtube": typeof lib_youtube;
   "lib/youtubeSchema": typeof lib_youtubeSchema;
   mastery: typeof mastery;

@@ -196,6 +196,12 @@ export interface MarkdownSegment {
   text: string;
 }
 
+export type ProseBlock =
+  | { kind: 'heading'; text: string }
+  | { kind: 'paragraph'; text: string }
+  | { kind: 'unordered'; entries: string[] }
+  | { kind: 'ordered'; entries: string[]; start: number };
+
 export type InlineToken =
   | { kind: 'text'; text: string }
   | { kind: 'code'; text: string }
@@ -203,6 +209,7 @@ export type InlineToken =
   | { kind: 'emphasis'; text: string }
   | { kind: 'citation'; text: string }
   | { kind: 'term'; text: string; termId: string }
+  | { kind: 'definition'; text: string; definition: string }
   | { kind: 'link'; text: string; href: string };
 
 export type CodeBlockData = Extract<Block, { type: 'code' }>;
@@ -365,12 +372,6 @@ export type MarkPhase =
 
 export type ExplainAction = 'submit' | 'mark' | 'rewrite' | 'none';
 
-export type AskRequest =
-  | { kind: 'idle' }
-  | { kind: 'sending' }
-  | { kind: 'sent'; askId: string }
-  | { kind: 'refused'; message: string };
-
 export interface LessonState {
   courseId: string;
   basePath: string;
@@ -459,11 +460,20 @@ export interface PaneSectionTarget {
   requestedAt: number;
 }
 
-export interface LearningHost {
+export interface ChatQuote {
+  text: string;
+  messageId: string;
+}
+
+export interface QuizHost {
   questionCount: (moduleId: string) => number;
   openQuiz: (moduleId: string) => void;
-  postExplainBack: (subjectId: string) => void;
+}
+
+export interface LearningHost {
   askInChat: (selection: AskSelection) => void;
+  postExplainBack: ((subjectId: string) => void) | null;
+  quiz: QuizHost | null;
 }
 
 export interface QuizDraft {
