@@ -372,12 +372,6 @@ export type MarkPhase =
 
 export type ExplainAction = 'submit' | 'mark' | 'rewrite' | 'none';
 
-export type AskRequest =
-  | { kind: 'idle' }
-  | { kind: 'sending' }
-  | { kind: 'sent'; askId: string }
-  | { kind: 'refused'; message: string };
-
 export interface LessonState {
   courseId: string;
   basePath: string;
@@ -466,11 +460,20 @@ export interface PaneSectionTarget {
   requestedAt: number;
 }
 
-export interface LearningHost {
+export interface ChatQuote {
+  text: string;
+  messageId: string;
+}
+
+export interface QuizHost {
   questionCount: (moduleId: string) => number;
   openQuiz: (moduleId: string) => void;
-  postExplainBack: (subjectId: string) => void;
+}
+
+export interface LearningHost {
   askInChat: (selection: AskSelection) => void;
+  postExplainBack: ((subjectId: string) => void) | null;
+  quiz: QuizHost | null;
 }
 
 export interface QuizDraft {

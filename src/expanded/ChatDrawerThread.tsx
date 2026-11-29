@@ -7,17 +7,20 @@ import { useChatListRuntime } from '../chat/chatRuntime';
 import { CHAT_SUGGESTIONS } from '../chat/layout';
 import { PaneControlContext } from '../chat/paneControl';
 import { formatPaneModuleParameter } from '../chat/paneParams';
+import { DrawerQuote } from './DrawerQuote';
 
-import type { PaneSectionRequest } from '../types';
+import type { ChatQuote, PaneSectionRequest } from '../types';
 
 interface ChatDrawerThreadProps {
   chatId: string;
+  quote: ChatQuote | null;
+  onQuoteTaken: () => void;
   onOpenModule: (moduleParameter: string | undefined) => void;
 }
 
 const keepChatId = () => {};
 
-export const ChatDrawerThread = ({ chatId, onOpenModule }: ChatDrawerThreadProps) => {
+export const ChatDrawerThread = ({ chatId, quote, onQuoteTaken, onOpenModule }: ChatDrawerThreadProps) => {
   const runtime = useChatListRuntime(chatId, keepChatId);
   const config = useMemo(() => AuiConfig({ suggestions: Suggestions(CHAT_SUGGESTIONS) }), []);
   const { rowsByID } = useChatRows();
@@ -36,6 +39,7 @@ export const ChatDrawerThread = ({ chatId, onOpenModule }: ChatDrawerThreadProps
         <div className="xchat-body">
           <ChatHome />
         </div>
+        <DrawerQuote quote={quote} onTaken={onQuoteTaken} />
       </PaneControlContext.Provider>
     </AssistantRuntimeProvider>
   );

@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import { Link } from '@farm.js/core/client';
-import { openSignIn } from '../account';
 import { AskLayer } from '../engine/AskLayer';
 import { buildPrompt, CopyButton, ModuleContext } from '../engine/kit';
 import { PackChallenges } from '../engine/PackChallenges';
@@ -211,11 +210,7 @@ export function ModulePage({ course, moduleId }: { course: ShellCourse; moduleId
         <div className="module-body" key={courseModule.id} ref={proseReference}>
           <ModuleBody courseModule={courseModule} />
         </div>
-        <AskLayer
-          key={`ask-${courseModule.id}`}
-          proseReference={proseReference}
-          onSignIn={() => openSignIn('Sign in to ask about a passage.')}
-        />
+        <AskLayer key={`ask-${courseModule.id}`} proseReference={proseReference} />
         <footer className="module-foot">
           <div className="module-foot-shader" aria-hidden>
             <BrandShader brand={course.brand} role="foot" />

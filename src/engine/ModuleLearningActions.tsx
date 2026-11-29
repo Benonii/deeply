@@ -19,17 +19,19 @@ function findExplainBackSubject(pack: ModulePack): string | null {
 
 export const ModuleLearningActions = ({ host, pack }: ModuleLearningActionsProps) => {
   const explainBackSubject = findExplainBackSubject(pack);
-  const hasQuiz = host.questionCount(pack.id) > 0;
-  if (!hasQuiz && !explainBackSubject) return null;
+  const { quiz, postExplainBack } = host;
+  const hasQuiz = quiz !== null && quiz.questionCount(pack.id) > 0;
+  const shownSubject = postExplainBack ? explainBackSubject : null;
+  if (!hasQuiz && !shownSubject) return null;
   return (
     <div className="learn-end" role="group" aria-label="Check what you learned">
       {hasQuiz && (
-        <button type="button" className="btn primary" onClick={() => host.openQuiz(pack.id)}>
+        <button type="button" className="btn primary" onClick={() => quiz?.openQuiz(pack.id)}>
           Take the module {pack.n} quiz
         </button>
       )}
-      {explainBackSubject && (
-        <button type="button" className="btn ghost" onClick={() => host.postExplainBack(explainBackSubject)}>
+      {shownSubject && postExplainBack && (
+        <button type="button" className="btn ghost" onClick={() => postExplainBack(shownSubject)}>
           Explain it back
         </button>
       )}

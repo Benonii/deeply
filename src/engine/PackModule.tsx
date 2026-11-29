@@ -141,7 +141,7 @@ export function PackBlock({ block, blockPath = '' }: { block: Block; blockPath?:
       );
     }
     case 'check': {
-      if (host) return <CheckYourselfRow host={host} moduleId={blockPath.split('/')[0] ?? ''} />;
+      if (host?.quiz) return <CheckYourselfRow quiz={host.quiz} moduleId={blockPath.split('/')[0] ?? ''} />;
       const conceptId = block.conceptId;
       return (
         <Check
@@ -163,7 +163,8 @@ export function PackBlock({ block, blockPath = '' }: { block: Block; blockPath?:
     case 'article':
       return <ArticleCard block={block} subjectId={subjectID} />;
     case 'explainback':
-      if (host) return <ExplainBackRow host={host} block={block} subjectId={subjectID} />;
+      if (host?.postExplainBack)
+        return <ExplainBackRow onAnswer={host.postExplainBack} block={block} subjectId={subjectID} />;
       return <ExplainBack block={block} subjectId={subjectID} />;
     default:
       return (
