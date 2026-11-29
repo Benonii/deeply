@@ -31,3 +31,31 @@ export function readChatRowProgress(course: ChatCourseState, builtinModules: Mod
   const percent = readReadyPercent(course, builtinModules);
   return { label: readStatusName(status), detail: percent === null ? '' : `${percent}%`, percent };
 }
+
+const COURSE_TITLE_SUFFIX = /,\s*Deeply$/;
+
+const FILLER_WORDS = new Set(
+  'a an and about are course do does for from how in into is it me my of on the to what when why with your make'.split(
+    ' '
+  )
+);
+
+function readFirstCharacter(word: string): string {
+  return [...word][0] ?? '';
+}
+
+export function readChatInitials(title: string): string {
+  const words = title
+    .replace(COURSE_TITLE_SUFFIX, '')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+  const meaningfulWords = words.filter((word) => !FILLER_WORDS.has(word.toLowerCase()));
+  const [first, second] = meaningfulWords.length > 0 ? meaningfulWords : words;
+  if (!first) return '?';
+  if (!second) return `${readFirstCharacter(first).toUpperCase()}${[...first].slice(1, 2).join('')}`;
+  return `${readFirstCharacter(first)}${readFirstCharacter(second)}`.toUpperCase();
+}
+
+export function readChatItemLabel(title: string, course: ChatCourseState | null): string {
+  return course ? `${title}, ${readStatusName(course.status).toLowerCase()}` : title;
+}
