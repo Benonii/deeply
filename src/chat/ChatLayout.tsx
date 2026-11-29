@@ -7,12 +7,12 @@ import { ChatSidebar } from './ChatSidebar';
 import { CoursePane } from './CoursePane';
 import { useChatRows } from './chatHooks';
 import { PHONE_MEDIA_QUERY, TABLET_MEDIA_QUERY } from './layout';
-import { isCourseReady } from './paneParams';
+import { formatPaneModuleParam, isCourseReady } from './paneParams';
 import { PaneControlContext, useCoursePane } from './paneControl';
 import { usePanePresence } from './paneHooks';
 
 import type { ChatListRow } from '../../convex/lib/types';
-import type { ShownPane } from '../types';
+import type { PaneSectionRequest, PaneSectionTarget, ShownPane } from '../types';
 
 interface ChatLayoutProps {
   routeChatId: string | undefined;
@@ -49,7 +49,19 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
     closeDrawer();
     if (chatId && chatId === routeChatId && isCourseReady(activeRow)) pane.openPane();
   };
-  const paneControl = useMemo(() => ({ activeRow, openPane: pane.openPane }), [activeRow, pane.openPane]);
+  const [sectionTarget, setSectionTarget] = useState<PaneSectionTarget | null>(null);
+  const openPane = pane.openPane;
+  const paneControl = useMemo(
+    () => ({
+      activeRow,
+      openPane,
+      openSection: ({ moduleNumber, moduleId, sectionId }: PaneSectionRequest) => {
+        openPane(formatPaneModuleParam(moduleNumber - 1));
+        setSectionTarget({ moduleId, sectionId, requestedAt: Date.now() });
+      }
+    }),
+    [activeRow, openPane]
+  );
 
   useEffect(() => {
     if (!isDrawerOpen) return;
@@ -75,6 +87,8 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
             moduleParam={shownPane.moduleParam}
             isSheet={isSheet}
             isClosing={presence.isClosing}
+            sectionTarget={sectionTarget}
+            onSectionShown={() => setSectionTarget(null)}
             onSelectModule={pane.selectModule}
             onClose={pane.closePane}
           />

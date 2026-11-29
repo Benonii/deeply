@@ -1,0 +1,165 @@
+/* ---------------- chat: review and explain-back cards ---------------- */
+.lcard {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--chat-radius);
+  background: var(--bg2);
+  animation: chat-rise 440ms var(--ease-out) both;
+}
+.lcard-kicker {
+  font-size: var(--font-size-sm);
+  color: var(--text-faint);
+}
+.lcard-lede,
+.lcard-verdict {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--font-size-base);
+  line-height: 1.55;
+}
+.lcard-verdict {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+.lcard.is-pass .lcard-verdict {
+  color: var(--ok);
+}
+.lcard-items {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lcard-item {
+  display: grid;
+  gap: 4px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+}
+.lcard-item.is-wrong {
+  border-color: color-mix(in oklab, var(--accent2) 55%, var(--line));
+}
+.lcard-item-head {
+  display: flex;
+  gap: 8px;
+  color: var(--fg);
+}
+.lcard-mark {
+  flex: none;
+  color: var(--ok);
+}
+.is-wrong .lcard-mark {
+  color: var(--accent2);
+}
+.lcard-item-body,
+.lcard-reread,
+.lcard-hint {
+  margin: 0;
+  color: var(--text-body);
+  font-size: var(--font-size-md);
+  line-height: 1.55;
+}
+.lcard-hint {
+  color: var(--text-faint);
+}
+.lcard-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+  cursor: pointer;
+}
+.lcard-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lcard-rubric {
+  display: grid;
+  gap: 4px;
+  font-size: var(--font-size-md);
+  color: var(--text-subtle);
+}
+.lcard-rubric ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-body);
+}
+.chat-reviewing {
+  margin-top: 20px;
+}
+.chat-tool-note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-faint);
+}
+
+/* ---------------- chat: quotes and composer context ---------------- */
+.chat-quote {
+  margin: 2px 0 8px;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid var(--accent);
+  color: var(--text-subtle);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+}
+.chat-composer-quote {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 4px 0 2px 10px;
+  border-left: 2px solid var(--accent);
+}
+.chat-composer-quote-text {
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--text-subtle);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+}
+.chat-composer-quote-dismiss {
+  flex: none;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--text-faint);
+  font-size: var(--font-size-lg);
+  cursor: pointer;
+}
+.chat-composer-quote-dismiss:hover {
+  color: var(--fg);
+}
+.chat-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 8px;
+  font-size: var(--font-size-sm);
+  color: var(--text-faint);
+}
+.chat-context span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.chat-context-skip {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}

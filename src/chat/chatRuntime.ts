@@ -24,7 +24,7 @@ function useChatAdapters(): RuntimeAdapters {
 const chatTransport = createChatTransport();
 
 function useChatThreadRuntime() {
-  return useChatRuntime({ transport: chatTransport });
+  return useChatRuntime({ transport: chatTransport, joinStrategy: 'none' });
 }
 
 export function useChatListRuntime(chatId: string | undefined, onChatIdChange: (chatId: string | undefined) => void) {
