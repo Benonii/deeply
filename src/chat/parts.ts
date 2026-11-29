@@ -1,13 +1,22 @@
 import { ChatText } from './ChatText';
+import { ChatToolNote } from './ChatToolNote';
 import { CourseRequestToolCard } from './CourseRequestToolCard';
 import { CoursesToolCard } from './CoursesToolCard';
+import { ExplainBackGradeCard } from './ExplainBackGradeCard';
+import { ExplainBackPromptCard } from './ExplainBackPromptCard';
+import { QuizReviewCard } from './QuizReviewCard';
 
 export const ASSISTANT_PARTS = {
   Text: ChatText,
   tools: {
     by_name: {
       create_course_request: CourseRequestToolCard,
-      show_courses: CoursesToolCard
+      show_courses: CoursesToolCard,
+      quiz_review: QuizReviewCard,
+      explain_back: ExplainBackPromptCard,
+      explain_back_grade: ExplainBackGradeCard,
+      read_module: ChatToolNote,
+      search_course: ChatToolNote
     }
   }
 };

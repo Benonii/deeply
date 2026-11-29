@@ -2,13 +2,34 @@ import { tool } from 'ai';
 
 import { internal } from '../_generated/api';
 import { normalizeTopic, readGoalProblem, readTopicProblem } from '../lib/courseRequests';
-import { createCourseRequestInput, showCoursesInput } from './validators';
+import { readModuleForTool, searchCourse } from './courseTools';
+import { createCourseRequestInput, readModuleInput, searchCourseInput } from './validators';
+import { showCoursesInput } from './validators';
 
 import type { CreateCourseRequestOutcome, ShowCoursesOutcome } from '../lib/types';
+import type { CourseSource } from '../player/types';
 import type { ChatToolContext } from './types';
 
-export function buildChatTools({ actionContext, userId, chatId }: ChatToolContext) {
+function buildCourseTools(course: CourseSource) {
   return {
+    read_module: tool({
+      description:
+        "Read the full text of one module of this chat's course. Use it when the answer is in a module other than the one open in the pane.",
+      inputSchema: readModuleInput,
+      execute: async ({ module }) => readModuleForTool(course, module)
+    }),
+    search_course: tool({
+      description:
+        "Search this chat's course and its research claims for a few words. Returns the best matching sections and quoted claims, with their module numbers.",
+      inputSchema: searchCourseInput,
+      execute: async ({ query }) => ({ hits: searchCourse(course, query) })
+    })
+  };
+}
+
+export function buildChatTools({ actionContext, userId, chatId, course }: ChatToolContext) {
+  return {
+    ...(course ? buildCourseTools(course) : {}),
     create_course_request: tool({
       description:
         'Record a request for a new course on a topic. The card it returns shows the person how their own Claude picks the request up. Each chat holds one course, so when this chat already has one the request starts in a new chat and isInNewChat is true.',

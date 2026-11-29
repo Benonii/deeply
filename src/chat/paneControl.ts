@@ -12,7 +12,11 @@ const lastModuleByChat = new Map<string, string>();
 
 const checkedChats = new Set<string>();
 
-export const PaneControlContext = createContext<PaneControl>({ activeRow: undefined, openPane: () => {} });
+export const PaneControlContext = createContext<PaneControl>({
+  activeRow: undefined,
+  openPane: () => {},
+  openSection: () => {}
+});
 
 export function usePaneControl(): PaneControl {
   return useContext(PaneControlContext);

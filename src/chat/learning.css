@@ -1,0 +1,134 @@
+/* ---------------- pane: check yourself and explain-back rows ---------------- */
+.learn-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 24px 0;
+  padding: 14px 16px;
+  border: 1px dashed color-mix(in oklab, var(--accent) 45%, var(--line2));
+  border-radius: 14px;
+  background: var(--bg2);
+}
+.learn-row-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.learn-row-title {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--fg);
+}
+.learn-row-note {
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.learn-row-button {
+  flex: none;
+  padding: 8px 14px;
+  font-size: var(--font-size-md);
+}
+.learn-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 36px 0 8px;
+}
+@media (max-width: 640px) {
+  .learn-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .learn-row-button {
+    justify-content: center;
+  }
+}
+
+/* ---------------- pane: quiz ---------------- */
+.pquiz,
+.pquiz-done {
+  display: grid;
+  gap: 22px;
+  width: min(100%, 680px);
+  margin: 0 auto;
+  padding: 40px 28px 64px;
+  animation: fadeUp 0.35s var(--ease-out) both;
+}
+.pquiz-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+.pquiz-kicker {
+  font-size: var(--font-size-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--purple-hi, var(--accent3));
+  font-weight: var(--font-weight-medium);
+}
+.pquiz-count {
+  font-size: var(--font-size-md);
+  color: var(--muted);
+}
+.pquiz-leave {
+  margin-left: auto;
+  font-size: var(--font-size-md);
+}
+.pquiz-question {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.pquiz-prompt {
+  margin-bottom: 16px;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.45;
+  color: var(--fg);
+}
+.pquiz-opts button.picked {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 12%, var(--panel));
+  color: var(--fg);
+}
+.pquiz-foot,
+.pquiz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pquiz-foot {
+  justify-content: space-between;
+}
+.pquiz-foot .btn:disabled,
+.pquiz-actions .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.pquiz-hint {
+  margin: 0;
+  font-size: var(--font-size-md);
+  color: var(--muted);
+}
+.pquiz-problem {
+  color: var(--fg2);
+}
+.pquiz-score {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+.pquiz-note {
+  margin: 0;
+  color: var(--fg2);
+}

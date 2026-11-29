@@ -1,0 +1,107 @@
+import { v } from 'convex/values';
+
+import { internalQuery } from '../_generated/server';
+import { readLearnerCourseIdForChat } from '../chatCourses';
+import { loadChatForOwner } from '../chats';
+import { readCourseSource } from '../player/courseSource';
+import { panePosition } from './validators';
+
+import type { Doc, Id } from '../_generated/dataModel';
+import type { QueryCtx } from '../_generated/server';
+import type { PanePosition, QuizAttemptView, StoredChatRow } from '../lib/types';
+import type { ChatCourseRequestBrief, ChatTurnData, ExplainBackGradeLine, LearnerConceptState } from './types';
+
+const HISTORY_ROW_LIMIT = 80;
+
+const ATTEMPT_LIMIT = 3;
+
+const ACTIVITY_LIMIT = 500;
+
+export function toQuizAttemptView(row: Doc<'quizAttempts'>): QuizAttemptView {
+  return { attemptId: row._id, courseId: row.courseId, moduleId: row.moduleId, answers: row.answers };
+}
+
+export async function listHistoryRows(context: QueryCtx, chatId: Id<'chats'>, limit: number): Promise<StoredChatRow[]> {
+  const rows = await context.db
+    .query('chatMessages')
+    .withIndex('by_chat', (indexRange) => indexRange.eq('chatId', chatId))
+    .order('desc')
+    .take(limit);
+  return rows.reverse().map((row) => ({ id: row._id, role: row.role, parts: row.parts, createdAt: row.createdAt }));
+}
+
+async function readRequestBrief(context: QueryCtx, chat: Doc<'chats'>): Promise<ChatCourseRequestBrief | null> {
+  const request = chat.requestId ? await context.db.get(chat.requestId) : null;
+  if (!request || request.ownerId !== chat.ownerId) return null;
+  const done = request.stepsDone.length > 0 ? `, done so far: ${request.stepsDone.join(', ')}` : '';
+  return { topic: request.topic, goal: request.goal ?? '', stage: `${request.status}${done}` };
+}
+
+async function listMasteryStates(context: QueryCtx, userId: string, courseId: string): Promise<LearnerConceptState[]> {
+  const rows = await context.db
+    .query('mastery')
+    .withIndex('by_user', (indexRange) => indexRange.eq('userId', userId).eq('courseId', courseId))
+    .collect();
+  return rows.map((row) => ({
+    conceptId: row.conceptId,
+    lastResult: row.lastResult,
+    attempts: row.attempts,
+    correct: row.correct
+  }));
+}
+
+async function listExplainBackGrades(context: QueryCtx, userId: string, courseId: string) {
+  const rows = await context.db
+    .query('conceptActivity')
+    .withIndex('by_user', (indexRange) => indexRange.eq('userId', userId).eq('courseId', courseId))
+    .take(ACTIVITY_LIMIT);
+  return rows.flatMap((row): ExplainBackGradeLine[] =>
+    row.detail.kind === 'explainBack' && row.detail.status === 'graded'
+      ? [{ conceptId: row.conceptId, isPass: row.detail.isPass }]
+      : []
+  );
+}
+
+async function listRecentAttempts(context: QueryCtx, chatId: Id<'chats'>): Promise<QuizAttemptView[]> {
+  const rows = await context.db
+    .query('quizAttempts')
+    .withIndex('by_chat', (indexRange) => indexRange.eq('chatId', chatId))
+    .order('desc')
+    .take(ATTEMPT_LIMIT);
+  return rows.map(toQuizAttemptView);
+}
+
+function readPaneModule(pane: PanePosition | undefined, learnerCourseId: string | null) {
+  if (!pane || !learnerCourseId || pane.courseId !== learnerCourseId) return null;
+  return { moduleId: pane.moduleId, sectionId: pane.sectionId };
+}
+
+export async function readTurnData(
+  context: QueryCtx,
+  chat: Doc<'chats'>,
+  pane: PanePosition | undefined
+): Promise<ChatTurnData> {
+  const learnerCourseId = await readLearnerCourseIdForChat(context, chat);
+  const course = learnerCourseId ? await readCourseSource(context, learnerCourseId) : null;
+  const hasCourse = Boolean(course && course.modules.length > 0);
+  return {
+    chatId: chat._id,
+    learnerCourseId,
+    course: hasCourse ? course : null,
+    request: hasCourse ? null : await readRequestBrief(context, chat),
+    pane: hasCourse ? readPaneModule(pane, learnerCourseId) : null,
+    mastery: learnerCourseId ? await listMasteryStates(context, chat.ownerId, learnerCourseId) : [],
+    attempts: await listRecentAttempts(context, chat._id),
+    explainBacks: learnerCourseId ? await listExplainBackGrades(context, chat.ownerId, learnerCourseId) : [],
+    memory: chat.memory ?? null,
+    history: await listHistoryRows(context, chat._id, HISTORY_ROW_LIMIT)
+  };
+}
+
+export const read = internalQuery({
+  args: { ownerId: v.string(), chatId: v.string(), pane: v.optional(panePosition) },
+  handler: async (context, { ownerId, chatId, pane }): Promise<ChatTurnData | null> => {
+    const chat = await loadChatForOwner(context, ownerId, chatId);
+    return chat ? readTurnData(context, chat, pane) : null;
+  }
+});

@@ -1,21 +1,44 @@
 import { useEffect, useMemo, useRef } from 'react';
 
+import { LearningHostContext } from '../engine/learningHost';
 import { LessonContext, useLessonState } from '../engine/lesson';
 import { setProgressNamespace } from '../engine/progress';
 import { readThemedStyle, useBrandFonts } from '../engine/theme';
 import { deviceId } from '../platform/convexClient';
 import { ModulePage } from '../platform/CoursePages';
+import { PaneQuiz } from './PaneQuiz';
 import { openCourseLinkInPane } from './paneDom';
+import { usePaneLearningHost } from './paneLearning';
+import { useReadingPosition, useSectionTarget } from './paneReading';
 
 import type { ShellCourse } from '../platform/model';
+import type { PaneSectionTarget } from '../types';
 
 interface CoursePaneReaderProps {
+  chatId: string;
   course: ShellCourse;
   moduleId: string;
+  isSheet: boolean;
+  quizModuleId: string | null;
+  sectionTarget: PaneSectionTarget | null;
+  onSectionShown: () => void;
   onOpenModule: (moduleId: string) => void;
+  onOpenQuiz: (moduleId: string | null) => void;
+  onClose: () => void;
 }
 
-export const CoursePaneReader = ({ course, moduleId, onOpenModule }: CoursePaneReaderProps) => {
+export const CoursePaneReader = ({
+  chatId,
+  course,
+  moduleId,
+  isSheet,
+  quizModuleId,
+  sectionTarget,
+  onSectionShown,
+  onOpenModule,
+  onOpenQuiz,
+  onClose
+}: CoursePaneReaderProps) => {
   const learnerDeviceID = useMemo(deviceId, []);
   const scrollRef = useRef<HTMLDivElement>(null);
   const style = useMemo(() => readThemedStyle(course.brand), [course.brand]);
@@ -28,12 +51,18 @@ export const CoursePaneReader = ({ course, moduleId, onOpenModule }: CoursePaneR
     modules: course.modules,
     deviceId: learnerDeviceID
   });
-  const scrolledModuleRef = useRef(moduleId);
+  const host = usePaneLearningHost({ chatId, course, moduleId, isSheet, onOpenQuiz, onClose });
+  const pack = course.modules.find((courseModule) => courseModule.id === moduleId)?.pack;
+  const isQuizShown = Boolean(host && pack && quizModuleId === moduleId);
+  const scrolledViewRef = useRef(`${moduleId}:${isQuizShown}`);
   useEffect(() => {
-    if (scrolledModuleRef.current === moduleId) return;
-    scrolledModuleRef.current = moduleId;
+    const view = `${moduleId}:${isQuizShown}`;
+    if (scrolledViewRef.current === view) return;
+    scrolledViewRef.current = view;
     scrollRef.current?.scrollTo({ top: 0 });
-  }, [moduleId]);
+  }, [moduleId, isQuizShown]);
+  useReadingPosition(scrollRef, chatId, course, moduleId);
+  useSectionTarget(scrollRef, moduleId, sectionTarget, onSectionShown);
   return (
     <div
       ref={scrollRef}
@@ -42,7 +71,19 @@ export const CoursePaneReader = ({ course, moduleId, onOpenModule }: CoursePaneR
       onClickCapture={(event) => openCourseLinkInPane(event, course.base, onOpenModule)}
     >
       <LessonContext.Provider value={lesson}>
-        <ModulePage course={course} moduleId={moduleId} />
+        <LearningHostContext.Provider value={host}>
+          {isQuizShown && pack ? (
+            <PaneQuiz
+              chatId={chatId}
+              courseId={course.id}
+              pack={pack}
+              onSent={() => (isSheet ? onClose() : undefined)}
+              onBack={() => onOpenQuiz(null)}
+            />
+          ) : (
+            <ModulePage course={course} moduleId={moduleId} />
+          )}
+        </LearningHostContext.Provider>
       </LessonContext.Provider>
     </div>
   );

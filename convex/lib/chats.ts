@@ -1,4 +1,5 @@
 import { shorten } from '../checks/moduleText';
+import { isQuotePart, readQuoteText } from './chatHistory';
 
 import type { UIMessage } from 'ai';
 import type { ChatCourseLink, ChatOwnership, MasteryResultRow } from './types';
@@ -7,6 +8,8 @@ import type { StoredChatMessage } from './types';
 export const CHAT_TITLE_MAX_LENGTH = 80;
 
 export const NEW_CHAT_TITLE = 'New chat';
+
+export const QUOTE_MAX_LENGTH = 1200;
 
 const BUILTIN_COURSE_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
@@ -49,7 +52,18 @@ export function readSavableParts(parts: UIMessage['parts']): UIMessage['parts'] 
 }
 
 export function toUIMessage(row: StoredChatMessage): UIMessage {
-  return { id: row._id, role: row.role, parts: row.parts as UIMessage['parts'] };
+  const quote = readQuoteText(row.parts);
+  const parts = row.parts.filter((part) => !isQuotePart(part)) as UIMessage['parts'];
+  if (!quote) return { id: row._id, role: row.role, parts };
+  return { id: row._id, role: row.role, parts, metadata: { custom: { quote: { text: quote, messageId: row._id } } } };
+}
+
+export function readQuoteFromMetadata(metadata: unknown): string | null {
+  const custom = (metadata as { custom?: { quote?: { text?: unknown } } } | null)?.custom;
+  const text = custom?.quote?.text;
+  if (typeof text !== 'string') return null;
+  const flat = text.replace(/\s+/g, ' ').trim();
+  return flat ? flat.slice(0, QUOTE_MAX_LENGTH) : null;
 }
 
 function isTextPart(part: unknown): part is { type: 'text'; text: string } {

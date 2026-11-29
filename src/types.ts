@@ -1,10 +1,11 @@
 import type { RemoteThreadListAdapter } from '@assistant-ui/react';
 import type { convexBetterAuth } from '@farm.js/convex/better-auth';
-import type { Block, Challenge } from '../convex/lib/courseSchema';
+import type { Block, Challenge, ModulePack } from '../convex/lib/courseSchema';
 import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/types';
 import type { ConceptActivityRow, MasteryRow } from '../convex/lib/types';
-import type { ChatListRow } from '../convex/lib/types';
+import type { ChatListRow, PanePosition } from '../convex/lib/types';
 import type { GradeResult } from '../convex/player/types';
+import type { ShellCourse } from './platform/model';
 
 export interface GeneratedCourseMeta {
   title?: string;
@@ -430,6 +431,52 @@ export interface PaneModuleEntry {
 export interface PaneControl {
   activeRow: ChatListRow | undefined;
   openPane: (moduleParam?: string) => void;
+  openSection: (target: PaneSectionRequest) => void;
+}
+
+export interface PaneSectionRequest {
+  moduleNumber: number;
+  moduleId: string;
+  sectionId: string;
+}
+
+export interface PaneSectionTarget {
+  moduleId: string;
+  sectionId: string;
+  requestedAt: number;
+}
+
+export interface LearningHost {
+  questionCount: (moduleId: string) => number;
+  openQuiz: (moduleId: string) => void;
+  postExplainBack: (subjectId: string) => void;
+  askInChat: (selection: AskSelection) => void;
+}
+
+export interface QuizDraft {
+  index: number;
+  choices: Record<string, number>;
+}
+
+export type QuizSubmitState =
+  | { kind: 'answering' }
+  | { kind: 'sending' }
+  | { kind: 'sent'; correct: number; total: number }
+  | { kind: 'refused'; message: string };
+
+export interface SentMessageView {
+  role: string;
+  parts: readonly { type: string; output?: unknown }[];
+}
+
+export interface LastMessageView {
+  role: string;
+  content: readonly { type: string; toolName?: string; result?: unknown }[];
+}
+
+export interface ChatTurnContext {
+  pane: PanePosition | null;
+  explainBack: { subjectId: string } | null;
 }
 
 export interface ShownPane {
@@ -438,3 +485,25 @@ export interface ShownPane {
 }
 
 export type PaneIconName = 'previous' | 'next' | 'share' | 'expand' | 'close' | 'menu';
+
+export interface PaneLearningInput {
+  chatId: string;
+  course: ShellCourse;
+  moduleId: string;
+  isSheet: boolean;
+  onOpenQuiz: (moduleId: string) => void;
+  onClose: () => void;
+}
+
+export interface PaneQuizInput {
+  chatId: string;
+  courseId: string;
+  pack: ModulePack;
+  onSent: () => void;
+}
+
+export interface PaneReading {
+  chatId: string;
+  position: PanePosition;
+  label: string;
+}

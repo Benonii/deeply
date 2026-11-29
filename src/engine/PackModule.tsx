@@ -1,26 +1,24 @@
 import type { Block, ModulePack } from '../../convex/lib/courseSchema';
 import { ArticleCard } from './ArticleCard';
+import { CheckYourselfRow } from './CheckYourselfRow';
 import { ExplainBack } from './ExplainBack';
+import { ExplainBackRow } from './ExplainBackRow';
 import { FLOW_NODE_HEIGHT, FLOW_NODE_WIDTH } from './flowGeometry';
 import { measureWidestLabelWord } from './flowLabels';
 import { Callout, Check, Code } from './kit';
 import { Compare, Copyable, Flow } from './kit';
 import { KeyTerms, Section } from './kit';
+import { useLearningHost } from './learningHost';
 import { useLesson } from './lesson';
+import { ModuleLearningActions } from './ModuleLearningActions';
 import { Inline } from './md';
+import { readSubjectID } from './subjects';
 import { VideoCard } from './VideoCard';
 
 import type { FlowEdge, FlowNode } from '../types';
 
-const MAXIMUM_SUBJECT_LENGTH = 200;
-
-export function readSubjectID(block: Block, blockPath: string) {
-  if (block.type === 'article') return `article:${block.url}`.slice(0, MAXIMUM_SUBJECT_LENGTH);
-  if (block.type === 'video') return `video:${block.youtubeId}:${block.startSec}`;
-  return `${block.type}:${blockPath}`.slice(0, MAXIMUM_SUBJECT_LENGTH);
-}
-
 export function PackModule({ pack }: { pack: ModulePack }) {
+  const host = useLearningHost();
   return (
     <>
       {pack.sections.map((section) => (
@@ -30,6 +28,7 @@ export function PackModule({ pack }: { pack: ModulePack }) {
           ))}
         </Section>
       ))}
+      {host && <ModuleLearningActions host={host} pack={pack} />}
     </>
   );
 }
@@ -75,6 +74,7 @@ export function layoutFlow(
 
 export function PackBlock({ block: b, blockPath = '' }: { block: Block; blockPath?: string }) {
   const { recordActivity } = useLesson();
+  const host = useLearningHost();
   const subjectID = readSubjectID(b, blockPath);
   switch (b.type) {
     case 'p':
@@ -141,6 +141,7 @@ export function PackBlock({ block: b, blockPath = '' }: { block: Block; blockPat
       );
     }
     case 'check': {
+      if (host) return <CheckYourselfRow host={host} moduleId={blockPath.split('/')[0] ?? ''} />;
       const conceptId = b.conceptId;
       return (
         <Check
@@ -162,6 +163,7 @@ export function PackBlock({ block: b, blockPath = '' }: { block: Block; blockPat
     case 'article':
       return <ArticleCard block={b} subjectId={subjectID} />;
     case 'explainback':
+      if (host) return <ExplainBackRow host={host} block={b} subjectId={subjectID} />;
       return <ExplainBack block={b} subjectId={subjectID} />;
     default:
       return (

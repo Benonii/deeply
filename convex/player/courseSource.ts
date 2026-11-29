@@ -96,3 +96,8 @@ export function resolveExplainBack(source: CourseSource, subjectId: string): Res
     glossary: pack.glossary ?? []
   };
 }
+
+export function readSubjectModuleId(subjectId: string): string {
+  const path = subjectId.split(':')[1] ?? '';
+  return path.split('/')[0] ?? '';
+}

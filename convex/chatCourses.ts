@@ -62,3 +62,9 @@ export async function readChatCourseState(context: QueryCtx, chat: Doc<'chats'>)
   if (course?.ownerId !== chat.ownerId) return BUILTIN_COURSE_STATE;
   return readCourseState(context, chat.ownerId, course);
 }
+
+export async function readLearnerCourseIdForChat(context: QueryCtx, chat: Doc<'chats'>): Promise<string | null> {
+  if (!chat.courseId) return null;
+  const course = await readCourseBySlug(context, chat.courseId);
+  return course ? readGeneratedLearnerCourseId(course.slug) : chat.courseId;
+}

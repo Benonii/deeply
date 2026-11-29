@@ -7,6 +7,8 @@ import { useConvexClient } from '../platform/convexClient';
 import { PlatformScreen, Themed } from '../platform/Shell';
 import './chat.css';
 import './pane.css';
+import './learning.css';
+import './learningCards.css';
 
 interface ChatShellProps {
   routeChatId: string | undefined;
