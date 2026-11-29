@@ -29,6 +29,10 @@ export function brandVars(brand: Brand): React.CSSProperties {
   } as React.CSSProperties;
 }
 
+export function readThemedStyle(brand: Brand): React.CSSProperties {
+  return { ...brandVars(brand), colorScheme: isLight(brand.colors.bg) ? 'light' : 'dark' } as React.CSSProperties;
+}
+
 const loaded = new Set<string>();
 export function useBrandFonts(brand: Brand) {
   useEffect(() => {

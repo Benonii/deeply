@@ -17,5 +17,5 @@ export const ChatHome = () => {
   if (!isAuthenticated) return <SignedOutChat />;
   if (hasSwitchError) return <ChatMissing />;
   if (isThreadLoading) return <ChatLoading />;
-  return <ChatThread requestId={(chatId ? rowsByID.get(chatId)?.requestId : null) ?? null} />;
+  return <ChatThread row={chatId ? rowsByID.get(chatId) : undefined} />;
 };

@@ -6,6 +6,7 @@ import { DEEPLY_BRAND } from '../engine/theme';
 import { useConvexClient } from '../platform/convexClient';
 import { PlatformScreen, Themed } from '../platform/Shell';
 import './chat.css';
+import './pane.css';
 
 interface ChatShellProps {
   routeChatId: string | undefined;

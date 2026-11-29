@@ -6,20 +6,21 @@ import { ChatThreadStart } from './ChatThreadStart';
 import { UserMessage } from './UserMessage';
 
 import type { MessageState } from '@assistant-ui/react';
+import type { ChatListRow } from '../../convex/lib/types';
 
 const renderMessage = ({ message }: { message: MessageState }) =>
   message.role === 'user' ? <UserMessage /> : <AssistantMessage />;
 
 interface ChatThreadProps {
-  requestId: string | null;
+  row: ChatListRow | undefined;
 }
 
-export const ChatThread = ({ requestId }: ChatThreadProps) => (
+export const ChatThread = ({ row }: ChatThreadProps) => (
   <ThreadPrimitive.Root className="chat">
     <ThreadPrimitive.Viewport className="chat-viewport" autoScroll>
       <div className="chat-column">
         <AuiIf condition={(state) => state.thread.isEmpty}>
-          <ChatThreadStart requestId={requestId} />
+          <ChatThreadStart row={row} />
         </AuiIf>
         <ThreadPrimitive.Messages>{renderMessage}</ThreadPrimitive.Messages>
         <AuiIf condition={(state) => state.thread.isRunning}>
