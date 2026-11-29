@@ -236,7 +236,7 @@ export async function fetchBrandDigest(url: string): Promise<string> {
     .join('\n');
 }
 
-export type RefRequest = {
+export type CodeReferenceRequest = {
   id: string;
   title: string;
   path: string;
@@ -260,7 +260,11 @@ const LANG: Record<string, string> = {
   py: 'python'
 };
 
-export function resolveRef(request: RefRequest, files: RepoFile[], repo: { owner: string; name: string; sha: string }) {
+export function resolveCodeReference(
+  request: CodeReferenceRequest,
+  files: RepoFile[],
+  repo: { owner: string; name: string; sha: string }
+) {
   const file = files.find((file) => file.path === request.path);
   if (!file) return null;
   const lines = file.text.split('\n');

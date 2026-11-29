@@ -72,7 +72,7 @@ export interface BuiltinCourseLink {
   title: string;
 }
 
-export interface ChatRouteParams {
+export interface ChatRouteParameters {
   id?: string;
 }
 
@@ -91,7 +91,7 @@ export type ChatThreadMetadata = Awaited<ReturnType<RemoteThreadListAdapter['fet
 
 export type ChatTitleStream = Awaited<ReturnType<RemoteThreadListAdapter['generateTitle']>>;
 
-export interface CourseRouteParams {
+export interface CourseRouteParameters {
   course: string;
   module?: string;
   page?: string;
@@ -443,7 +443,7 @@ export interface PaneModuleEntry {
 
 export interface PaneControl {
   activeRow: ChatListRow | undefined;
-  openPane: (moduleParam?: string) => void;
+  openPane: (moduleParameter?: string) => void;
   openSection: (target: PaneSectionRequest) => void;
 }
 
@@ -494,7 +494,7 @@ export interface ChatTurnContext {
 
 export interface ShownPane {
   row: ChatListRow;
-  moduleParam: string;
+  moduleParameter: string;
 }
 
 export type PaneIconName = 'previous' | 'next' | 'expand' | 'close' | 'menu';

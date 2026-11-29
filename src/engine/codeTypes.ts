@@ -5,7 +5,7 @@ export const SHAS = {
 
 export type Repo = keyof typeof SHAS;
 
-export type CodeRef = {
+export type CodeReference = {
   id: string;
   title: string;
   repo: Repo | string;
@@ -21,9 +21,9 @@ export type CodeRef = {
   code: string;
 };
 
-export function refUrl(codeRef: CodeRef) {
-  const lines = `#L${codeRef.startLine}-L${codeRef.endLine}`;
-  if (codeRef.repo in SHAS)
-    return `https://github.com/get-convex/${codeRef.repo}/blob/${codeRef.sha ?? SHAS[codeRef.repo as Repo]}/${codeRef.path}${lines}`;
-  return `https://github.com/${codeRef.repo}/blob/${codeRef.sha ?? 'HEAD'}/${codeRef.path}${lines}`;
+export function codeReferenceUrl(codeReference: CodeReference) {
+  const lines = `#L${codeReference.startLine}-L${codeReference.endLine}`;
+  if (codeReference.repo in SHAS)
+    return `https://github.com/get-convex/${codeReference.repo}/blob/${codeReference.sha ?? SHAS[codeReference.repo as Repo]}/${codeReference.path}${lines}`;
+  return `https://github.com/${codeReference.repo}/blob/${codeReference.sha ?? 'HEAD'}/${codeReference.path}${lines}`;
 }

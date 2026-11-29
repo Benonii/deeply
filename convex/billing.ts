@@ -39,14 +39,15 @@ export const packs = query({
         all.find((product) => productIds[packKey] && product.id === productIds[packKey])
       ])
     ) as Record<PackKey, (typeof all)[number] | undefined>;
-    const out: { key: PackKey; name: string; credits: number; priceCents: number | null; currency: string }[] = [];
+    const packOffers: { key: PackKey; name: string; credits: number; priceCents: number | null; currency: string }[] =
+      [];
     for (const key of Object.keys(DEFAULT_PACK_CREDITS) as PackKey[]) {
       const configuredProduct = configured[key];
       if (!configuredProduct) continue;
       const price = configuredProduct.prices[0];
       const meta = (configuredProduct as { metadata?: Record<string, unknown> }).metadata;
       const credits = Number(meta?.credits) || DEFAULT_PACK_CREDITS[key];
-      out.push({
+      packOffers.push({
         key,
         name: configuredProduct.name,
         credits,
@@ -54,7 +55,7 @@ export const packs = query({
         currency: (price && 'priceCurrency' in price ? price.priceCurrency : undefined) ?? 'usd'
       });
     }
-    return out;
+    return packOffers;
   }
 });
 

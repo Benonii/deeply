@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
-import { CopyBtn, buildPrompt } from '../../../engine/kit';
+import { CopyButton, buildPrompt } from '../../../engine/kit';
 
 type Todo = { id: string; text: string; optimistic?: boolean };
-type Layer = { reqId: number; text: string; willFail: boolean; phase: 'sent' | 'committed' | 'failed' };
+type Layer = { requestId: number; text: string; willFail: boolean; phase: 'sent' | 'committed' | 'failed' };
 
 export function OptimisticSim() {
   const [server, setServer] = useState<Todo[]>([
@@ -15,36 +15,38 @@ export function OptimisticSim() {
   const [latency, setLatency] = useState(1800);
   const [text, setText] = useState('learn optimistic updates');
   const [log, setLog] = useState<string[]>(['Client view = server snapshot + optimistic layers (replayed in order).']);
-  const req = useRef(1);
-  const ev = (s: string) => setLog((l) => [s, ...l].slice(0, 30));
+  const nextRequestId = useRef(1);
+  const ev = (entry: string) => setLog((currentLog) => [entry, ...currentLog].slice(0, 30));
 
   function send(willFail: boolean) {
-    const reqId = req.current++;
-    setLayers((ls) => [...ls, { reqId, text, willFail, phase: 'sent' }]);
+    const requestId = nextRequestId.current++;
+    setLayers((ls) => [...ls, { requestId, text, willFail, phase: 'sent' }]);
     ev(
-      `#${reqId} mutation sent. withOptimisticUpdate ran locally: added "${text}" to the cached result of todos:list. UI updated instantly.`
+      `#${requestId} mutation sent. withOptimisticUpdate ran locally: added "${text}" to the cached result of todos:list. UI updated instantly.`
     );
     setTimeout(() => {
       if (willFail) {
-        setLayers((ls) => ls.filter((l) => l.reqId !== reqId));
+        setLayers((ls) => ls.filter((layer) => layer.requestId !== requestId));
         ev(
-          `#${reqId} MutationResponse { success: false } → optimistic layer dropped. UI rolls back to the server state. The promise rejects.`
+          `#${requestId} MutationResponse { success: false } → optimistic layer dropped. UI rolls back to the server state. The promise rejects.`
         );
         return;
       }
-      setServerTs((t) => {
-        const commitTs = t + 10;
-        setServer((s) => [...s, { id: `s${reqId}`, text }]);
-        setLayers((ls) => ls.map((l) => (l.reqId === reqId ? { ...l, phase: 'committed' } : l)));
+      setServerTs((currentTs) => {
+        const commitTs = currentTs + 10;
+        setServer((currentServer) => [...currentServer, { id: `s${requestId}`, text }]);
+        setLayers((ls) =>
+          ls.map((layer) => (layer.requestId === requestId ? { ...layer, phase: 'committed' } : layer))
+        );
         ev(
-          `#${reqId} MutationResponse { success: true, ts: ${commitTs} }. Layer stays until the client has a Transition at ≥ ts ${commitTs}.`
+          `#${requestId} MutationResponse { success: true, ts: ${commitTs} }. Layer stays until the client has a Transition at ≥ ts ${commitTs}.`
         );
         setTimeout(
           () => {
             setClientTs(commitTs);
-            setLayers((ls) => ls.filter((l) => l.reqId !== reqId));
+            setLayers((ls) => ls.filter((layer) => layer.requestId !== requestId));
             ev(
-              `Transition → end ts ${commitTs}: real query result includes the doc. Layer #${reqId} removed, remaining layers replayed on the new snapshot. Promise resolves now.`
+              `Transition → end ts ${commitTs}: real query result includes the doc. Layer #${requestId} removed, remaining layers replayed on the new snapshot. Promise resolves now.`
             );
           },
           Math.max(400, latency / 3)
@@ -55,16 +57,18 @@ export function OptimisticSim() {
   }
 
   const snapshot: Todo[] = server.filter(() => true).slice(0, server.length);
-  const visibleServer = snapshot.filter((t) => !layers.some((l) => l.phase === 'committed' && `s${l.reqId}` === t.id));
+  const visibleServer = snapshot.filter(
+    (todo) => !layers.some((layer) => layer.phase === 'committed' && `s${layer.requestId}` === todo.id)
+  );
   const view: Todo[] = [
     ...visibleServer,
-    ...layers.map((l) => ({ id: `o${l.reqId}`, text: l.text, optimistic: true }))
+    ...layers.map((layer) => ({ id: `o${layer.requestId}`, text: layer.text, optimistic: true }))
   ];
 
   const stateText = () =>
-    `Optimistic update simulator. Server ts ${serverTs}, client ts ${clientTs}, latency ${latency}ms.\nServer docs: ${server.map((s) => s.text).join(' | ')}\nPending optimistic layers: ${layers.map((l) => `#${l.reqId} "${l.text}" (${l.phase}${l.willFail ? ', will fail' : ''})`).join('; ') || 'none'}\nLog:\n${log
+    `Optimistic update simulator. Server ts ${serverTs}, client ts ${clientTs}, latency ${latency}ms.\nServer docs: ${server.map((todo) => todo.text).join(' | ')}\nPending optimistic layers: ${layers.map((layer) => `#${layer.requestId} "${layer.text}" (${layer.phase}${layer.willFail ? ', will fail' : ''})`).join('; ') || 'none'}\nLog:\n${log
       .slice(0, 8)
-      .map((l) => `  ${l}`)
+      .map((line) => `  ${line}`)
       .join(
         '\n'
       )}\n\nExplain how Convex's client layers optimistic updates, when they are dropped, and why it waits for the Transition rather than the mutation response.`;
@@ -81,13 +85,13 @@ export function OptimisticSim() {
             and "real".
           </p>
         </div>
-        <CopyBtn
+        <CopyButton
           label="Copy state"
           get={() => buildPrompt('Convex', ['Playground', 'Optimistic update simulator'], stateText())}
         />
       </div>
       <div className="pg-toolbar">
-        <input value={text} onChange={(e) => setText(e.target.value)} />
+        <input value={text} onChange={(event) => setText(event.target.value)} />
         <button onClick={() => send(false)}>Send (succeeds)</button>
         <button className="danger" onClick={() => send(true)}>
           Send (server throws)
@@ -100,7 +104,7 @@ export function OptimisticSim() {
             max={4000}
             step={100}
             value={latency}
-            onChange={(e) => setLatency(+e.target.value)}
+            onChange={(event) => setLatency(+event.target.value)}
           />{' '}
           {latency}ms
         </label>
@@ -110,19 +114,19 @@ export function OptimisticSim() {
           <div className="pg-panel-title">
             Server (source of truth) <span className="pg-ts">ts {serverTs}</span>
           </div>
-          {server.map((t) => (
-            <div key={t.id} className="pg-todo">
-              {t.text}
+          {server.map((todo) => (
+            <div key={todo.id} className="pg-todo">
+              {todo.text}
             </div>
           ))}
         </div>
         <div className="pg-panel">
           <div className="pg-panel-title">Optimistic layers</div>
           {layers.length === 0 && <div className="pg-muted pg-small">none pending</div>}
-          {layers.map((l) => (
-            <div key={l.reqId} className={`pg-layer ${l.phase}`}>
-              #{l.reqId} + "{l.text}"{' '}
-              <span className="pg-ts">{l.phase === 'sent' ? 'in flight' : 'committed, awaiting Transition'}</span>
+          {layers.map((layer) => (
+            <div key={layer.requestId} className={`pg-layer ${layer.phase}`}>
+              #{layer.requestId} + "{layer.text}"{' '}
+              <span className="pg-ts">{layer.phase === 'sent' ? 'in flight' : 'committed, awaiting Transition'}</span>
             </div>
           ))}
         </div>
@@ -130,19 +134,19 @@ export function OptimisticSim() {
           <div className="pg-panel-title">
             What useQuery returns <span className="pg-ts">client ts {clientTs}</span>
           </div>
-          {view.map((t) => (
-            <div key={t.id} className={`pg-todo ${t.optimistic ? 'opt' : ''}`}>
-              {t.text}
-              {t.optimistic && <span className="pg-ts"> optimistic</span>}
+          {view.map((todo) => (
+            <div key={todo.id} className={`pg-todo ${todo.optimistic ? 'opt' : ''}`}>
+              {todo.text}
+              {todo.optimistic && <span className="pg-ts"> optimistic</span>}
             </div>
           ))}
         </div>
       </div>
       <div className="pg-log">
         <div className="pg-panel-title">Event log</div>
-        {log.map((l, k) => (
-          <div key={log.length - k} className={`pg-log-line ${l.includes('false') ? 'tone-r' : 'tone-m'}`}>
-            {l}
+        {log.map((line, index) => (
+          <div key={log.length - index} className={`pg-log-line ${line.includes('false') ? 'tone-r' : 'tone-m'}`}>
+            {line}
           </div>
         ))}
       </div>

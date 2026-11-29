@@ -33,15 +33,15 @@ function readFocusedPosition(list: HTMLElement): number {
 export const PaneModuleMenu = ({ modules, index, label, className, onSelect }: PaneModuleMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const menuID = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const rootReference = useRef<HTMLDivElement>(null);
+  const listReference = useRef<HTMLDivElement>(null);
+  const triggerReference = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
-    focusMenuItem(listRef.current, index);
+    focusMenuItem(listReference.current, index);
     const closeOnOutsidePress = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setIsOpen(false);
+      if (!rootReference.current?.contains(event.target as Node)) setIsOpen(false);
     };
     document.addEventListener('pointerdown', closeOnOutsidePress);
     return () => document.removeEventListener('pointerdown', closeOnOutsidePress);
@@ -49,7 +49,7 @@ export const PaneModuleMenu = ({ modules, index, label, className, onSelect }: P
 
   const closeMenu = () => {
     setIsOpen(false);
-    triggerRef.current?.focus();
+    triggerReference.current?.focus();
   };
   const moveFocus = (event: KeyboardEvent<HTMLDivElement>) => {
     const list = event.currentTarget;
@@ -71,9 +71,9 @@ export const PaneModuleMenu = ({ modules, index, label, className, onSelect }: P
   };
 
   return (
-    <div className="cpane-menu" ref={rootRef}>
+    <div className="cpane-menu" ref={rootReference}>
       <button
-        ref={triggerRef}
+        ref={triggerReference}
         className={className}
         type="button"
         aria-haspopup="menu"
@@ -85,7 +85,7 @@ export const PaneModuleMenu = ({ modules, index, label, className, onSelect }: P
         <PaneIcon name="menu" />
       </button>
       {isOpen && (
-        <div className="cpane-menu-list" id={menuID} role="menu" ref={listRef} onKeyDown={moveFocus}>
+        <div className="cpane-menu-list" id={menuID} role="menu" ref={listReference} onKeyDown={moveFocus}>
           {modules.map((courseModule, position) => (
             <button
               key={courseModule.id}

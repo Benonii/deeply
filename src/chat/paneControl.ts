@@ -1,12 +1,12 @@
 import { createContext, useCallback, useContext, useEffect } from 'react';
 
-import { useChatIsEmpty, usePaneModuleParam } from './paneHooks';
+import { useChatIsEmpty, usePaneModuleParameter } from './paneHooks';
 import { isCourseReady } from './paneParams';
 
 import type { ChatListRow } from '../../convex/lib/types';
 import type { PaneControl } from '../types';
 
-const FIRST_MODULE_PARAM = '1';
+const FIRST_MODULE_PARAMETER = '1';
 
 const lastModuleByChat = new Map<string, string>();
 
@@ -32,30 +32,37 @@ function useAutoOpen(routeChatId: string | undefined, shouldCheck: boolean, open
 }
 
 export function useCoursePane(routeChatId: string | undefined, activeRow: ChatListRow | undefined) {
-  const { moduleParam, isSettled, pushModuleParam, replaceModuleParam } = usePaneModuleParam(routeChatId);
+  const {
+    moduleParameter: shownModuleParameter,
+    isSettled,
+    pushModuleParameter,
+    replaceModuleParameter
+  } = usePaneModuleParameter(routeChatId);
   const isReady = isCourseReady(activeRow);
   const showModule = useCallback(
-    (param: string | null, shouldReplace = false) => (shouldReplace ? replaceModuleParam : pushModuleParam)(param),
-    [pushModuleParam, replaceModuleParam]
+    (moduleParameter: string | null, shouldReplace = false) =>
+      (shouldReplace ? replaceModuleParameter : pushModuleParameter)(moduleParameter),
+    [pushModuleParameter, replaceModuleParameter]
   );
   const openPane = useCallback(
-    (param?: string) => showModule(param ?? lastModuleByChat.get(routeChatId ?? '') ?? FIRST_MODULE_PARAM),
+    (moduleParameter?: string) =>
+      showModule(moduleParameter ?? lastModuleByChat.get(routeChatId ?? '') ?? FIRST_MODULE_PARAMETER),
     [showModule, routeChatId]
   );
-  const autoOpenPane = useCallback(() => showModule(FIRST_MODULE_PARAM, true), [showModule]);
+  const autoOpenPane = useCallback(() => showModule(FIRST_MODULE_PARAMETER, true), [showModule]);
   useEffect(() => {
-    if (!routeChatId || moduleParam === null) return;
-    lastModuleByChat.set(routeChatId, moduleParam);
+    if (!routeChatId || shownModuleParameter === null) return;
+    lastModuleByChat.set(routeChatId, shownModuleParameter);
     checkedChats.add(routeChatId);
-  }, [routeChatId, moduleParam]);
+  }, [routeChatId, shownModuleParameter]);
   const shouldCheck = Boolean(
-    routeChatId && isSettled && isReady && moduleParam === null && !checkedChats.has(routeChatId)
+    routeChatId && isSettled && isReady && shownModuleParameter === null && !checkedChats.has(routeChatId)
   );
   useAutoOpen(routeChatId, shouldCheck, autoOpenPane);
   return {
-    moduleParam: isReady ? moduleParam : null,
+    moduleParameter: isReady ? shownModuleParameter : null,
     openPane,
     closePane: () => showModule(null),
-    selectModule: (param: string) => showModule(param)
+    selectModule: (moduleParameter: string) => showModule(moduleParameter)
   };
 }

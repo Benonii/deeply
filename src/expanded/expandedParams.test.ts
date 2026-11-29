@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { INITIAL_SEEN_STATE, hasUnseenMessage, isChatDrawerParamOpen } from './expandedParams';
-import { isInsideCourse, readBackToChatPath, readChatDrawerParam } from './expandedParams';
+import { INITIAL_SEEN_STATE, hasUnseenMessage, isChatDrawerParameterOpen } from './expandedParams';
+import { isInsideCourse, readBackToChatPath, readChatDrawerParameter } from './expandedParams';
 import { readExpandedHref, readModuleProgress, readNextSeenState } from './expandedParams';
 import { readSectionFromPath, readSectionModuleIndex } from './expandedParams';
 
@@ -16,12 +16,12 @@ function settle(state: ChatDrawerSeenState, updatedAt: number | undefined, isOpe
 
 describe('chat drawer param', () => {
   it('opens only on ?chat=1 and writes the param back the same way', () => {
-    assert.equal(isChatDrawerParamOpen('1'), true);
-    assert.equal(isChatDrawerParamOpen('0'), false);
-    assert.equal(isChatDrawerParamOpen(''), false);
-    assert.equal(isChatDrawerParamOpen(null), false);
-    assert.equal(readChatDrawerParam(true), '1');
-    assert.equal(readChatDrawerParam(false), null);
+    assert.equal(isChatDrawerParameterOpen('1'), true);
+    assert.equal(isChatDrawerParameterOpen('0'), false);
+    assert.equal(isChatDrawerParameterOpen(''), false);
+    assert.equal(isChatDrawerParameterOpen(null), false);
+    assert.equal(readChatDrawerParameter(true), '1');
+    assert.equal(readChatDrawerParameter(false), null);
   });
 
   it('keeps the drawer open on links inside the course', () => {

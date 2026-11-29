@@ -3,10 +3,10 @@
 import { ClientOnly } from '../components/ClientOnly';
 import { ChatShell } from '../chat/ChatShell';
 
-import type { ChatRouteParams } from '../types';
+import type { ChatRouteParameters } from '../types';
 
 interface PlatformChatPageProps {
-  params?: ChatRouteParams;
+  params?: ChatRouteParameters;
 }
 
 export const PlatformChatPage = ({ params }: PlatformChatPageProps) => (

@@ -11,20 +11,20 @@ import { DEEPLY_BRAND } from '../engine/theme';
 import { fromBuiltin, fromGenerated } from '../platform/model';
 import { PANE_CLOSE_MILLISECONDS, REDUCED_MOTION_QUERY, SHEET_CLOSE_DISTANCE } from './layout';
 import { isOtherLayerOpen, isTypingInPane } from './paneDom';
-import { PANE_MODULE_PARAM, readPaneModuleValue } from './paneParams';
+import { PANE_MODULE_PARAMETER, readPaneModuleValue } from './paneParams';
 
 import type { PointerEvent } from 'react';
 import type { ChatListRow } from '../../convex/lib/types';
-import type { GeneratedCourseDoc, ShellCourse } from '../platform/model';
+import type { GeneratedCourseDocument, ShellCourse } from '../platform/model';
 
-export function usePaneModuleParam(routeChatId: string | undefined) {
-  const [, pushModuleParam] = useQueryState(PANE_MODULE_PARAM, asString);
-  const [, replaceModuleParam] = useQueryState(PANE_MODULE_PARAM, asString, { history: 'replaceState' });
-  const searchParams = useSearchParams();
+export function usePaneModuleParameter(routeChatId: string | undefined) {
+  const [, pushModuleParameter] = useQueryState(PANE_MODULE_PARAMETER, asString);
+  const [, replaceModuleParameter] = useQueryState(PANE_MODULE_PARAMETER, asString, { history: 'replaceState' });
+  const searchParameters = useSearchParams();
   const pathname = usePathname();
   const isSettled = routeChatId !== undefined && pathname === readChatPath(routeChatId);
-  const moduleParam = isSettled ? readPaneModuleValue(searchParams.get(PANE_MODULE_PARAM)) : null;
-  return { moduleParam, isSettled, pushModuleParam, replaceModuleParam };
+  const moduleParameter = isSettled ? readPaneModuleValue(searchParameters.get(PANE_MODULE_PARAMETER)) : null;
+  return { moduleParameter, isSettled, pushModuleParameter, replaceModuleParameter };
 }
 
 function useBuiltinPaneCourse(courseId: string | null): ShellCourse | null {
@@ -37,8 +37,14 @@ function useBuiltinPaneCourse(courseId: string | null): ShellCourse | null {
 export function usePaneCourse(row: ChatListRow): ShellCourse | null | undefined {
   const isGenerated = row.course?.kind === 'generated';
   const slug = isGenerated ? row.courseId : null;
-  const doc = useQuery(anyApi.courses.getBySlug, slug ? { slug } : 'skip') as GeneratedCourseDoc | null | undefined;
-  const generated = useMemo(() => (doc ? fromGenerated(doc, DEEPLY_BRAND) : doc), [doc]);
+  const generatedCourse = useQuery(anyApi.courses.getBySlug, slug ? { slug } : 'skip') as
+    | GeneratedCourseDocument
+    | null
+    | undefined;
+  const generated = useMemo(
+    () => (generatedCourse ? fromGenerated(generatedCourse, DEEPLY_BRAND) : generatedCourse),
+    [generatedCourse]
+  );
   const builtin = useBuiltinPaneCourse(isGenerated ? null : row.courseId);
   return isGenerated ? generated : builtin;
 }
@@ -56,14 +62,14 @@ export function usePanePresence(isOpen: boolean) {
 }
 
 export function useEscapeToClose(isActive: boolean, onClose: () => void) {
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  const closeReference = useRef(onClose);
+  closeReference.current = onClose;
   useEffect(() => {
     if (!isActive) return;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       if (isTypingInPane(event.target) || isOtherLayerOpen()) return;
-      closeRef.current();
+      closeReference.current();
     };
     document.addEventListener('keydown', closeOnEscape, true);
     return () => document.removeEventListener('keydown', closeOnEscape, true);
@@ -72,21 +78,21 @@ export function useEscapeToClose(isActive: boolean, onClose: () => void) {
 
 export function useSheetDrag(onClose: () => void) {
   const [offset, setOffset] = useState(0);
-  const startRef = useRef<number | null>(null);
+  const dragStartReference = useRef<number | null>(null);
   const finishDrag = () => {
     const shouldClose = offset > SHEET_CLOSE_DISTANCE;
-    startRef.current = null;
+    dragStartReference.current = null;
     setOffset(0);
     if (shouldClose) onClose();
   };
   const handlers = {
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
-      startRef.current = event.clientY;
+      dragStartReference.current = event.clientY;
       event.currentTarget.setPointerCapture(event.pointerId);
     },
     onPointerMove: (event: PointerEvent<HTMLElement>) => {
-      if (startRef.current === null) return;
-      setOffset(Math.max(0, event.clientY - startRef.current));
+      if (dragStartReference.current === null) return;
+      setOffset(Math.max(0, event.clientY - dragStartReference.current));
     },
     onPointerUp: finishDrag,
     onPointerCancel: finishDrag

@@ -42,11 +42,11 @@ const Component = () => (
             ['Text search', 510],
             ['Vector search', 650],
             ['HTTP actions', 800]
-          ].map(([l, x]) => (
-            <g key={l as string} transform={`translate(${x},30)`}>
+          ].map(([label, x]) => (
+            <g key={label as string} transform={`translate(${x},30)`}>
               <rect width="120" height="52" rx="10" fill="none" stroke="var(--yellow)" strokeWidth="1.5" />
               <text x="60" y="31" textAnchor="middle" fill="var(--fg)" fontSize="13">
-                {l}
+                {label}
               </text>
             </g>
           ))}
@@ -87,9 +87,9 @@ const Component = () => (
           {[170, 500, 830].map((x) => (
             <line key={x} x1={x} y1="200" x2={x} y2="240" stroke="var(--line)" strokeWidth="2" />
           ))}
-          {[80, 200, 320, 460, 570, 710, 860, 950].map((x, k) => (
+          {[80, 200, 320, 460, 570, 710, 860, 950].map((x, index) => (
             <line
-              key={k}
+              key={index}
               x1={x}
               y1="82"
               x2={Math.min(900, Math.max(100, x))}

@@ -1,5 +1,5 @@
 import type { ModulePack } from '../../../convex/lib/courseSchema';
-import { callout, check, code, compare, flow, h3, p, section, terms, ul } from './b';
+import { callout, check, code, compare, flow, h3, paragraph, section, terms, ul } from './b';
 
 export const m04: ModulePack = {
   id: 'op-based',
@@ -13,12 +13,14 @@ export const m04: ModulePack = {
     section(
       'idea',
       'Ship the operation, not the state',
-      p('An **operation-based CRDT** (commutative replicated data type, CmRDT) splits each update into two phases:'),
+      paragraph(
+        'An **operation-based CRDT** (commutative replicated data type, CmRDT) splits each update into two phases:'
+      ),
       ul(
         '**Prepare** (also called generator or source): runs only on the replica where the user acted. It reads local state and produces an operation message, capturing whatever context is needed (for example the tags being removed).',
         '**Effect** (downstream): runs on every replica, including the origin, when the operation is delivered. It mutates local state.'
       ),
-      p(
+      paragraph(
         "Convergence requires that **effects of concurrent operations commute**: applying op1 then op2 gives the same state as op2 then op1. Operations that are causally ordered don't need to commute, because the delivery layer guarantees they are applied in order everywhere."
       ),
       callout(
@@ -30,7 +32,7 @@ export const m04: ModulePack = {
     section(
       'counter',
       'An op-based counter',
-      p(
+      paragraph(
         'The op-based counter is tiny: the operation is "add n", and addition commutes. No per-replica map is needed, because the delivery layer guarantees each increment is applied exactly once.'
       ),
       code(
@@ -73,7 +75,7 @@ export class OpCounter {
     section(
       'causal-broadcast',
       'Causal broadcast',
-      p(
+      paragraph(
         'Causal broadcast delivers a message only after every message that causally precedes it. A standard implementation attaches a vector clock to every op. A receiver buffers an op from replica j with vector V until it has delivered exactly V[j] − 1 earlier ops from j, and at least V[k] ops from every other replica k.'
       ),
       code(
@@ -188,7 +190,7 @@ export class CausalDelivery<Op> {
     section(
       'orset-op',
       'Op-based OR-Set',
-      p(
+      paragraph(
         'The op-based OR-Set makes the "observed" part explicit. Prepare for `add(x)` generates a fresh tag. Prepare for `remove(x)` reads the tags currently associated with x at the origin and puts them in the op. Effect for remove deletes exactly those tags.'
       ),
       code(
@@ -221,7 +223,7 @@ export class OpORSet<T> {
 }
 `
       ),
-      p(
+      paragraph(
         "No tombstones are needed: under causal delivery, a remove is always applied after the adds whose tags it names, and a concurrent add's tag is not in the remove's list, so it survives regardless of order. That commutativity of concurrent effects is the whole correctness argument."
       ),
       callout(
@@ -233,10 +235,10 @@ export class OpORSet<T> {
     section(
       'pure',
       'Pure op-based CRDTs and causal stability',
-      p(
+      paragraph(
         'In the designs above, prepare does real work (it inspects state to build the op). **Pure op-based CRDTs** (Baquero, Almeida and Shoker, 2014–2017) make prepare trivial: the op is just what the user did ("add x"). Replicas store ops in a partially ordered log (a **PO-Log**) and compute the current value from the log, using the causal relationships between ops to decide outcomes.'
       ),
-      p(
+      paragraph(
         'The log would grow forever, except for **causal stability**: an op is causally stable at a replica once every replica has delivered it, so no future op can be concurrent with it. Stable ops can be folded into a compact state and dropped from the log. This is a general way to garbage-collect CRDT metadata: anything only needed to resolve concurrency becomes unnecessary once concurrency is impossible.'
       ),
       callout(
@@ -272,7 +274,7 @@ export class OpORSet<T> {
           'Collaborative editing with a sync server, append-only logs'
         ]
       ),
-      p(
+      paragraph(
         'Shapiro et al. showed the two are equivalent in expressive power: each can emulate the other. Real libraries blend them. Yjs and Automerge send operations (or batches of them) for low latency, but their documents also behave like state: you can merge two full documents, and duplicates are ignored because every op has a unique id. That is the delta-state idea arrived at from the other direction.'
       ),
       flow({
@@ -352,7 +354,7 @@ export class OpORSet<T> {
         ['Causal stability', 'An op every replica has delivered; nothing can be concurrent with it anymore.']
       ),
       h3('Next'),
-      p(
+      paragraph(
         'Counters and sets are the warm-up. Module 5 tackles the hardest everyday case: two people typing into the same paragraph.'
       )
     )

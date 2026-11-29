@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Link } from '@farm.js/core/client';
 import { openSignIn } from '../account';
 import { AskLayer } from '../engine/AskLayer';
-import { buildPrompt, CopyBtn, ModuleCtx } from '../engine/kit';
+import { buildPrompt, CopyButton, ModuleContext } from '../engine/kit';
 import { PackChallenges } from '../engine/PackChallenges';
 import { PackModule } from '../engine/PackModule';
 import { useProgress } from '../engine/progress';
@@ -84,7 +84,7 @@ export function CourseHome({ course }: { course: ShellCourse }) {
             Every block has a <b>Simplify</b> button that rewrites it in plainer words, and a <b>Copy</b> button that
             turns it into a prompt you can paste to Claude.
           </p>
-          <CopyBtn
+          <CopyButton
             label="Copy the course outline"
             get={() =>
               buildPrompt(
@@ -156,12 +156,12 @@ export function CourseHome({ course }: { course: ShellCourse }) {
   );
 }
 
-function ModuleBody({ courseModule: m }: { courseModule: ShellModule }) {
-  if (m.Component) return <m.Component />;
-  if (m.pack) return <PackModule pack={m.pack} />;
+function ModuleBody({ courseModule }: { courseModule: ShellModule }) {
+  if (courseModule.Component) return <courseModule.Component />;
+  if (courseModule.pack) return <PackModule pack={courseModule.pack} />;
   return (
     <div className="module-pending">
-      {m.status === 'failed' ? (
+      {courseModule.status === 'failed' ? (
         <p>This module failed to generate.</p>
       ) : (
         <>
@@ -175,13 +175,13 @@ function ModuleBody({ courseModule: m }: { courseModule: ShellModule }) {
 export function ModulePage({ course, moduleId }: { course: ShellCourse; moduleId: string }) {
   const index = course.modules.findIndex((courseModule) => courseModule.id === moduleId);
   const { progress, markModule } = useProgress(course.id);
-  const proseRef = useRef<HTMLDivElement>(null);
+  const proseReference = useRef<HTMLDivElement>(null);
   if (index < 0) return <NotFound what="module" back={`#${course.base}`} />;
   const courseModule = course.modules[index];
   const next = course.modules.slice(index + 1).find((courseModule) => courseModule.status === 'ready');
   const pages = coursePages(course);
   return (
-    <ModuleCtx.Provider
+    <ModuleContext.Provider
       value={{
         title: `Module ${courseModule.n}: ${courseModule.title}`,
         course: course.title,
@@ -208,12 +208,12 @@ export function ModulePage({ course, moduleId }: { course: ShellCourse; moduleId
             <p className="lede">{courseModule.summary}</p>
           </div>
         </header>
-        <div className="module-body" key={courseModule.id} ref={proseRef}>
+        <div className="module-body" key={courseModule.id} ref={proseReference}>
           <ModuleBody courseModule={courseModule} />
         </div>
         <AskLayer
           key={`ask-${courseModule.id}`}
-          proseRef={proseRef}
+          proseReference={proseReference}
           onSignIn={() => openSignIn('Sign in to ask about a passage.')}
         />
         <footer className="module-foot">
@@ -247,7 +247,7 @@ export function ModulePage({ course, moduleId }: { course: ShellCourse; moduleId
           </div>
         </footer>
       </article>
-    </ModuleCtx.Provider>
+    </ModuleContext.Provider>
   );
 }
 
@@ -255,12 +255,12 @@ export function PageView({ course, pageId }: { course: ShellCourse; pageId: stri
   const page = coursePages(course).find((candidate) => candidate.id === pageId);
   if (!page) return <NotFound what="page" back={`#${course.base}`} />;
   return (
-    <ModuleCtx.Provider value={{ title: page.label, course: course.title, subject: course.subject }}>
+    <ModuleContext.Provider value={{ title: page.label, course: course.title, subject: course.subject }}>
       {page.Component ? (
         <page.Component />
       ) : (
         <PackChallenges challenges={course.challenges ?? []} course={course.title} subject={course.subject} />
       )}
-    </ModuleCtx.Provider>
+    </ModuleContext.Provider>
   );
 }

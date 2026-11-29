@@ -1,5 +1,5 @@
 import type { ModulePack } from '../../../convex/lib/courseSchema';
-import { callout, check, code, compare, flow, h3, p, section, terms, ul } from './b';
+import { callout, check, code, compare, flow, h3, paragraph, section, terms, ul } from './b';
 
 export const m06: ModulePack = {
   id: 'documents',
@@ -13,7 +13,7 @@ export const m06: ModulePack = {
     section(
       'json',
       'Composing CRDTs into a JSON document',
-      p(
+      paragraph(
         'Kleppmann and Beresford\'s 2017 paper "A Conflict-Free Replicated JSON Datatype" gave the blueprint: a document is a tree of **maps** (keys → values), **lists** (sequence CRDTs) and **registers** (primitive values). Every object has a unique id; every operation names the object it targets by id, so edits inside nested structures don\'t interfere with edits elsewhere.'
       ),
       ul(
@@ -27,14 +27,14 @@ export const m06: ModulePack = {
         'Concurrent object creation',
         "If Alice and Bob both run `doc.settings = {}` concurrently and then each sets a field, they created two different objects with different ids for the same key. The map keeps one as the winner and the other's fields vanish from view. The fix is a convention: create shared containers once (at document creation) and then only mutate inside them."
       ),
-      p(
+      paragraph(
         'Two more structures need special algorithms. **Rich-text formatting** (bold spans that grow and shrink with edits) is handled by Peritext (Litt, Lim, Kleppmann and van Hardenberg, 2022), which anchors format marks to character ids with explicit start/end expansion rules. **Moving** items in a tree without creating cycles is handled by the replicated tree move operation (Kleppmann et al., 2021), which orders moves by timestamp and undoes and redoes moves to apply them in a consistent order.'
       )
     ),
     section(
       'automerge',
       'Automerge: a hash-linked history of operations',
-      p(
+      paragraph(
         '**Automerge** (Kleppmann, Ink & Switch and contributors; core in Rust with JavaScript bindings) models a document as the result of applying a set of **changes**. A change is a batch of operations made in one local transaction, with:'
       ),
       ul(
@@ -42,7 +42,7 @@ export const m06: ModulePack = {
         '**dependencies**: hashes of the changes this one was made on top of, forming a DAG like Git commits,',
         'a list of **ops**, each with an op id `counter@actor`. Ops target an object id and, for lists and text, an element id to insert after (RGA-style).'
       ),
-      p(
+      paragraph(
         'Concurrent writes to the same map key are both kept. Reading returns a deterministic winner (the op with the highest op id), and `getConflicts` exposes the others. Because history is a hash DAG, two replicas can sync by comparing which change hashes they have (module 7).'
       ),
       code(
@@ -146,7 +146,7 @@ const restored = Automerge.load<Doc>(bytes);
     section(
       'yjs',
       'Yjs: items, state vectors and delete sets',
-      p(
+      paragraph(
         '**Yjs** (Kevin Jahns) is a JavaScript CRDT library widely used in editors (ProseMirror, Tiptap, Monaco, CodeMirror bindings). A `Y.Doc` holds named shared types: `Y.Text`, `Y.Array`, `Y.Map`, `Y.XmlFragment`. Internally:'
       ),
       ul(
@@ -253,10 +253,10 @@ a.getText('body').insert(5, ' world'); // b receives it via the listener
     section(
       'loro-dt',
       'Loro and Diamond Types: the newer generation',
-      p(
+      paragraph(
         '**Loro** (Rust, with JS/WASM bindings) offers text (using Fugue), rich text, lists, movable lists, maps and a movable tree. It records history as an event graph and focuses on fast import/export and shallow snapshots that skip old history. Treat specifics as approximate and check its docs; the project moves quickly.'
       ),
-      p(
+      paragraph(
         '**Diamond Types** (Seph Gentle) introduced **Eg-walker** (Gentle and Kleppmann, "Collaborative Text Editing with Eg-walker: Better, Faster, Smaller", 2024/2025). It stores the original index-based operations ("insert \'x\' at 5") together with their causal parents, an **event graph**. Most of the time edits are sequential and are applied directly, like a plain text buffer. Only when merging concurrent branches does it replay the concurrent part into a temporary CRDT structure to transform indexes, then throw that structure away.'
       ),
       callout(
@@ -344,7 +344,7 @@ a.getText('body').insert(5, ' world'); // b receives it via the listener
         ['Peritext', 'Algorithm for collaborative rich-text formatting spans.']
       ),
       h3('Next'),
-      p(
+      paragraph(
         'A CRDT library is one component. Module 7 assembles a full local-first app: storage, sync servers, presence, permissions and schema changes.'
       )
     )

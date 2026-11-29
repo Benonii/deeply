@@ -44,8 +44,8 @@ const isEditingKey = (event: KeyboardEvent<HTMLTextAreaElement>): boolean => {
 };
 
 export const CodeEditor = ({ value, lang, label, rows, onChange, onRun }: CodeEditorProps) => {
-  const highlightRef = useRef<HTMLPreElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const highlightReference = useRef<HTMLPreElement>(null);
+  const textareaReference = useRef<HTMLTextAreaElement>(null);
   const isTabReleased = useRef(false);
   const highlighted = useMemo(() => highlight(value, lang), [value, lang]);
 
@@ -67,9 +67,9 @@ export const CodeEditor = ({ value, lang, label, rows, onChange, onRun }: CodeEd
     <div className="runner-editor">
       <pre
         className="runner-highlight"
-        ref={highlightRef}
+        ref={highlightReference}
         aria-hidden="true"
-        onScroll={(event) => copyScroll(event.currentTarget, textareaRef.current)}
+        onScroll={(event) => copyScroll(event.currentTarget, textareaReference.current)}
       >
         <code>
           {highlighted}
@@ -78,7 +78,7 @@ export const CodeEditor = ({ value, lang, label, rows, onChange, onRun }: CodeEd
       </pre>
       <textarea
         className="runner-code"
-        ref={textareaRef}
+        ref={textareaReference}
         value={value}
         rows={rows}
         wrap="off"
@@ -91,7 +91,7 @@ export const CodeEditor = ({ value, lang, label, rows, onChange, onRun }: CodeEd
         onBlur={() => {
           isTabReleased.current = false;
         }}
-        onScroll={(event) => copyScroll(event.currentTarget, highlightRef.current)}
+        onScroll={(event) => copyScroll(event.currentTarget, highlightReference.current)}
       />
     </div>
   );

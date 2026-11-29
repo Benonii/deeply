@@ -82,17 +82,24 @@ const Component = () => (
       >
         <line x1="60" y1="130" x2="940" y2="130" stroke="var(--line)" strokeWidth="2" />
         {[
-          { x: 200, ts: 100, t: '{ credits: 10 }', c: 'var(--yellow)' },
-          { x: 460, ts: 180, t: '{ credits: 7 }', c: 'var(--yellow)' },
-          { x: 760, ts: 240, t: 'tombstone', c: 'var(--red)' }
-        ].map((v) => (
-          <g key={v.ts}>
-            <circle cx={v.x} cy={130} r={9} fill={v.c} />
-            <text x={v.x} y={105} textAnchor="middle" fill="var(--fg)" fontSize="15" fontFamily="JetBrains Mono">
-              ts={v.ts}
+          { x: 200, ts: 100, text: '{ credits: 10 }', color: 'var(--yellow)' },
+          { x: 460, ts: 180, text: '{ credits: 7 }', color: 'var(--yellow)' },
+          { x: 760, ts: 240, text: 'tombstone', color: 'var(--red)' }
+        ].map((version) => (
+          <g key={version.ts}>
+            <circle cx={version.x} cy={130} r={9} fill={version.color} />
+            <text x={version.x} y={105} textAnchor="middle" fill="var(--fg)" fontSize="15" fontFamily="JetBrains Mono">
+              ts={version.ts}
             </text>
-            <text x={v.x} y={165} textAnchor="middle" fill="var(--muted)" fontSize="14" fontFamily="JetBrains Mono">
-              {v.t}
+            <text
+              x={version.x}
+              y={165}
+              textAnchor="middle"
+              fill="var(--muted)"
+              fontSize="14"
+              fontFamily="JetBrains Mono"
+            >
+              {version.text}
             </text>
           </g>
         ))}

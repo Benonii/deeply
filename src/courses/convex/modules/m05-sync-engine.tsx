@@ -88,24 +88,37 @@ const Component = () => (
         caption="One socket per client, no matter how many components call useQuery."
       >
         {[
-          { y: 20, t: 'React: useQuery · useMutation · usePaginatedQuery · useConvexAuth', c: 'var(--yellow)' },
+          { y: 20, text: 'React: useQuery · useMutation · usePaginatedQuery · useConvexAuth', color: 'var(--yellow)' },
           {
             y: 85,
-            t: 'ConvexReactClient — watchQuery(), dedupe by (path, args), notify subscribers',
-            c: 'var(--yellow)'
+            text: 'ConvexReactClient — watchQuery(), dedupe by (path, args), notify subscribers',
+            color: 'var(--yellow)'
           },
           {
             y: 150,
-            t: 'BaseConvexClient — LocalSyncState (query set) · RemoteQuerySet · OptimisticQueryResults · RequestManager · AuthenticationManager',
-            c: 'var(--purple)'
+            text: 'BaseConvexClient — LocalSyncState (query set) · RemoteQuerySet · OptimisticQueryResults · RequestManager · AuthenticationManager',
+            color: 'var(--purple)'
           },
-          { y: 215, t: 'WebSocketManager — connect, reconnect w/ backoff, ping, (re)send state', c: 'var(--purple)' },
-          { y: 280, t: '⇅  one WebSocket → wss://<deployment>.convex.cloud/api/…/sync', c: 'var(--red)' }
-        ].map((r) => (
-          <g key={r.y}>
-            <rect x={40} y={r.y} width={920} height={48} rx={10} fill="none" stroke={r.c} strokeWidth="1.5" />
-            <text x={60} y={r.y + 30} fill="var(--fg)" fontSize="15" fontFamily="JetBrains Mono">
-              {r.t}
+          {
+            y: 215,
+            text: 'WebSocketManager — connect, reconnect w/ backoff, ping, (re)send state',
+            color: 'var(--purple)'
+          },
+          { y: 280, text: '⇅  one WebSocket → wss://<deployment>.convex.cloud/api/…/sync', color: 'var(--red)' }
+        ].map((layer) => (
+          <g key={layer.y}>
+            <rect
+              x={40}
+              y={layer.y}
+              width={920}
+              height={48}
+              rx={10}
+              fill="none"
+              stroke={layer.color}
+              strokeWidth="1.5"
+            />
+            <text x={60} y={layer.y + 30} fill="var(--fg)" fontSize="15" fontFamily="JetBrains Mono">
+              {layer.text}
             </text>
           </g>
         ))}
@@ -182,9 +195,9 @@ function Channel({ id }: { id: Id<"channels"> }) {
           'Action { requestId, udfPath, args }',
           'Authenticate { baseVersion, tokenType, value: JWT }',
           'Event { eventType, event }   // telemetry'
-        ].map((t, i) => (
-          <text key={t} x="40" y={75 + i * 34} fill="var(--fg)" fontSize="13" fontFamily="JetBrains Mono">
-            {t}
+        ].map((line, index) => (
+          <text key={line} x="40" y={75 + index * 34} fill="var(--fg)" fontSize="13" fontFamily="JetBrains Mono">
+            {line}
           </text>
         ))}
         {[
@@ -196,9 +209,9 @@ function Channel({ id }: { id: Id<"channels"> }) {
           'ActionResponse { requestId, success, result }',
           'AuthError { error, baseVersion }',
           'FatalError · Ping'
-        ].map((t, i) => (
-          <text key={t} x="540" y={75 + i * 34} fill="var(--fg)" fontSize="13" fontFamily="JetBrains Mono">
-            {t}
+        ].map((line, index) => (
+          <text key={line} x="540" y={75 + index * 34} fill="var(--fg)" fontSize="13" fontFamily="JetBrains Mono">
+            {line}
           </text>
         ))}
         <line x1="510" y1="20" x2="510" y2="350" stroke="var(--line)" strokeDasharray="5 6" />

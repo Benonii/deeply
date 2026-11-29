@@ -54,12 +54,12 @@ export const getCached = internalQuery({
 
 export const store = internalMutation({
   args: { key: v.string(), level, text: v.string(), sourceChars: v.number() },
-  handler: async (context, args) => {
+  handler: async (context, input) => {
     const existing = await context.db
       .query('simplifications')
-      .withIndex('by_key', (indexRange) => indexRange.eq('key', args.key))
+      .withIndex('by_key', (indexRange) => indexRange.eq('key', input.key))
       .first();
-    if (!existing) await context.db.insert('simplifications', args);
+    if (!existing) await context.db.insert('simplifications', input);
   }
 });
 
@@ -85,20 +85,29 @@ export const simplify = action({
     const global = await rateLimiter.limit(actionContext, 'simplifyGlobal');
     if (!global.ok) return { status: 'rate', retryAfterMs: global.retryAfter };
 
-    const ref = `simplify:${key.slice(0, 16)}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
+    const chargeReference = `simplify:${key.slice(0, 16)}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
     const charged = await actionContext.runMutation(internal.wallet.charge, {
       userId: user._id,
       kind: 'simplify',
-      ref
+      ref: chargeReference
     });
     if (!charged.ok) return { status: 'credits' };
 
     try {
-      const out = await rewritePassage(source, level, context);
-      await actionContext.runMutation(internal.simplify.store, { key, level, text: out, sourceChars: source.length });
-      return { status: 'ok', text: out, cached: false, credits: charged.credits };
+      const rewritten = await rewritePassage(source, level, context);
+      await actionContext.runMutation(internal.simplify.store, {
+        key,
+        level,
+        text: rewritten,
+        sourceChars: source.length
+      });
+      return { status: 'ok', text: rewritten, cached: false, credits: charged.credits };
     } catch (error) {
-      await actionContext.runMutation(internal.wallet.refund, { userId: user._id, kind: 'simplify', ref });
+      await actionContext.runMutation(internal.wallet.refund, {
+        userId: user._id,
+        kind: 'simplify',
+        ref: chargeReference
+      });
       console.error('simplify failed', error);
       const message =
         error instanceof RefusalError ? error.message : 'Simplify is unavailable right now. Your credit was refunded.';

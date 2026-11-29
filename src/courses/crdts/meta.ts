@@ -22,20 +22,20 @@ export const crdtsBrand: Brand = {
   source: 'designed'
 };
 
-const c = (
+const challenge = (
   id: string,
   topic: string,
   difficulty: 1 | 2 | 3,
   type: Challenge['type'],
-  q: string,
+  question: string,
   options: string[],
   answer: number,
   explain: string,
   extra: Partial<Challenge> = {}
-): Challenge => ({ id, topic, difficulty, type, q, options, answer, explain, ...extra });
+): Challenge => ({ id, topic, difficulty, type, q: question, options, answer, explain, ...extra });
 
 export const crdtsChallenges: Challenge[] = [
-  c(
+  challenge(
     'm1-1',
     'Why sync is hard',
     1,
@@ -50,7 +50,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'SEC is about equal delivered updates implying equal state, with no coordination step. Replicas may differ while updates are still in flight.'
   ),
-  c(
+  challenge(
     'm1-2',
     'Why sync is hard',
     2,
@@ -65,7 +65,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'With no partition, the "else" branch of PACELC is latency vs consistency. Local-first writes return immediately and skip coordination, so they are not linearizable.'
   ),
-  c(
+  challenge(
     'm1-3',
     'Why sync is hard',
     1,
@@ -75,7 +75,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'Each has 11; overwriting with 11 gives 11 on both. One increment is lost. That is why counters need per-replica entries.'
   ),
-  c(
+  challenge(
     'm1-4',
     'Why sync is hard',
     2,
@@ -86,7 +86,7 @@ export const crdtsChallenges: Challenge[] = [
     'Mahajan, Alvisi and Dahlin showed real-time causal consistency is the strongest model achievable with always-available, convergent replicas.'
   ),
 
-  c(
+  challenge(
     'm2-1',
     'Time & causality',
     1,
@@ -96,7 +96,7 @@ export const crdtsChallenges: Challenge[] = [
     2,
     'max(4, 9) + 1 = 10.'
   ),
-  c(
+  challenge(
     'm2-2',
     'Time & causality',
     2,
@@ -106,7 +106,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'If Y → X then L(Y) < L(X), which is false. So Y did not happen before X. But X → Y is not implied: they could be concurrent.'
   ),
-  c(
+  challenge(
     'm2-3',
     'Time & causality',
     2,
@@ -116,7 +116,7 @@ export const crdtsChallenges: Challenge[] = [
     0,
     'Every entry of the first is ≤ the second and C differs, so the first happened before the second.'
   ),
-  c(
+  challenge(
     'm2-4',
     'Time & causality',
     3,
@@ -131,7 +131,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     "Server-keyed version vectors couldn't distinguish concurrent client writes through one server, causing lost updates or ever-growing siblings. A dot per sibling plus causal context fixes it."
   ),
-  c(
+  challenge(
     'm2-5',
     'Time & causality',
     2,
@@ -150,7 +150,7 @@ export const crdtsChallenges: Challenge[] = [
     }
   ),
 
-  c(
+  challenge(
     'm3-1',
     'State-based CRDTs',
     1,
@@ -165,7 +165,7 @@ export const crdtsChallenges: Challenge[] = [
     0,
     'A join in a semilattice is idempotent, commutative and associative, which makes duplicates, reordering and regrouping harmless.'
   ),
-  c(
+  challenge(
     'm3-2',
     'State-based CRDTs',
     2,
@@ -175,7 +175,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'Per-entry max: {A:5, B:4, C:1}, sum 10.'
   ),
-  c(
+  challenge(
     'm3-3',
     'State-based CRDTs',
     2,
@@ -191,7 +191,7 @@ export const crdtsChallenges: Challenge[] = [
     'Decrements must increment the N counter. Lowering an entry of P is not inflationary, and merging with an older state restores the old max.',
     { code: 'function dec(c: PNCounter, me: string) {\n  return { ...c, p: { ...c.p, [me]: (c.p[me] ?? 0) - 1 } };\n}' }
   ),
-  c(
+  challenge(
     'm3-4',
     'State-based CRDTs',
     2,
@@ -206,7 +206,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'The remove-set only grows, so x stays removed forever. Use an OR-Set if re-adding must work.'
   ),
-  c(
+  challenge(
     'm3-5',
     'State-based CRDTs',
     3,
@@ -216,7 +216,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'Alice tombstoned A:1. Bob tombstoned A:1 and B:2. Union of tombstones covers every tag, so x is absent.'
   ),
-  c(
+  challenge(
     'm3-6',
     'State-based CRDTs',
     2,
@@ -227,7 +227,7 @@ export const crdtsChallenges: Challenge[] = [
     'Ordering by (timestamp, replicaId) makes the order total, so every replica picks the same winner.'
   ),
 
-  c(
+  challenge(
     'm4-1',
     'Operation-based CRDTs',
     1,
@@ -242,7 +242,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'Ops must be applied exactly once and after their causal dependencies. Total order is not needed; concurrent ops commute.'
   ),
-  c(
+  challenge(
     'm4-2',
     'Operation-based CRDTs',
     2,
@@ -252,7 +252,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'Causally ordered ops are applied in the same order everywhere. Concurrent ops can arrive in either order, so their effects must commute.'
   ),
-  c(
+  challenge(
     'm4-3',
     'Operation-based CRDTs',
     3,
@@ -267,7 +267,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'From A she needs exactly the next op (A:4) first. A:5 waits in the buffer.'
   ),
-  c(
+  challenge(
     'm4-4',
     'Operation-based CRDTs',
     2,
@@ -283,7 +283,7 @@ export const crdtsChallenges: Challenge[] = [
     'Once every replica has delivered an op, nothing can be concurrent with it, so tags or tombstones for it can be discarded.'
   ),
 
-  c(
+  challenge(
     'm5-1',
     'Sequence CRDTs',
     1,
@@ -298,7 +298,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'Indexes change under concurrent edits; ids never do.'
   ),
-  c(
+  challenge(
     'm5-2',
     'Sequence CRDTs',
     2,
@@ -308,7 +308,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'After the anchor, greater ids come first: 2C > 2B > 2A, so "Hzyx".'
   ),
-  c(
+  challenge(
     'm5-3',
     'Sequence CRDTs',
     2,
@@ -318,7 +318,7 @@ export const crdtsChallenges: Challenge[] = [
     2,
     'Dense position ids allocated in the same interval scatter characters from both users. Fugue was designed to avoid interleaving entirely.'
   ),
-  c(
+  challenge(
     'm5-4',
     'Sequence CRDTs',
     2,
@@ -328,7 +328,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'YATA items remember the left and right neighbors at insertion time and integrate between them.'
   ),
-  c(
+  challenge(
     'm5-5',
     'Sequence CRDTs',
     3,
@@ -347,7 +347,7 @@ export const crdtsChallenges: Challenge[] = [
     }
   ),
 
-  c(
+  challenge(
     'm6-1',
     'Document CRDTs',
     1,
@@ -362,7 +362,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'It summarizes everything a doc has seen, so a peer can compute exactly what to send.'
   ),
-  c(
+  challenge(
     'm6-2',
     'Document CRDTs',
     2,
@@ -377,7 +377,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'Each change lists the hashes it depends on, like Git commits. Concurrency shows up as multiple heads.'
   ),
-  c(
+  challenge(
     'm6-3',
     'Document CRDTs',
     2,
@@ -392,7 +392,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'Typing produces sequences with the same actor and object and counters increasing by one, which run-length and delta encoding shrink dramatically.'
   ),
-  c(
+  challenge(
     'm6-4',
     'Document CRDTs',
     3,
@@ -408,7 +408,7 @@ export const crdtsChallenges: Challenge[] = [
     'Steady-state cost resembles a plain text buffer; CRDT machinery is used only during merges.'
   ),
 
-  c(
+  challenge(
     'm7-1',
     'Local-first architecture',
     1,
@@ -418,7 +418,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'Local storage is authoritative for the user; servers relay and back up.'
   ),
-  c(
+  challenge(
     'm7-2',
     'Local-first architecture',
     2,
@@ -433,7 +433,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'Presence changes constantly and has no long-term value; storing it in the document bloats history.'
   ),
-  c(
+  challenge(
     'm7-3',
     'Local-first architecture',
     3,
@@ -449,7 +449,7 @@ export const crdtsChallenges: Challenge[] = [
     'Validating semantic intent inside opaque updates is difficult and rejecting them leaves clients diverged. Splitting data by permission boundary is simpler and robust.'
   ),
 
-  c(
+  challenge(
     'm8-1',
     'Patterns & pitfalls',
     2,
@@ -464,7 +464,7 @@ export const crdtsChallenges: Challenge[] = [
     2,
     'Merging two states that only grew from a non-negative value stays non-negative. The others can be violated by two individually valid concurrent operations.'
   ),
-  c(
+  challenge(
     'm8-2',
     'Patterns & pitfalls',
     2,
@@ -479,7 +479,7 @@ export const crdtsChallenges: Challenge[] = [
     1,
     'Each replica can only decrement within its rights, so the total can never go negative; transferring rights is the only coordination.'
   ),
-  c(
+  challenge(
     'm8-3',
     'Patterns & pitfalls',
     1,
@@ -495,7 +495,7 @@ export const crdtsChallenges: Challenge[] = [
     'Decentralized OT has to satisfy strong transformation properties that many published algorithms got wrong. A server that orders ops sidesteps that.'
   ),
 
-  c(
+  challenge(
     'boss-1',
     'Boss level',
     3,
@@ -511,7 +511,7 @@ export const crdtsChallenges: Challenge[] = [
     'Concurrent delete+insert pairs each insert a new copy. A real move keeps one identity and resolves concurrent moves to a single position.',
     { boss: true }
   ),
-  c(
+  challenge(
     'boss-2',
     'Boss level',
     3,
@@ -527,7 +527,7 @@ export const crdtsChallenges: Challenge[] = [
     'Overselling is not I-confluent. Escrow makes the invariant local: each office can only sell seats it holds.',
     { boss: true }
   ),
-  c(
+  challenge(
     'boss-3',
     'Boss level',
     3,
@@ -543,7 +543,7 @@ export const crdtsChallenges: Challenge[] = [
     'Item ids must be unique. Each session needs its own clientID; let Yjs generate one per doc instance.',
     { boss: true }
   ),
-  c(
+  challenge(
     'boss-4',
     'Boss level',
     3,
@@ -559,7 +559,7 @@ export const crdtsChallenges: Challenge[] = [
     'HLCs stop future-clock domination for fields where LWW is acceptable; for note bodies, LWW is the wrong type entirely and a text CRDT (or MV-Register) preserves both edits.',
     { boss: true }
   ),
-  c(
+  challenge(
     'boss-5',
     'Boss level',
     3,
@@ -575,7 +575,7 @@ export const crdtsChallenges: Challenge[] = [
     "FIFO per sender doesn't order Alice's add before Bob's remove that depends on it. The remove finds no tags, then the late add inserts the element. Duplicates are a separate problem handled by unique tags.",
     { boss: true }
   ),
-  c(
+  challenge(
     'boss-6',
     'Boss level',
     3,

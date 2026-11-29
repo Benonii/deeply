@@ -11,7 +11,7 @@ export type SimplifyResult =
   | { status: 'credits' }
   | { status: 'rate'; retryAfterMs: number }
   | { status: 'error'; message: string };
-type Simplifier = (args: { text: string; level: SimplifyLevel; context: string }) => Promise<SimplifyResult>;
+type Simplifier = (request: { text: string; level: SimplifyLevel; context: string }) => Promise<SimplifyResult>;
 type Handlers = { onAuth: () => void };
 
 export const LEVELS: { level: SimplifyLevel; label: string; hint: string }[] = [
@@ -53,7 +53,7 @@ type State =
   | { kind: 'idle' }
   | { kind: 'loading'; level: SimplifyLevel }
   | { kind: 'done'; level: SimplifyLevel; text: string; cached: boolean }
-  | { kind: 'msg'; level: SimplifyLevel; msg: React.ReactNode };
+  | { kind: 'msg'; level: SimplifyLevel; message: React.ReactNode };
 
 export function useSimplify(getText: () => string, context: () => string) {
   const [state, setState] = useState<State>({ kind: 'idle' });
@@ -69,14 +69,14 @@ export function useSimplify(getText: () => string, context: () => string) {
         setState({
           kind: 'msg',
           level,
-          msg: `Sign in to simplify explanations. New accounts get ${FREE_COURSES_TEXT}.`
+          message: `Sign in to simplify explanations. New accounts get ${FREE_COURSES_TEXT}.`
         });
         handlers.onAuth();
       } else if (result.status === 'credits')
         setState({
           kind: 'msg',
           level,
-          msg: (
+          message: (
             <>
               You're out of credits. <Link href="/account">Get more credits</Link>
             </>
@@ -86,11 +86,11 @@ export function useSimplify(getText: () => string, context: () => string) {
         setState({
           kind: 'msg',
           level,
-          msg: `That's a lot of simplifying at once. Try again in ${Math.max(1, Math.ceil(result.retryAfterMs / 1000))}s.`
+          message: `That's a lot of simplifying at once. Try again in ${Math.max(1, Math.ceil(result.retryAfterMs / 1000))}s.`
         });
-      else setState({ kind: 'msg', level, msg: `Couldn't simplify this: ${result.message}` });
+      else setState({ kind: 'msg', level, message: `Couldn't simplify this: ${result.message}` });
     } catch (error) {
-      setState({ kind: 'msg', level, msg: 'Couldn’t reach the simplifier. Check your connection and try again.' });
+      setState({ kind: 'msg', level, message: 'Couldn’t reach the simplifier. Check your connection and try again.' });
     }
   };
   return { state, run, clear: () => setState({ kind: 'idle' }) };
@@ -99,11 +99,11 @@ export function useSimplify(getText: () => string, context: () => string) {
 export function SimplifyMenu({ onPick, busy }: { onPick: (level: SimplifyLevel) => void; busy?: boolean }) {
   const available = useAvailable();
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const menuReference = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const close = (event: MouseEvent) => {
-      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+      if (!menuReference.current?.contains(event.target as Node)) setOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false);
@@ -116,7 +116,7 @@ export function SimplifyMenu({ onPick, busy }: { onPick: (level: SimplifyLevel) 
     };
   }, [open]);
   return (
-    <div className="simp" ref={ref}>
+    <div className="simp" ref={menuReference}>
       <button
         className="copy-btn simp-btn"
         disabled={!available || busy}
@@ -190,7 +190,7 @@ export function SimplifiedView({
           <StreamingText text={state.text} />
         </div>
       )}
-      {state.kind === 'msg' && <p className="simplified-msg">{state.msg}</p>}
+      {state.kind === 'msg' && <p className="simplified-msg">{state.message}</p>}
     </div>
   );
 }

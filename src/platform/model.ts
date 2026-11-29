@@ -1,5 +1,5 @@
 import { registerRefs } from '../engine/codeRegistry';
-import type { CodeRef } from '../engine/codeTypes';
+import type { CodeReference } from '../engine/codeTypes';
 import type React from 'react';
 import type { Brand, Challenge, CoursePack, ModulePack } from '../../convex/lib/courseSchema';
 import type { BuiltinCourse, CoursePage } from '../engine/course';
@@ -45,7 +45,7 @@ export function readBuiltinModuleIds(course: BuiltinCourse): string[] {
 }
 
 function registerPackRefs(refs: Record<string, unknown> | undefined) {
-  if (refs) registerRefs(refs as Record<string, CodeRef>);
+  if (refs) registerRefs(refs as Record<string, CodeReference>);
 }
 
 function readCourseSubject(title: string): string {
@@ -83,7 +83,7 @@ export function fromBuiltin(course: BuiltinCourse): ShellCourse {
   return { ...base, modules: packModules(course.pack), challenges: course.pack.challenges };
 }
 
-export type GeneratedCourseDoc = {
+export type GeneratedCourseDocument = {
   course: {
     slug: string;
     status: string;
@@ -103,22 +103,22 @@ export type GeneratedCourseDoc = {
   }[];
 };
 
-export function fromGenerated(doc: GeneratedCourseDoc, fallbackBrand: Brand): ShellCourse {
-  registerPackRefs(doc.course.meta?.codeRefs);
-  const meta: GeneratedCourseMeta = doc.course.meta ?? {};
+export function fromGenerated(generatedCourse: GeneratedCourseDocument, fallbackBrand: Brand): ShellCourse {
+  registerPackRefs(generatedCourse.course.meta?.codeRefs);
+  const meta: GeneratedCourseMeta = generatedCourse.course.meta ?? {};
   return {
-    base: `/g/${doc.course.slug}`,
-    id: readGeneratedLearnerCourseId(doc.course.slug),
-    title: meta.title ?? doc.course.topic,
-    subject: doc.course.repo?.name ?? readCourseSubject(meta.title ?? doc.course.topic),
+    base: `/g/${generatedCourse.course.slug}`,
+    id: readGeneratedLearnerCourseId(generatedCourse.course.slug),
+    title: meta.title ?? generatedCourse.course.topic,
+    subject: generatedCourse.course.repo?.name ?? readCourseSubject(meta.title ?? generatedCourse.course.topic),
     tagline: meta.tagline ?? '',
     summary: meta.summary ?? '',
-    kind: doc.course.kind,
+    kind: generatedCourse.course.kind,
     brand: sanitizeBrand(meta.brand, fallbackBrand),
     challenges: meta.challenges,
     pages: [],
-    generating: doc.course.status !== 'ready' && doc.course.status !== 'failed',
-    modules: [...doc.modules]
+    generating: generatedCourse.course.status !== 'ready' && generatedCourse.course.status !== 'failed',
+    modules: [...generatedCourse.modules]
       .sort((first, second) => first.n - second.n)
       .map((courseModule) => {
         const details: GeneratedModuleDetails = courseModule.pack ?? courseModule.outline ?? {};

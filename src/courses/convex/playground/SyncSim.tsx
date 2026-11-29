@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { CopyBtn, buildPrompt } from '../../../engine/kit';
+import { CopyButton, buildPrompt } from '../../../engine/kit';
 
-type Doc = { _id: string; _creationTime: number; channel: string; author: string; body: string };
+type MessageDocument = { _id: string; _creationTime: number; channel: string; author: string; body: string };
 type ReadSet =
   | { kind: 'range'; index: 'by_channel'; channel: string }
   | { kind: 'all'; index: 'by_creation_time' }
   | { kind: 'point'; index: 'by_id'; id: string };
-type Sub = { qid: number; client: string; fn: string; args: string; read: ReadSet };
+type Sub = { qid: number; client: string; functionName: string; argumentsText: string; read: ReadSet };
 type Status = 'idle' | 'checking' | 'invalidated' | 'unaffected';
 type Client = { name: string; ts: number; color: string };
 
 const CHANNELS = ['general', 'random', 'dev'];
 
-const initialDocs: Doc[] = [
+const initialDocs: MessageDocument[] = [
   { _id: 'm1', _creationTime: 101, channel: 'general', author: 'ada', body: 'hello world' },
   { _id: 'm2', _creationTime: 102, channel: 'random', author: 'linus', body: 'cats > dogs' },
   { _id: 'm3', _creationTime: 103, channel: 'general', author: 'grace', body: 'ship it' },
@@ -23,58 +23,64 @@ const SUBS: Sub[] = [
   {
     qid: 1,
     client: 'Alice',
-    fn: 'messages:list',
-    args: '{ channel: "general" }',
+    functionName: 'messages:list',
+    argumentsText: '{ channel: "general" }',
     read: { kind: 'range', index: 'by_channel', channel: 'general' }
   },
   {
     qid: 2,
     client: 'Bob',
-    fn: 'messages:list',
-    args: '{ channel: "random" }',
+    functionName: 'messages:list',
+    argumentsText: '{ channel: "random" }',
     read: { kind: 'range', index: 'by_channel', channel: 'random' }
   },
-  { qid: 3, client: 'Carol', fn: 'messages:count', args: '{}', read: { kind: 'all', index: 'by_creation_time' } },
+  {
+    qid: 3,
+    client: 'Carol',
+    functionName: 'messages:count',
+    argumentsText: '{}',
+    read: { kind: 'all', index: 'by_creation_time' }
+  },
   {
     qid: 4,
     client: 'Carol',
-    fn: 'messages:get',
-    args: '{ id: "m2" }',
+    functionName: 'messages:get',
+    argumentsText: '{ id: "m2" }',
     read: { kind: 'point', index: 'by_id', id: 'm2' }
   }
 ];
 
-function readSetLabel(r: ReadSet) {
-  if (r.kind === 'range') return `by_channel ∈ ["${r.channel}", *]`;
-  if (r.kind === 'all') return `by_creation_time ∈ (−∞, +∞)  (whole table)`;
-  return `by_id = "${r.id}"  (point read)`;
+function readSetLabel(readSet: ReadSet) {
+  if (readSet.kind === 'range') return `by_channel ∈ ["${readSet.channel}", *]`;
+  if (readSet.kind === 'all') return `by_creation_time ∈ (−∞, +∞)  (whole table)`;
+  return `by_id = "${readSet.id}"  (point read)`;
 }
 
-function runQuery(s: Sub, docs: Doc[]): string {
-  if (s.fn === 'messages:count') return `${docs.length}`;
-  if (s.fn === 'messages:get') {
-    const d = docs.find((x) => x._id === (s.read as any).id);
-    return d ? `"${d.body}"` : 'null';
+function runQuery(subscription: Sub, docs: MessageDocument[]): string {
+  if (subscription.functionName === 'messages:count') return `${docs.length}`;
+  if (subscription.functionName === 'messages:get') {
+    const message = docs.find((x) => x._id === (subscription.read as any).id);
+    return message ? `"${message.body}"` : 'null';
   }
-  const ch = (s.read as any).channel;
+  const ch = (subscription.read as any).channel;
   return (
     '[' +
     docs
-      .filter((d) => d.channel === ch)
-      .map((d) => `"${d.body}"`)
+      .filter((message) => message.channel === ch)
+      .map((message) => `"${message.body}"`)
       .join(', ') +
     ']'
   );
 }
 
-function overlaps(r: ReadSet, before: Doc | null, after: Doc | null): boolean {
-  const versions = [before, after].filter(Boolean) as Doc[];
-  if (r.kind === 'all') return true;
-  if (r.kind === 'point') return versions.some((v) => v._id === r.id);
-  return versions.some((v) => v.channel === r.channel);
+function overlaps(readSet: ReadSet, before: MessageDocument | null, after: MessageDocument | null): boolean {
+  const versions = [before, after].filter(Boolean) as MessageDocument[];
+  if (readSet.kind === 'all') return true;
+  if (readSet.kind === 'point') return versions.some((version) => version._id === readSet.id);
+  return versions.some((version) => version.channel === readSet.channel);
 }
 
-type Write = { label: string; before: Doc | null; after: Doc | null };
+type Write = { label: string; before: MessageDocument | null; after: MessageDocument | null };
 type LogLine = { ts: number; text: string; tone?: 'y' | 'r' | 'p' | 'm' };
 
 const STAGES = [
@@ -86,7 +92,7 @@ const STAGES = [
 ];
 
 export function SyncSim() {
-  const [docs, setDocs] = useState<Doc[]>(initialDocs);
+  const [docs, setDocs] = useState<MessageDocument[]>(initialDocs);
   const [ts, setTs] = useState(1000);
   const [clients, setClients] = useState<Client[]>([
     { name: 'Alice', ts: 1000, color: 'var(--yellow)' },
@@ -94,7 +100,7 @@ export function SyncSim() {
     { name: 'Carol', ts: 1000, color: 'var(--purple)' }
   ]);
   const [results, setResults] = useState<Record<number, string>>(() =>
-    Object.fromEntries(SUBS.map((s) => [s.qid, runQuery(s, initialDocs)]))
+    Object.fromEntries(SUBS.map((subscription) => [subscription.qid, runQuery(subscription, initialDocs)]))
   );
   const [status, setStatus] = useState<Record<number, Status>>({});
   const [stage, setStage] = useState(-1);
@@ -113,18 +119,18 @@ export function SyncSim() {
   const nextId = useRef(5);
   const busy = stage >= 0;
 
-  const push = (l: LogLine) => setLog((x) => [l, ...x].slice(0, 60));
+  const push = (logLine: LogLine) => setLog((x) => [logLine, ...x].slice(0, 60));
 
-  function start(w: Write) {
+  function start(write: Write) {
     if (busy) return;
-    setPending(w);
+    setPending(write);
     setStatus({});
     setStage(0);
   }
 
   useEffect(() => {
     if (stage < 0 || !pending) return;
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       const commitTs = ts + 10;
       if (stage === 0) {
         push({
@@ -135,42 +141,46 @@ export function SyncSim() {
         setStage(1);
       } else if (stage === 1) {
         setTs(commitTs);
-        setDocs((d) => {
-          let n = d.filter((x) => x._id !== (pending.before?._id ?? pending.after!._id));
-          if (pending.after) n = [...n, pending.after].sort((a, b) => a._creationTime - b._creationTime);
-          return n;
+        setDocs((currentDocs) => {
+          let nextDocs = currentDocs.filter((x) => x._id !== (pending.before?._id ?? pending.after!._id));
+          if (pending.after)
+            nextDocs = [...nextDocs, pending.after].sort((left, right) => left._creationTime - right._creationTime);
+          return nextDocs;
         });
         push({
           ts: commitTs,
           text: `Committer validated (no OCC conflict) and wrote to the transaction log at ts ${commitTs}.`,
           tone: 'y'
         });
-        setStatus(Object.fromEntries(SUBS.map((s) => [s.qid, 'checking'])));
+        setStatus(Object.fromEntries(SUBS.map((subscription) => [subscription.qid, 'checking'])));
         setStage(2);
       } else if (stage === 2) {
         const st: Record<number, Status> = {};
         SUBS.forEach(
-          (s) => (st[s.qid] = overlaps(s.read, pending.before, pending.after) ? 'invalidated' : 'unaffected')
+          (subscription) =>
+            (st[subscription.qid] = overlaps(subscription.read, pending.before, pending.after)
+              ? 'invalidated'
+              : 'unaffected')
         );
         setStatus(st);
-        const inv = SUBS.filter((s) => st[s.qid] === 'invalidated');
+        const inv = SUBS.filter((subscription) => st[subscription.qid] === 'invalidated');
         push({
           ts: commitTs,
-          text: `Subscription manager: write intersects ${inv.length}/${SUBS.length} read sets → ${inv.map((s) => `q${s.qid}`).join(', ') || 'none'} invalidated.`,
+          text: `Subscription manager: write intersects ${inv.length}/${SUBS.length} read sets → ${inv.map((subscription) => `q${subscription.qid}`).join(', ') || 'none'} invalidated.`,
           tone: 'p'
         });
         setStage(3);
       } else if (stage === 3) {
         const next: Record<number, string> = {};
-        SUBS.forEach((s) => {
-          if (status[s.qid] === 'invalidated') next[s.qid] = runQuery(s, docs);
+        SUBS.forEach((subscription) => {
+          if (status[subscription.qid] === 'invalidated') next[subscription.qid] = runQuery(subscription, docs);
         });
         const changed: Record<string, number> = {};
-        Object.entries(next).forEach(([q, v]) => {
-          if (results[+q] !== v) changed[q] = Date.now();
+        Object.entries(next).forEach(([queryId, value]) => {
+          if (results[+queryId] !== value) changed[queryId] = Date.now();
         });
         setFlash(changed);
-        setResults((r) => ({ ...r, ...next }));
+        setResults((currentResults) => ({ ...currentResults, ...next }));
         push({
           ts: commitTs,
           text: `Reran invalidated queries at snapshot ts ${commitTs} (fresh read sets recorded). Unaffected queries keep their cached result — no rerun.`,
@@ -178,20 +188,26 @@ export function SyncSim() {
         });
         setStage(4);
       } else if (stage === 4) {
-        const touched = new Set(SUBS.filter((s) => status[s.qid] === 'invalidated').map((s) => s.client));
-        setClients((cs) => cs.map((c) => ({ ...c, ts: commitTs })));
-        clients.forEach((c) => {
-          const qs = SUBS.filter((s) => s.client === c.name && status[s.qid] === 'invalidated');
-          if (touched.has(c.name))
+        const touched = new Set(
+          SUBS.filter((subscription) => status[subscription.qid] === 'invalidated').map(
+            (subscription) => subscription.client
+          )
+        );
+        setClients((cs) => cs.map((client) => ({ ...client, ts: commitTs })));
+        clients.forEach((client) => {
+          const qs = SUBS.filter(
+            (subscription) => subscription.client === client.name && status[subscription.qid] === 'invalidated'
+          );
+          if (touched.has(client.name))
             push({
               ts: commitTs,
-              text: `→ ${c.name}: Transition { start: ts ${c.ts}, end: ts ${commitTs}, modifications: [${qs.map((q) => `QueryUpdated(q${q.qid})`).join(', ')}] }`,
+              text: `→ ${client.name}: Transition { start: ts ${client.ts}, end: ts ${commitTs}, modifications: [${qs.map((subscription) => `QueryUpdated(q${subscription.qid})`).join(', ')}] }`,
               tone: 'r'
             });
           else
             push({
               ts: commitTs,
-              text: `→ ${c.name}: no query results changed — nothing to re-render (version may simply advance to ts ${commitTs}).`,
+              text: `→ ${client.name}: no query results changed — nothing to re-render (version may simply advance to ts ${commitTs}).`,
               tone: 'm'
             });
         });
@@ -199,15 +215,15 @@ export function SyncSim() {
         setPending(null);
       }
     }, 850);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [stage, pending]);
 
-  const doc = docs.find((d) => d._id === target);
+  const targetMessage = docs.find((message) => message._id === target);
 
   const stateText = () =>
-    `Sync simulator state at ts ${ts}.\nTable messages (index by_channel):\n${docs.map((d) => `  ${d._id} channel=${d.channel} body="${d.body}"`).join('\n')}\nSubscriptions:\n${SUBS.map((s) => `  q${s.qid} ${s.client} ${s.fn}(${s.args}) read set: ${readSetLabel(s.read)} → ${results[s.qid]} [${status[s.qid] ?? 'idle'}]`).join('\n')}\nRecent log:\n${log
+    `Sync simulator state at ts ${ts}.\nTable messages (index by_channel):\n${docs.map((message) => `  ${message._id} channel=${message.channel} body="${message.body}"`).join('\n')}\nSubscriptions:\n${SUBS.map((subscription) => `  q${subscription.qid} ${subscription.client} ${subscription.functionName}(${subscription.argumentsText}) read set: ${readSetLabel(subscription.read)} → ${results[subscription.qid]} [${status[subscription.qid] ?? 'idle'}]`).join('\n')}\nRecent log:\n${log
       .slice(0, 8)
-      .map((l) => `  [${l.ts}] ${l.text}`)
+      .map((logLine) => `  [${logLine.ts}] ${logLine.text}`)
       .join(
         '\n'
       )}\n\nExplain exactly why these subscriptions were or weren't invalidated, and how Convex's real subscription manager does this.`;
@@ -223,14 +239,20 @@ export function SyncSim() {
             every live read set. Only overlapping queries rerun; only their clients get a Transition.
           </p>
         </div>
-        <CopyBtn label="Copy state" get={() => buildPrompt('Convex', ['Playground', 'Sync simulator'], stateText())} />
+        <CopyButton
+          label="Copy state"
+          get={() => buildPrompt('Convex', ['Playground', 'Sync simulator'], stateText())}
+        />
       </div>
 
       <div className="pg-pipeline">
-        {STAGES.map((s, k) => (
-          <div key={s} className={`pg-stage ${stage === k ? 'on' : stage > k ? 'past' : ''}`}>
-            <span>{k + 1}</span>
-            {s}
+        {STAGES.map((stageLabel, stageIndex) => (
+          <div
+            key={stageLabel}
+            className={`pg-stage ${stage === stageIndex ? 'on' : stage > stageIndex ? 'past' : ''}`}
+          >
+            <span>{stageIndex + 1}</span>
+            {stageLabel}
           </div>
         ))}
       </div>
@@ -243,9 +265,9 @@ export function SyncSim() {
           <div className="pg-form">
             <label>
               Insert into
-              <select value={channel} onChange={(e) => setChannel(e.target.value)}>
-                {CHANNELS.map((c) => (
-                  <option key={c}>{c}</option>
+              <select value={channel} onChange={(event) => setChannel(event.target.value)}>
+                {CHANNELS.map((channelName) => (
+                  <option key={channelName}>{channelName}</option>
                 ))}
               </select>
             </label>
@@ -266,23 +288,30 @@ export function SyncSim() {
           <div className="pg-form">
             <label>
               Target doc
-              <select value={target} onChange={(e) => setTarget(e.target.value)}>
-                {docs.map((d) => (
-                  <option key={d._id}>{d._id}</option>
+              <select value={target} onChange={(event) => setTarget(event.target.value)}>
+                {docs.map((message) => (
+                  <option key={message._id}>{message._id}</option>
                 ))}
               </select>
             </label>
             <button
-              disabled={busy || !doc}
+              disabled={busy || !targetMessage}
               onClick={() =>
-                doc && start({ label: `patch ${doc._id}.body`, before: doc, after: { ...doc, body: `${doc.body} ✎` } })
+                targetMessage &&
+                start({
+                  label: `patch ${targetMessage._id}.body`,
+                  before: targetMessage,
+                  after: { ...targetMessage, body: `${targetMessage.body} ✎` }
+                })
               }
             >
               patch body
             </button>
             <button
-              disabled={busy || !doc}
-              onClick={() => doc && start({ label: `delete ${doc._id}`, before: doc, after: null })}
+              disabled={busy || !targetMessage}
+              onClick={() =>
+                targetMessage && start({ label: `delete ${targetMessage._id}`, before: targetMessage, after: null })
+              }
             >
               delete
             </button>
@@ -290,20 +319,20 @@ export function SyncSim() {
           <div className="pg-form">
             <label>
               Move doc to
-              <select value={newCh} onChange={(e) => setNewCh(e.target.value)}>
-                {CHANNELS.map((c) => (
-                  <option key={c}>{c}</option>
+              <select value={newCh} onChange={(event) => setNewCh(event.target.value)}>
+                {CHANNELS.map((channelName) => (
+                  <option key={channelName}>{channelName}</option>
                 ))}
               </select>
             </label>
             <button
-              disabled={busy || !doc || doc.channel === newCh}
+              disabled={busy || !targetMessage || targetMessage.channel === newCh}
               onClick={() =>
-                doc &&
+                targetMessage &&
                 start({
-                  label: `patch ${doc._id}.channel "${doc.channel}" → "${newCh}"`,
-                  before: doc,
-                  after: { ...doc, channel: newCh }
+                  label: `patch ${targetMessage._id}.channel "${targetMessage.channel}" → "${newCh}"`,
+                  before: targetMessage,
+                  after: { ...targetMessage, channel: newCh }
                 })
               }
             >
@@ -321,15 +350,17 @@ export function SyncSim() {
               <span>body</span>
             </div>
             {[...docs]
-              .sort((a, b) => a.channel.localeCompare(b.channel) || a._creationTime - b._creationTime)
-              .map((d) => (
+              .sort(
+                (left, right) => left.channel.localeCompare(right.channel) || left._creationTime - right._creationTime
+              )
+              .map((message) => (
                 <div
-                  key={d._id}
-                  className={`pg-tr ${pending && (pending.after?._id === d._id || pending.before?._id === d._id) ? 'hot' : ''}`}
+                  key={message._id}
+                  className={`pg-tr ${pending && (pending.after?._id === message._id || pending.before?._id === message._id) ? 'hot' : ''}`}
                 >
-                  <span>{d._id}</span>
-                  <span>{d.channel}</span>
-                  <span>{d.body}</span>
+                  <span>{message._id}</span>
+                  <span>{message.channel}</span>
+                  <span>{message.body}</span>
                 </div>
               ))}
           </div>
@@ -338,24 +369,24 @@ export function SyncSim() {
 
         <div className="pg-panel">
           <div className="pg-panel-title">Subscription manager</div>
-          {SUBS.map((s) => (
-            <div key={s.qid} className={`pg-sub ${status[s.qid] ?? ''}`}>
+          {SUBS.map((subscription) => (
+            <div key={subscription.qid} className={`pg-sub ${status[subscription.qid] ?? ''}`}>
               <div className="pg-sub-top">
-                <b>q{s.qid}</b>{' '}
+                <b>q{subscription.qid}</b>{' '}
                 <span className="pg-mono">
-                  {s.fn}({s.args})
+                  {subscription.functionName}({subscription.argumentsText})
                 </span>
               </div>
               <div className="pg-sub-read">
-                read set: <span className="pg-mono">{readSetLabel(s.read)}</span>
+                read set: <span className="pg-mono">{readSetLabel(subscription.read)}</span>
               </div>
               <div className="pg-sub-status">
-                {s.client} ·{' '}
-                {status[s.qid] === 'invalidated'
+                {subscription.client} ·{' '}
+                {status[subscription.qid] === 'invalidated'
                   ? '⚡ invalidated → rerun'
-                  : status[s.qid] === 'unaffected'
+                  : status[subscription.qid] === 'unaffected'
                     ? '✓ no overlap — cached'
-                    : status[s.qid] === 'checking'
+                    : status[subscription.qid] === 'checking'
                       ? '… intersecting'
                       : 'subscribed'}
               </div>
@@ -365,16 +396,19 @@ export function SyncSim() {
 
         <div className="pg-panel">
           <div className="pg-panel-title">Clients (WebSocket)</div>
-          {clients.map((c) => (
-            <div key={c.name} className="pg-client" style={{ ['--c' as any]: c.color }}>
+          {clients.map((client) => (
+            <div key={client.name} className="pg-client" style={{ ['--c' as any]: client.color }}>
               <div className="pg-client-top">
-                <b>{c.name}</b>
-                <span className="pg-ts">version ts {c.ts}</span>
+                <b>{client.name}</b>
+                <span className="pg-ts">version ts {client.ts}</span>
               </div>
-              {SUBS.filter((s) => s.client === c.name).map((s) => (
-                <div key={`${s.qid}-${flash[s.qid] ?? 0}`} className={`pg-result ${flash[s.qid] ? 'flash' : ''}`}>
-                  <span className="pg-muted">useQuery({s.fn})</span>
-                  <span className="pg-mono">{results[s.qid]}</span>
+              {SUBS.filter((subscription) => subscription.client === client.name).map((subscription) => (
+                <div
+                  key={`${subscription.qid}-${flash[subscription.qid] ?? 0}`}
+                  className={`pg-result ${flash[subscription.qid] ? 'flash' : ''}`}
+                >
+                  <span className="pg-muted">useQuery({subscription.functionName})</span>
+                  <span className="pg-mono">{results[subscription.qid]}</span>
                 </div>
               ))}
             </div>
@@ -384,9 +418,9 @@ export function SyncSim() {
 
       <div className="pg-log">
         <div className="pg-panel-title">Event log</div>
-        {log.map((l, k) => (
-          <div key={log.length - k} className={`pg-log-line tone-${l.tone ?? 'm'}`}>
-            <span className="pg-ts">[{l.ts}]</span> {l.text}
+        {log.map((logLine, index) => (
+          <div key={log.length - index} className={`pg-log-line tone-${logLine.tone ?? 'm'}`}>
+            <span className="pg-ts">[{logLine.ts}]</span> {logLine.text}
           </div>
         ))}
       </div>

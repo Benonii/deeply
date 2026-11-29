@@ -23,13 +23,13 @@ export function readReadingLabel(course: ShellCourse, moduleId: string, sectionI
 }
 
 export function useReadingPosition(
-  scrollRef: RefObject<HTMLElement | null>,
+  scrollReference: RefObject<HTMLElement | null>,
   chatId: string | null,
   course: ShellCourse,
   moduleId: string | null
 ) {
   useEffect(() => {
-    const container = scrollRef.current;
+    const container = scrollReference.current;
     if (!container || !chatId || !moduleId) return;
     let frame = 0;
     const record = () => {
@@ -50,23 +50,23 @@ export function useReadingPosition(
       container.removeEventListener('scroll', schedule);
       cancelAnimationFrame(frame);
     };
-  }, [scrollRef, chatId, course, moduleId]);
+  }, [scrollReference, chatId, course, moduleId]);
 }
 
 export function useSectionTarget(
-  scrollRef: RefObject<HTMLElement | null>,
+  scrollReference: RefObject<HTMLElement | null>,
   moduleId: string,
   target: PaneSectionTarget | null,
   onShown: () => void
 ) {
-  const shownRef = useRef(onShown);
-  shownRef.current = onShown;
+  const shownReference = useRef(onShown);
+  shownReference.current = onShown;
   useEffect(() => {
     if (!target || target.moduleId !== moduleId) return;
     const frame = requestAnimationFrame(() => {
-      scrollRef.current?.querySelector(`#${CSS.escape(target.sectionId)}`)?.scrollIntoView({ block: 'start' });
-      shownRef.current();
+      scrollReference.current?.querySelector(`#${CSS.escape(target.sectionId)}`)?.scrollIntoView({ block: 'start' });
+      shownReference.current();
     });
     return () => cancelAnimationFrame(frame);
-  }, [scrollRef, moduleId, target]);
+  }, [scrollReference, moduleId, target]);
 }

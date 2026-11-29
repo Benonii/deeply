@@ -19,13 +19,13 @@ function readRedirectURL(redirectURI: string | null): URL | null {
 }
 
 export function readAuthorizationRequest(search: string): AuthorizationRequestView | null {
-  const params = new URLSearchParams(search);
-  const clientID = params.get('client_id');
-  const redirectURL = readRedirectURL(params.get('redirect_uri'));
-  if (!params.has('sig') || !clientID || !redirectURL) return null;
+  const searchParameters = new URLSearchParams(search);
+  const clientID = searchParameters.get('client_id');
+  const redirectURL = readRedirectURL(searchParameters.get('redirect_uri'));
+  if (!searchParameters.has('sig') || !clientID || !redirectURL) return null;
   return {
     clientID,
-    scopes: (params.get('scope') ?? '').split(' ').filter(Boolean),
+    scopes: (searchParameters.get('scope') ?? '').split(' ').filter(Boolean),
     redirectHost: redirectURL.host,
     isLoopbackRedirect: LOOPBACK_HOSTS.has(redirectURL.hostname)
   };

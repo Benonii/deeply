@@ -5,18 +5,23 @@ import { asString, useQueryState } from '@farm.js/core/query/client';
 import { useChatRows } from '../chat/chatHooks';
 import { useLesson } from '../engine/lesson';
 import { useProgress } from '../engine/progress';
-import { CHAT_DRAWER_PARAM, INITIAL_SEEN_STATE, hasUnseenMessage } from './expandedParams';
-import { isChatDrawerParamOpen, isSameSeenState, readChatDrawerParam, readNextSeenState } from './expandedParams';
+import { CHAT_DRAWER_PARAMETER, INITIAL_SEEN_STATE, hasUnseenMessage } from './expandedParams';
+import {
+  isChatDrawerParameterOpen,
+  isSameSeenState,
+  readChatDrawerParameter,
+  readNextSeenState
+} from './expandedParams';
 import { readBackToChatPath, readModuleProgress } from './expandedParams';
 
 import type { ShellCourse } from '../platform/model';
 import type { MouseEvent } from 'react';
 import type { BackToChatLink, CourseChatState, ModuleProgress } from '../types';
 
-export function useChatDrawerParam() {
-  const [value, setValue] = useQueryState(CHAT_DRAWER_PARAM, asString);
-  const isOpen = isChatDrawerParamOpen(value);
-  const setIsOpen = useCallback((shouldOpen: boolean) => setValue(readChatDrawerParam(shouldOpen)), [setValue]);
+export function useChatDrawerParameter() {
+  const [value, setValue] = useQueryState(CHAT_DRAWER_PARAMETER, asString);
+  const isOpen = isChatDrawerParameterOpen(value);
+  const setIsOpen = useCallback((shouldOpen: boolean) => setValue(readChatDrawerParameter(shouldOpen)), [setValue]);
   return { isOpen, setIsOpen };
 }
 
@@ -35,22 +40,22 @@ function focusDrawer(drawer: HTMLElement | null) {
 }
 
 export function useDrawerFocus(isOpen: boolean, fallbackSelector: string) {
-  const drawerRef = useRef<HTMLElement>(null);
-  const returnRef = useRef<HTMLElement | null>(null);
-  const wasOpenRef = useRef(isOpen);
+  const drawerReference = useRef<HTMLElement>(null);
+  const returnFocusReference = useRef<HTMLElement | null>(null);
+  const wasOpenReference = useRef(isOpen);
   useEffect(() => {
-    if (wasOpenRef.current === isOpen) return;
-    wasOpenRef.current = isOpen;
+    if (wasOpenReference.current === isOpen) return;
+    wasOpenReference.current = isOpen;
     if (isOpen) {
       const active = document.activeElement;
-      returnRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
-      requestAnimationFrame(() => focusDrawer(drawerRef.current));
+      returnFocusReference.current = active instanceof HTMLElement && active !== document.body ? active : null;
+      requestAnimationFrame(() => focusDrawer(drawerReference.current));
       return;
     }
-    const returnTarget = returnRef.current?.isConnected ? returnRef.current : null;
+    const returnTarget = returnFocusReference.current?.isConnected ? returnFocusReference.current : null;
     (returnTarget ?? document.querySelector<HTMLElement>(fallbackSelector))?.focus({ preventScroll: true });
   }, [isOpen, fallbackSelector]);
-  return drawerRef;
+  return drawerReference;
 }
 
 export function useModuleProgress(course: ShellCourse): Map<string, ModuleProgress> {

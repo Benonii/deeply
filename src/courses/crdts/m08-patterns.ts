@@ -1,5 +1,5 @@
 import type { ModulePack } from '../../../convex/lib/courseSchema';
-import { callout, check, code, compare, flow, p, section, terms, ul, h3 } from './b';
+import { callout, check, code, compare, flow, paragraph, section, terms, ul, h3 } from './b';
 
 export const m08: ModulePack = {
   id: 'patterns',
@@ -13,7 +13,7 @@ export const m08: ModulePack = {
     section(
       'intent',
       'Converged, but not what anyone meant',
-      p(
+      paragraph(
         'Most CRDT bugs in production are not divergence. They are merges that every replica agrees on and every user dislikes. Common ones:'
       ),
       ul(
@@ -43,7 +43,7 @@ export const m08: ModulePack = {
     section(
       'invariants',
       'Invariants CRDTs cannot protect',
-      p(
+      paragraph(
         'Bailis et al. ("Coordination Avoidance in Database Systems", VLDB 2014) gave a precise test called **invariant confluence** (I-confluence): an invariant can be preserved without coordination only if merging any two states that each satisfy it always yields a state that still satisfies it. If not, some concurrent pair of valid local operations will produce an invalid merged state, and no merge function can fix that without throwing away a user\'s work.'
       ),
       compare(
@@ -77,7 +77,7 @@ export const m08: ModulePack = {
     section(
       'escrow',
       'Escrow: coordinate rarely, not never',
-      p(
+      paragraph(
         'Some invariants can be made cheap instead of free. The **bounded counter** (Balegas et al., 2015) protects "stock ≥ 0" by splitting the available quantity into **rights** held by replicas. A replica can decrement locally only while it holds rights. Running out requires asking another replica to transfer some, which needs that replica to be reachable, but the common case stays local.'
       ),
       code(
@@ -117,14 +117,14 @@ const north = new BoundedCounter('north', { north: 5, south: 5 });
 `,
         'Simplified for clarity: a production bounded counter is itself a CRDT (per-replica increments, decrements and a transfer matrix, each only growing) so that rights state also merges safely.'
       ),
-      p(
+      paragraph(
         'The same idea scales up as **reservations**: give each region or device a block of ids, seats or budget ahead of time; spend locally; refill from a coordinator when low.'
       )
     ),
     section(
       'ot-server',
       'OT and server-authoritative sync',
-      p(
+      paragraph(
         '**Operational transformation** (Ellis and Gibbs 1989; Jupiter 1995; Google Docs) sends index-based ops ("insert at 5") and transforms each incoming op against concurrent ones so it still means the same thing. Practical OT systems rely on a **central server** that defines one order of ops; each client transforms its pending ops against what the server confirmed. That makes OT simple to reason about with a server, and hard without one: decentralized OT algorithms have a history of subtle bugs.'
       ),
       flow({
@@ -173,7 +173,7 @@ const north = new BoundedCounter('north', { north: 5, south: 5 });
           }
         ]
       }),
-      p(
+      paragraph(
         "**Server-authoritative sync engines** (Convex, Firebase, Replicache/Zero, Linear's engine) go further: the server runs every write as a transaction against the one true state, can check any invariant, and pushes results to clients. Clients apply optimistic updates locally and **rebase** them when the server's result arrives. In Convex, for example, mutations are serializable transactions using optimistic concurrency control, and queries are reactive, so every client sees a consistent snapshot. There is nothing to merge, because writes never fork."
       ),
       compare(
@@ -275,7 +275,7 @@ const north = new BoundedCounter('north', { north: 5, south: 5 });
     section(
       'testing',
       'Test convergence, then test intent',
-      p(
+      paragraph(
         'CRDT code is unusually well suited to property-based testing. Generate random operations on several replicas, deliver them in random orders with duplicates, and assert two properties: replicas converge, and the result satisfies your conflict table.'
       ),
       code(

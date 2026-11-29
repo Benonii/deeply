@@ -19,7 +19,7 @@ export const PlanOutput = z.object({
 });
 export type PlanOutput = z.infer<typeof PlanOutput>;
 
-export const RefRequest = z.object({
+export const CodeReferenceRequest = z.object({
   id: z.string(),
   title: z.string(),
   path: z.string(),
@@ -32,7 +32,7 @@ export const RefRequest = z.object({
   notes: z.array(z.object({ line: z.number(), text: z.string() })).optional()
 });
 
-export const ModuleOutput = ModulePack.extend({ codeRefs: z.array(RefRequest).default([]) });
+export const ModuleOutput = ModulePack.extend({ codeRefs: z.array(CodeReferenceRequest).default([]) });
 export type ModuleOutput = z.infer<typeof ModuleOutput>;
 
 export const ChallengesOutput = z.object({ challenges: z.array(Challenge).min(4).max(40) });

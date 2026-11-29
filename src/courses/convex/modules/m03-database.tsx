@@ -13,20 +13,20 @@ import {
   Copyable
 } from '../../../engine/kit';
 
-type Row = { author: string; status: string; t: number };
+type Row = { author: string; status: string; time: number };
 const ROWS: Row[] = [
-  { author: 'ada', status: 'draft', t: 3 },
-  { author: 'grace', status: 'live', t: 1 },
-  { author: 'ada', status: 'live', t: 9 },
-  { author: 'linus', status: 'live', t: 4 },
-  { author: 'ada', status: 'live', t: 6 },
-  { author: 'grace', status: 'draft', t: 7 },
-  { author: 'linus', status: 'draft', t: 2 },
-  { author: 'ada', status: 'draft', t: 11 },
-  { author: 'grace', status: 'live', t: 10 },
-  { author: 'ada', status: 'live', t: 12 },
-  { author: 'linus', status: 'live', t: 8 },
-  { author: 'grace', status: 'live', t: 5 }
+  { author: 'ada', status: 'draft', time: 3 },
+  { author: 'grace', status: 'live', time: 1 },
+  { author: 'ada', status: 'live', time: 9 },
+  { author: 'linus', status: 'live', time: 4 },
+  { author: 'ada', status: 'live', time: 6 },
+  { author: 'grace', status: 'draft', time: 7 },
+  { author: 'linus', status: 'draft', time: 2 },
+  { author: 'ada', status: 'draft', time: 11 },
+  { author: 'grace', status: 'live', time: 10 },
+  { author: 'ada', status: 'live', time: 12 },
+  { author: 'linus', status: 'live', time: 8 },
+  { author: 'grace', status: 'live', time: 5 }
 ];
 
 type Mode = 'filter' | 'eq1' | 'eq2' | 'eq2range' | 'filterOnIndex';
@@ -36,8 +36,8 @@ const MODES: Record<
     label: string;
     code: string;
     index: 'by_creation_time' | 'by_author_status';
-    inRange: (r: Row) => boolean;
-    match: (r: Row) => boolean;
+    inRange: (row: Row) => boolean;
+    match: (row: Row) => boolean;
   }
 > = {
   filter: {
@@ -45,53 +45,53 @@ const MODES: Record<
     code: 'ctx.db.query("posts")\n  .filter(q => q.and(q.eq(q.field("author"), "ada"), q.eq(q.field("status"), "live")))\n  .collect()',
     index: 'by_creation_time',
     inRange: () => true,
-    match: (r) => r.author === 'ada' && r.status === 'live'
+    match: (row) => row.author === 'ada' && row.status === 'live'
   },
   eq1: {
     label: 'withIndex eq(author)',
     code: 'ctx.db.query("posts")\n  .withIndex("by_author_status", q => q.eq("author", "ada"))\n  .collect()',
     index: 'by_author_status',
-    inRange: (r) => r.author === 'ada',
-    match: (r) => r.author === 'ada'
+    inRange: (row) => row.author === 'ada',
+    match: (row) => row.author === 'ada'
   },
   eq2: {
     label: 'withIndex eq(author).eq(status)',
     code: 'ctx.db.query("posts")\n  .withIndex("by_author_status", q => q.eq("author", "ada").eq("status", "live"))\n  .collect()',
     index: 'by_author_status',
-    inRange: (r) => r.author === 'ada' && r.status === 'live',
-    match: (r) => r.author === 'ada' && r.status === 'live'
+    inRange: (row) => row.author === 'ada' && row.status === 'live',
+    match: (row) => row.author === 'ada' && row.status === 'live'
   },
   eq2range: {
     label: '… .gt("_creationTime", 6)',
     code: 'ctx.db.query("posts")\n  .withIndex("by_author_status", q =>\n    q.eq("author", "ada").eq("status", "live").gt("_creationTime", 6))\n  .collect()',
     index: 'by_author_status',
-    inRange: (r) => r.author === 'ada' && r.status === 'live' && r.t > 6,
-    match: (r) => r.author === 'ada' && r.status === 'live' && r.t > 6
+    inRange: (row) => row.author === 'ada' && row.status === 'live' && row.time > 6,
+    match: (row) => row.author === 'ada' && row.status === 'live' && row.time > 6
   },
   filterOnIndex: {
     label: 'withIndex eq(author) + .filter(status)',
     code: 'ctx.db.query("posts")\n  .withIndex("by_author_status", q => q.eq("author", "ada"))\n  .filter(q => q.eq(q.field("status"), "live"))\n  .collect()',
     index: 'by_author_status',
-    inRange: (r) => r.author === 'ada',
-    match: (r) => r.author === 'ada' && r.status === 'live'
+    inRange: (row) => row.author === 'ada',
+    match: (row) => row.author === 'ada' && row.status === 'live'
   }
 };
 
 function IndexVisualizer() {
   const [mode, setMode] = useState<Mode>('filter');
-  const m = MODES[mode];
-  const sorted = [...ROWS].sort((a, b) =>
-    m.index === 'by_creation_time'
-      ? a.t - b.t
-      : a.author.localeCompare(b.author) || a.status.localeCompare(b.status) || a.t - b.t
+  const selectedMode = MODES[mode];
+  const sorted = [...ROWS].sort((left, right) =>
+    selectedMode.index === 'by_creation_time'
+      ? left.time - right.time
+      : left.author.localeCompare(right.author) || left.status.localeCompare(right.status) || left.time - right.time
   );
-  const scanned = sorted.filter(m.inRange).length;
-  const returned = sorted.filter((r) => m.inRange(r) && m.match(r)).length;
+  const scanned = sorted.filter(selectedMode.inRange).length;
+  const returned = sorted.filter((row) => selectedMode.inRange(row) && selectedMode.match(row)).length;
   return (
     <Copyable
       label="Index range visualiser"
       className="ixviz"
-      extra={`Current mode: ${m.label}. Index used: ${m.index}. Documents scanned (read set): ${scanned} of ${ROWS.length}. Returned: ${returned}.`}
+      extra={`Current mode: ${selectedMode.label}. Index used: ${selectedMode.index}. Documents scanned (read set): ${scanned} of ${ROWS.length}. Returned: ${returned}.`}
     >
       <div className="flow-kicker">Interactive · index range visualiser</div>
       <p style={{ marginTop: 6 }}>
@@ -99,18 +99,18 @@ function IndexVisualizer() {
         count toward limits and invalidation) and which are <strong>returned</strong>.
       </p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '12px 0' }}>
-        {(Object.keys(MODES) as Mode[]).map((k) => (
-          <button key={k} className={`chip ${k === mode ? 'on' : ''}`} onClick={() => setMode(k)}>
-            {MODES[k].label}
+        {(Object.keys(MODES) as Mode[]).map((modeKey) => (
+          <button key={modeKey} className={`chip ${modeKey === mode ? 'on' : ''}`} onClick={() => setMode(modeKey)}>
+            {MODES[modeKey].label}
           </button>
         ))}
       </div>
       <pre className="ixviz-code">
-        <code>{m.code}</code>
+        <code>{selectedMode.code}</code>
       </pre>
       <div className="ixviz-meta">
-        Index <InlineCode>{m.index}</InlineCode>
-        {m.index === 'by_author_status' ? (
+        Index <InlineCode>{selectedMode.index}</InlineCode>
+        {selectedMode.index === 'by_author_status' ? (
           <>
             {' '}
             on <InlineCode>["author","status",_creationTime]</InlineCode>
@@ -125,12 +125,12 @@ function IndexVisualizer() {
         <strong style={{ color: 'var(--red)' }}>{returned}</strong> · wasted reads <strong>{scanned - returned}</strong>
       </div>
       <div className="ixviz-rows" role="list">
-        {sorted.map((r, i) => {
-          const inR = m.inRange(r),
-            hit = inR && m.match(r);
+        {sorted.map((row, index) => {
+          const inR = selectedMode.inRange(row),
+            hit = inR && selectedMode.match(row);
           return (
             <div
-              key={i}
+              key={index}
               role="listitem"
               style={{
                 display: 'grid',
@@ -150,10 +150,10 @@ function IndexVisualizer() {
                 marginBottom: 3
               }}
             >
-              <span style={{ color: 'var(--muted)' }}>{i}</span>
-              <span>{r.author}</span>
-              <span>{r.status}</span>
-              <span>t={r.t}</span>
+              <span style={{ color: 'var(--muted)' }}>{index}</span>
+              <span>{row.author}</span>
+              <span>{row.status}</span>
+              <span>t={row.time}</span>
               <span style={{ color: 'var(--muted)' }}>{hit ? 'returned' : inR ? 'scanned' : '—'}</span>
             </div>
           );
@@ -321,11 +321,11 @@ export default defineSchema({
             ['grace', 'live', 5],
             ['grace', 'live', 10],
             ['linus', 'draft', 2]
-          ].map(([a, s, t], i) => {
-            const inR = a === 'ada' && s === 'live';
-            const hi = inR && (t as number) > 6;
+          ].map(([author, status, time], index) => {
+            const inR = author === 'ada' && status === 'live';
+            const hi = inR && (time as number) > 6;
             return (
-              <g key={i} transform={`translate(${30 + i * 95}, 90)`}>
+              <g key={index} transform={`translate(${30 + index * 95}, 90)`}>
                 <rect
                   width="86"
                   height="110"
@@ -340,13 +340,13 @@ export default defineSchema({
                   stroke={hi ? 'var(--red)' : inR ? 'var(--yellow)' : 'var(--line)'}
                 />
                 <text x="43" y="32" textAnchor="middle" fill="var(--fg)">
-                  {a}
+                  {author}
                 </text>
                 <text x="43" y="58" textAnchor="middle" fill="var(--muted)">
-                  {s}
+                  {status}
                 </text>
                 <text x="43" y="84" textAnchor="middle" fill="var(--muted)">
-                  t={t}
+                  t={time}
                 </text>
               </g>
             );

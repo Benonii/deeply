@@ -1,5 +1,5 @@
 import type { ModulePack } from '../../../convex/lib/courseSchema';
-import { callout, check, code, compare, flow, h3, p, section, terms, ul } from './b';
+import { callout, check, code, compare, flow, h3, paragraph, section, terms, ul } from './b';
 
 export const m03: ModulePack = {
   id: 'state-based',
@@ -13,10 +13,10 @@ export const m03: ModulePack = {
     section(
       'lattice',
       'The one idea: merge is a join',
-      p(
+      paragraph(
         'A **state-based CRDT** (also called a convergent replicated data type, CvRDT) has three parts: a set of possible states, a **merge** function, and update operations. Replicas periodically send their full state to each other and merge whatever they receive.'
       ),
-      p(
+      paragraph(
         'Convergence is guaranteed when the states form a **join-semilattice**: a partial order ≤ in which any two states have a least upper bound (the "join", written ⊔). Merge is defined as that join. Joins are automatically:'
       ),
       ul(
@@ -24,7 +24,7 @@ export const m03: ModulePack = {
         "**Commutative**: x ⊔ y = y ⊔ x. Order of arrival doesn't matter.",
         '**Associative**: (x ⊔ y) ⊔ z = x ⊔ (y ⊔ z). Merging via an intermediary gives the same result as merging directly.'
       ),
-      p(
+      paragraph(
         'The final rule: every update must be **inflationary**, meaning it moves the state up the order (new ≥ old). Then any replica that has merged in the effects of the same updates sits at the same join, so all replicas converge. The network may drop, duplicate, delay and reorder messages; as long as information eventually flows, it works.'
       ),
       callout(
@@ -42,7 +42,7 @@ export const m03: ModulePack = {
     section(
       'gcounter',
       'G-Counter: a counter that only grows',
-      p(
+      paragraph(
         'A single integer merged with max loses concurrent increments (both replicas go from 5 to 6, max is 6, but 7 is right). The **G-Counter** fixes this by keeping **one entry per replica**. Each replica only increments its own entry. Merge takes the per-entry max. The value is the sum.'
       ),
       code(
@@ -133,7 +133,7 @@ value(merge(merge(alice, bob), bob)); // still 7: idempotent
     section(
       'pncounter',
       'PN-Counter: allowing decrements',
-      p(
+      paragraph(
         'Decrementing an entry would move the state *down* the lattice, and max-merge would undo it. The **PN-Counter** uses two G-Counters: P for increments and N for decrements. Value = sum(P) − sum(N). Both halves only grow, so merge stays a join.'
       ),
       code(
@@ -159,10 +159,10 @@ export const value = (c: PNCounter) => G.value(c.p) - G.value(c.n);
     section(
       'sets',
       'Sets: G-Set and 2P-Set',
-      p(
+      paragraph(
         'A **G-Set** (grow-only set) supports add and merges by union. It is the simplest useful CRDT and is often the building block for others (an append-only log of events is a G-Set of uniquely identified events).'
       ),
-      p(
+      paragraph(
         'A **2P-Set** (two-phase set) adds removal with a second G-Set of **tombstones**: removed elements. An element is present if it is in the add-set and not the remove-set. The catch: once removed, an element can never be re-added, because the tombstone is permanent. That suits ids that are never reused, and almost nothing else.'
       ),
       compare(
@@ -183,7 +183,7 @@ export const value = (c: PNCounter) => G.value(c.p) - G.value(c.n);
     section(
       'registers',
       'Registers: LWW and multi-value',
-      p(
+      paragraph(
         'A **register** holds a single value. The **LWW-Register** stores (value, timestamp) and merge keeps the pair with the larger timestamp, using the replica id to break ties so that the order is total. It is a join over (timestamp, replicaId) ordered lexicographically.'
       ),
       code(
@@ -201,7 +201,7 @@ export const merge = <T>(a: LWW<T>, b: LWW<T>): LWW<T> =>
   a.time > b.time || (a.time === b.time && a.replica > b.replica) ? a : b;
 `
       ),
-      p(
+      paragraph(
         'The **MV-Register** (multi-value register, used in Dynamo and Riak) keeps *every* concurrently written value. Each value carries a version vector. On merge, drop any value whose vector is dominated by another; keep the rest. Reading may return several values ("siblings"), and the next write, made with knowledge of all of them, replaces them.'
       ),
       code(
@@ -246,7 +246,7 @@ export const read = <T>(r: MVReg<T>) => r.entries.map((e) => e.value);
     section(
       'orset',
       'OR-Set: the set people actually want',
-      p(
+      paragraph(
         'The **observed-remove set** (OR-Set, also called add-wins set) lets elements be added and removed any number of times, and resolves a concurrent add and remove of the same element in favor of the add. The trick: each add creates a unique **tag** (a dot). A remove deletes only the tags the remover has **observed**. A concurrent add has a tag the remover never saw, so it survives.'
       ),
       code(
@@ -355,10 +355,10 @@ export const has = <T>(s: ORSet<T>, x: T) => [...(s.adds.get(x) ?? [])].some((t)
     section(
       'delta',
       'Delta-state CRDTs: ship only what changed',
-      p(
+      paragraph(
         'Shipping the entire state on every sync is wasteful: a G-Counter with 10,000 replicas sends 10,000 entries to report one increment. **Delta-state CRDTs** (Almeida, Shoker and Baquero, 2015–2018) make each update return a small **delta**, itself a state in the same lattice (for a G-Counter, just {A:4}). Replicas join deltas into their state exactly like full states.'
       ),
-      p(
+      paragraph(
         'Because deltas are lattice states, all the nice properties carry over: deltas can be batched by joining them, duplicated, or reordered. The protocol only needs to make sure each replica eventually receives a set of deltas whose join covers what it is missing, typically by tracking acknowledgements and falling back to full state when a peer falls far behind.'
       ),
       callout(
@@ -392,7 +392,7 @@ export const has = <T>(s: ORSet<T>, x: T) => [...(s.adds.get(x) ?? [])].some((t)
         ['Delta-state CRDT', 'Updates produce small lattice states (deltas) that are joined like full states.']
       ),
       h3('Next'),
-      p(
+      paragraph(
         'State-based CRDTs tolerate any network but can be heavy. Module 4 flips the approach: send small operations, and make the delivery layer do more work.'
       )
     )

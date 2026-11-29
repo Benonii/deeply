@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { buildPrompt, CopyBtn, registerCodeOpener } from './kit';
+import { buildPrompt, CopyButton, registerCodeOpener } from './kit';
 import { highlight } from './highlight';
 import { allRefs, lineMap } from './codeRegistry';
-import { refUrl, type CodeRef } from './codeTypes';
+import { codeReferenceUrl, type CodeReference } from './codeTypes';
 
 export function CodeDrawer() {
   const [request, setRequest] = useState<{ ids: string[]; context: string } | null>(null);
@@ -27,8 +27,8 @@ export function CodeDrawer() {
     };
   }, [request]);
 
-  const refs = (request?.ids ?? []).map((id) => allRefs[id]).filter(Boolean) as CodeRef[];
-  const ref = refs[tab];
+  const refs = (request?.ids ?? []).map((id) => allRefs[id]).filter(Boolean) as CodeReference[];
+  const activeReference = refs[tab];
   const open = !!request;
   return (
     <>
@@ -45,17 +45,17 @@ export function CodeDrawer() {
               </div>
               {refs.length > 1 && (
                 <div className="cd-tabs">
-                  {refs.map((codeRef, index) => (
-                    <button key={codeRef.id} className={index === tab ? 'on' : ''} onClick={() => setTab(index)}>
-                      {codeRef.symbol}
+                  {refs.map((codeReference, index) => (
+                    <button key={codeReference.id} className={index === tab ? 'on' : ''} onClick={() => setTab(index)}>
+                      {codeReference.symbol}
                     </button>
                   ))}
                 </div>
               )}
             </div>
             <div className="cd-body">
-              {ref ? (
-                <RefView codeRef={ref} context={request.context} />
+              {activeReference ? (
+                <CodeReferenceView codeReference={activeReference} context={request.context} />
               ) : (
                 <p className="cd-missing">No source excerpt mapped here yet.</p>
               )}
@@ -67,63 +67,64 @@ export function CodeDrawer() {
   );
 }
 
-function RefView({ codeRef: r, context }: { codeRef: CodeRef; context: string }) {
-  const lines = useMemo(() => r.code.replace(/\s+$/, '').split('\n'), [r.code]);
+function CodeReferenceView({ codeReference, context }: { codeReference: CodeReference; context: string }) {
+  const lines = useMemo(() => codeReference.code.replace(/\s+$/, '').split('\n'), [codeReference.code]);
   const numbered = useMemo(() => {
-    const exact = lineMap[r.id];
-    if (exact && exact.length === lines.length) return lines.map((line, index) => ({ l: line, n: exact[index] }));
-    let lineNumber = r.startLine;
+    const exact = lineMap[codeReference.id];
+    if (exact && exact.length === lines.length)
+      return lines.map((line, index) => ({ text: line, number: exact[index] }));
+    let lineNumber = codeReference.startLine;
     const elisions = lines.filter((line) => line.trim() === '// …').length;
     const shown = lines.length - elisions;
-    const gap = elisions ? Math.max(0, r.endLine - r.startLine + 1 - shown) : 0;
+    const gap = elisions ? Math.max(0, codeReference.endLine - codeReference.startLine + 1 - shown) : 0;
     const linesPerElision = elisions ? Math.floor(gap / elisions) : 0;
     return lines.map((line) => {
       if (line.trim() === '// …') {
         lineNumber += linesPerElision;
-        return { l: line, n: null as number | null };
+        return { text: line, number: null as number | null };
       }
-      return { l: line, n: lineNumber++ };
+      return { text: line, number: lineNumber++ };
     });
-  }, [lines, r.startLine, r.endLine]);
-  const notes = new Map((r.notes ?? []).map((note) => [note.line, note.text]));
-  const repoName = r.repo.includes('/') ? r.repo : `get-convex/${r.repo}`;
+  }, [lines, codeReference.startLine, codeReference.endLine]);
+  const notes = new Map((codeReference.notes ?? []).map((note) => [note.line, note.text]));
+  const repoName = codeReference.repo.includes('/') ? codeReference.repo : `get-convex/${codeReference.repo}`;
   const prompt = () =>
     buildPrompt(
       repoName,
-      [`${repoName} source`, context, r.symbol],
-      `This is real code from ${repoName} (${r.path}, lines ${r.startLine}-${r.endLine}). In the course it is: ${r.summary}\n\nWalk me through it line by line, explain how it connects to the rest of the system, and what would break if it were written differently.\n\n\`\`\`${r.lang}\n${r.code}\n\`\`\``
+      [`${repoName} source`, context, codeReference.symbol],
+      `This is real code from ${repoName} (${codeReference.path}, lines ${codeReference.startLine}-${codeReference.endLine}). In the course it is: ${codeReference.summary}\n\nWalk me through it line by line, explain how it connects to the rest of the system, and what would break if it were written differently.\n\n\`\`\`${codeReference.lang}\n${codeReference.code}\n\`\`\``
     );
   return (
     <>
       <div>
-        <div className="cd-title">{r.title}</div>
+        <div className="cd-title">{codeReference.title}</div>
         <div className="cd-path">
-          <a href={refUrl(r)} target="_blank" rel="noreferrer">
-            {r.repo}/{r.path}#L{r.startLine}-L{r.endLine}
+          <a href={codeReferenceUrl(codeReference)} target="_blank" rel="noreferrer">
+            {codeReference.repo}/{codeReference.path}#L{codeReference.startLine}-L{codeReference.endLine}
           </a>{' '}
-          · <code>{r.symbol}</code>
+          · <code>{codeReference.symbol}</code>
         </div>
       </div>
-      <p className="cd-summary">{r.summary}</p>
+      <p className="cd-summary">{codeReference.summary}</p>
       <div className="cd-explain">
-        {r.explain.split(/\n\n+/).map((paragraph, index) => (
+        {codeReference.explain.split(/\n\n+/).map((paragraph, index) => (
           <p key={index}>{paragraph}</p>
         ))}
       </div>
       <div className="cd-actions">
-        <CopyBtn label="Copy & ask Claude" get={prompt} />
-        <CopyBtn label="Raw code" title="Copy raw code" get={() => r.code} />
+        <CopyButton label="Copy & ask Claude" get={prompt} />
+        <CopyButton label="Raw code" title="Copy raw code" get={() => codeReference.code} />
       </div>
       <div className="cd-code">
         <table>
           <tbody>
-            {numbered.map(({ l, n }, index) => {
-              const note = n !== null ? notes.get(n) : undefined;
+            {numbered.map(({ text, number: lineNumber }, index) => {
+              const note = lineNumber !== null ? notes.get(lineNumber) : undefined;
               return (
                 <React.Fragment key={index}>
-                  <tr className={n === null ? 'elide' : note ? 'noted' : ''}>
-                    <td className="ln">{n ?? '⋮'}</td>
-                    <td>{n === null ? '// …' : highlight(l, r.lang)}</td>
+                  <tr className={lineNumber === null ? 'elide' : note ? 'noted' : ''}>
+                    <td className="ln">{lineNumber ?? '⋮'}</td>
+                    <td>{lineNumber === null ? '// …' : highlight(text, codeReference.lang)}</td>
                   </tr>
                   {note && (
                     <tr className="note">

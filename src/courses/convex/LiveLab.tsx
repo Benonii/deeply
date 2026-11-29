@@ -9,7 +9,7 @@ import {
   useConvexClient,
   useFrames
 } from '../../platform/convexClient';
-import { buildPrompt, Code, CopyBtn, copyText } from '../../engine/kit';
+import { buildPrompt, Code, CopyButton, copyText } from '../../engine/kit';
 
 export function LiveLab() {
   const client = useConvexClient();
@@ -51,15 +51,15 @@ function NotConnected() {
       </ol>
       <form
         className="lab-url"
-        onSubmit={(e) => {
-          e.preventDefault();
+        onSubmit={(event) => {
+          event.preventDefault();
           if (url.trim()) setConvexUrl(url.trim());
         }}
       >
         <input
           placeholder="https://happy-animal-123.convex.cloud"
           value={url}
-          onChange={(e) => setUrl(e.target.value)}
+          onChange={(event) => setUrl(event.target.value)}
         />
         <button type="submit">Connect</button>
       </form>
@@ -89,15 +89,15 @@ function Connected() {
   );
 }
 
-function Chat({ room, setRoom }: { room: string; setRoom: (r: string) => void }) {
+function Chat({ room, setRoom }: { room: string; setRoom: (roomName: string) => void }) {
   const msgs = useQuery(api.lab.listMessages, { room });
   const me = useMemo(() => `learner-${deviceId().slice(0, 4)}`, []);
-  const send = useMutation(api.lab.send).withOptimisticUpdate((store, args) => {
-    const cur = store.getQuery(api.lab.listMessages, { room: args.room });
-    if (cur !== undefined) {
-      store.setQuery(api.lab.listMessages, { room: args.room }, [
-        { _id: `optimistic-${Math.random()}`, _creationTime: Date.now(), ...args, optimistic: true },
-        ...cur
+  const send = useMutation(api.lab.send).withOptimisticUpdate((store, messageArguments) => {
+    const currentMessages = store.getQuery(api.lab.listMessages, { room: messageArguments.room });
+    if (currentMessages !== undefined) {
+      store.setQuery(api.lab.listMessages, { room: messageArguments.room }, [
+        { _id: `optimistic-${Math.random()}`, _creationTime: Date.now(), ...messageArguments, optimistic: true },
+        ...currentMessages
       ]);
     }
   });
@@ -109,9 +109,9 @@ function Chat({ room, setRoom }: { room: string; setRoom: (r: string) => void })
           Reactive query: <code className="ic">lab.listMessages</code>
         </h3>
         <div className="seg">
-          {['general', 'random'].map((r) => (
-            <button key={r} className={r === room ? 'on' : ''} onClick={() => setRoom(r)}>
-              #{r}
+          {['general', 'random'].map((roomName) => (
+            <button key={roomName} className={roomName === room ? 'on' : ''} onClick={() => setRoom(roomName)}>
+              #{roomName}
             </button>
           ))}
         </div>
@@ -122,8 +122,8 @@ function Chat({ room, setRoom }: { room: string; setRoom: (r: string) => void })
       </p>
       <form
         className="lab-send"
-        onSubmit={(e) => {
-          e.preventDefault();
+        onSubmit={(event) => {
+          event.preventDefault();
           if (!body.trim()) return;
           send({ room, author: me, body: body.trim() });
           setBody('');
@@ -131,7 +131,7 @@ function Chat({ room, setRoom }: { room: string; setRoom: (r: string) => void })
       >
         <input
           value={body}
-          onChange={(e) => setBody(e.target.value)}
+          onChange={(event) => setBody(event.target.value)}
           placeholder={`Message #${room} (optimistic update on)`}
           maxLength={280}
         />
@@ -139,10 +139,10 @@ function Chat({ room, setRoom }: { room: string; setRoom: (r: string) => void })
       </form>
       <ul className="lab-msgs">
         {msgs === undefined && <li className="muted">useQuery → undefined (loading)…</li>}
-        {msgs?.map((m: any) => (
-          <li key={m._id} className={m.optimistic ? 'opt' : ''}>
-            <span className="who">{m.author}</span> {m.body}
-            {m.optimistic && <span className="tag">optimistic</span>}
+        {msgs?.map((message: any) => (
+          <li key={message._id} className={message.optimistic ? 'opt' : ''}>
+            <span className="who">{message.author}</span> {message.body}
+            {message.optimistic && <span className="tag">optimistic</span>}
           </li>
         ))}
         {msgs?.length === 0 && <li className="muted">Empty room. Say something.</li>}
@@ -155,13 +155,13 @@ function Counter() {
   const value = useQuery(api.lab.getCounter, { name: 'hot' });
   const inc = useMutation(api.lab.increment);
   const [busy, setBusy] = useState<string | null>(null);
-  const burst = async (n: number) => {
+  const burst = async (count: number) => {
     const before = value ?? 0;
     const t0 = performance.now();
-    setBusy(`Firing ${n} concurrent increments…`);
-    await Promise.all(Array.from({ length: n }, () => inc({ name: 'hot' })));
+    setBusy(`Firing ${count} concurrent increments…`);
+    await Promise.all(Array.from({ length: count }, () => inc({ name: 'hot' })));
     setBusy(
-      `${n} mutations resolved in ${Math.round(performance.now() - t0)}ms. Started at ${before}; every increment landed: OCC retried the conflicts for you.`
+      `${count} mutations resolved in ${Math.round(performance.now() - t0)}ms. Started at ${before}; every increment landed: OCC retried the conflicts for you.`
     );
   };
   return (
@@ -221,8 +221,9 @@ function Wire() {
   const [hidePing, setHidePing] = useState(true);
   const list = frames
     .filter(
-      (f) =>
-        (!hidePing || !/Ping|Event/.test(f.type)) && (!filter || f.type.toLowerCase().includes(filter.toLowerCase()))
+      (frame) =>
+        (!hidePing || !/Ping|Event/.test(frame.type)) &&
+        (!filter || frame.type.toLowerCase().includes(filter.toLowerCase()))
     )
     .slice(-80)
     .reverse();
@@ -235,15 +236,16 @@ function Wire() {
             className="small-input"
             placeholder="filter type"
             value={filter}
-            onChange={(e) => setFilter(e.target.value)}
+            onChange={(event) => setFilter(event.target.value)}
           />
           <label className="small">
-            <input type="checkbox" checked={hidePing} onChange={(e) => setHidePing(e.target.checked)} /> hide pings
+            <input type="checkbox" checked={hidePing} onChange={(event) => setHidePing(event.target.checked)} /> hide
+            pings
           </label>
           <button className="link" onClick={clearFrames}>
             clear
           </button>
-          <CopyBtn
+          <CopyButton
             label="Copy log"
             get={() =>
               buildPrompt(
@@ -252,7 +254,10 @@ function Wire() {
                 'Here are real Convex WebSocket frames from my session (newest first). Explain each message, what the versions/timestamps mean, and how they relate:\n\n' +
                   list
                     .slice(0, 25)
-                    .map((f) => `${f.dir === 'up' ? '→ client' : '← server'} ${f.type}: ${f.raw.slice(0, 1200)}`)
+                    .map(
+                      (frame) =>
+                        `${frame.direction === 'up' ? '→ client' : '← server'} ${frame.type}: ${frame.raw.slice(0, 1200)}`
+                    )
                     .join('\n\n')
               )
             }
@@ -261,30 +266,30 @@ function Wire() {
       </div>
       <ul className="frames">
         {list.length === 0 && <li className="muted small">Waiting for frames…</li>}
-        {list.map((f) => (
-          <FrameRow key={f.id} f={f} />
+        {list.map((frame) => (
+          <FrameRow key={frame.id} frame={frame} />
         ))}
       </ul>
     </div>
   );
 }
 
-function FrameRow({ f }: { f: ReturnType<typeof useFrames>[number] }) {
+function FrameRow({ frame }: { frame: ReturnType<typeof useFrames>[number] }) {
   const [open, setOpen] = useState(false);
   const pretty = useMemo(() => {
     try {
-      return JSON.stringify(JSON.parse(f.raw), null, 2);
+      return JSON.stringify(JSON.parse(frame.raw), null, 2);
     } catch {
-      return f.raw;
+      return frame.raw;
     }
-  }, [f.raw]);
+  }, [frame.raw]);
   return (
-    <li className={`frame ${f.dir}`}>
+    <li className={`frame ${frame.direction}`}>
       <button className="frame-head" onClick={() => setOpen(!open)}>
-        <span className="dir">{f.dir === 'up' ? '→' : '←'}</span>
-        <span className="ftype">{f.type}</span>
-        <span className="muted small">{new Date(f.t).toLocaleTimeString()}</span>
-        <span className="flen muted small">{f.raw.length}b</span>
+        <span className="dir">{frame.direction === 'up' ? '→' : '←'}</span>
+        <span className="ftype">{frame.type}</span>
+        <span className="muted small">{new Date(frame.time).toLocaleTimeString()}</span>
+        <span className="flen muted small">{frame.raw.length}b</span>
       </button>
       {open && (
         <div className="frame-body">
@@ -294,8 +299,8 @@ function FrameRow({ f }: { f: ReturnType<typeof useFrames>[number] }) {
               copyText(
                 buildPrompt(
                   'Convex',
-                  ['Live Lab', `${f.type} frame`],
-                  `Explain this ${f.dir === 'up' ? 'client→server' : 'server→client'} Convex sync protocol message field by field:\n\n${pretty}`
+                  ['Live Lab', `${frame.type} frame`],
+                  `Explain this ${frame.direction === 'up' ? 'client→server' : 'server→client'} Convex sync protocol message field by field:\n\n${pretty}`
                 )
               )
             }

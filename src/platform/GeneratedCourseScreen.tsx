@@ -7,7 +7,7 @@ import { useConvexClient } from './convexClient';
 import { CourseRoutes } from './CourseRoutes';
 import { CourseSkeleton } from './CourseSkeleton';
 import { ErrorBoundary } from './ErrorBoundary';
-import { fromGenerated, type GeneratedCourseDoc } from './model';
+import { fromGenerated, type GeneratedCourseDocument } from './model';
 import { NotFound } from './NotFound';
 
 import type { CourseSection } from '../types';
@@ -24,22 +24,25 @@ function CourseMessage({ title, lede }: { title: string; lede: string }) {
 }
 
 function GeneratedCourse({ slug, section }: { slug: string; section?: CourseSection }) {
-  const doc = useQuery(anyApi.courses.getBySlug, { slug }) as GeneratedCourseDoc | null | undefined;
-  if (doc === undefined) return <CourseSkeleton />;
-  if (doc === null)
+  const generatedCourse = useQuery(anyApi.courses.getBySlug, { slug }) as GeneratedCourseDocument | null | undefined;
+  if (generatedCourse === undefined) return <CourseSkeleton />;
+  if (generatedCourse === null)
     return (
       <ExpandedFrame title="Course">
         <NotFound what="course" back="/" />
       </ExpandedFrame>
     );
-  const course = fromGenerated(doc, DEEPLY_BRAND);
-  if (doc.course.status === 'failed' && !course.modules.some((courseModule) => courseModule.status === 'ready')) {
+  const course = fromGenerated(generatedCourse, DEEPLY_BRAND);
+  if (
+    generatedCourse.course.status === 'failed' &&
+    !course.modules.some((courseModule) => courseModule.status === 'ready')
+  ) {
     return (
       <ExpandedFrame title={course.title}>
         <div className="page-head">
           <div className="eyebrow">Generation failed</div>
           <h1>{course.title}</h1>
-          <p className="lede">{doc.course.error ?? 'Something went wrong while writing this course.'}</p>
+          <p className="lede">{generatedCourse.course.error ?? 'Something went wrong while writing this course.'}</p>
         </div>
       </ExpandedFrame>
     );

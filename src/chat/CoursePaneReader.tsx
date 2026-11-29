@@ -40,7 +40,7 @@ export const CoursePaneReader = ({
   onClose
 }: CoursePaneReaderProps) => {
   const learnerDeviceID = useMemo(deviceId, []);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollReference = useRef<HTMLDivElement>(null);
   const style = useMemo(() => readThemedStyle(course.brand), [course.brand]);
   useBrandFonts(course.brand);
   setProgressNamespace(course.id);
@@ -54,18 +54,18 @@ export const CoursePaneReader = ({
   const host = usePaneLearningHost({ chatId, course, moduleId, isSheet, onOpenQuiz, onClose });
   const pack = course.modules.find((courseModule) => courseModule.id === moduleId)?.pack;
   const isQuizShown = Boolean(host && pack && quizModuleId === moduleId);
-  const scrolledViewRef = useRef(`${moduleId}:${isQuizShown}`);
+  const scrolledViewReference = useRef(`${moduleId}:${isQuizShown}`);
   useEffect(() => {
     const view = `${moduleId}:${isQuizShown}`;
-    if (scrolledViewRef.current === view) return;
-    scrolledViewRef.current = view;
-    scrollRef.current?.scrollTo({ top: 0 });
+    if (scrolledViewReference.current === view) return;
+    scrolledViewReference.current = view;
+    scrollReference.current?.scrollTo({ top: 0 });
   }, [moduleId, isQuizShown]);
-  useReadingPosition(scrollRef, chatId, course, moduleId);
-  useSectionTarget(scrollRef, moduleId, sectionTarget, onSectionShown);
+  useReadingPosition(scrollReference, chatId, course, moduleId);
+  useSectionTarget(scrollReference, moduleId, sectionTarget, onSectionShown);
   return (
     <div
-      ref={scrollRef}
+      ref={scrollReference}
       className="themed cpane-read"
       style={style}
       onClickCapture={(event) => openCourseLinkInPane(event, course.base, onOpenModule)}

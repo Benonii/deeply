@@ -4,10 +4,10 @@ import { ClientOnly } from '../components/ClientOnly';
 import { readCourseSection } from '../lib/routes';
 import { BuiltinCourseScreen } from '../platform/BuiltinCourseScreen';
 
-import type { CourseRouteParams } from '../types';
+import type { CourseRouteParameters } from '../types';
 
 interface BuiltinCoursePageProps {
-  params: CourseRouteParams;
+  params: CourseRouteParameters;
 }
 
 export const BuiltinCoursePage = ({ params }: BuiltinCoursePageProps) => (

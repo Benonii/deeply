@@ -18,19 +18,19 @@ function readSectionKey(section: CourseSection | undefined): string {
 }
 
 export const ExpandedReader = ({ course, section, chatId }: ExpandedReaderProps) => {
-  const scrollRef = useRef<HTMLElement>(null);
+  const scrollReference = useRef<HTMLElement>(null);
   const style = useMemo(() => readThemedStyle(course.brand), [course.brand]);
   useBrandFonts(course.brand);
   const sectionKey = readSectionKey(section);
-  const scrolledKeyRef = useRef(sectionKey);
+  const scrolledKeyReference = useRef(sectionKey);
   useEffect(() => {
-    if (scrolledKeyRef.current === sectionKey) return;
-    scrolledKeyRef.current = sectionKey;
-    scrollRef.current?.scrollTo({ top: 0 });
+    if (scrolledKeyReference.current === sectionKey) return;
+    scrolledKeyReference.current = sectionKey;
+    scrollReference.current?.scrollTo({ top: 0 });
   }, [sectionKey]);
-  useReadingPosition(scrollRef, chatId, course, section?.kind === 'm' ? section.id : null);
+  useReadingPosition(scrollReference, chatId, course, section?.kind === 'm' ? section.id : null);
   return (
-    <main ref={scrollRef} className="themed xwin-read" style={style}>
+    <main ref={scrollReference} className="themed xwin-read" style={style}>
       {!section && <CourseHome course={course} />}
       {section?.kind === 'm' && <ModulePage course={course} moduleId={section.id} />}
       {section?.kind === 'p' && <PageView course={course} pageId={section.id} />}

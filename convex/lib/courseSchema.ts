@@ -178,7 +178,7 @@ export const Brand = z.object({
 });
 export type Brand = z.infer<typeof Brand>;
 
-export const CodeRefSchema = z.object({
+export const CodeReferenceSchema = z.object({
   id: z.string(),
   title: z.string(),
   repo: z.string().describe('owner/name'),
@@ -193,7 +193,7 @@ export const CodeRefSchema = z.object({
   notes: z.array(z.object({ line: z.number().int(), text: z.string() })).optional(),
   code: z.string()
 });
-export type CodeRefPack = z.infer<typeof CodeRefSchema>;
+export type CodeReferencePack = z.infer<typeof CodeReferenceSchema>;
 
 export const CourseMeta = z.object({
   id: z.string(),
@@ -203,7 +203,7 @@ export const CourseMeta = z.object({
   kind: z.enum(['concept', 'repo']),
   brand: Brand,
   challenges: z.array(Challenge),
-  codeRefs: z.record(z.string(), CodeRefSchema).optional(),
+  codeRefs: z.record(z.string(), CodeReferenceSchema).optional(),
   schemaVersion: z.literal(2).optional().describe('absent means version 1')
 });
 export type CourseMeta = z.infer<typeof CourseMeta>;
@@ -211,7 +211,7 @@ export type CourseMeta = z.infer<typeof CourseMeta>;
 export const CoursePack = CourseMeta.extend({ modules: z.array(ModulePack).min(1) });
 export type CoursePack = z.infer<typeof CoursePack>;
 
-export function lintModule(pack: ModulePack, codeRefIds: Set<string> = new Set()): string[] {
+export function lintModule(pack: ModulePack, codeReferenceIds: Set<string> = new Set()): string[] {
   const errs: string[] = [];
   for (const section of pack.sections)
     for (const block of section.blocks) {
@@ -232,8 +232,8 @@ export function lintModule(pack: ModulePack, codeRefIds: Set<string> = new Set()
         for (const flowNode of block.nodes) {
           if (flowNode.x === undefined && (flowNode.col === undefined || flowNode.row === undefined))
             errs.push(`${pack.id}/${section.id}: node ${flowNode.id} has no position`);
-          for (const codeRefID of flowNode.code ?? [])
-            if (!codeRefIds.has(codeRefID)) errs.push(`${pack.id}: unknown code ref ${codeRefID}`);
+          for (const codeReferenceID of flowNode.code ?? [])
+            if (!codeReferenceIds.has(codeReferenceID)) errs.push(`${pack.id}: unknown code ref ${codeReferenceID}`);
         }
         const cells = new Set<string>();
         for (const gridNode of block.nodes)

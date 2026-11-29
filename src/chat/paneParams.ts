@@ -1,7 +1,7 @@
 import type { ChatListRow } from '../../convex/lib/types';
 import type { PaneModuleEntry } from '../types';
 
-export const PANE_MODULE_PARAM = 'm';
+export const PANE_MODULE_PARAMETER = 'm';
 
 const MODULE_POSITION_PATTERN = /^\d{1,4}$/;
 
@@ -17,17 +17,17 @@ function findFirstReadyIndex(modules: PaneModuleEntry[]): number {
   );
 }
 
-export function resolvePaneModuleIndex(modules: PaneModuleEntry[], param: string): number | null {
+export function resolvePaneModuleIndex(modules: PaneModuleEntry[], moduleParameter: string): number | null {
   if (modules.length === 0) return null;
-  if (MODULE_POSITION_PATTERN.test(param)) {
-    const index = Number(param) - 1;
+  if (MODULE_POSITION_PATTERN.test(moduleParameter)) {
+    const index = Number(moduleParameter) - 1;
     if (index >= 0 && index < modules.length) return index;
   }
-  const indexByID = modules.findIndex((courseModule) => courseModule.id === param);
+  const indexByID = modules.findIndex((courseModule) => courseModule.id === moduleParameter);
   return indexByID >= 0 ? indexByID : findFirstReadyIndex(modules);
 }
 
-export function formatPaneModuleParam(index: number): string {
+export function formatPaneModuleParameter(index: number): string {
   return String(index + 1);
 }
 

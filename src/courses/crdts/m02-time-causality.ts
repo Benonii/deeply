@@ -1,5 +1,5 @@
 import type { ModulePack } from '../../../convex/lib/courseSchema';
-import { callout, check, code, compare, flow, h3, ol, p, section, terms, ul } from './b';
+import { callout, check, code, compare, flow, h3, ol, paragraph, section, terms, ul } from './b';
 
 export const m02: ModulePack = {
   id: 'time-causality',
@@ -13,7 +13,7 @@ export const m02: ModulePack = {
     section(
       'wall-clocks',
       'Why wall clocks lie',
-      p(
+      paragraph(
         'The tempting way to order updates is to stamp each with `Date.now()` and keep the newest. It fails in three ways:'
       ),
       ul(
@@ -30,7 +30,7 @@ export const m02: ModulePack = {
     section(
       'happens-before',
       'Happens-before',
-      p(
+      paragraph(
         'Leslie Lamport\'s 1978 paper "Time, Clocks, and the Ordering of Events in a Distributed System" defines causality without clocks. Event *a* **happens before** event *b* (written a → b) if:'
       ),
       ol(
@@ -38,7 +38,7 @@ export const m02: ModulePack = {
         '*a* is sending a message and *b* is receiving that message, or',
         'there is some *c* with a → c and c → b (transitivity).'
       ),
-      p(
+      paragraph(
         'If neither a → b nor b → a, the events are **concurrent** (a ∥ b). Concurrent does not mean "at the same time"; it means neither could have known about the other. Two edits made a week apart on disconnected laptops are concurrent.'
       ),
       callout(
@@ -61,7 +61,7 @@ export const m02: ModulePack = {
     section(
       'lamport',
       'Lamport clocks',
-      p(
+      paragraph(
         'A **Lamport clock** is one integer per process. Rules: increment before each local event; attach the value to every message; on receive, set the clock to `max(local, received) + 1`.'
       ),
       code(
@@ -90,7 +90,7 @@ export const compareStamps = (a: Stamp, b: Stamp) =>
   a.time - b.time || (a.replica < b.replica ? -1 : a.replica > b.replica ? 1 : 0);
 `
       ),
-      p(
+      paragraph(
         'The guarantee goes one way: if a → b then L(a) < L(b). The converse is false: L(a) < L(b) does not mean a → b. A Lamport timestamp cannot detect concurrency. What it gives you is a cheap total order consistent with causality, which is exactly what LWW registers and many sequence CRDTs (RGA, YATA) use to break ties deterministically.'
       ),
       flow({
@@ -147,10 +147,10 @@ export const compareStamps = (a: Stamp, b: Stamp) =>
     section(
       'vector',
       'Vector clocks',
-      p(
+      paragraph(
         'A **vector clock** keeps one counter per replica: a map from replica id to the number of events seen from that replica. Rules: on a local event increment your own entry; send the whole vector; on receive take the entry-wise max, then increment your own entry.'
       ),
-      p(
+      paragraph(
         'Comparison is entry-wise. V ≤ W if every entry of V is ≤ the matching entry of W. Then a → b exactly when V(a) ≤ V(b) and V(a) ≠ V(b). If neither V ≤ W nor W ≤ V, the events are concurrent. Unlike Lamport clocks, vector clocks characterize causality **exactly**.'
       ),
       code(
@@ -256,13 +256,13 @@ compare({ A: 1, C: 2 }, { A: 2, B: 2 }); // 'concurrent'
     section(
       'version-vectors',
       'Version vectors and dotted version vectors',
-      p(
+      paragraph(
         'A **version vector** looks like a vector clock but tracks a different thing: which *updates to a data item* a replica has incorporated, not every event in the system. It is incremented only on writes, not on sends and receives. Version vectors are what Dynamo-style stores attach to each value to detect conflicting versions, and what sync protocols exchange to ask "what are you missing?".'
       ),
-      p(
+      paragraph(
         'Version vectors have a subtle failure when many clients write through a few servers. If the vector is keyed by server, two clients writing through the same server with stale reads get vectors that wrongly look causally ordered, and an update can be lost. If it is keyed by client, the vector grows without bound. Riak hit this as **sibling explosion**: values accumulating many false siblings.'
       ),
-      p(
+      paragraph(
         '**Dotted version vectors** (Preguiça, Baquero, Almeida and others, 2010–2012; adopted in Riak 2.0) fix it by tagging each stored value with a single **dot**, the (server, counter) pair of the write that created it, alongside the causal context the writer had seen. A new write removes exactly the siblings whose dots its context covers and keeps the rest. Siblings are then concurrent by construction, never by accident.'
       ),
       callout(
@@ -298,7 +298,7 @@ compare({ A: 1, C: 2 }, { A: 2, B: 2 }); // 'concurrent'
     section(
       'hlc',
       'Hybrid logical clocks',
-      p(
+      paragraph(
         'A **hybrid logical clock** (Kulkarni, Demirbas and others, 2014) keeps a pair (l, c): *l* tracks the largest physical time seen, *c* is a logical counter for events that share the same *l*. HLC timestamps stay within the clock skew bound of real time, so they are readable and sortable like wall-clock times, yet they never go backwards and they respect causality like Lamport clocks.'
       ),
       code(
@@ -329,7 +329,7 @@ let mine: HLC = { l: 1000, c: 0 };
 mine = receive(mine, { l: 5000, c: 3 }, /* now */ 1200); // { l: 5000, c: 4 }
 `
       ),
-      p(
+      paragraph(
         'HLCs are used by CockroachDB and MongoDB for transaction timestamps, and by local-first systems that want LWW with timestamps humans can read. They still only give a total order, so they replace Lamport clocks, not vector clocks.'
       ),
       check(
@@ -368,7 +368,7 @@ mine = receive(mine, { l: 5000, c: 3 }, /* now */ 1200); // { l: 5000, c: 4 }
         'Concurrent inserts just need *some* order that every replica computes the same way. A Lamport timestamp plus replica id is unique and deterministic, which is what RGA and YATA use.'
       ),
       h3('Next'),
-      p(
+      paragraph(
         'With causality in hand, module 3 builds the first family of CRDTs: state-based types whose merge is a mathematical join.'
       )
     )

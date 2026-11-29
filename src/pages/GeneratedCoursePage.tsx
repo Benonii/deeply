@@ -4,10 +4,10 @@ import { ClientOnly } from '../components/ClientOnly';
 import { readCourseSection } from '../lib/routes';
 import { GeneratedCourseScreen } from '../platform/GeneratedCourseScreen';
 
-import type { CourseRouteParams } from '../types';
+import type { CourseRouteParameters } from '../types';
 
 interface GeneratedCoursePageProps {
-  params: CourseRouteParams;
+  params: CourseRouteParameters;
 }
 
 export const GeneratedCoursePage = ({ params }: GeneratedCoursePageProps) => (

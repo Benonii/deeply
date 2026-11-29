@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Challenge } from '../../convex/lib/courseSchema';
-import { buildPrompt, Code, CopyBtn } from './kit';
+import { buildPrompt, Code, CopyButton } from './kit';
 import { useLesson } from './lesson';
 import { Inline } from './md';
 import { useProgress } from './progress';
@@ -8,7 +8,7 @@ import { useProgress } from './progress';
 const optionLetter = (index: number) => String.fromCharCode(65 + index);
 
 function Card({
-  challenge: c,
+  challenge,
   solved,
   onSolve,
   course,
@@ -25,40 +25,42 @@ function Card({
   const copy = () =>
     buildPrompt(
       subject,
-      [course, 'Challenge', c.id],
-      `${c.q}\n${c.code ? `\n\`\`\`\n${c.code}\n\`\`\`\n` : ''}\nOptions:\n${c.options.map((option, index) => `${optionLetter(index)}. ${option}`).join('\n')}\n\n${pick !== null ? `My answer: ${optionLetter(pick)} (${pick === c.answer ? 'correct' : `wrong, correct is ${optionLetter(c.answer)}`}).\nExplanation shown: ${c.explain}` : 'I have not answered yet. Give me a hint first, not the answer.'}\n\nExplain the underlying idea and why each wrong option is wrong.`
+      [course, 'Challenge', challenge.id],
+      `${challenge.q}\n${challenge.code ? `\n\`\`\`\n${challenge.code}\n\`\`\`\n` : ''}\nOptions:\n${challenge.options.map((option, index) => `${optionLetter(index)}. ${option}`).join('\n')}\n\n${pick !== null ? `My answer: ${optionLetter(pick)} (${pick === challenge.answer ? 'correct' : `wrong, correct is ${optionLetter(challenge.answer)}`}).\nExplanation shown: ${challenge.explain}` : 'I have not answered yet. Give me a hint first, not the answer.'}\n\nExplain the underlying idea and why each wrong option is wrong.`
     );
   return (
     <article className={`ch-card ${solved ? 'solved' : ''}`}>
       <header className="ch-head">
         <span className="ch-meta">
-          {c.topic} · {'●'.repeat(c.difficulty)}
-          {'○'.repeat(3 - c.difficulty)}
-          {c.type !== 'mcq' ? ` · ${c.type === 'bug' ? 'spot the bug' : 'predict'}` : ''}
+          {challenge.topic} · {'●'.repeat(challenge.difficulty)}
+          {'○'.repeat(3 - challenge.difficulty)}
+          {challenge.type !== 'mcq' ? ` · ${challenge.type === 'bug' ? 'spot the bug' : 'predict'}` : ''}
         </span>
         <span className="ch-right">
           {solved && <span className="ch-solved">Solved</span>}
-          <CopyBtn label="Ask" get={copy} />
+          <CopyButton label="Ask" get={copy} />
         </span>
       </header>
       <div className="check-q">
-        <Inline text={c.q} />
+        <Inline text={challenge.q} />
       </div>
-      {c.code && <Code title={c.type === 'bug' ? 'find the bug' : 'code'} lang="text" code={c.code} />}
+      {challenge.code && (
+        <Code title={challenge.type === 'bug' ? 'find the bug' : 'code'} lang="text" code={challenge.code} />
+      )}
       <div className="check-opts">
-        {c.options.map((option, index) => (
+        {challenge.options.map((option, index) => (
           <button
             key={index}
             disabled={pick !== null}
-            className={pick === null ? '' : index === c.answer ? 'right' : index === pick ? 'wrong' : 'dim'}
+            className={pick === null ? '' : index === challenge.answer ? 'right' : index === pick ? 'wrong' : 'dim'}
             onClick={() => {
               setPick(index);
-              if (index === c.answer) onSolve();
-              if (c.conceptId)
+              if (index === challenge.answer) onSolve();
+              if (challenge.conceptId)
                 recordActivity({
-                  conceptId: c.conceptId,
-                  subjectId: `challenge:${c.id}`,
-                  detail: { kind: 'quizAnswer', choice: index, isCorrect: index === c.answer }
+                  conceptId: challenge.conceptId,
+                  subjectId: `challenge:${challenge.id}`,
+                  detail: { kind: 'quizAnswer', choice: index, isCorrect: index === challenge.answer }
                 });
             }}
           >
@@ -70,8 +72,8 @@ function Card({
         ))}
       </div>
       {pick !== null && (
-        <div className={`check-explain ${pick === c.answer ? 'ok' : 'no'}`}>
-          <strong>{pick === c.answer ? 'Correct.' : 'Not quite.'}</strong> <Inline text={c.explain} />
+        <div className={`check-explain ${pick === challenge.answer ? 'ok' : 'no'}`}>
+          <strong>{pick === challenge.answer ? 'Correct.' : 'Not quite.'}</strong> <Inline text={challenge.explain} />
           <button className="link" onClick={() => setPick(null)}>
             Try again
           </button>

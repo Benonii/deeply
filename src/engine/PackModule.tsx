@@ -46,9 +46,9 @@ export function layoutFlow(
 ) {
   const gridded = nodes.filter((node) => node.x === undefined || node.y === undefined);
   const cols = gridded.map((node) => node.col ?? 0);
-  const minCol = Math.min(...cols, 0),
-    maxCol = Math.max(...cols, 0);
-  const span = maxCol - minCol;
+  const minimumColumn = Math.min(...cols, 0),
+    maximumColumn = Math.max(...cols, 0);
+  const span = maximumColumn - minimumColumn;
   const columnGap = Math.min(
     MAXIMUM_COLUMN_GAP,
     Math.max(MINIMUM_COLUMN_GAP, measureWidestLabelWord(edges) + LABEL_CLEARANCE)
@@ -65,90 +65,90 @@ export function layoutFlow(
     const x =
       span === 0
         ? (canvasWidth - width) / 2
-        : CANVAS_MARGIN + ((column - minCol) / span) * (canvasWidth - 2 * CANVAS_MARGIN - width);
+        : CANVAS_MARGIN + ((column - minimumColumn) / span) * (canvasWidth - 2 * CANVAS_MARGIN - width);
     return { ...node, w: width, h: node.h ?? FLOW_NODE_HEIGHT, x: Math.round(x), y: 28 + row * ROW_GAP } as FlowNode;
   });
   const bottom = Math.max(...placed.map((node) => node.y + (node.h ?? FLOW_NODE_HEIGHT)));
   return { nodes: placed, width: canvasWidth, height: Math.max(240, bottom + 36) };
 }
 
-export function PackBlock({ block: b, blockPath = '' }: { block: Block; blockPath?: string }) {
+export function PackBlock({ block, blockPath = '' }: { block: Block; blockPath?: string }) {
   const { recordActivity } = useLesson();
   const host = useLearningHost();
-  const subjectID = readSubjectID(b, blockPath);
-  switch (b.type) {
+  const subjectID = readSubjectID(block, blockPath);
+  switch (block.type) {
     case 'p':
       return (
         <p>
-          <Inline text={b.text} />
+          <Inline text={block.text} />
         </p>
       );
     case 'h3':
       return (
         <h3>
-          <Inline text={b.text} />
+          <Inline text={block.text} />
         </h3>
       );
     case 'list': {
-      const items = b.items.map((item, index) => (
+      const items = block.items.map((item, index) => (
         <li key={index}>
           <Inline text={item} />
         </li>
       ));
-      return b.ordered ? <ol>{items}</ol> : <ul>{items}</ul>;
+      return block.ordered ? <ol>{items}</ol> : <ul>{items}</ul>;
     }
     case 'callout':
       return (
-        <Callout kind={b.kind} title={b.title}>
+        <Callout kind={block.kind} title={block.title}>
           <p>
-            <Inline text={b.text} />
+            <Inline text={block.text} />
           </p>
         </Callout>
       );
     case 'keyterms':
-      return <KeyTerms terms={b.terms.map((term) => ({ term: term.term, def: <Inline text={term.def} /> }))} />;
+      return <KeyTerms terms={block.terms.map((term) => ({ term: term.term, def: <Inline text={term.def} /> }))} />;
     case 'compare':
       return (
         <Compare
-          caption={b.caption}
-          head={b.head}
-          rows={b.rows.map((row) => row.map((cell, cellIndex) => <Inline key={cellIndex} text={cell} />))}
+          caption={block.caption}
+          head={block.head}
+          rows={block.rows.map((row) => row.map((cell, cellIndex) => <Inline key={cellIndex} text={cell} />))}
         />
       );
     case 'code':
       return (
         <Code
-          title={b.title}
-          lang={b.lang}
-          code={b.code}
-          note={b.note ? <Inline text={b.note} /> : undefined}
-          runnable={b.runnable}
-          expectedOutput={b.expectedOutput}
+          title={block.title}
+          lang={block.lang}
+          code={block.code}
+          note={block.note ? <Inline text={block.note} /> : undefined}
+          runnable={block.runnable}
+          expectedOutput={block.expectedOutput}
         />
       );
     case 'flow': {
-      const { nodes, width, height } = layoutFlow(b.nodes, b.edges);
+      const { nodes, width, height } = layoutFlow(block.nodes, block.edges);
       return (
         <Flow
-          title={b.title}
+          title={block.title}
           nodes={nodes}
-          edges={b.edges}
-          steps={b.steps}
+          edges={block.edges}
+          steps={block.steps}
           width={width}
-          height={b.height ?? height}
-          caption={b.caption}
+          height={block.height ?? height}
+          caption={block.caption}
         />
       );
     }
     case 'check': {
       if (host) return <CheckYourselfRow host={host} moduleId={blockPath.split('/')[0] ?? ''} />;
-      const conceptId = b.conceptId;
+      const conceptId = block.conceptId;
       return (
         <Check
-          question={b.q}
-          options={b.options}
-          answer={b.answer}
-          explain={b.explain}
+          question={block.q}
+          options={block.options}
+          answer={block.answer}
+          explain={block.explain}
           onAnswer={
             conceptId
               ? (choice, isCorrect) =>
@@ -159,12 +159,12 @@ export function PackBlock({ block: b, blockPath = '' }: { block: Block; blockPat
       );
     }
     case 'video':
-      return <VideoCard block={b} subjectId={subjectID} />;
+      return <VideoCard block={block} subjectId={subjectID} />;
     case 'article':
-      return <ArticleCard block={b} subjectId={subjectID} />;
+      return <ArticleCard block={block} subjectId={subjectID} />;
     case 'explainback':
-      if (host) return <ExplainBackRow host={host} block={b} subjectId={subjectID} />;
-      return <ExplainBack block={b} subjectId={subjectID} />;
+      if (host) return <ExplainBackRow host={host} block={block} subjectId={subjectID} />;
+      return <ExplainBack block={block} subjectId={subjectID} />;
     default:
       return (
         <Copyable label="Unsupported block">

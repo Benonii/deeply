@@ -22,13 +22,13 @@ export const TOPIC_LABEL: Record<Topic, string> = {
 type Base = { id: string; topic: Topic; difficulty: 1 | 2 | 3; title: string; boss?: boolean };
 export type ChoiceChallenge = Base & {
   kind: 'mcq' | 'predict' | 'bug';
-  q: string;
+  question: string;
   code?: string;
   options: string[];
   answer: number;
   explain: string;
 };
-export type OrderChallenge = Base & { kind: 'order'; q: string; items: string[]; explain: string };
+export type OrderChallenge = Base & { kind: 'order'; question: string; items: string[]; explain: string };
 export type Challenge = ChoiceChallenge | OrderChallenge;
 
 export const challenges: Challenge[] = [
@@ -38,7 +38,7 @@ export const challenges: Challenge[] = [
     difficulty: 1,
     kind: 'mcq',
     title: 'What is Convex, really?',
-    q: 'Which description is most accurate?',
+    question: 'Which description is most accurate?',
     options: [
       'A hosted Postgres with a REST layer and a websocket add-on',
       'A transactional document database whose TypeScript server functions run inside the database, with query results pushed reactively to clients',
@@ -55,7 +55,7 @@ export const challenges: Challenge[] = [
     difficulty: 1,
     kind: 'mcq',
     title: 'Where does query code run?',
-    q: 'Where does the code inside `export const list = query({...})` execute?',
+    question: 'Where does the code inside `export const list = query({...})` execute?',
     options: [
       'In the browser, against a local replica',
       'In a Node.js server you deploy',
@@ -72,7 +72,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'mcq',
     title: 'Why no cache invalidation code?',
-    q: "Why don't you write cache invalidation logic in a Convex app?",
+    question: "Why don't you write cache invalidation logic in a Convex app?",
     options: [
       'Convex polls every query every second',
       "Convex records each query's read set and reruns only the queries whose read sets overlap a committed write",
@@ -89,7 +89,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'order',
     title: 'Life of a useQuery',
-    q: 'Put the lifecycle of a reactive query in order.',
+    question: 'Put the lifecycle of a reactive query in order.',
     items: [
       'Component calls useQuery(api.messages.list, { channel })',
       'Client adds the query to its query set and sends ModifyQuerySet over the WebSocket',
@@ -107,7 +107,7 @@ export const challenges: Challenge[] = [
     difficulty: 1,
     kind: 'mcq',
     title: 'The three function types',
-    q: 'Which pairing is correct?',
+    question: 'Which pairing is correct?',
     options: [
       'query: read-only, reactive, deterministic · mutation: transactional read/write · action: arbitrary side effects, not transactional',
       'query: can write if small · mutation: can call fetch · action: transactional',
@@ -125,7 +125,7 @@ export const challenges: Challenge[] = [
     difficulty: 1,
     kind: 'mcq',
     title: 'Who can call fetch()?',
-    q: 'Which Convex function type may call `fetch()` to a third-party API?',
+    question: 'Which Convex function type may call `fetch()` to a third-party API?',
     options: ['query', 'mutation', 'action', 'all of them'],
     answer: 2,
     explain:
@@ -137,7 +137,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'predict',
     title: 'Date.now() in a query',
-    q: 'A component subscribes to this query. 10 minutes pass with no writes to `tasks`. What does the UI show?',
+    question: 'A component subscribes to this query. 10 minutes pass with no writes to `tasks`. What does the UI show?',
     code: `export const overdue = query({
   handler: async (ctx) => {
     const now = Date.now();
@@ -161,7 +161,7 @@ export const challenges: Challenge[] = [
     difficulty: 1,
     kind: 'bug',
     title: 'Action writes to the DB',
-    q: 'What is wrong with this action?',
+    question: 'What is wrong with this action?',
     code: `export const importUser = action({
   args: { url: v.string() },
   handler: async (ctx, { url }) => {
@@ -186,7 +186,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'predict',
     title: 'Two runMutation calls',
-    q: 'The second runMutation throws. What is the state of the database?',
+    question: 'The second runMutation throws. What is the state of the database?',
     code: `export const checkout = action({
   handler: async (ctx, { orderId }) => {
     await ctx.runMutation(internal.orders.markPaid, { orderId });
@@ -209,7 +209,7 @@ export const challenges: Challenge[] = [
     difficulty: 1,
     kind: 'mcq',
     title: 'internal vs public',
-    q: 'What does `internalMutation` change compared to `mutation`?',
+    question: 'What does `internalMutation` change compared to `mutation`?',
     options: [
       'It runs faster because it skips validation',
       'It cannot be called from clients — only from other functions (ctx.run*), the scheduler, crons, or the CLI/dashboard',
@@ -226,7 +226,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'mcq',
     title: '"use node"',
-    q: 'What does putting `"use node";` at the top of a file in convex/ do?',
+    question: 'What does putting `"use node";` at the top of a file in convex/ do?',
     options: [
       'Runs every function in the file in Node.js, including queries',
       "Makes the file's actions run in a Node.js runtime (npm packages needing Node APIs work); the file may only define actions",
@@ -243,7 +243,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'mcq',
     title: 'Math.random in a mutation',
-    q: 'What happens with `Math.random()` inside a mutation?',
+    question: 'What happens with `Math.random()` inside a mutation?',
     options: [
       'It throws — randomness is forbidden',
       'It works; the runtime controls the seed so the function remains deterministic for the execution',
@@ -261,7 +261,7 @@ export const challenges: Challenge[] = [
     difficulty: 1,
     kind: 'mcq',
     title: '.filter() cost',
-    q: 'What does `.filter()` on a Convex query do for performance?',
+    question: 'What does `.filter()` on a Convex query do for performance?',
     options: [
       'Uses an index automatically if one matches',
       'Nothing different from withIndex',
@@ -278,7 +278,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'bug',
     title: 'Skipping an index field',
-    q: 'Schema: `.index("by_team_status", ["team", "status"])`. What is the bug?',
+    question: 'Schema: `.index("by_team_status", ["team", "status"])`. What is the bug?',
     code: `const done = await ctx.db
   .query("tasks")
   .withIndex("by_team_status", (q) => q.eq("status", "done"))
@@ -299,7 +299,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'mcq',
     title: 'The hidden index suffix',
-    q: 'What does Convex implicitly append to every index you define?',
+    question: 'What does Convex implicitly append to every index you define?',
     options: [
       'Nothing',
       '_creationTime (with _id as the final tiebreaker)',
@@ -316,7 +316,7 @@ export const challenges: Challenge[] = [
     difficulty: 1,
     kind: 'mcq',
     title: 'Document IDs',
-    q: 'Which is true about `_id`?',
+    question: 'Which is true about `_id`?',
     options: [
       'You choose it on insert',
       'It is an auto-increment integer',
@@ -333,7 +333,8 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'predict',
     title: 'Schema push vs existing data',
-    q: 'You change `age: v.optional(v.number())` to `age: v.number()` while 500 docs lack `age`. You run `npx convex dev`. What happens?',
+    question:
+      'You change `age: v.optional(v.number())` to `age: v.number()` while 500 docs lack `age`. You run `npx convex dev`. What happens?',
     options: [
       'Push succeeds; old docs get age = 0',
       'Push succeeds; old docs are deleted',
@@ -350,7 +351,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'mcq',
     title: 'Joins',
-    q: 'How do you "join" users onto messages in Convex?',
+    question: 'How do you "join" users onto messages in Convex?',
     options: [
       'Use ctx.db.join()',
       'In the query function: load messages via an index, then ctx.db.get(m.authorId) for each — cheap because code runs next to the data, and every read is tracked for reactivity',
@@ -367,7 +368,8 @@ export const challenges: Challenge[] = [
     difficulty: 3,
     kind: 'mcq',
     title: 'Reactive pagination',
-    q: 'With usePaginatedQuery, a new item is inserted into the middle of page 1 after page 2 is loaded. What happens?',
+    question:
+      'With usePaginatedQuery, a new item is inserted into the middle of page 1 after page 2 is loaded. What happens?',
     options: [
       'Page 2 shifts by one item and one item appears twice',
       'Page 1 grows by one item; page boundaries are pinned by cursors, so no gaps or duplicates',
@@ -384,7 +386,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'predict',
     title: 'collect() on a huge table',
-    q: 'A query calls `ctx.db.query("events").collect()` on a table with 2 million documents. What happens?',
+    question: 'A query calls `ctx.db.query("events").collect()` on a table with 2 million documents. What happens?',
     options: [
       'Returns all 2M docs, just slowly',
       'Convex streams them in pages automatically',
@@ -402,7 +404,7 @@ export const challenges: Challenge[] = [
     difficulty: 1,
     kind: 'mcq',
     title: 'Isolation level',
-    q: 'What isolation do Convex mutations get?',
+    question: 'What isolation do Convex mutations get?',
     options: [
       'Read committed',
       'Snapshot isolation only',
@@ -419,7 +421,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'predict',
     title: 'Concurrent increments',
-    q: 'Two clients call this at the exact same moment with count = 0. Final count?',
+    question: 'Two clients call this at the exact same moment with count = 0. Final count?',
     code: `export const inc = mutation({
   handler: async (ctx) => {
     const c = (await ctx.db.query("counter").first())!;
@@ -442,7 +444,8 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'mcq',
     title: 'What is in a read set?',
-    q: 'A query uses withIndex("by_channel", eq channel "general") then .filter(author == "ada"). What is its read set?',
+    question:
+      'A query uses withIndex("by_channel", eq channel "general") then .filter(author == "ada"). What is its read set?',
     options: [
       'Only the docs by ada that were returned',
       'The whole index range channel == "general" — every doc scanned, including those filtered out',
@@ -459,7 +462,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'mcq',
     title: 'Why determinism?',
-    q: 'Why must mutations be deterministic?',
+    question: 'Why must mutations be deterministic?',
     options: [
       'For TypeScript type inference',
       'Because OCC may re-execute them from scratch after a conflict — a retry must be safe and produce no external side effects',
@@ -476,7 +479,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'predict',
     title: 'Schedule, then throw',
-    q: 'What happens?',
+    question: 'What happens?',
     code: `export const signup = mutation({
   handler: async (ctx, { email }) => {
     await ctx.db.insert("users", { email });
@@ -500,7 +503,8 @@ export const challenges: Challenge[] = [
     difficulty: 3,
     kind: 'mcq',
     title: 'Hot document',
-    q: 'A global "likes" counter doc is patched by 2,000 mutations/second. What will you observe and how do you fix it?',
+    question:
+      'A global "likes" counter doc is patched by 2,000 mutations/second. What will you observe and how do you fix it?',
     options: [
       'Nothing — Convex locks rows',
       'Many OCC conflicts and retries (high latency, possible failures); shard the counter across N docs or use an aggregate component',
@@ -517,7 +521,7 @@ export const challenges: Challenge[] = [
     difficulty: 3,
     kind: 'order',
     title: 'Commit path of a mutation',
-    q: 'Order the steps of a mutation commit.',
+    question: 'Order the steps of a mutation commit.',
     items: [
       'Mutation begins at a snapshot timestamp',
       'Reads are served from the snapshot and recorded as a read set; writes are buffered',
@@ -535,7 +539,7 @@ export const challenges: Challenge[] = [
     difficulty: 1,
     kind: 'mcq',
     title: 'Transport',
-    q: 'How does the Convex React client talk to the backend?',
+    question: 'How does the Convex React client talk to the backend?',
     options: [
       'One HTTP request per query, polling',
       'Server-sent events per query',
@@ -552,7 +556,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'mcq',
     title: 'Consistent snapshots',
-    q: 'A page has two queries: unreadCount and messageList. A new message arrives. Which is guaranteed?',
+    question: 'A page has two queries: unreadCount and messageList. A new message arrives. Which is guaranteed?',
     options: [
       'unreadCount may update before messageList — they are independent',
       'Both are updated in the same Transition, reflecting the same database timestamp; you never see one without the other',
@@ -569,7 +573,7 @@ export const challenges: Challenge[] = [
     difficulty: 3,
     kind: 'mcq',
     title: 'When does a mutation promise resolve?',
-    q: 'With ConvexReactClient, when does `await sendMessage(...)` resolve?',
+    question: 'With ConvexReactClient, when does `await sendMessage(...)` resolve?',
     options: [
       'As soon as the request is written to the socket',
       'When the server commits, before queries update',
@@ -586,7 +590,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'mcq',
     title: 'Optimistic updates',
-    q: 'When is an optimistic update discarded?',
+    question: 'When is an optimistic update discarded?',
     options: [
       'After a fixed 5s timeout',
       'When the mutation is sent',
@@ -603,7 +607,7 @@ export const challenges: Challenge[] = [
     difficulty: 3,
     kind: 'order',
     title: 'Write → every screen',
-    q: "Order: how a write reaches other users' screens.",
+    question: "Order: how a write reaches other users' screens.",
     items: [
       'Mutation commits writes at timestamp T',
       'Subscription manager intersects the write set with all live read sets',
@@ -619,7 +623,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'mcq',
     title: 'Reconnect',
-    q: 'A phone loses connection for 30 seconds, then reconnects. What does the client do?',
+    question: 'A phone loses connection for 30 seconds, then reconnects. What does the client do?',
     options: [
       'Shows an error until reload',
       'Opens a new WebSocket and re-sends its full query set (and auth); the server reruns the queries and sends fresh results',
@@ -636,7 +640,7 @@ export const challenges: Challenge[] = [
     difficulty: 3,
     kind: 'mcq',
     title: 'Shared query cache',
-    q: 'Two users run api.posts.list({ page: "home" }). The query never calls ctx.auth. What can Convex do?',
+    question: 'Two users run api.posts.list({ page: "home" }). The query never calls ctx.auth. What can Convex do?',
     options: [
       'Must execute separately for each user',
       'Can serve both from the same cached result, because the result depends only on function + args (+ the data in the read set)',
@@ -654,7 +658,7 @@ export const challenges: Challenge[] = [
     difficulty: 1,
     kind: 'mcq',
     title: 'Implementation language',
-    q: 'What is the Convex backend primarily written in?',
+    question: 'What is the Convex backend primarily written in?',
     options: ['Go', 'Rust, embedding V8 to run your JavaScript/TypeScript', 'Elixir', 'Node.js'],
     answer: 1,
     explain:
@@ -666,7 +670,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'mcq',
     title: 'Persistence when self-hosting',
-    q: 'Self-hosted Convex stores its data in…',
+    question: 'Self-hosted Convex stores its data in…',
     options: ['Only in memory', 'SQLite by default, or Postgres/MySQL', 'MongoDB', 'Redis'],
     answer: 1,
     explain:
@@ -678,7 +682,7 @@ export const challenges: Challenge[] = [
     difficulty: 3,
     kind: 'mcq',
     title: 'How reads at a timestamp work',
-    q: 'How can a query read a consistent snapshot while writes keep committing?',
+    question: 'How can a query read a consistent snapshot while writes keep committing?',
     options: [
       'It takes a table lock',
       'Documents and index entries are versioned by commit timestamp (MVCC); a read at ts T sees the latest version ≤ T',
@@ -695,7 +699,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'mcq',
     title: 'Search',
-    q: 'Which is true of Convex full-text search indexes?',
+    question: 'Which is true of Convex full-text search indexes?',
     options: [
       'Queries against them are not reactive',
       'They are reactive and transactional like other queries, and can have filter fields for equality pre-filtering',
@@ -712,7 +716,7 @@ export const challenges: Challenge[] = [
     difficulty: 3,
     kind: 'mcq',
     title: 'Why a single committer?',
-    q: 'Why does a deployment funnel commits through one committer?',
+    question: 'Why does a deployment funnel commits through one committer?',
     options: [
       'Cost savings',
       'It defines a single total order of commit timestamps, which makes OCC validation, the write log and subscription fan-out simple and serializable',
@@ -730,7 +734,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'mcq',
     title: 'Scheduled function guarantees',
-    q: 'Which execution guarantees does the scheduler provide?',
+    question: 'Which execution guarantees does the scheduler provide?',
     options: [
       'Both mutations and actions: exactly once',
       'Scheduled mutations: exactly once · scheduled actions: at most once (not automatically retried)',
@@ -747,7 +751,7 @@ export const challenges: Challenge[] = [
     difficulty: 1,
     kind: 'order',
     title: 'File upload',
-    q: 'Order the standard upload flow.',
+    question: 'Order the standard upload flow.',
     items: [
       'Client calls a mutation that returns ctx.storage.generateUploadUrl()',
       'Client POSTs the file bytes to that URL',
@@ -763,7 +767,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'mcq',
     title: 'Auth',
-    q: 'How does a Convex function know who the user is?',
+    question: 'How does a Convex function know who the user is?',
     options: [
       'Reads a session cookie',
       'The client sends a JWT (from Clerk, Auth0, Convex Auth, …) over the WebSocket; the backend validates it against providers in auth.config.ts; ctx.auth.getUserIdentity() returns the identity or null',
@@ -780,7 +784,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'mcq',
     title: 'Vector search',
-    q: 'Where can you call vector search?',
+    question: 'Where can you call vector search?',
     options: [
       'In queries (reactive)',
       'In actions via ctx.vectorSearch, then load docs with a query',
@@ -797,7 +801,7 @@ export const challenges: Challenge[] = [
     difficulty: 3,
     kind: 'mcq',
     title: 'Components',
-    q: 'What is a Convex component?',
+    question: 'What is a Convex component?',
     options: [
       'A React component that wraps useQuery',
       'An isolated backend module (own tables, functions, schema) installed into your app; you access its data only through its API and calls stay inside your transactions',
@@ -814,7 +818,7 @@ export const challenges: Challenge[] = [
     difficulty: 1,
     kind: 'mcq',
     title: 'HTTP actions',
-    q: 'You need to receive a Stripe webhook. What do you use?',
+    question: 'You need to receive a Stripe webhook. What do you use?',
     options: [
       'A query',
       "An httpAction routed in convex/http.ts, served on your deployment's .convex.site domain",
@@ -832,7 +836,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'bug',
     title: 'The open delete',
-    q: 'What is the security problem?',
+    question: 'What is the security problem?',
     code: `export const deleteDoc = mutation({
   handler: async (ctx, { id }: { id: any }) => {
     await ctx.db.delete(id);
@@ -854,7 +858,7 @@ export const challenges: Challenge[] = [
     difficulty: 2,
     kind: 'bug',
     title: 'Scan instead of index',
-    q: 'This query gets slower and re-runs too often as the app grows. Why?',
+    question: 'This query gets slower and re-runs too often as the app grows. Why?',
     code: `export const forChannel = query({
   args: { channel: v.string() },
   handler: (ctx, { channel }) =>
@@ -878,7 +882,7 @@ export const challenges: Challenge[] = [
     difficulty: 1,
     kind: 'mcq',
     title: 'Testing',
-    q: 'What is the standard way to unit-test Convex functions?',
+    question: 'What is the standard way to unit-test Convex functions?',
     options: [
       'Only manual testing in the dashboard',
       'convex-test with Vitest: an in-memory mock backend that runs your functions with your schema',
@@ -895,7 +899,7 @@ export const challenges: Challenge[] = [
     difficulty: 3,
     kind: 'mcq',
     title: 'Where business logic lives',
-    q: 'Your teammate puts all permission checks in React (hiding buttons). Why is this insufficient?',
+    question: 'Your teammate puts all permission checks in React (hiding buttons). Why is this insufficient?',
     options: [
       'React is slower',
       'Clients can call any public function directly with any args; authorization must be enforced inside the server function',
@@ -914,7 +918,8 @@ export const challenges: Challenge[] = [
     boss: true,
     kind: 'mcq',
     title: 'The jittery chat app',
-    q: 'A chat app with 500 channels uses `.filter(channel == X)` for messages. Under load, CPU is high and every client re-renders whenever anyone posts in any channel. The root cause and fix?',
+    question:
+      'A chat app with 500 channels uses `.filter(channel == X)` for messages. Under load, CPU is high and every client re-renders whenever anyone posts in any channel. The root cause and fix?',
     options: [
       'React re-rendering — add React.memo',
       "Read set = whole table, so every insert invalidates every channel subscription and each rerun scans all messages. Add a by_channel index and query withIndex — the read set shrinks to one channel and scan cost to that channel's size",
@@ -932,7 +937,8 @@ export const challenges: Challenge[] = [
     boss: true,
     kind: 'mcq',
     title: 'Leaderboard under fire',
-    q: 'A game updates a single `leaderboard` doc (top 100 array) from every score submission (~500/s). Mutations time out with conflict errors. Best redesign?',
+    question:
+      'A game updates a single `leaderboard` doc (top 100 array) from every score submission (~500/s). Mutations time out with conflict errors. Best redesign?',
     options: [
       'Retry harder from the client',
       'Write each score as its own doc into a scores table with an index on score; the leaderboard query reads the top 100 via withIndex(...).order("desc").take(100). (Or use the aggregate component for ranks/counts.)',
@@ -950,7 +956,7 @@ export const challenges: Challenge[] = [
     boss: true,
     kind: 'mcq',
     title: 'Payments without double charging',
-    q: 'You charge a card via Stripe and record the order. Which design is safest?',
+    question: 'You charge a card via Stripe and record the order. Which design is safest?',
     options: [
       'Client calls an action that charges Stripe, then the client calls a mutation to record it',
       'A mutation creates order{status:"pending"} and schedules an internal action (runAfter 0). The action calls Stripe with an idempotency key = orderId, then runs an internal mutation to set status "paid"/"failed". A Stripe webhook (httpAction) reconciles too.',
@@ -968,7 +974,8 @@ export const challenges: Challenge[] = [
     boss: true,
     kind: 'mcq',
     title: '"Online now" never changes',
-    q: "A presence query returns users with `lastSeen > Date.now() - 60_000`. Users who go idle never disappear from the list until someone else heartbeats. Why, and what's a correct fix?",
+    question:
+      "A presence query returns users with `lastSeen > Date.now() - 60_000`. Users who go idle never disappear from the list until someone else heartbeats. Why, and what's a correct fix?",
     options: [
       'Bug in Convex caching — disable it',
       'Time passing isn\'t a write, so the query isn\'t invalidated. Fix: have heartbeats write, and either pass a coarse "now" bucket as an argument from the client (changing args = new subscription) or have a scheduled function mark users offline (a write that invalidates).',
@@ -986,7 +993,7 @@ export const challenges: Challenge[] = [
     boss: true,
     kind: 'mcq',
     title: 'Zero-downtime required field',
-    q: 'You need `teamId` to be required on 3M existing `tasks`. What sequence works?',
+    question: 'You need `teamId` to be required on 3M existing `tasks`. What sequence works?',
     options: [
       'Change the schema to v.id("teams") and push',
       'Add teamId as v.optional, deploy code that writes it on new docs, run a batched migration (paginated internal mutations, e.g. via the migrations component) to backfill, then make it required and push',
@@ -1004,7 +1011,8 @@ export const challenges: Challenge[] = [
     boss: true,
     kind: 'mcq',
     title: 'Read-your-writes across navigation',
-    q: 'User submits a form (`await createPost()`), then you navigate to /posts which subscribes to posts:list. Can they briefly see a list WITHOUT their new post?',
+    question:
+      'User submits a form (`await createPost()`), then you navigate to /posts which subscribes to posts:list. Can they briefly see a list WITHOUT their new post?',
     options: [
       'Yes, always — eventual consistency',
       "No for queries on the same ConvexReactClient: the mutation promise resolves only after the client's state reached the commit ts, and new subscriptions are answered at a ts ≥ the client's current one",

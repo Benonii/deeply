@@ -3,7 +3,7 @@ import { stepCountIs, streamText } from 'ai';
 import { internal } from '../_generated/api';
 import { httpAction } from '../_generated/server';
 import { currentUser } from '../auth';
-import { CHAT_ID_HEADER, CHAT_MISSING_MESSAGE, CHAT_SIGNED_OUT_MESSAGE } from '../lib/chat';
+import { CHAT_ID_HEADER, CHAT_MISSING_MESSAGE, CHAT_SIGN_IN_MESSAGE } from '../lib/chat';
 import { CHAT_MESSAGE_TOO_LONG_MESSAGE, CHAT_UNAVAILABLE_MESSAGE, USER_MESSAGE_MAX_LENGTH } from '../lib/chat';
 import { readAskCapMessage, readMessageCapMessage } from '../lib/chat';
 import { readQuoteFromMetadata, readSavableParts, readUserText } from '../lib/chats';
@@ -92,7 +92,7 @@ async function streamReply(
 
 export const handleChatRequest = httpAction(async (actionContext, request) => {
   const userId = await readUserId(actionContext);
-  if (!userId) return textResponse(401, CHAT_SIGNED_OUT_MESSAGE);
+  if (!userId) return textResponse(401, CHAT_SIGN_IN_MESSAGE);
 
   const body = chatRequestBody.safeParse(await request.json().catch(() => null));
   if (!body.success) return textResponse(400, BAD_REQUEST_MESSAGE);

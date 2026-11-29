@@ -55,8 +55,8 @@ export const start = internalMutation({
     question: v.string(),
     conceptIds: v.array(v.string())
   },
-  handler: async (context, args) => {
-    return await context.db.insert('asks', { ...args, answer: '', status: 'answering', updatedAt: Date.now() });
+  handler: async (context, input) => {
+    return await context.db.insert('asks', { ...input, answer: '', status: 'answering', updatedAt: Date.now() });
   }
 });
 

@@ -1,7 +1,7 @@
-import type { CodeRef } from '../../../engine/codeTypes';
+import type { CodeReference } from '../../../engine/codeTypes';
 
 // Generated from real source excerpts. Line numbers refer to the pinned SHA in types.ts.
-export const clientRefs: Record<string, CodeRef> = {
+export const clientRefs: Record<string, CodeReference> = {
   "client.useQuery": {
     "id": "client.useQuery",
     "title": "useQuery: the React entry point",

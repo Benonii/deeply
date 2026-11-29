@@ -1,21 +1,21 @@
 import { useMemo, useState } from 'react';
-import { CopyBtn, buildPrompt, Code } from '../../../engine/kit';
+import { CopyButton, buildPrompt, Code } from '../../../engine/kit';
 
 type Task = { _id: string; _creationTime: number; team: string; status: string; priority: number };
 const TEAMS = ['ai', 'core', 'infra', 'web'];
 const STATUSES = ['doing', 'done', 'todo'];
 
-function seeded(n: number) {
-  let s = 42;
-  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+function seeded(count: number) {
+  let seed = 42;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   return Array.from(
-    { length: n },
-    (_, i): Task => ({
-      _id: `t${String(i + 1).padStart(2, '0')}`,
-      _creationTime: 1000 + i,
-      team: TEAMS[Math.floor(r() * TEAMS.length)],
-      status: STATUSES[Math.floor(r() * STATUSES.length)],
-      priority: 1 + Math.floor(r() * 5)
+    { length: count },
+    (_, index): Task => ({
+      _id: `t${String(index + 1).padStart(2, '0')}`,
+      _creationTime: 1000 + index,
+      team: TEAMS[Math.floor(random() * TEAMS.length)],
+      status: STATUSES[Math.floor(random() * STATUSES.length)],
+      priority: 1 + Math.floor(random() * 5)
     })
   );
 }
@@ -33,12 +33,12 @@ type Plan = {
   id: string;
   label: string;
   index: IndexName;
-  code: (p: P) => string;
-  range: (p: P) => ((t: Task) => boolean) | string;
-  rangeLabel: (p: P) => string;
-  filter: (p: P) => (t: Task) => boolean;
+  code: (inputs: QueryInputs) => string;
+  range: (inputs: QueryInputs) => ((task: Task) => boolean) | string;
+  rangeLabel: (inputs: QueryInputs) => string;
+  filter: (inputs: QueryInputs) => (task: Task) => boolean;
 };
-type P = { team: string; status: string; minPri: number };
+type QueryInputs = { team: string; status: string; minPri: number };
 
 const all = () => true;
 const PLANS: Plan[] = [
@@ -46,48 +46,48 @@ const PLANS: Plan[] = [
     id: 'scan',
     label: '.filter() only (full table scan)',
     index: 'by_creation_time',
-    code: (p) =>
-      `ctx.db.query("tasks")\n  .filter((q) => q.and(\n    q.eq(q.field("team"), "${p.team}"),\n    q.eq(q.field("status"), "${p.status}")))\n  .collect()`,
+    code: (inputs) =>
+      `ctx.db.query("tasks")\n  .filter((q) => q.and(\n    q.eq(q.field("team"), "${inputs.team}"),\n    q.eq(q.field("status"), "${inputs.status}")))\n  .collect()`,
     range: () => all,
     rangeLabel: () => 'by_creation_time: (−∞, +∞) — the entire table',
-    filter: (p) => (t) => t.team === p.team && t.status === p.status
+    filter: (inputs) => (task) => task.team === inputs.team && task.status === inputs.status
   },
   {
     id: 'team',
     label: 'withIndex by_team + .filter(status)',
     index: 'by_team',
-    code: (p) =>
-      `ctx.db.query("tasks")\n  .withIndex("by_team", (q) => q.eq("team", "${p.team}"))\n  .filter((q) => q.eq(q.field("status"), "${p.status}"))\n  .collect()`,
-    range: (p) => (t) => t.team === p.team,
-    rangeLabel: (p) => `by_team: ["${p.team}", *]`,
-    filter: (p) => (t) => t.status === p.status
+    code: (inputs) =>
+      `ctx.db.query("tasks")\n  .withIndex("by_team", (q) => q.eq("team", "${inputs.team}"))\n  .filter((q) => q.eq(q.field("status"), "${inputs.status}"))\n  .collect()`,
+    range: (inputs) => (task) => task.team === inputs.team,
+    rangeLabel: (inputs) => `by_team: ["${inputs.team}", *]`,
+    filter: (inputs) => (task) => task.status === inputs.status
   },
   {
     id: 'team_status',
     label: 'withIndex by_team_status eq + eq',
     index: 'by_team_status',
-    code: (p) =>
-      `ctx.db.query("tasks")\n  .withIndex("by_team_status", (q) =>\n    q.eq("team", "${p.team}").eq("status", "${p.status}"))\n  .collect()`,
-    range: (p) => (t) => t.team === p.team && t.status === p.status,
-    rangeLabel: (p) => `by_team_status: ["${p.team}", "${p.status}", *]`,
+    code: (inputs) =>
+      `ctx.db.query("tasks")\n  .withIndex("by_team_status", (q) =>\n    q.eq("team", "${inputs.team}").eq("status", "${inputs.status}"))\n  .collect()`,
+    range: (inputs) => (task) => task.team === inputs.team && task.status === inputs.status,
+    rangeLabel: (inputs) => `by_team_status: ["${inputs.team}", "${inputs.status}", *]`,
     filter: () => all
   },
   {
     id: 'status_pri',
     label: 'by_status_priority eq + gte range',
     index: 'by_status_priority',
-    code: (p) =>
-      `ctx.db.query("tasks")\n  .withIndex("by_status_priority", (q) =>\n    q.eq("status", "${p.status}").gte("priority", ${p.minPri}))\n  .filter((q) => q.eq(q.field("team"), "${p.team}"))\n  .collect()`,
-    range: (p) => (t) => t.status === p.status && t.priority >= p.minPri,
-    rangeLabel: (p) => `by_status_priority: ["${p.status}", ${p.minPri}] … ["${p.status}", +∞]`,
-    filter: (p) => (t) => t.team === p.team
+    code: (inputs) =>
+      `ctx.db.query("tasks")\n  .withIndex("by_status_priority", (q) =>\n    q.eq("status", "${inputs.status}").gte("priority", ${inputs.minPri}))\n  .filter((q) => q.eq(q.field("team"), "${inputs.team}"))\n  .collect()`,
+    range: (inputs) => (task) => task.status === inputs.status && task.priority >= inputs.minPri,
+    rangeLabel: (inputs) => `by_status_priority: ["${inputs.status}", ${inputs.minPri}] … ["${inputs.status}", +∞]`,
+    filter: (inputs) => (task) => task.team === inputs.team
   },
   {
     id: 'skip',
     label: '✗ by_team_status, eq on status only',
     index: 'by_team_status',
-    code: (p) =>
-      `ctx.db.query("tasks")\n  .withIndex("by_team_status", (q) => q.eq("status", "${p.status}"))\n  .collect()`,
+    code: (inputs) =>
+      `ctx.db.query("tasks")\n  .withIndex("by_team_status", (q) => q.eq("status", "${inputs.status}"))\n  .collect()`,
     range: () =>
       'Type error / invalid range: index ranges must constrain fields in index order. You cannot skip "team" and jump to "status". Use an index that starts with status, or eq("team", …) first.',
     rangeLabel: () => 'invalid',
@@ -97,8 +97,8 @@ const PLANS: Plan[] = [
     id: 'range_then_eq',
     label: '✗ range on priority, then eq',
     index: 'by_status_priority',
-    code: (p) =>
-      `ctx.db.query("tasks")\n  .withIndex("by_status_priority", (q) =>\n    q.gte("priority", ${p.minPri}))\n  .collect()`,
+    code: (inputs) =>
+      `ctx.db.query("tasks")\n  .withIndex("by_status_priority", (q) =>\n    q.gte("priority", ${inputs.minPri}))\n  .collect()`,
     range: () =>
       'Invalid: the first field of by_status_priority is "status". A range expression must be zero or more .eq() on a prefix, then at most one lower and one upper bound on the NEXT field.',
     rangeLabel: () => 'invalid',
@@ -106,41 +106,44 @@ const PLANS: Plan[] = [
   }
 ];
 
-function keyOf(t: Task, idx: IndexName) {
-  return INDEX_FIELDS[idx].map((f) => t[f]);
+function keyOf(task: Task, indexName: IndexName) {
+  return INDEX_FIELDS[indexName].map((field) => task[field]);
 }
-function cmp(a: any[], b: any[]) {
-  for (let i = 0; i < a.length; i++) {
-    if (a[i] < b[i]) return -1;
-    if (a[i] > b[i]) return 1;
+function cmp(left: any[], right: any[]) {
+  for (let index = 0; index < left.length; index++) {
+    if (left[index] < right[index]) return -1;
+    if (left[index] > right[index]) return 1;
   }
   return 0;
 }
 
 export function IndexSim() {
   const [planId, setPlanId] = useState('scan');
-  const [p, setP] = useState<P>({ team: 'core', status: 'todo', minPri: 3 });
+  const [inputs, setInputs] = useState<QueryInputs>({ team: 'core', status: 'todo', minPri: 3 });
   const [probe, setProbe] = useState<{ team: string; status: string; priority: number }>({
     team: 'core',
     status: 'done',
     priority: 2
   });
   const plan = PLANS.find((x) => x.id === planId)!;
-  const range = plan.range(p);
+  const range = plan.range(inputs);
   const error = typeof range === 'string' ? range : null;
 
-  const sorted = useMemo(() => [...DOCS].sort((a, b) => cmp(keyOf(a, plan.index), keyOf(b, plan.index))), [plan.index]);
-  const inRange = (t: Task) => (typeof range === 'function' ? range(t) : false);
-  const filt = plan.filter(p);
+  const sorted = useMemo(
+    () => [...DOCS].sort((left, right) => cmp(keyOf(left, plan.index), keyOf(right, plan.index))),
+    [plan.index]
+  );
+  const inRange = (task: Task) => (typeof range === 'function' ? range(task) : false);
+  const filt = plan.filter(inputs);
   const scanned = error ? 0 : sorted.filter(inRange).length;
-  const returned = error ? 0 : sorted.filter((t) => inRange(t) && filt(t)).length;
+  const returned = error ? 0 : sorted.filter((task) => inRange(task) && filt(task)).length;
 
-  const probeDoc: Task = { _id: 'new', _creationTime: 2000, ...probe };
-  const probeHits = !error && inRange(probeDoc);
-  const probeReturned = probeHits && filt(probeDoc);
+  const probeTask: Task = { _id: 'new', _creationTime: 2000, ...probe };
+  const probeHits = !error && inRange(probeTask);
+  const probeReturned = probeHits && filt(probeTask);
 
   const stateText = () =>
-    `Index simulator. Table "tasks" has 40 docs.\nQuery:\n${plan.code(p)}\n\n${error ? `Error: ${error}` : `Index used: ${plan.index} [${INDEX_FIELDS[plan.index].join(', ')}]\nRead set: ${plan.rangeLabel(p)}\nDocs scanned: ${scanned}, returned: ${returned}.`}\nProbe write: insert {team:"${probe.team}", status:"${probe.status}", priority:${probe.priority}} → ${probeHits ? `INVALIDATES the subscription${probeReturned ? '' : ' even though it would be filtered out of the results'}` : 'does NOT invalidate'}.\n\nExplain the cost, the read set, and how I should choose indexes for this access pattern.`;
+    `Index simulator. Table "tasks" has 40 docs.\nQuery:\n${plan.code(inputs)}\n\n${error ? `Error: ${error}` : `Index used: ${plan.index} [${INDEX_FIELDS[plan.index].join(', ')}]\nRead set: ${plan.rangeLabel(inputs)}\nDocs scanned: ${scanned}, returned: ${returned}.`}\nProbe write: insert {team:"${probe.team}", status:"${probe.status}", priority:${probe.priority}} → ${probeHits ? `INVALIDATES the subscription${probeReturned ? '' : ' even though it would be filtered out of the results'}` : 'does NOT invalidate'}.\n\nExplain the cost, the read set, and how I should choose indexes for this access pattern.`;
 
   return (
     <div className="pg-sim">
@@ -154,7 +157,10 @@ export function IndexSim() {
             <i>after</i> reading them. The scanned range — not the returned rows — is the read set.
           </p>
         </div>
-        <CopyBtn label="Copy state" get={() => buildPrompt('Convex', ['Playground', 'Index simulator'], stateText())} />
+        <CopyButton
+          label="Copy state"
+          get={() => buildPrompt('Convex', ['Playground', 'Index simulator'], stateText())}
+        />
       </div>
 
       <div className="pg-toolbar">
@@ -169,25 +175,25 @@ export function IndexSim() {
       <div className="pg-toolbar">
         <label>
           team{' '}
-          <select value={p.team} onChange={(e) => setP({ ...p, team: e.target.value })}>
-            {TEAMS.map((t) => (
-              <option key={t}>{t}</option>
+          <select value={inputs.team} onChange={(event) => setInputs({ ...inputs, team: event.target.value })}>
+            {TEAMS.map((team) => (
+              <option key={team}>{team}</option>
             ))}
           </select>
         </label>
         <label>
           status{' '}
-          <select value={p.status} onChange={(e) => setP({ ...p, status: e.target.value })}>
-            {STATUSES.map((t) => (
-              <option key={t}>{t}</option>
+          <select value={inputs.status} onChange={(event) => setInputs({ ...inputs, status: event.target.value })}>
+            {STATUSES.map((status) => (
+              <option key={status}>{status}</option>
             ))}
           </select>
         </label>
         <label>
           min priority{' '}
-          <select value={p.minPri} onChange={(e) => setP({ ...p, minPri: +e.target.value })}>
-            {[1, 2, 3, 4, 5].map((t) => (
-              <option key={t}>{t}</option>
+          <select value={inputs.minPri} onChange={(event) => setInputs({ ...inputs, minPri: +event.target.value })}>
+            {[1, 2, 3, 4, 5].map((priority) => (
+              <option key={priority}>{priority}</option>
             ))}
           </select>
         </label>
@@ -195,7 +201,7 @@ export function IndexSim() {
 
       <div className="pg-grid2 pg-grid-wide">
         <div>
-          <Code title="query" code={plan.code(p)} />
+          <Code title="query" code={plan.code(inputs)} />
           {error ? (
             <div className="pg-error">{error}</div>
           ) : (
@@ -214,7 +220,7 @@ export function IndexSim() {
           {!error && (
             <div className="pg-panel">
               <div className="pg-panel-title">Read set (what the subscription watches)</div>
-              <div className="pg-mono">{plan.rangeLabel(p)}</div>
+              <div className="pg-mono">{plan.rangeLabel(inputs)}</div>
             </div>
           )}
           <div className="pg-panel">
@@ -222,25 +228,28 @@ export function IndexSim() {
             <div className="pg-toolbar">
               <label>
                 team{' '}
-                <select value={probe.team} onChange={(e) => setProbe({ ...probe, team: e.target.value })}>
-                  {TEAMS.map((t) => (
-                    <option key={t}>{t}</option>
+                <select value={probe.team} onChange={(event) => setProbe({ ...probe, team: event.target.value })}>
+                  {TEAMS.map((team) => (
+                    <option key={team}>{team}</option>
                   ))}
                 </select>
               </label>
               <label>
                 status{' '}
-                <select value={probe.status} onChange={(e) => setProbe({ ...probe, status: e.target.value })}>
-                  {STATUSES.map((t) => (
-                    <option key={t}>{t}</option>
+                <select value={probe.status} onChange={(event) => setProbe({ ...probe, status: event.target.value })}>
+                  {STATUSES.map((status) => (
+                    <option key={status}>{status}</option>
                   ))}
                 </select>
               </label>
               <label>
                 priority{' '}
-                <select value={probe.priority} onChange={(e) => setProbe({ ...probe, priority: +e.target.value })}>
-                  {[1, 2, 3, 4, 5].map((t) => (
-                    <option key={t}>{t}</option>
+                <select
+                  value={probe.priority}
+                  onChange={(event) => setProbe({ ...probe, priority: +event.target.value })}
+                >
+                  {[1, 2, 3, 4, 5].map((priority) => (
+                    <option key={priority}>{priority}</option>
                   ))}
                 </select>
               </label>
@@ -264,18 +273,18 @@ export function IndexSim() {
             <span className="sc" /> scanned & filtered out <span className="rt" /> returned
           </div>
           <div className="pg-idx">
-            {sorted.map((t) => {
-              const sc = inRange(t),
-                rt = sc && filt(t);
+            {sorted.map((task) => {
+              const sc = inRange(task),
+                rt = sc && filt(task);
               return (
-                <div key={t._id} className={`pg-idx-row ${rt ? 'rt' : sc ? 'sc' : ''}`}>
+                <div key={task._id} className={`pg-idx-row ${rt ? 'rt' : sc ? 'sc' : ''}`}>
                   <span className="pg-mono">
-                    {keyOf(t, plan.index)
-                      .map((k) => (typeof k === 'string' ? `"${k}"` : k))
+                    {keyOf(task, plan.index)
+                      .map((keyPart) => (typeof keyPart === 'string' ? `"${keyPart}"` : keyPart))
                       .join(', ')}
                   </span>
                   <span className="pg-muted">
-                    {t._id} · {t.team}/{t.status}/p{t.priority}
+                    {task._id} · {task.team}/{task.status}/p{task.priority}
                   </span>
                 </div>
               );

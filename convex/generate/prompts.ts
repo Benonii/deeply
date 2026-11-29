@@ -108,14 +108,14 @@ export function modulePrompt(input: {
   topic: string;
   kind: 'concept' | 'repo';
   outline: { id: string; title: string; kicker: string; summary: string; minutes: number; plan: string };
-  n: number;
-  allModules: { n: number; title: string; summary: string }[];
+  moduleNumber: number;
+  allModules: { moduleNumber: number; title: string; summary: string }[];
   files?: string;
 }) {
-  return `Write module ${input.n} of the course "${input.courseTitle}" (topic: ${input.topic}).
+  return `Write module ${input.moduleNumber} of the course "${input.courseTitle}" (topic: ${input.topic}).
 
-Course outline (for context; write only module ${input.n}):
-${input.allModules.map((courseModule) => `${courseModule.n}. ${courseModule.title}: ${courseModule.summary}`).join('\n')}
+Course outline (for context; write only module ${input.moduleNumber}):
+${input.allModules.map((courseModule) => `${courseModule.moduleNumber}. ${courseModule.title}: ${courseModule.summary}`).join('\n')}
 
 This module:
 id: ${input.outline.id}
@@ -144,12 +144,12 @@ export const CHALLENGE_SHAPE = `{ "challenges": [ {
 
 export function challengesPrompt(input: {
   courseTitle: string;
-  modules: { n: number; title: string; summary: string; keyFacts: string }[];
+  modules: { moduleNumber: number; title: string; summary: string; keyFacts: string }[];
 }) {
   return `Write the challenge bank for "${input.courseTitle}".
 
 Modules and what they teach:
-${input.modules.map((courseModule) => `${courseModule.n}. ${courseModule.title}: ${courseModule.summary}\n${courseModule.keyFacts}`).join('\n\n')}
+${input.modules.map((courseModule) => `${courseModule.moduleNumber}. ${courseModule.title}: ${courseModule.summary}\n${courseModule.keyFacts}`).join('\n\n')}
 
 Write 24 challenges: a mix of mcq, predict and bug types across all modules and difficulties, plus exactly 4 with "boss": true that combine several modules in a realistic scenario. Wrong options must be plausible misconceptions. Explanations say why the answer is right and why the tempting wrong option is wrong.
 

@@ -45,7 +45,7 @@ export function AppEffects() {
   useEffect(() => trackPageView(route), [route]);
   useEffect(() => {
     registerSimplifier(
-      client ? (args) => client.action(anyApi.simplify.simplify, args) as Promise<SimplifyResult> : null,
+      client ? (request) => client.action(anyApi.simplify.simplify, request) as Promise<SimplifyResult> : null,
       { onAuth: () => requestSignIn({ reason: 'Sign in to simplify explanations.' }) }
     );
   }, [client]);

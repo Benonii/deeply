@@ -1,5 +1,5 @@
 import { fakeModule } from '../../generate/fake';
-import { resolveRef } from '../../generate/github';
+import { resolveCodeReference } from '../../generate/github';
 import { iteratorProtocolModule } from '../../lib/fixtures/pythonGeneratorsModules';
 import type { ModulePack } from '../../lib/courseSchema';
 
@@ -231,7 +231,7 @@ const repoOutline = {
 const { codeRefs: repoExcerptRequests, ...repoModule } = fakeModule(repoOutline, 1, repoFile);
 
 const repoExcerpts = repoExcerptRequests.map((request) =>
-  resolveRef(request, [repoFile], { owner: 'example', name: 'key-store', sha: 'abc123' })
+  resolveCodeReference(request, [repoFile], { owner: 'example', name: 'key-store', sha: 'abc123' })
 );
 
 export const readableNamesExamples = {

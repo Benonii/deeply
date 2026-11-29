@@ -163,12 +163,12 @@ export const record = mutation({
     subjectId: v.string(),
     detail: conceptActivityInput
   },
-  handler: async (context, args) => {
-    if (args.deviceId.length > MAXIMUM_ID_LENGTH || args.courseId.length > MAXIMUM_ID_LENGTH)
+  handler: async (context, input) => {
+    if (input.deviceId.length > MAXIMUM_ID_LENGTH || input.courseId.length > MAXIMUM_ID_LENGTH)
       throw new Error('Invalid learner or course id');
-    if (args.conceptId.length > MAXIMUM_ID_LENGTH || args.subjectId.length > MAXIMUM_SUBJECT_LENGTH)
+    if (input.conceptId.length > MAXIMUM_ID_LENGTH || input.subjectId.length > MAXIMUM_SUBJECT_LENGTH)
       throw new Error('Invalid concept or subject id');
-    const { deviceId, ...activity } = args;
+    const { deviceId, ...activity } = input;
     await saveConceptActivity(context, await readLearner(context, deviceId), activity);
   }
 });
@@ -198,9 +198,9 @@ export const saveExplainBackGrade = internalMutation({
     points: v.array(rubricPointResult),
     isPass: v.boolean()
   },
-  handler: async (context, args): Promise<SaveGradeResult> => {
-    const learner: Learner = { deviceId: args.deviceId, userId: args.userId };
-    const activity = await findActivity(context, learner, args.courseId, args.subjectId);
+  handler: async (context, input): Promise<SaveGradeResult> => {
+    const learner: Learner = { deviceId: input.deviceId, userId: input.userId };
+    const activity = await findActivity(context, learner, input.courseId, input.subjectId);
     if (!activity || activity.detail.kind !== 'explainBack') return { status: 'notFound' };
     if (activity.detail.status === 'graded') return { status: 'alreadyGraded' };
     const now = Date.now();
@@ -209,8 +209,8 @@ export const saveExplainBackGrade = internalMutation({
         kind: 'explainBack',
         text: activity.detail.text,
         status: 'graded',
-        points: args.points,
-        isPass: args.isPass,
+        points: input.points,
+        isPass: input.isPass,
         gradedAt: now
       },
       updatedAt: now
@@ -218,8 +218,8 @@ export const saveExplainBackGrade = internalMutation({
     await updateMastery(
       context,
       { deviceId: activity.deviceId, userId: activity.userId },
-      { courseId: args.courseId, conceptId: args.conceptId },
-      args.isPass,
+      { courseId: input.courseId, conceptId: input.conceptId },
+      input.isPass,
       now
     );
     return { status: 'saved' };

@@ -31,10 +31,10 @@ function readProseSelection(prose: HTMLElement | null): AskSelection | null {
   };
 }
 
-export function useProseSelection(proseRef: RefObject<HTMLElement | null>): AskSelection | null {
+export function useProseSelection(proseReference: RefObject<HTMLElement | null>): AskSelection | null {
   const [selection, setSelection] = useState<AskSelection | null>(null);
   useEffect(() => {
-    const read = () => setSelection(readProseSelection(proseRef.current));
+    const read = () => setSelection(readProseSelection(proseReference.current));
     document.addEventListener('selectionchange', read);
     window.addEventListener('scroll', read, { passive: true });
     window.addEventListener('resize', read);
@@ -43,7 +43,7 @@ export function useProseSelection(proseRef: RefObject<HTMLElement | null>): AskS
       window.removeEventListener('scroll', read);
       window.removeEventListener('resize', read);
     };
-  }, [proseRef]);
+  }, [proseReference]);
   return selection;
 }
 

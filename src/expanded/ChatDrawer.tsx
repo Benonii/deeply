@@ -9,16 +9,16 @@ interface ChatDrawerProps {
   isModal: boolean;
   threadVersion: number;
   onClose: () => void;
-  onOpenModule: (moduleParam: string | undefined) => void;
+  onOpenModule: (moduleParameter: string | undefined) => void;
 }
 
 export const ChatDrawer = ({ chatId, isOpen, isModal, threadVersion, onClose, onOpenModule }: ChatDrawerProps) => {
-  const drawerRef = useDrawerFocus(isOpen, '.xwin-chat-toggle');
+  const drawerReference = useDrawerFocus(isOpen, '.xwin-chat-toggle');
   useEscapeToClose(isOpen, onClose);
   return (
     <aside
       id="xchat"
-      ref={drawerRef}
+      ref={drawerReference}
       className={`xchat ${isModal ? 'is-modal' : 'is-push'}`}
       tabIndex={-1}
       inert={!isOpen}

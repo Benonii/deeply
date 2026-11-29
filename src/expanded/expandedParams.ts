@@ -1,25 +1,25 @@
 import { readChatPath } from '../lib/routes';
-import { formatPaneModuleParam } from '../chat/paneParams';
-import { PANE_MODULE_PARAM } from '../chat/paneParams';
+import { formatPaneModuleParameter } from '../chat/paneParams';
+import { PANE_MODULE_PARAMETER } from '../chat/paneParams';
 
 import type { ChatDrawerSeenState, CourseSection, ModuleProgress } from '../types';
 
-export const CHAT_DRAWER_PARAM = 'chat';
+export const CHAT_DRAWER_PARAMETER = 'chat';
 
 const CHAT_DRAWER_OPEN_VALUE = '1';
 
 export const CHAT_SIGN_IN_REASON = 'Sign in to chat about this course.';
 
-export function isChatDrawerParamOpen(value: string | null | undefined): boolean {
+export function isChatDrawerParameterOpen(value: string | null | undefined): boolean {
   return value === CHAT_DRAWER_OPEN_VALUE;
 }
 
-export function readChatDrawerParam(isOpen: boolean): string | null {
+export function readChatDrawerParameter(isOpen: boolean): string | null {
   return isOpen ? CHAT_DRAWER_OPEN_VALUE : null;
 }
 
 export function readExpandedHref(pathname: string, isChatOpen: boolean): string {
-  return isChatOpen ? `${pathname}?${CHAT_DRAWER_PARAM}=${CHAT_DRAWER_OPEN_VALUE}` : pathname;
+  return isChatOpen ? `${pathname}?${CHAT_DRAWER_PARAMETER}=${CHAT_DRAWER_OPEN_VALUE}` : pathname;
 }
 
 export function readSectionModuleIndex(moduleIds: string[], section: CourseSection | undefined): number | null {
@@ -31,7 +31,9 @@ export function readSectionModuleIndex(moduleIds: string[], section: CourseSecti
 export function readBackToChatPath(chatId: string | null, moduleIndex: number | null): string {
   if (!chatId) return '/';
   const chatPath = readChatPath(chatId);
-  return moduleIndex === null ? chatPath : `${chatPath}?${PANE_MODULE_PARAM}=${formatPaneModuleParam(moduleIndex)}`;
+  return moduleIndex === null
+    ? chatPath
+    : `${chatPath}?${PANE_MODULE_PARAMETER}=${formatPaneModuleParameter(moduleIndex)}`;
 }
 
 export function readModuleProgress(conceptResults: ('pass' | 'fail' | null)[], isMarkedDone: boolean): ModuleProgress {

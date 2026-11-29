@@ -46,19 +46,19 @@ export const submit = mutation({
     deviceId: v.string(),
     choices: v.array(quizChoice)
   },
-  handler: async (context, args): Promise<QuizSubmitResult> => {
+  handler: async (context, input): Promise<QuizSubmitResult> => {
     const user = await currentUser(context);
     if (!user) return { status: 'auth' };
-    const chat = await loadChatForOwner(context, String(user._id), args.chatId);
-    if (!chat || (await readLearnerCourseIdForChat(context, chat)) !== args.courseId)
+    const chat = await loadChatForOwner(context, String(user._id), input.chatId);
+    if (!chat || (await readLearnerCourseIdForChat(context, chat)) !== input.courseId)
       return { status: 'invalid', message: NOT_THIS_COURSE_MESSAGE };
-    const source = await readCourseSource(context, args.courseId, String(user._id));
-    const pack = source ? findModule(source, args.moduleId) : null;
+    const source = await readCourseSource(context, input.courseId, String(user._id));
+    const pack = source ? findModule(source, input.moduleId) : null;
     if (!pack) return { status: 'invalid', message: 'That module is not in this course.' };
-    const scoring = scoreQuizAnswers(listModuleQuestions(pack), args.choices);
+    const scoring = scoreQuizAnswers(listModuleQuestions(pack), input.choices);
     if (scoring.kind === 'rejected') return { status: 'invalid', message: scoring.problem };
-    const learner = { deviceId: args.deviceId.slice(0, MAXIMUM_ID_LENGTH), userId: String(user._id) };
-    const attempt = { courseId: args.courseId, moduleId: args.moduleId, answers: scoring.answers };
+    const learner = { deviceId: input.deviceId.slice(0, MAXIMUM_ID_LENGTH), userId: String(user._id) };
+    const attempt = { courseId: input.courseId, moduleId: input.moduleId, answers: scoring.answers };
     await recordAnswers(context, learner, attempt);
     const attemptId = await context.db.insert('quizAttempts', {
       chatId: chat._id,
