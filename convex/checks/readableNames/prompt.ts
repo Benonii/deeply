@@ -1,0 +1,1 @@
+export const readableNamesRule = `Every name you declare in a code block says what its value represents: no abbreviations and no single letters, so write ciphertext, encryption_key and error, not ct, enc_key and err. Names that come from a library, such as hmac.new or fmt.Println, stay as they are.`;

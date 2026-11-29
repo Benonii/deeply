@@ -4,6 +4,8 @@ import { describe, it } from 'node:test';
 import { CHECK_REGISTRY } from '../checks/registry';
 import { pythonGeneratorsMap } from '../lib/fixtures/pythonGeneratorsMap';
 import { iteratorProtocolModule, writingGeneratorsModule } from '../lib/fixtures/pythonGeneratorsModules';
+import { readableNamesRule } from '../checks/readableNames/prompt';
+import { MODULE_RULES } from '../generate/prompts';
 import { buildModuleBrief, listGlossaryTerms } from './moduleBrief';
 
 const firstPlan = pythonGeneratorsMap.modules[0];
@@ -46,6 +48,15 @@ describe('the writing brief', () => {
     assert.match(brief, /"coldReaderWords"/);
     for (const registration of CHECK_REGISTRY.filter((candidate) => candidate.check.stage === 'agent'))
       assert.match(brief, new RegExp(`### ${registration.check.checkId} \\(version `));
+  });
+});
+
+describe('the readable names rule', () => {
+  it('reaches the writer through the brief and the generator prompt', () => {
+    const brief = buildModuleBrief({ map: pythonGeneratorsMap, plan: firstPlan, earlierModules: [] });
+    assert.ok(brief.includes(readableNamesRule));
+    assert.ok(MODULE_RULES.includes(readableNamesRule));
+    assert.match(readableNamesRule, /not ct, enc_key and err/);
   });
 });
 
