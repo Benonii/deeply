@@ -2,6 +2,7 @@ import { MockLanguageModelV4, simulateReadableStream } from 'ai/test';
 
 import { buildFakeCourseAnswer, buildFakeReviewText, buildFakeSummaryText } from './fakeReplies';
 import { buildFakeToolFollowUp, hasCourseContext, readSystemText } from './fakeReplies';
+import { FAKE_CHART, FAKE_DIAGRAM, FAKE_DIAGRAM_FOLLOW_UP } from './fakeReplies';
 
 import type { LanguageModelV4Prompt, LanguageModelV4StreamPart, LanguageModelV4Usage } from '@ai-sdk/provider';
 import type { CourseCardFilter } from '../lib/types';
@@ -45,6 +46,10 @@ const MODULE_READ_PATTERN = /\bread module\s+([a-z0-9-]+)/i;
 const COURSE_SEARCH_PATTERN = /\bsearch (?:the course )?for\s+(.+)/i;
 
 const FOLLOW_UP_TOOLS = new Set(['read_module', 'search_course']);
+
+const CHART_PATTERN = /\b(chart|graph|plot)/i;
+
+const DIAGRAM_PATTERN = /\b(diagram|illustration|illustrate|draw|picture|visual)/i;
 
 function readLastUserText(prompt: LanguageModelV4Prompt): string {
   for (let index = prompt.length - 1; index >= 0; index -= 1) {
@@ -101,6 +106,8 @@ function toolCallParts(toolName: string, input: object): LanguageModelV4StreamPa
 function planToolFollowUp(prompt: LanguageModelV4Prompt): LanguageModelV4StreamPart[] {
   const last = prompt.at(-1);
   const toolResult = last?.role === 'tool' ? last.content.find((part) => part.type === 'tool-result') : undefined;
+  if (toolResult?.toolName === 'draw_diagram' || toolResult?.toolName === 'draw_chart')
+    return textParts(FAKE_DIAGRAM_FOLLOW_UP);
   if (!toolResult || !FOLLOW_UP_TOOLS.has(toolResult.toolName)) return [FINISH_AFTER_TEXT];
   return textParts(buildFakeToolFollowUp(toolResult.output));
 }
@@ -126,6 +133,8 @@ function planFakeReply(prompt: LanguageModelV4Prompt): LanguageModelV4StreamPart
   if (topic) return toolCallParts('create_course_request', { topic });
   const filter = readCoursesFilter(text);
   if (filter) return toolCallParts('show_courses', { filter });
+  if (CHART_PATTERN.test(text)) return toolCallParts('draw_chart', FAKE_CHART);
+  if (DIAGRAM_PATTERN.test(text)) return toolCallParts('draw_diagram', FAKE_DIAGRAM);
   if (hasCourseContext(systemText)) return textParts(buildFakeCourseAnswer(systemText, text));
   return textParts(FALLBACK_TEXT);
 }

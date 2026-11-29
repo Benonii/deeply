@@ -1,10 +1,13 @@
+import { describeChart, describeDiagram } from '../chat/diagram';
 import { shorten } from '../checks/moduleText';
+import { DRAW_CHART_PART_TYPE, DRAW_DIAGRAM_PART_TYPE } from './chatParts';
 import { EXPLAIN_BACK_GRADE_PART_TYPE, EXPLAIN_BACK_PART_TYPE } from './chatParts';
 import { QUIZ_REVIEW_PART_TYPE, QUOTE_PART_TYPE } from './chatParts';
 import { formatQuizReviewForModel } from './quizReview';
 
 import type { ModelMessage } from 'ai';
-import type { ExplainBackGradeView, ExplainBackPrompt, QuizReview, StoredChatRow } from './types';
+import type { ChatChart, ChatDiagram, DrawDiagramOutcome, ExplainBackGradeView, ExplainBackPrompt } from './types';
+import type { QuizReview, StoredChatRow } from './types';
 
 const PUSHED_PART_TYPES = new Set([QUIZ_REVIEW_PART_TYPE, EXPLAIN_BACK_PART_TYPE]);
 
@@ -58,11 +61,21 @@ function formatExplainBackGrade(grade: ExplainBackGradeView): string {
   return `Explain-back graded ${verdict} for concept ${grade.conceptId}. ${points}`;
 }
 
+function formatDrawingPart<Drawing extends ChatChart | ChatDiagram>(
+  part: LoosePart,
+  describe: (drawing: Drawing) => string
+): string {
+  const outcome = part.output as DrawDiagramOutcome | undefined;
+  return outcome?.kind === 'drawn' ? describe(part.input as Drawing) : '';
+}
+
 function formatToolPart(type: string, part: LoosePart): string {
   const toolOutput = part.output;
   if (type === QUIZ_REVIEW_PART_TYPE) return formatQuizReviewForModel(toolOutput as QuizReview);
   if (type === EXPLAIN_BACK_PART_TYPE) return formatExplainBackPrompt(toolOutput as ExplainBackPrompt);
   if (type === EXPLAIN_BACK_GRADE_PART_TYPE) return formatExplainBackGrade(toolOutput as ExplainBackGradeView);
+  if (type === DRAW_DIAGRAM_PART_TYPE) return formatDrawingPart(part, describeDiagram);
+  if (type === DRAW_CHART_PART_TYPE) return formatDrawingPart(part, describeChart);
   const toolName = type.slice('tool-'.length);
   const preview = shorten(JSON.stringify(toolOutput ?? null), TOOL_RESULT_PREVIEW_LENGTH);
   return `[${toolName} ${JSON.stringify(part.input ?? {})} returned ${preview}]`;

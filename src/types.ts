@@ -5,6 +5,7 @@ import type { Block, Challenge, ModulePack } from '../convex/lib/courseSchema';
 import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/types';
 import type { ConceptActivityRow, MasteryRow } from '../convex/lib/types';
 import type { ChatListRow, PanePosition } from '../convex/lib/types';
+import type { ChatChart } from '../convex/lib/types';
 import type { GradeResult } from '../convex/player/types';
 import type { ShellCourse } from './platform/model';
 
@@ -557,3 +558,35 @@ export interface PaneReading {
   position: PanePosition;
   label: string;
 }
+
+export interface ChartValueScale {
+  bottom: number;
+  top: number;
+  ticks: number[];
+}
+
+export interface ChartGeometry {
+  plotWidth: number;
+  plotHeight: number;
+  plotBottom: number;
+  slotWidth: number;
+  scale: ChartValueScale;
+  categoryCenter: (categoryIndex: number) => number;
+  valueHeight: (pointValue: number) => number;
+}
+
+export interface ChartPartProps {
+  chart: ChatChart;
+  geometry: ChartGeometry;
+  visibleSeriesIndexes: number[];
+  selectedIndex: number | null;
+}
+
+export interface ChartSelectionProps {
+  chart: ChatChart;
+  visibleSeriesIndexes: number[];
+  selectedIndex: number | null;
+  onSelect: (categoryIndex: number) => void;
+}
+
+export type DiagramGridNode = Omit<FlowNode, 'x' | 'y'> & { col: number; row: number };

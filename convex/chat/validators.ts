@@ -45,3 +45,81 @@ export const readModuleInput = z.object({
 export const searchCourseInput = z.object({
   query: z.string().min(2).max(200).describe('a few words naming what to look for')
 });
+
+export const DIAGRAM_COLUMN_LIMIT = 3;
+
+export const DIAGRAM_ROW_LIMIT = 4;
+
+const diagramID = z.string().min(1).max(40);
+
+export const drawDiagramInput = z.object({
+  title: z.string().min(1).max(80).describe('what the diagram shows, in a few words'),
+  caption: z.string().max(240).optional().describe('one sentence under the diagram, when it helps'),
+  nodes: z
+    .array(
+      z.object({
+        id: diagramID,
+        label: z.string().min(1).max(32).describe('1 to 3 words'),
+        sub: z.string().max(28).optional().describe('a short value, formula or example, like "A ⊕ S"'),
+        column: z.number().int().min(0).max(DIAGRAM_COLUMN_LIMIT).optional().describe('grid column, left to right'),
+        row: z.number().int().min(0).max(DIAGRAM_ROW_LIMIT).optional().describe('grid row, top to bottom'),
+        tone: z
+          .enum(['yellow', 'red', 'purple', 'plain'])
+          .optional()
+          .describe('colour group, so related boxes share a colour')
+      })
+    )
+    .min(2)
+    .max(9),
+  edges: z
+    .array(
+      z.object({
+        id: diagramID,
+        from: diagramID.describe('id of the box the arrow starts at'),
+        to: diagramID.describe('id of the box the arrow points to'),
+        label: z.string().max(24).optional().describe('1 to 3 words')
+      })
+    )
+    .max(14),
+  steps: z
+    .array(
+      z.object({
+        title: z.string().min(1).max(80),
+        text: z.string().min(1).max(420).describe('1 to 3 sentences on what happens at this step'),
+        nodes: z.array(diagramID).max(9).optional().describe('ids of the boxes this step highlights'),
+        edges: z.array(diagramID).max(14).optional().describe('ids of the arrows this step highlights')
+      })
+    )
+    .min(2)
+    .max(8)
+});
+
+export const CHART_SERIES_LIMIT = 4;
+
+export const CHART_CATEGORY_LIMIT = 24;
+
+export const drawChartInput = z.object({
+  title: z.string().min(1).max(80).describe('what the chart shows, in a few words'),
+  caption: z.string().max(240).optional().describe('one sentence under the chart: the source, or what to notice'),
+  kind: z.enum(['line', 'bar']).describe('line for change along an ordered axis, bar for comparing separate things'),
+  xAxisLabel: z.string().max(40).describe('what the horizontal axis counts, with its unit'),
+  yAxisLabel: z.string().max(40).describe('what the vertical axis measures, with its unit'),
+  categories: z
+    .array(z.string().min(1).max(24))
+    .min(2)
+    .max(CHART_CATEGORY_LIMIT)
+    .describe('the labels along the horizontal axis, in order'),
+  series: z
+    .array(
+      z.object({
+        name: z.string().min(1).max(32),
+        values: z
+          .array(z.number())
+          .describe(
+            'one value per category, in the same order. At most 4 significant digits. Write very small or large numbers in exponent form, like 3.2e-9'
+          )
+      })
+    )
+    .min(1)
+    .max(CHART_SERIES_LIMIT)
+});

@@ -1,6 +1,7 @@
 import { collapseSpaces, shorten } from '../checks/moduleText';
 
 import type { LanguageModelV4Prompt } from '@ai-sdk/provider';
+import type { ChatChart, ChatDiagram } from '../lib/types';
 
 const PREVIEW_LENGTH = 220;
 
@@ -100,3 +101,64 @@ export function buildFakeToolFollowUp(toolOutput: unknown): string {
 export function hasCourseContext(systemText: string): boolean {
   return systemText.includes('<course-brief>');
 }
+
+export const FAKE_DIAGRAM_FOLLOW_UP = `Step through it with the arrows. ${FIXTURE_NOTE}`;
+
+export const FAKE_DIAGRAM: ChatDiagram = {
+  title: 'Reusing a nonce leaks the other plaintext',
+  caption: 'S is the keystream. Both messages were sealed with the same key and nonce, so both use S.',
+  nodes: [
+    { id: 'alice-plaintext', label: 'Alice plaintext', sub: 'A', column: 0, row: 0, tone: 'yellow' },
+    { id: 'keystream', label: 'Keystream', sub: 'S', column: 0, row: 1, tone: 'purple' },
+    { id: 'bob-plaintext', label: 'Bob plaintext', sub: 'B', column: 0, row: 2, tone: 'red' },
+    { id: 'alice-ciphertext', label: 'Alice ciphertext', sub: 'A ⊕ S', column: 1, row: 0, tone: 'yellow' },
+    { id: 'bob-ciphertext', label: 'Bob ciphertext', sub: 'B ⊕ S', column: 1, row: 2, tone: 'red' },
+    { id: 'both-ciphertexts', label: 'Both XORed', sub: 'A ⊕ B', column: 2, row: 1, tone: 'plain' },
+    { id: 'bob-recovered', label: 'Bob recovered', sub: '(A ⊕ B) ⊕ A = B', column: 3, row: 1, tone: 'red' }
+  ],
+  edges: [
+    { id: 'alice-sealed', from: 'alice-plaintext', to: 'alice-ciphertext', label: '⊕ S' },
+    { id: 'bob-sealed', from: 'bob-plaintext', to: 'bob-ciphertext', label: '⊕ S' },
+    { id: 'alice-combined', from: 'alice-ciphertext', to: 'both-ciphertexts' },
+    { id: 'bob-combined', from: 'bob-ciphertext', to: 'both-ciphertexts' },
+    { id: 'known-plaintext', from: 'both-ciphertexts', to: 'bob-recovered', label: '⊕ A' }
+  ],
+  steps: [
+    {
+      title: 'One keystream, two messages',
+      text: 'The same key and nonce make the same keystream S, so both messages are XORed with S.',
+      nodes: ['alice-plaintext', 'keystream', 'bob-plaintext'],
+      edges: ['alice-sealed', 'bob-sealed']
+    },
+    {
+      title: 'The attacker sees two ciphertexts',
+      text: 'Alice sends A ⊕ S and Bob sends B ⊕ S.',
+      nodes: ['alice-ciphertext', 'bob-ciphertext']
+    },
+    {
+      title: 'XOR them together',
+      text: 'S ⊕ S is zero, so the keystream cancels out and A ⊕ B is left.',
+      nodes: ['both-ciphertexts'],
+      edges: ['alice-combined', 'bob-combined']
+    },
+    {
+      title: 'Use the known plaintext',
+      text: 'XOR with A, which the attacker knows. A ⊕ A is zero, so only B remains.',
+      nodes: ['bob-recovered'],
+      edges: ['known-plaintext']
+    }
+  ]
+};
+
+export const FAKE_CHART: ChatChart = {
+  title: 'Chance of a repeated random nonce',
+  caption: 'Random nonces start to repeat once you send about the square root of all possible nonces.',
+  kind: 'line',
+  xAxisLabel: 'messages sealed (powers of 2)',
+  yAxisLabel: 'chance of a repeat (%)',
+  categories: ['2^24', '2^28', '2^32', '2^40', '2^44', '2^46', '2^48'],
+  series: [
+    { name: '96-bit nonce', values: [0, 0, 0, 0.001, 0.195, 3.077, 39.347] },
+    { name: '64-bit nonce', values: [0.001, 0.195, 39.347, 100, 100, 100, 100] }
+  ]
+};

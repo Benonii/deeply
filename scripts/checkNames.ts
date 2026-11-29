@@ -41,13 +41,14 @@ const STORED_COURSE_FIELDS: Record<string, string[]> = {
   'convex/lib/courseSchema.test.ts': ['n', 'q'],
   'convex/lib/types.ts': ['n'],
   'convex/mcp/researchTools.ts': ['n'],
+  'src/chat/DiagramToolCard.tsx': ['col'],
   'src/create/index.tsx': ['n'],
   'src/engine/kit.tsx': ['n'],
   'src/engine/lesson.ts': ['n'],
   'src/engine/lessonIndex.ts': ['n'],
   'src/engine/PackModule.tsx': ['col'],
   'src/platform/model.ts': ['n'],
-  'src/types.ts': ['w', 'h']
+  'src/types.ts': ['w', 'h', 'col']
 };
 
 const CONVEX_FUNCTION_SHAPES: Record<string, string[]> = {
@@ -63,6 +64,7 @@ const CONVEX_FUNCTION_SHAPES: Record<string, string[]> = {
 
 const AI_SDK_MESSAGE_PARTS: Record<string, string[]> = {
   'convex/chat/context.test.ts': ['data'],
+  'convex/chat/diagram.test.ts': ['output'],
   'convex/chat/explainBackTurn.ts': ['output'],
   'convex/explainBacks.ts': ['output'],
   'convex/lib/chatHistory.ts': ['data', 'output'],

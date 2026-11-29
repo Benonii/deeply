@@ -3,10 +3,11 @@ import { tool } from 'ai';
 import { internal } from '../_generated/api';
 import { normalizeTopic, readGoalProblem, readTopicProblem } from '../lib/courseRequests';
 import { readModuleForTool, searchCourse } from './courseTools';
+import { checkChart, checkDiagram } from './diagram';
 import { createCourseRequestInput, readModuleInput, searchCourseInput } from './validators';
-import { showCoursesInput } from './validators';
+import { drawChartInput, drawDiagramInput, showCoursesInput } from './validators';
 
-import type { CreateCourseRequestOutcome, ShowCoursesOutcome } from '../lib/types';
+import type { CreateCourseRequestOutcome, DrawDiagramOutcome, ShowCoursesOutcome } from '../lib/types';
 import type { CourseSource } from '../player/types';
 import type { ChatToolContext } from './types';
 
@@ -30,6 +31,18 @@ function buildCourseTools(course: CourseSource) {
 export function buildChatTools({ actionContext, userId, chatId, course }: ChatToolContext) {
   return {
     ...(course ? buildCourseTools(course) : {}),
+    draw_diagram: tool({
+      description:
+        'Draw an interactive diagram in the chat: boxes on a grid joined by arrows, plus steps the person clicks through. Each step highlights the boxes and arrows it talks about. Returns drawn, or the problems to fix.',
+      inputSchema: drawDiagramInput,
+      execute: async (diagram): Promise<DrawDiagramOutcome> => checkDiagram(diagram)
+    }),
+    draw_chart: tool({
+      description:
+        'Draw an interactive line or bar chart of numbers in the chat. The person can tap a point to read its values and turn series on and off. Returns drawn, or the problems to fix.',
+      inputSchema: drawChartInput,
+      execute: async (chart): Promise<DrawDiagramOutcome> => checkChart(chart)
+    }),
     create_course_request: tool({
       description:
         'Record a request for a new course on a topic. The card it returns shows the person how their own Claude picks the request up. Each chat holds one course, so when this chat already has one the request starts in a new chat and isInNewChat is true.',
