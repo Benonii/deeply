@@ -56,7 +56,7 @@ describe('the readable names rule', () => {
     const brief = buildModuleBrief({ map: pythonGeneratorsMap, plan: firstPlan, earlierModules: [] });
     assert.ok(brief.includes(readableNamesRule));
     assert.ok(MODULE_RULES.includes(readableNamesRule));
-    assert.match(readableNamesRule, /not ct, enc_key and err/);
+    assert.match(readableNamesRule, /not ct, enc_key, out and err/);
   });
 });
 
