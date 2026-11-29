@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import type { RemoteThreadListAdapter } from '@assistant-ui/react';
 import type { convexBetterAuth } from '@farm.js/convex/better-auth';
 import type { Block, Challenge, ModulePack } from '../convex/lib/courseSchema';
@@ -218,14 +219,26 @@ export type CodeRunRequest = { kind: 'run'; runID: number; code: string };
 export type CodeRunEvent =
   | { kind: 'started' }
   | { kind: 'printed'; runID: number; stdout: string; stderr: string }
-  | { kind: 'raised'; runID: number; stdout: string; stderr: string; errorLine: string };
+  | {
+      kind: 'raised';
+      runID: number;
+      stdout: string;
+      stderr: string;
+      errorLine: string;
+    };
 
 export type CodeRunState =
   | { kind: 'idle' }
   | { kind: 'booting'; startedAt: number }
   | { kind: 'running'; startedAt: number }
   | { kind: 'printed'; stdout: string; stderr: string; milliseconds: number }
-  | { kind: 'raised'; stdout: string; stderr: string; errorLine: string; milliseconds: number };
+  | {
+      kind: 'raised';
+      stdout: string;
+      stderr: string;
+      errorLine: string;
+      milliseconds: number;
+    };
 
 export type CodeRunOutcome = Extract<CodeRunState, { kind: 'printed' | 'raised' }>;
 export type ActiveCodeRunState = Exclude<CodeRunState, { kind: 'idle' }>;
@@ -485,6 +498,33 @@ export interface ShownPane {
 }
 
 export type PaneIconName = 'previous' | 'next' | 'share' | 'expand' | 'close' | 'menu';
+
+export type CourseChatState =
+  | { kind: 'offline' }
+  | { kind: 'loading' }
+  | { kind: 'signed-out' }
+  | { kind: 'missing' }
+  | { kind: 'found'; chatId: string };
+
+export type ModuleProgress = 'passed' | 'started' | 'new';
+
+export interface ChatDrawerSeenState {
+  seenAt: number | null;
+  wasOpen: boolean;
+  version: number;
+}
+
+export interface ExpandedChatLink {
+  chat: CourseChatState;
+  hasUnseen: boolean;
+  threadVersion: number;
+}
+
+export interface BackToChatLink {
+  href: string;
+  isWaiting: boolean;
+  onClick: (event: MouseEvent) => void;
+}
 
 export interface PaneLearningInput {
   chatId: string;

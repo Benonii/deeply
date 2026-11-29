@@ -2,43 +2,54 @@ import { useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 import { usePathname } from '@farm.js/core/navigation';
 import { DEEPLY_BRAND } from '../engine/theme';
+import { ExpandedFrame } from '../expanded/ExpandedFrame';
 import { useConvexClient } from './convexClient';
-import { CourseChatOpener } from './CourseChatOpener';
 import { CourseRoutes } from './CourseRoutes';
 import { CourseSkeleton } from './CourseSkeleton';
 import { ErrorBoundary } from './ErrorBoundary';
 import { fromGenerated, type GeneratedCourseDoc } from './model';
 import { NotFound } from './NotFound';
-import { PlatformMessage, PlatformScreen } from './Shell';
 
 import type { CourseSection } from '../types';
+
+function CourseMessage({ title, lede }: { title: string; lede: string }) {
+  return (
+    <ExpandedFrame title="Course">
+      <div className="page-head">
+        <h1>{title}</h1>
+        <p className="lede">{lede}</p>
+      </div>
+    </ExpandedFrame>
+  );
+}
 
 function GeneratedCourse({ slug, section }: { slug: string; section?: CourseSection }) {
   const doc = useQuery(anyApi.courses.getBySlug, { slug }) as GeneratedCourseDoc | null | undefined;
   if (doc === undefined) return <CourseSkeleton />;
   if (doc === null)
     return (
-      <PlatformScreen>
+      <ExpandedFrame title="Course">
         <NotFound what="course" back="/" />
-      </PlatformScreen>
+      </ExpandedFrame>
     );
   const course = fromGenerated(doc, DEEPLY_BRAND);
   if (doc.course.status === 'failed' && !course.modules.some((courseModule) => courseModule.status === 'ready')) {
     return (
-      <PlatformScreen>
+      <ExpandedFrame title={course.title}>
         <div className="page-head">
           <div className="eyebrow">Generation failed</div>
           <h1>{course.title}</h1>
           <p className="lede">{doc.course.error ?? 'Something went wrong while writing this course.'}</p>
         </div>
-      </PlatformScreen>
+      </ExpandedFrame>
     );
   }
   return (
-    <>
-      <CourseChatOpener kind="generated" courseId={slug} title={course.title} />
-      <CourseRoutes course={course} section={section} />
-    </>
+    <CourseRoutes
+      course={course}
+      section={section}
+      opening={{ kind: 'generated', courseId: slug, title: course.title }}
+    />
   );
 }
 
@@ -47,7 +58,7 @@ export function GeneratedCourseScreen({ slug, section }: { slug: string; section
   const route = usePathname();
   if (!client)
     return (
-      <PlatformMessage
+      <CourseMessage
         title="Community courses need the Deeply backend."
         lede="This copy of the app isn't connected to one."
       />
@@ -56,7 +67,7 @@ export function GeneratedCourseScreen({ slug, section }: { slug: string; section
     <ErrorBoundary
       resetKey={route}
       fallback={
-        <PlatformMessage
+        <CourseMessage
           title="Couldn't load this course."
           lede="The course service isn't available right now. Try again in a minute."
         />

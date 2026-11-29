@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import { Link } from '@farm.js/core/client';
 import { openSignIn } from '../account';
 import { AskLayer } from '../engine/AskLayer';
-import { ConceptProgress } from '../engine/ConceptProgress';
 import { buildPrompt, CopyBtn, ModuleCtx } from '../engine/kit';
 import { PackChallenges } from '../engine/PackChallenges';
 import { PackModule } from '../engine/PackModule';
@@ -20,61 +19,6 @@ export function coursePages(course: ShellCourse): CourseNavPage[] {
   const pages: CourseNavPage[] = [...course.pages];
   if (course.challenges?.length) pages.push({ id: 'challenges', label: 'Challenges' });
   return pages;
-}
-
-export function CourseNav({ course, route }: { course: ShellCourse; route: string }) {
-  const { progress } = useProgress(course.id);
-  const done = course.modules.filter((courseModule) => progress.done[courseModule.id]).length;
-  const pages = coursePages(course);
-  return (
-    <>
-      <Link href={course.base} className="side-course">
-        <span className="side-course-kicker">Course</span>
-        <span className="side-course-title">{course.title}</span>
-      </Link>
-      <div className="side-progress">
-        <div className="bar">
-          <span style={{ width: `${(done / Math.max(1, course.modules.length)) * 100}%` }} />
-        </div>
-        <span>
-          {done}/{course.modules.length} modules
-        </span>
-      </div>
-      <nav aria-label={`${course.title} modules`}>
-        <div className="nav-label">Modules</div>
-        {course.modules.map((courseModule) => {
-          const href = `${course.base}/m/${courseModule.id}`;
-          const ready = courseModule.status === 'ready';
-          return (
-            <Link
-              key={courseModule.id}
-              href={href}
-              className={`nav-item ${route === href ? 'on' : ''} ${progress.done[courseModule.id] ? 'done' : ''} ${ready ? '' : 'pending'}`}
-              aria-disabled={!ready}
-            >
-              <span className="nav-n">{padTwoDigits(courseModule.n)}</span>
-              <span className="nav-t">{courseModule.title}</span>
-              <span className="nav-min">
-                {ready ? `${courseModule.minutes}m` : courseModule.status === 'failed' ? 'failed' : 'writing'}
-              </span>
-            </Link>
-          );
-        })}
-        {pages.length > 0 && <div className="nav-label">Practice</div>}
-        {pages.map((page) => {
-          const href = `${course.base}/p/${page.id}`;
-          return (
-            <Link key={page.id} href={href} className={`nav-item ${route.startsWith(href) ? 'on' : ''}`}>
-              <span className="nav-n">▸</span>
-              <span className="nav-t">{page.label}</span>
-              {page.badge && <span className="nav-min">{page.badge}</span>}
-            </Link>
-          );
-        })}
-      </nav>
-      <ConceptProgress />
-    </>
-  );
 }
 
 export function CourseHome({ course }: { course: ShellCourse }) {
