@@ -1,8 +1,4 @@
-import { usePathname } from '@farm.js/core/navigation';
-
-import { PaneIcon } from '../chat/PaneIcon';
 import { PaneModuleMenu } from '../chat/PaneModuleMenu';
-import { copyCourseLink } from '../chat/paneDom';
 import { ExpandedBackLink } from './ExpandedBackLink';
 import { ExpandedChatToggle } from './ExpandedChatToggle';
 
@@ -34,7 +30,6 @@ export const ExpandedHeader = ({
   onToggleChat,
   onSelectModule
 }: ExpandedHeaderProps) => {
-  const pathname = usePathname();
   return (
     <header className="xwin-head">
       <ExpandedBackLink {...backLink} />
@@ -49,15 +44,6 @@ export const ExpandedHeader = ({
         />
       </div>
       <div className="xwin-actions">
-        <button
-          className="cpane-button"
-          type="button"
-          aria-label="Copy a link to this page"
-          title="Share"
-          onClick={() => copyCourseLink(pathname)}
-        >
-          <PaneIcon name="share" />
-        </button>
         <ExpandedChatToggle chat={chat} isChatOpen={isChatOpen} hasUnseen={hasUnseen} onToggle={onToggleChat} />
       </div>
     </header>

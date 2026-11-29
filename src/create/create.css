@@ -96,32 +96,6 @@
   border-color: var(--accent);
   color: var(--fg);
 }
-.cr-vis {
-  border: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 22px;
-  font-size: var(--font-size-md);
-  color: var(--fg2);
-}
-.cr-vis legend {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  margin-bottom: 6px;
-  padding: 0;
-  color: var(--fg2);
-  width: 100%;
-}
-.cr-vis label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.cr-vis input {
-  accent-color: var(--accent);
-}
 .cr-submit {
   display: flex;
   flex-wrap: wrap;

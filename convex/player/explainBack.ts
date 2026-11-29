@@ -11,7 +11,7 @@ import type { GradeResult, GradeSubject } from './types';
 export const readSubject = internalQuery({
   args: { courseId: v.string(), subjectId: v.string(), deviceId: v.string(), userId: v.string() },
   handler: async (context, { courseId, subjectId, deviceId, userId }): Promise<GradeSubject | null> => {
-    const source = await readCourseSource(context, courseId);
+    const source = await readCourseSource(context, courseId, userId);
     const block = source ? resolveExplainBack(source, subjectId) : null;
     if (!block) return null;
     const activity = await findActivity(context, { deviceId, userId }, courseId, subjectId);

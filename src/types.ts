@@ -497,7 +497,7 @@ export interface ShownPane {
   moduleParam: string;
 }
 
-export type PaneIconName = 'previous' | 'next' | 'share' | 'expand' | 'close' | 'menu';
+export type PaneIconName = 'previous' | 'next' | 'expand' | 'close' | 'menu';
 
 export type CourseChatState =
   | { kind: 'offline' }

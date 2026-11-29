@@ -26,10 +26,11 @@ export const readContext = internalQuery({
     moduleId: v.string(),
     sectionId: v.string(),
     quote: v.string(),
-    question: v.string()
+    question: v.string(),
+    userId: v.string()
   },
-  handler: async (context, args): Promise<AskContext | null> => {
-    const source = await readCourseSource(context, args.courseId);
+  handler: async (context, { userId, ...args }): Promise<AskContext | null> => {
+    const source = await readCourseSource(context, args.courseId, userId);
     if (!source) return null;
     return buildAskContext({ source, ...args });
   }
@@ -90,7 +91,12 @@ export const submit = action({
       return { status: 'rate', retryAfterMs: everyone.retryAfter };
     }
 
-    const context = await actionContext.runQuery(internal.player.ask.readContext, { ...args, question, quote });
+    const context = await actionContext.runQuery(internal.player.ask.readContext, {
+      ...args,
+      question,
+      quote,
+      userId: String(user._id)
+    });
     if (!context) {
       await giveTheAskBack();
       return { status: 'unsupported' };

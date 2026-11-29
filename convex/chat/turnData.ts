@@ -82,7 +82,7 @@ export async function readTurnData(
   pane: PanePosition | undefined
 ): Promise<ChatTurnData> {
   const learnerCourseId = await readLearnerCourseIdForChat(context, chat);
-  const course = learnerCourseId ? await readCourseSource(context, learnerCourseId) : null;
+  const course = learnerCourseId ? await readCourseSource(context, learnerCourseId, chat.ownerId) : null;
   const hasCourse = Boolean(course && course.modules.length > 0);
   return {
     chatId: chat._id,

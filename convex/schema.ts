@@ -69,7 +69,7 @@ export default defineSchema({
       v.literal('ready'),
       v.literal('failed')
     ),
-    visibility: v.union(v.literal('public'), v.literal('unlisted')),
+    visibility: v.optional(v.union(v.literal('public'), v.literal('unlisted'))),
     meta: v.optional(v.any()),
     error: v.optional(v.string()),
     context: v.optional(v.id('_storage')),
@@ -80,8 +80,7 @@ export default defineSchema({
     )
   })
     .index('by_slug', ['slug'])
-    .index('by_owner', ['ownerId'])
-    .index('by_status_visibility', ['status', 'visibility']),
+    .index('by_owner', ['ownerId']),
 
   courseRequests: defineTable({
     ownerId: v.string(),
