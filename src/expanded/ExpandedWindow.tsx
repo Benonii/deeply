@@ -98,7 +98,7 @@ export const ExpandedWindow = ({ course, routeSection, chatLink }: ExpandedWindo
             />
             <div className="xwin-body">
               <ExpandedModuleList course={course} section={section} isChatOpen={isChatOpen} />
-              <ExpandedReader course={course} section={section} />
+              <ExpandedReader course={course} section={section} chatId={chatId} />
             </div>
           </div>
           {isModalOpen && (
