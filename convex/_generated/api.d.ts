@@ -155,7 +155,6 @@ import type * as progress from "../progress.js";
 import type * as rateLimits from "../rateLimits.js";
 import type * as simplify from "../simplify.js";
 import type * as wallet from "../wallet.js";
-import type * as zzLiveTest from "../zzLiveTest.js";
 
 import type {
   ApiFromModules,
@@ -311,7 +310,6 @@ declare const fullApi: ApiFromModules<{
   rateLimits: typeof rateLimits;
   simplify: typeof simplify;
   wallet: typeof wallet;
-  zzLiveTest: typeof zzLiveTest;
 }>;
 
 /**
