@@ -15,6 +15,8 @@ import type * as chat_allowance from "../chat/allowance.js";
 import type * as chat_context from "../chat/context.js";
 import type * as chat_contextLayers from "../chat/contextLayers.js";
 import type * as chat_courseTools from "../chat/courseTools.js";
+import type * as chat_diagram from "../chat/diagram.js";
+import type * as chat_diagramLayout from "../chat/diagramLayout.js";
 import type * as chat_endpoint from "../chat/endpoint.js";
 import type * as chat_explainBackTurn from "../chat/explainBackTurn.js";
 import type * as chat_fake from "../chat/fake.js";
@@ -195,6 +197,8 @@ declare const fullApi: ApiFromModules<{
   "chat/context": typeof chat_context;
   "chat/contextLayers": typeof chat_contextLayers;
   "chat/courseTools": typeof chat_courseTools;
+  "chat/diagram": typeof chat_diagram;
+  "chat/diagramLayout": typeof chat_diagramLayout;
   "chat/endpoint": typeof chat_endpoint;
   "chat/explainBackTurn": typeof chat_explainBackTurn;
   "chat/fake": typeof chat_fake;

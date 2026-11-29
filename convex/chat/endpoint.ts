@@ -18,9 +18,9 @@ import type { Id } from '../_generated/dataModel';
 import type { ActionCtx } from '../_generated/server';
 import type { PanePosition } from '../lib/types';
 
-const MAX_OUTPUT_TOKENS = 700;
+const MAX_OUTPUT_TOKENS = 2400;
 
-const MAX_STEPS = 4;
+const MAX_STEPS = 5;
 
 const FALLBACK_DEVICE_ID = 'chat';
 

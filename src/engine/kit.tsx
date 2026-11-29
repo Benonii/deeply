@@ -3,7 +3,7 @@ import { readableText, SimplifiedView, SimplifyMenu, useSimplify } from './simpl
 import { CodeRunner } from './CodeRunner';
 import { highlight } from './highlight';
 import { FlowEdgeLabel } from './FlowEdgeLabel';
-import { measureNode } from './flowGeometry';
+import { FLOW_NODE_WIDTH, measureNode } from './flowGeometry';
 import { routeFlowEdges } from './flowRouting';
 import { Inline } from './md';
 import { registerToast, showToast } from './toast';
@@ -292,7 +292,9 @@ export function Flow({
   steps,
   width = 1000,
   height = 420,
-  caption
+  caption,
+  showsActions = true,
+  selectsStepOnNodeTap = false
 }: {
   title: string;
   nodes: FlowNode[];
@@ -301,6 +303,8 @@ export function Flow({
   width?: number;
   height?: number;
   caption?: string;
+  showsActions?: boolean;
+  selectsStepOnNodeTap?: boolean;
 }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -314,6 +318,21 @@ export function Flow({
     }, 3400);
     return () => clearTimeout(timer);
   }, [playing, stepIndex, steps.length]);
+
+  const canvasReference = useRef<HTMLDivElement>(null);
+  const centeredStepReference = useRef<number | null>(null);
+  useEffect(() => {
+    const canvas = canvasReference.current;
+    const activeNodes = nodes.filter((node) => steps[stepIndex]?.nodes?.includes(node.id));
+    if (centeredStepReference.current === stepIndex) return;
+    centeredStepReference.current = stepIndex;
+    if (!canvas || activeNodes.length === 0 || canvas.scrollWidth <= canvas.clientWidth) return;
+    const left = Math.min(...activeNodes.map((node) => node.x));
+    const right = Math.max(...activeNodes.map((node) => node.x + (node.w ?? FLOW_NODE_WIDTH)));
+    const pixelsPerUnit = canvas.scrollWidth / width;
+    const centerInPixels = ((left + right) / 2) * pixelsPerUnit;
+    canvas.scrollTo({ left: centerInPixels - canvas.clientWidth / 2, behavior: 'smooth' });
+  }, [stepIndex, nodes, steps, width]);
 
   const openEdgeCode = (edge: FlowEdge) =>
     openCode(edge.code ?? [], `${title}: ${edge.label ?? `${edge.from} → ${edge.to}`}`);
@@ -332,16 +351,18 @@ export function Flow({
           <div className="flow-kicker">Interactive diagram</div>
           <div className="flow-title">{title}</div>
         </div>
-        <span className="section-actions">
-          <SimplifyMenu onPick={simp.run} busy={simp.state.kind === 'loading'} />
-          <CopyButton
-            label="Copy diagram"
-            get={() => buildPrompt(courseModule.subject, [courseModule.title, title], describe())}
-          />
-        </span>
+        {showsActions && (
+          <span className="section-actions">
+            <SimplifyMenu onPick={simp.run} busy={simp.state.kind === 'loading'} />
+            <CopyButton
+              label="Copy diagram"
+              get={() => buildPrompt(courseModule.subject, [courseModule.title, title], describe())}
+            />
+          </span>
+        )}
       </figcaption>
       <SimplifiedView state={simp.state} onClose={simp.clear} onLevel={simp.run} />
-      <div className="flow-canvas">
+      <div className="flow-canvas" ref={canvasReference}>
         <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title}>
           <defs>
             <marker
@@ -400,25 +421,39 @@ export function Flow({
             const nodeHeight = box.bottom - box.top;
             const on = step.nodes?.includes(node.id);
             const hasCode = !!node.code?.length;
+            const nodeStepIndex = selectsStepOnNodeTap
+              ? steps.findIndex((candidate) => candidate.nodes?.includes(node.id))
+              : -1;
+            const activateNode = hasCode
+              ? () => openCode(node.code!, `${title}: ${node.label}`)
+              : nodeStepIndex >= 0
+                ? () => {
+                    setPlaying(false);
+                    setStepIndex(nodeStepIndex);
+                  }
+                : undefined;
+            const nodeActionLabel = hasCode
+              ? `Show source for ${node.label}`
+              : `Go to step ${nodeStepIndex + 1}, where ${node.label} comes in`;
             return (
               <g
                 key={node.id}
-                className={`node tone-${node.tone ?? 'plain'} ${on ? 'on' : ''} ${hasCode ? 'has-code' : ''}`}
+                className={`node tone-${node.tone ?? 'plain'} ${on ? 'on' : ''} ${hasCode ? 'has-code' : ''} ${activateNode && !hasCode ? 'has-step' : ''}`}
                 transform={`translate(${node.x},${node.y})`}
-                onClick={hasCode ? () => openCode(node.code!, `${title}: ${node.label}`) : undefined}
+                onClick={activateNode}
                 onKeyDown={
-                  hasCode
+                  activateNode
                     ? (event) => {
                         if (event.key === 'Enter' || event.key === ' ') {
                           event.preventDefault();
-                          openCode(node.code!, `${title}: ${node.label}`);
+                          activateNode();
                         }
                       }
                     : undefined
                 }
-                tabIndex={hasCode ? 0 : undefined}
-                role={hasCode ? 'button' : undefined}
-                aria-label={hasCode ? `Show source for ${node.label}` : undefined}
+                tabIndex={activateNode ? 0 : undefined}
+                role={activateNode ? 'button' : undefined}
+                aria-label={activateNode ? nodeActionLabel : undefined}
               >
                 <rect width={nodeWidth} height={nodeHeight} rx="12" />
                 {hasCode && (

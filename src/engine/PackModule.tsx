@@ -42,7 +42,8 @@ const MINIMUM_CANVAS_WIDTH = 1000;
 
 export function layoutFlow(
   nodes: (Omit<FlowNode, 'x' | 'y'> & { x?: number; y?: number; col?: number; row?: number })[],
-  edges: FlowEdge[]
+  edges: FlowEdge[],
+  minimumCanvasWidth = MINIMUM_CANVAS_WIDTH
 ) {
   const gridded = nodes.filter((node) => node.x === undefined || node.y === undefined);
   const cols = gridded.map((node) => node.col ?? 0);
@@ -54,7 +55,7 @@ export function layoutFlow(
     Math.max(MINIMUM_COLUMN_GAP, measureWidestLabelWord(edges) + LABEL_CLEARANCE)
   );
   const canvasWidth = Math.max(
-    MINIMUM_CANVAS_WIDTH,
+    minimumCanvasWidth,
     2 * CANVAS_MARGIN + span * (FLOW_NODE_WIDTH + columnGap) + FLOW_NODE_WIDTH
   );
   const placed: FlowNode[] = nodes.map((node) => {
