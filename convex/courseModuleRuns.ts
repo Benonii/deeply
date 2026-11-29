@@ -56,31 +56,31 @@ export const finishAttempt = internalMutation({
     pack: v.optional(v.any()),
     results: v.array(checkRunRow)
   },
-  handler: async (context, args): Promise<FinishAttemptResult> => {
-    const request = await loadRequestForOwner(context, args.ownerId, args.requestId);
+  handler: async (context, input): Promise<FinishAttemptResult> => {
+    const request = await loadRequestForOwner(context, input.ownerId, input.requestId);
     if (!request) return { status: 'unknownRequest' };
     if (!request.courseId) return { status: 'noCourse' };
     const courseModules = await listCourseModules(context, request.courseId);
-    const courseModule = findModuleRow(courseModules, args.moduleId);
+    const courseModule = findModuleRow(courseModules, input.moduleId);
     if (!courseModule) return { status: 'unknownModule' };
-    for (const result of args.results)
+    for (const result of input.results)
       await context.db.insert('checkRuns', {
         requestId: request._id,
-        moduleId: args.moduleId,
-        attempt: args.attempt,
+        moduleId: input.moduleId,
+        attempt: input.attempt,
         ...result
       });
-    if (args.fate !== 'retry')
+    if (input.fate !== 'retry')
       await context.db.patch(courseModule._id, {
         status: 'ready',
-        pack: args.pack,
+        pack: input.pack,
         error: undefined,
-        unverified: args.fate === 'publish-unverified' ? true : undefined
+        unverified: input.fate === 'publish-unverified' ? true : undefined
       });
     await context.db.insert('generationEvents', {
       courseId: request.courseId,
-      message: FATE_EVENTS[args.fate](args.moduleId, args.attempt),
-      level: args.fate === 'pass' ? 'info' : 'warn'
+      message: FATE_EVENTS[input.fate](input.moduleId, input.attempt),
+      level: input.fate === 'pass' ? 'info' : 'warn'
     });
     const stored = await listCourseModules(context, request.courseId);
     const isEveryModuleReady = stored.every((row) => row.status === 'ready');

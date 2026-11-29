@@ -95,7 +95,7 @@ function lintBlocks(pack: ModulePack): string[] {
 }
 
 export function lintLessonV2(pack: ModulePack, map: ConceptMap, options: LessonLintOptions = {}): string[] {
-  const errors = lintModule(pack, options.codeRefIds ?? new Set());
+  const errors = lintModule(pack, options.codeReferenceIds ?? new Set());
   if (pack.schemaVersion !== 2) errors.push(`module ${pack.id}: schemaVersion must be 2`);
   if (pack.conceptIds === undefined) errors.push(`module ${pack.id}: conceptIds is missing`);
   errors.push(...lintConceptReferences(pack, map));
@@ -108,7 +108,7 @@ export function lintLessonV2(pack: ModulePack, map: ConceptMap, options: LessonL
 export function lintCourseV2(pack: CoursePack, map: ConceptMap): string[] {
   const errors: string[] = [];
   if (pack.schemaVersion !== 2) errors.push(`course ${pack.id}: schemaVersion must be 2`);
-  const codeRefIds = new Set(Object.keys(pack.codeRefs ?? {}));
+  const codeReferenceIds = new Set(Object.keys(pack.codeRefs ?? {}));
   const knownConceptIds = new Set(map.concepts.map((concept) => concept.id));
   const modulesById = new Map(pack.modules.map((coursePackModule) => [coursePackModule.id, coursePackModule]));
   const termIdsTaughtEarlier = new Set<string>();
@@ -118,7 +118,7 @@ export function lintCourseV2(pack: CoursePack, map: ConceptMap): string[] {
       errors.push(`course ${pack.id}: no module written for ${plan.id}`);
       continue;
     }
-    errors.push(...lintLessonV2(lesson, map, { termIdsTaughtEarlier, codeRefIds }));
+    errors.push(...lintLessonV2(lesson, map, { termIdsTaughtEarlier, codeReferenceIds }));
     for (const term of lesson.glossary ?? []) termIdsTaughtEarlier.add(term.id);
   }
   const plannedIds = new Set(map.modules.map((plan) => plan.id));

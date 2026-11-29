@@ -1,8 +1,8 @@
-import type { CodeRef } from '../../../engine/codeTypes';
+import type { CodeReference } from '../../../engine/codeTypes';
 
 // Generated from get-convex/convex-backend at the SHA in ./types.ts. Excerpts are verbatim;
 // a line containing only `// …` marks elided code.
-export const backendRefs: Record<string, CodeRef> = {
+export const backendRefs: Record<string, CodeReference> = {
   "sync.wsHandler": {
     "id": "sync.wsHandler",
     "title": "sync_handler: the /api/sync WebSocket route",

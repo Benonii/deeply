@@ -1,5 +1,5 @@
 import type { ModulePack } from '../../../convex/lib/courseSchema';
-import { callout, check, code, compare, flow, h3, p, section, terms, ul } from './b';
+import { callout, check, code, compare, flow, h3, paragraph, section, terms, ul } from './b';
 
 export const m05: ModulePack = {
   id: 'sequences',
@@ -13,13 +13,13 @@ export const m05: ModulePack = {
     section(
       'indexes',
       "Why indexes don't work",
-      p(
+      paragraph(
         "A naive text op says \"insert 'x' at index 3\". If Alice inserts at index 3 while Bob concurrently deletes index 1, Alice's index now points one character too far on Bob's replica. Indexes are relative to a document state, and concurrent replicas have different states."
       ),
-      p(
+      paragraph(
         'Operational transformation fixes this by rewriting indexes against concurrent ops. Sequence CRDTs fix it differently: **give every character a unique, immutable id**, and express inserts relative to ids ("insert \'x\' after character A:17") instead of positions. Ids never shift, so concurrent ops refer to the same things on every replica.'
       ),
-      p(
+      paragraph(
         'Two questions remain, and the main algorithms answer them differently: where exactly does a new character go when several replicas insert at the same spot concurrently, and what happens to deleted characters that others may still reference?'
       ),
       callout(
@@ -31,7 +31,7 @@ export const m05: ModulePack = {
     section(
       'rga',
       'RGA: insert after an id, newest first',
-      p(
+      paragraph(
         '**RGA** (Replicated Growable Array, Roh et al. 2011) stores characters in a list. Each has an id (Lamport counter, replica id). An insert names the id of the character it goes after. To integrate an insert: find the reference character, then **skip past every following character whose id is greater** than the new one, and insert there. Deletes only mark a character as a **tombstone**; it stays in the list so later inserts can still reference it.'
       ),
       code(
@@ -168,10 +168,10 @@ console.log(a.text(), b.text()); // "Hoa" "Hoa": B > A breaks the tie, newest/gr
     section(
       'logoot',
       'Logoot and LSEQ: dense identifiers',
-      p(
+      paragraph(
         'A different family gives each character a **position identifier** from a dense, totally ordered space, so that between any two ids there is always room for another. Think fractional indexing: insert between 0.5 and 0.6 by picking 0.55. **Logoot** (Weiss, Urso and Molli 2009) uses lists of (digit, replica) pairs compared lexicographically; **LSEQ** (Nédelec et al. 2013) chooses digits with an adaptive strategy so ids stay short for common editing patterns. **Treedoc** uses paths in a binary tree.'
       ),
-      p(
+      paragraph(
         'The appeal: the document is just characters sorted by id. No anchors, no tombstones needed for ordering (deletes remove the entry). The costs: ids can grow long in heavily edited regions, and these algorithms suffer badly from interleaving.'
       ),
       code(
@@ -210,10 +210,10 @@ export function between(lo: Pos, hi: Pos | undefined, replica: string): Pos {
     section(
       'interleaving',
       'The interleaving anomaly',
-      p(
+      paragraph(
         'Kleppmann, Gomes, Mulligan and Beresford (2019) named a correctness problem beyond convergence. Alice types "Hello" and Bob concurrently types "World" at the same position. Every replica converges, but the result might be "HWeolrllod": the two runs are interleaved character by character. Logoot and LSEQ interleave in this forward-typing case. RGA keeps forward-typed runs together but can interleave text typed backwards (each character inserted before the previous one). Treedoc and naive fractional indexing can interleave too.'
       ),
-      p(
+      paragraph(
         "**Fugue** (Weidner, Gentle and Kleppmann, 2023) is designed to be *maximally non-interleaving*: it treats the document as a tree where each character is a left or right child of an existing character, and orders concurrent siblings so that runs from one user stay contiguous in both forward and backward typing. It is used in Loro's text type."
       ),
       compare(
@@ -246,7 +246,7 @@ export function between(lo: Pos, hi: Pos | undefined, replica: string): Pos {
     section(
       'yata',
       'YATA: the algorithm inside Yjs',
-      p(
+      paragraph(
         "**YATA** (Nicolaescu, Jahns, Derntl and Klamma, 2016) is the algorithm Yjs implements. Each inserted item remembers both its **origin** (the item to its left when it was inserted) and its **rightOrigin** (the item to its right). To integrate a new item, Yjs scans the items currently between origin and rightOrigin. Any of them are concurrent insertions at the same spot, and YATA's rules order them using their own origins and, as a final tiebreak, client ids."
       ),
       flow({
@@ -311,7 +311,7 @@ export function between(lo: Pos, hi: Pos | undefined, replica: string): Pos {
     section(
       'gc',
       'Tombstones and garbage collection',
-      p(
+      paragraph(
         'Tombstoning means a document never shrinks: delete a 10 MB paste and the ids (and possibly content) remain. Libraries reduce the cost in layers:'
       ),
       ul(
@@ -364,7 +364,7 @@ export function between(lo: Pos, hi: Pos | undefined, replica: string): Pos {
         ['Tombstone', 'Deleted element kept so it can still be referenced.']
       ),
       h3('Next'),
-      p(
+      paragraph(
         'Text is one type. Real apps need maps, lists and text nested inside each other. Module 6 looks at how Automerge, Yjs, Loro and Diamond Types build whole documents.'
       )
     )

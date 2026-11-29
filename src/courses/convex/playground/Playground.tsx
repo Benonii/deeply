@@ -7,16 +7,16 @@ import { OptimisticSim } from './OptimisticSim';
 import { Challenges } from './Challenges';
 
 const SIMS = [
-  { id: 'sync', label: 'Sync & subscriptions', C: SyncSim },
-  { id: 'occ', label: 'OCC conflicts', C: OccSim },
-  { id: 'index', label: 'Indexes & read sets', C: IndexSim },
-  { id: 'opt', label: 'Optimistic updates', C: OptimisticSim }
+  { id: 'sync', label: 'Sync & subscriptions', Component: SyncSim },
+  { id: 'occ', label: 'OCC conflicts', Component: OccSim },
+  { id: 'index', label: 'Indexes & read sets', Component: IndexSim },
+  { id: 'opt', label: 'Optimistic updates', Component: OptimisticSim }
 ];
 
 export function Playground() {
   const [tab, setTab] = useState<'sims' | 'challenges' | 'boss'>('sims');
   const [sim, setSim] = useState('sync');
-  const Active = SIMS.find((s) => s.id === sim)!.C;
+  const Active = SIMS.find((simulator) => simulator.id === sim)!.Component;
   return (
     <div className="pg">
       <header className="pg-head">
@@ -49,9 +49,13 @@ export function Playground() {
       {tab === 'sims' && (
         <>
           <div className="pg-chips pg-simnav">
-            {SIMS.map((s) => (
-              <button key={s.id} className={sim === s.id ? 'on' : ''} onClick={() => setSim(s.id)}>
-                {s.label}
+            {SIMS.map((simulator) => (
+              <button
+                key={simulator.id}
+                className={sim === simulator.id ? 'on' : ''}
+                onClick={() => setSim(simulator.id)}
+              >
+                {simulator.label}
               </button>
             ))}
           </div>

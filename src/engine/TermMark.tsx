@@ -16,21 +16,21 @@ export const TermMark = ({ termId, display }: TermMarkProps) => {
   const popoverID = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [shiftLeft, setShiftLeft] = useState(0);
-  const wrapperRef = useRef<HTMLSpanElement>(null);
-  const popoverRef = useRef<HTMLSpanElement>(null);
+  const wrapperReference = useRef<HTMLSpanElement>(null);
+  const popoverReference = useRef<HTMLSpanElement>(null);
   const term = lesson.terms.get(termId);
 
   useLayoutEffect(() => {
-    if (!isOpen || !wrapperRef.current || !popoverRef.current) return;
-    const anchor = wrapperRef.current.getBoundingClientRect();
-    const overflowRight = anchor.left + popoverRef.current.offsetWidth - (window.innerWidth - VIEWPORT_MARGIN);
+    if (!isOpen || !wrapperReference.current || !popoverReference.current) return;
+    const anchor = wrapperReference.current.getBoundingClientRect();
+    const overflowRight = anchor.left + popoverReference.current.offsetWidth - (window.innerWidth - VIEWPORT_MARGIN);
     setShiftLeft(overflowRight > 0 ? -Math.min(overflowRight, anchor.left - VIEWPORT_MARGIN) : 0);
   }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
     const closeOnOutside = (event: MouseEvent | TouchEvent) => {
-      if (!wrapperRef.current?.contains(event.target as Node)) setIsOpen(false);
+      if (!wrapperReference.current?.contains(event.target as Node)) setIsOpen(false);
     };
     document.addEventListener('pointerdown', closeOnOutside);
     return () => document.removeEventListener('pointerdown', closeOnOutside);
@@ -45,7 +45,7 @@ export const TermMark = ({ termId, display }: TermMarkProps) => {
   };
 
   return (
-    <span className="term-ref" ref={wrapperRef} onPointerEnter={hover(true)} onPointerLeave={hover(false)}>
+    <span className="term-ref" ref={wrapperReference} onPointerEnter={hover(true)} onPointerLeave={hover(false)}>
       <button
         type="button"
         className="term-ref-word"
@@ -59,7 +59,7 @@ export const TermMark = ({ termId, display }: TermMarkProps) => {
         {label}
       </button>
       {isOpen && (
-        <span className="term-ref-pop" id={popoverID} ref={popoverRef} style={{ left: shiftLeft }}>
+        <span className="term-ref-pop" id={popoverID} ref={popoverReference} style={{ left: shiftLeft }}>
           <span className="term-ref-name">{term.term}</span>
           <span className="term-ref-def">{term.definition}</span>
           {term.moduleId !== lesson.moduleId && (

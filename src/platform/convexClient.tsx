@@ -29,7 +29,7 @@ export function setConvexUrl(url: string | null) {
   location.reload();
 }
 
-export type Frame = { id: number; dir: 'up' | 'down'; t: number; type: string; raw: string };
+export type Frame = { id: number; direction: 'up' | 'down'; time: number; type: string; raw: string };
 const frames: Frame[] = [];
 const frameListeners = new Set<() => void>();
 let frameId = 0;
@@ -40,7 +40,7 @@ function record(direction: 'up' | 'down', data: unknown) {
   try {
     type = JSON.parse(data).type ?? 'unknown';
   } catch {}
-  frames.push({ id: frameId++, dir: direction, t: Date.now(), type, raw: data });
+  frames.push({ id: frameId++, direction, time: Date.now(), type, raw: data });
   if (frames.length > 300) frames.shift();
   frameListeners.forEach((listener) => listener());
 }
@@ -50,8 +50,8 @@ function installWireTap() {
   if (OriginalWebSocket.isTapped) return;
   class Tapped extends OriginalWebSocket {
     static isTapped = true;
-    constructor(...args: ConstructorParameters<typeof WebSocket>) {
-      super(...args);
+    constructor(...socketArguments: ConstructorParameters<typeof WebSocket>) {
+      super(...socketArguments);
       this.addEventListener('message', (event: MessageEvent) => record('down', event.data));
     }
     send(data: Parameters<WebSocket['send']>[0]) {
@@ -101,8 +101,8 @@ export function deviceId() {
   }
 }
 
-const ConnectedCtx = React.createContext<ConvexReactClient | null>(null);
-export const useConvexClient = () => React.useContext(ConnectedCtx);
+const ConnectedClientContext = React.createContext<ConvexReactClient | null>(null);
+export const useConvexClient = () => React.useContext(ConnectedClientContext);
 
 function ProgressSync() {
   const id = useMemo(deviceId, []);
@@ -151,9 +151,9 @@ function LabConvexProvider({ url, children }: { url: string; children?: React.Re
   }, [url]);
   return (
     <ConvexProvider client={client}>
-      <ConnectedCtx.Provider value={client}>
+      <ConnectedClientContext.Provider value={client}>
         <ConnectedProviders>{children}</ConnectedProviders>
-      </ConnectedCtx.Provider>
+      </ConnectedClientContext.Provider>
     </ConvexProvider>
   );
 }
@@ -167,16 +167,16 @@ function DeploymentConvexProvider({ url, children }: { url: string; children?: R
   }, [url]);
   return (
     <ConvexBetterAuthProvider client={setup.client} authClient={setup.authClient}>
-      <ConnectedCtx.Provider value={setup.client}>
+      <ConnectedClientContext.Provider value={setup.client}>
         <ConnectedProviders>{children}</ConnectedProviders>
-      </ConnectedCtx.Provider>
+      </ConnectedClientContext.Provider>
     </ConvexBetterAuthProvider>
   );
 }
 
 export function ConvexClientProvider({ url, children }: { url: string; children?: React.ReactNode }) {
   const isMounted = useIsMounted();
-  if (!isMounted) return <ConnectedCtx.Provider value={null}>{children}</ConnectedCtx.Provider>;
+  if (!isMounted) return <ConnectedClientContext.Provider value={null}>{children}</ConnectedClientContext.Provider>;
   const activeURL = getConvexUrl() ?? url;
   if (activeURL !== url) return <LabConvexProvider url={activeURL}>{children}</LabConvexProvider>;
   return <DeploymentConvexProvider url={url}>{children}</DeploymentConvexProvider>;

@@ -2,7 +2,7 @@ export const DAILY_MESSAGE_CAP = 40;
 
 export const USER_MESSAGE_MAX_LENGTH = 4000;
 
-export const CHAT_SIGNED_OUT_MESSAGE = 'Sign in to use the chat.';
+export const CHAT_SIGN_IN_MESSAGE = 'Sign in to use the chat.';
 
 export const CHAT_UNAVAILABLE_MESSAGE = 'The chat is unavailable right now. Try again in a minute.';
 

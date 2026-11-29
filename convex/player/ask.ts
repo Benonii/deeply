@@ -29,10 +29,10 @@ export const readContext = internalQuery({
     question: v.string(),
     userId: v.string()
   },
-  handler: async (context, { userId, ...args }): Promise<AskContext | null> => {
-    const source = await readCourseSource(context, args.courseId, userId);
+  handler: async (context, { userId, ...askInput }): Promise<AskContext | null> => {
+    const source = await readCourseSource(context, askInput.courseId, userId);
     if (!source) return null;
-    return buildAskContext({ source, ...args });
+    return buildAskContext({ source, ...askInput });
   }
 });
 
@@ -71,9 +71,9 @@ export const submit = action({
     quote: v.string(),
     question: v.string()
   },
-  handler: async (actionContext, args): Promise<AskResult> => {
-    const question = args.question.trim();
-    const quote = args.quote.trim();
+  handler: async (actionContext, input): Promise<AskResult> => {
+    const question = input.question.trim();
+    const quote = input.quote.trim();
     if (question.length < MINIMUM_QUESTION_LENGTH) return { status: 'invalid', message: 'Ask a longer question.' };
     if (question.length > MAXIMUM_QUESTION_LENGTH || quote.length > MAXIMUM_QUOTE_LENGTH)
       return { status: 'invalid', message: 'That is longer than Ask can take. Select less, or ask it shorter.' };
@@ -92,7 +92,7 @@ export const submit = action({
     }
 
     const context = await actionContext.runQuery(internal.player.ask.readContext, {
-      ...args,
+      ...input,
       question,
       quote,
       userId: String(user._id)
@@ -104,9 +104,9 @@ export const submit = action({
 
     const askId = await actionContext.runMutation(internal.player.asks.start, {
       userId: user._id,
-      courseId: args.courseId,
-      moduleId: args.moduleId,
-      sectionId: args.sectionId,
+      courseId: input.courseId,
+      moduleId: input.moduleId,
+      sectionId: input.sectionId,
       quote,
       question,
       conceptIds: context.conceptIds

@@ -20,20 +20,20 @@ export function addQuota(spend: QuotaSpend, call: YouTubeCallName): void {
 
 export async function callYouTube<Parsed>({
   call,
-  params,
+  queryParameters,
   schema,
   apiKey,
   fetchResponse,
   spend
 }: {
   call: YouTubeCallName;
-  params: Record<string, string>;
+  queryParameters: Record<string, string>;
   schema: z.ZodType<Parsed>;
   apiKey: string;
   fetchResponse: typeof fetch;
   spend: QuotaSpend;
 }): Promise<YouTubeAnswer<Parsed>> {
-  const query = new URLSearchParams({ ...params, key: apiKey });
+  const query = new URLSearchParams({ ...queryParameters, key: apiKey });
   try {
     const response = await fetchWithTimeout(`${YOUTUBE_API_BASE}/${call}?${query}`, {
       fetchResponse,

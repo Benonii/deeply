@@ -7,7 +7,7 @@ import { ChatSidebar } from './ChatSidebar';
 import { CoursePane } from './CoursePane';
 import { useChatRows } from './chatHooks';
 import { PHONE_MEDIA_QUERY, TABLET_MEDIA_QUERY } from './layout';
-import { formatPaneModuleParam, isCourseReady } from './paneParams';
+import { formatPaneModuleParameter, isCourseReady } from './paneParams';
 import { PaneControlContext, useCoursePane } from './paneControl';
 import { usePanePresence } from './paneHooks';
 
@@ -18,8 +18,8 @@ interface ChatLayoutProps {
   routeChatId: string | undefined;
 }
 
-function isSamePane(shownPane: ShownPane | null, row: ChatListRow, moduleParam: string): boolean {
-  return shownPane?.row === row && shownPane.moduleParam === moduleParam;
+function isSamePane(shownPane: ShownPane | null, row: ChatListRow, moduleParameter: string): boolean {
+  return shownPane?.row === row && shownPane.moduleParameter === moduleParameter;
 }
 
 function readPaneClass(isShown: boolean, isSheet: boolean): string {
@@ -35,10 +35,10 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
   const { rowsByID } = useChatRows();
   const activeRow = routeChatId ? rowsByID.get(routeChatId) : undefined;
   const pane = useCoursePane(routeChatId, activeRow);
-  const presence = usePanePresence(pane.moduleParam !== null);
+  const presence = usePanePresence(pane.moduleParameter !== null);
   const [shownPane, setShownPane] = useState<ShownPane | null>(null);
-  if (pane.moduleParam !== null && activeRow && !isSamePane(shownPane, activeRow, pane.moduleParam)) {
-    setShownPane({ row: activeRow, moduleParam: pane.moduleParam });
+  if (pane.moduleParameter !== null && activeRow && !isSamePane(shownPane, activeRow, pane.moduleParameter)) {
+    setShownPane({ row: activeRow, moduleParameter: pane.moduleParameter });
   }
   const isSheet = isPhone || isTablet;
   const isSplit = presence.isShown && !isSheet;
@@ -56,7 +56,7 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
       activeRow,
       openPane,
       openSection: ({ moduleNumber, moduleId, sectionId }: PaneSectionRequest) => {
-        openPane(formatPaneModuleParam(moduleNumber - 1));
+        openPane(formatPaneModuleParameter(moduleNumber - 1));
         setSectionTarget({ moduleId, sectionId, requestedAt: Date.now() });
       }
     }),
@@ -84,7 +84,7 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
         {presence.isShown && shownPane && (
           <CoursePane
             row={shownPane.row}
-            moduleParam={shownPane.moduleParam}
+            moduleParameter={shownPane.moduleParameter}
             isSheet={isSheet}
             isClosing={presence.isClosing}
             sectionTarget={sectionTarget}

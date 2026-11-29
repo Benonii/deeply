@@ -3,7 +3,7 @@ import { BuiltinCourseLinks } from './BuiltinCourseLinks';
 
 const SIGN_IN_REASON = 'Sign in to ask for a course.';
 
-export const SignedOutChat = () => (
+export const SignInChat = () => (
   <div className="chat-column chat-signed-out">
     <h1 className="chat-welcome-head">What do you want to learn?</h1>
     <p className="chat-welcome-lede">

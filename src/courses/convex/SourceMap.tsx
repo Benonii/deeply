@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { openCode } from '../../engine/kit';
 import { allRefs } from './code/index';
-import type { CodeRef } from '../../engine/codeTypes';
+import type { CodeReference } from '../../engine/codeTypes';
 
 const GROUPS: { prefix: string[]; title: string; blurb: string }[] = [
   {
@@ -48,10 +48,13 @@ const GROUPS: { prefix: string[]; title: string; blurb: string }[] = [
 ];
 
 export function SourceMap() {
-  const [q, setQ] = useState('');
+  const [query, setQuery] = useState('');
   const refs = useMemo(() => Object.values(allRefs), []);
-  const match = (r: CodeRef) =>
-    !q || `${r.id} ${r.title} ${r.symbol} ${r.path} ${r.summary}`.toLowerCase().includes(q.toLowerCase());
+  const match = (codeReference: CodeReference) =>
+    !query ||
+    `${codeReference.id} ${codeReference.title} ${codeReference.symbol} ${codeReference.path} ${codeReference.summary}`
+      .toLowerCase()
+      .includes(query.toLowerCase());
   return (
     <div className="srcmap">
       <header className="page-head">
@@ -66,28 +69,35 @@ export function SourceMap() {
         <input
           className="srcmap-search"
           placeholder="Search: committer, Transition, read set, syscall…"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
           aria-label="Search source excerpts"
         />
       </header>
       <div className="srcmap-groups">
-        {GROUPS.map((g) => {
-          const items = refs.filter((r) => g.prefix.some((p) => r.id.startsWith(p)) && match(r));
+        {GROUPS.map((group) => {
+          const items = refs.filter(
+            (codeReference) =>
+              group.prefix.some((prefix) => codeReference.id.startsWith(prefix)) && match(codeReference)
+          );
           if (!items.length) return null;
           return (
-            <section key={g.title} className="srcmap-group">
-              <h2>{g.title}</h2>
-              <p className="muted">{g.blurb}</p>
+            <section key={group.title} className="srcmap-group">
+              <h2>{group.title}</h2>
+              <p className="muted">{group.blurb}</p>
               <div className="srcmap-list">
-                {items.map((r) => (
-                  <button key={r.id} className="srcmap-item" onClick={() => openCode([r.id], g.title)}>
-                    <span className="srcmap-sym">{r.symbol}</span>
-                    <span className="srcmap-title">{r.title}</span>
+                {items.map((codeReference) => (
+                  <button
+                    key={codeReference.id}
+                    className="srcmap-item"
+                    onClick={() => openCode([codeReference.id], group.title)}
+                  >
+                    <span className="srcmap-sym">{codeReference.symbol}</span>
+                    <span className="srcmap-title">{codeReference.title}</span>
                     <span className="srcmap-path">
-                      {r.path}:{r.startLine}
+                      {codeReference.path}:{codeReference.startLine}
                     </span>
-                    <span className="srcmap-sum">{r.summary}</span>
+                    <span className="srcmap-sum">{codeReference.summary}</span>
                   </button>
                 ))}
               </div>

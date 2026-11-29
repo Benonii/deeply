@@ -16,7 +16,7 @@ import { ChatDrawerTab } from './ChatDrawerTab';
 import { ExpandedHeader } from './ExpandedHeader';
 import { ExpandedModuleList } from './ExpandedModuleList';
 import { ExpandedReader } from './ExpandedReader';
-import { useBackToChatLink, useChatDrawerParam } from './expandedHooks';
+import { useBackToChatLink, useChatDrawerParameter } from './expandedHooks';
 import { openExpandedPath, switchCourseLinksInPlace } from './expandedNavigation';
 import { isInsideCourse, readSectionFromPath, readSectionModuleIndex } from './expandedParams';
 import '../chat/chat.css';
@@ -54,7 +54,7 @@ export const ExpandedWindow = ({ course, routeSection, chatLink }: ExpandedWindo
   const isPhone = useMediaQuery(PHONE_MEDIA_QUERY);
   const isTablet = useMediaQuery(TABLET_MEDIA_QUERY);
   const isModal = isPhone || isTablet;
-  const drawer = useChatDrawerParam();
+  const drawer = useChatDrawerParameter();
   const lesson = useExpandedLesson(course, section);
   const { chat, hasUnseen, threadVersion } = chatLink;
   const chatId = chat.kind === 'found' ? chat.chatId : null;
@@ -70,12 +70,12 @@ export const ExpandedWindow = ({ course, routeSection, chatLink }: ExpandedWindo
     const courseModule = course.modules[index];
     if (courseModule) openExpandedPath(`${course.base}/m/${courseModule.id}`, shouldKeepChat);
   };
-  const openModuleFromChat = (moduleParam: string | undefined) => {
-    if (moduleParam === undefined) {
+  const openModuleFromChat = (moduleParameter: string | undefined) => {
+    if (moduleParameter === undefined) {
       if (isModal) closeChat();
       return;
     }
-    openModuleAt(resolvePaneModuleIndex(course.modules, moduleParam) ?? 0, !isModal);
+    openModuleAt(resolvePaneModuleIndex(course.modules, moduleParameter) ?? 0, !isModal);
   };
   return (
     <LessonContext.Provider value={lesson}>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { formatPaneModuleParam, isCardForChat, isCourseReady } from './paneParams';
+import { formatPaneModuleParameter, isCardForChat, isCourseReady } from './paneParams';
 import { readAdjacentModuleIndex, readCourseLinkTarget, readPaneModuleValue } from './paneParams';
 import { readExpandedModulePath, resolvePaneModuleIndex } from './paneParams';
 
@@ -57,7 +57,7 @@ describe('resolvePaneModuleIndex', () => {
 
   it('round-trips through the param it writes', () => {
     for (const index of [0, 1, 2]) {
-      assert.equal(resolvePaneModuleIndex(modules, formatPaneModuleParam(index)), index);
+      assert.equal(resolvePaneModuleIndex(modules, formatPaneModuleParameter(index)), index);
     }
   });
 });

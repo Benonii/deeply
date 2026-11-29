@@ -9,18 +9,18 @@ import type { PaneSectionTarget } from '../types';
 
 interface CoursePaneProps {
   row: ChatListRow;
-  moduleParam: string;
+  moduleParameter: string;
   isSheet: boolean;
   isClosing: boolean;
   sectionTarget: PaneSectionTarget | null;
   onSectionShown: () => void;
-  onSelectModule: (moduleParam: string) => void;
+  onSelectModule: (moduleParameter: string) => void;
   onClose: () => void;
 }
 
 export const CoursePane = ({
   row,
-  moduleParam,
+  moduleParameter,
   isSheet,
   isClosing,
   sectionTarget,
@@ -35,16 +35,16 @@ export const CoursePane = ({
     setShownTarget(sectionTarget);
     if (sectionTarget) setQuizModuleId(null);
   }
-  const paneRef = useRef<HTMLElement>(null);
+  const paneReference = useRef<HTMLElement>(null);
   const drag = useSheetDrag(onClose);
   useEscapeToClose(!isClosing, onClose);
   useEffect(() => {
-    paneRef.current?.focus({ preventScroll: true });
+    paneReference.current?.focus({ preventScroll: true });
     return focusChatComposer;
   }, []);
   return (
     <section
-      ref={paneRef}
+      ref={paneReference}
       className={`cpane ${isSheet ? 'cpane-sheet' : 'cpane-split'} ${isClosing ? 'is-closing' : ''}`}
       tabIndex={-1}
       {...(isSheet ? { role: 'dialog', 'aria-modal': true } : { role: 'region' })}
@@ -59,7 +59,7 @@ export const CoursePane = ({
       <CoursePaneContent
         chatId={row.id}
         course={course}
-        moduleParam={moduleParam}
+        moduleParameter={moduleParameter}
         isSheet={isSheet}
         quizModuleId={quizModuleId}
         sectionTarget={sectionTarget}

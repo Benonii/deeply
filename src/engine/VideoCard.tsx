@@ -19,17 +19,17 @@ export const VideoCard = ({ block, subjectId }: VideoCardProps) => {
   const savedSec = saved?.detail.kind === 'videoWatch' ? saved.detail.watchedSec : 0;
   const [isLoaded, setIsLoaded] = useState(false);
   const [sessionSec, setSessionSec] = useState(0);
-  const frameRef = useRef<HTMLIFrameElement>(null);
-  const recordRef = useRef(recordActivity);
+  const frameReference = useRef<HTMLIFrameElement>(null);
+  const recordActivityReference = useRef(recordActivity);
   const clipSec = block.endSec - block.startSec;
   const watchedSec = Math.max(savedSec, sessionSec);
 
   useEffect(() => {
-    recordRef.current = recordActivity;
+    recordActivityReference.current = recordActivity;
   });
 
   useEffect(() => {
-    const frame = frameRef.current;
+    const frame = frameReference.current;
     if (!isLoaded || !frame) return;
     const watched = new Set<number>();
     let player: YouTubePlayer | null = null;
@@ -41,7 +41,7 @@ export const VideoCard = ({ block, subjectId }: VideoCardProps) => {
     };
     const save = () => {
       if (!watched.size) return;
-      recordRef.current({
+      recordActivityReference.current({
         conceptId: block.conceptId,
         subjectId,
         detail: {
@@ -94,7 +94,7 @@ export const VideoCard = ({ block, subjectId }: VideoCardProps) => {
       <div className="video-stage">
         {isLoaded ? (
           <iframe
-            ref={frameRef}
+            ref={frameReference}
             className="video-frame"
             src={buildEmbedURL({ ...block, origin: window.location.origin })}
             title={block.title}

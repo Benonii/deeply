@@ -1,8 +1,8 @@
-import type { CourseRouteParams, CourseSection } from '../types';
+import type { CourseRouteParameters, CourseSection } from '../types';
 
-export function readCourseSection(params: CourseRouteParams): CourseSection | undefined {
-  if (params.module) return { kind: 'm', id: params.module };
-  if (params.page) return { kind: 'p', id: params.page };
+export function readCourseSection(routeParameters: CourseRouteParameters): CourseSection | undefined {
+  if (routeParameters.module) return { kind: 'm', id: routeParameters.module };
+  if (routeParameters.page) return { kind: 'p', id: routeParameters.page };
   return undefined;
 }
 

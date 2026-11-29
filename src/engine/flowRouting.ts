@@ -48,7 +48,7 @@ function segmentsCross(first: FlowSegment, second: FlowSegment): boolean {
   );
 }
 
-function isOutOfBounds(point: FlowPoint, bounds: FlowBounds): boolean {
+function isBeyondBounds(point: FlowPoint, bounds: FlowBounds): boolean {
   return point.x < 4 || point.y < 4 || point.x > bounds.width - 4 || point.y > bounds.height - 4;
 }
 
@@ -67,7 +67,7 @@ function scoreRoute(points: FlowPoint[], obstacles: FlowNodeBox[], routedSegment
     (points.length - 2) * BEND_COST +
     blockedCount * BLOCKED_COST +
     stubs.filter((stub) => measureSegment(stub) < MINIMUM_STUB).length * SHORT_STUB_COST +
-    points.filter((point) => isOutOfBounds(point, bounds)).length * BLOCKED_COST +
+    points.filter((point) => isBeyondBounds(point, bounds)).length * BLOCKED_COST +
     sharedCount * SHARED_LINE_COST +
     crossingCount * CROSSING_COST
   );

@@ -87,10 +87,10 @@ export const charge = internalMutation({
 export const refund = internalMutation({
   args: { userId: v.string(), kind: usageKind, ref: v.string() },
   handler: async (context, { userId, kind, ref }) => {
-    const refundRef = `refund:${ref}`;
+    const refundReference = `refund:${ref}`;
     const already = await context.db
       .query('ledger')
-      .withIndex('by_ref', (indexRange) => indexRange.eq('ref', refundRef))
+      .withIndex('by_ref', (indexRange) => indexRange.eq('ref', refundReference))
       .first();
     if (already) return;
     const charged = await context.db
@@ -100,7 +100,7 @@ export const refund = internalMutation({
     if (!charged || charged.userId !== userId || charged.delta >= 0) return;
     const wallet = await ensureWallet(context, userId);
     await context.db.patch(wallet._id, { credits: wallet.credits - charged.delta });
-    await context.db.insert('ledger', { userId, delta: -charged.delta, reason: 'refund', ref: refundRef });
+    await context.db.insert('ledger', { userId, delta: -charged.delta, reason: 'refund', ref: refundReference });
     void kind;
   }
 });

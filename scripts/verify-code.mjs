@@ -9,48 +9,48 @@ const { backendRefs } = await import(path.resolve('src/courses/convex/code/backe
 const refs = { ...clientRefs, ...backendRefs };
 const result = {};
 let bad = 0;
-for (const [key, r] of Object.entries(refs)) {
-  const file = path.join(root, r.repo, r.path);
+for (const [key, reference] of Object.entries(refs)) {
+  const file = path.join(root, reference.repo, reference.path);
   if (!fs.existsSync(file)) {
-    console.log(`✗ ${key}: missing file ${r.path}`);
+    console.log(`✗ ${key}: missing file ${reference.path}`);
     bad++;
     continue;
   }
   const real = fs.readFileSync(file, 'utf8').split('\n');
-  const lines = r.code.replace(/\s+$/, '').split('\n');
-  let cursor = Math.max(0, r.startLine - 3);
+  const lines = reference.code.replace(/\s+$/, '').split('\n');
+  let cursor = Math.max(0, reference.startLine - 3);
   const nums = [];
   const misses = [];
-  for (const l of lines) {
-    if (l.trim() === '// …' || l.trim() === '/* … */') {
+  for (const line of lines) {
+    if (line.trim() === '// …' || line.trim() === '/* … */') {
       nums.push(null);
       continue;
     }
-    if (l.trim() === '') {
-      const j = real.findIndex((x, i) => i >= cursor && x.trim() === '');
-      if (j >= 0 && j - cursor < 3) {
-        nums.push(j + 1);
-        cursor = j + 1;
+    if (line.trim() === '') {
+      const blankIndex = real.findIndex((x, index) => index >= cursor && x.trim() === '');
+      if (blankIndex >= 0 && blankIndex - cursor < 3) {
+        nums.push(blankIndex + 1);
+        cursor = blankIndex + 1;
       } else nums.push(null);
       continue;
     }
-    let j = real.findIndex((x, i) => i >= cursor && x.trimEnd() === l.trimEnd());
-    if (j < 0) j = real.findIndex((x, i) => i >= cursor && x.trim() === l.trim());
-    if (j < 0) {
-      misses.push(l);
+    let matchIndex = real.findIndex((x, index) => index >= cursor && x.trimEnd() === line.trimEnd());
+    if (matchIndex < 0) matchIndex = real.findIndex((x, index) => index >= cursor && x.trim() === line.trim());
+    if (matchIndex < 0) {
+      misses.push(line);
       nums.push(null);
       continue;
     }
-    nums.push(j + 1);
-    cursor = j + 1;
+    nums.push(matchIndex + 1);
+    cursor = matchIndex + 1;
   }
-  const found = nums.filter((n) => n !== null);
+  const found = nums.filter((lineNumber) => lineNumber !== null);
   if (misses.length) {
     bad++;
     console.log(`✗ ${key}: ${misses.length} non-verbatim lines, e.g. ${JSON.stringify(misses[0])}`);
   }
-  if (found.length && Math.abs(found[0] - r.startLine) > 2)
-    console.log(`~ ${key}: startLine ${r.startLine} but first match at ${found[0]}`);
+  if (found.length && Math.abs(found[0] - reference.startLine) > 2)
+    console.log(`~ ${key}: startLine ${reference.startLine} but first match at ${found[0]}`);
   result[key] = nums;
 }
 fs.writeFileSync('src/courses/convex/code/lines.json', JSON.stringify(result));

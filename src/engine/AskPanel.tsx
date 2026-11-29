@@ -3,7 +3,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { LoadingState } from '../components/ai/LoadingState';
 import { useAskSession } from './ask';
 import { AskAnswer } from './AskAnswer';
-import { ModuleCtx } from './kit';
+import { ModuleContext } from './kit';
 
 import type { AskSelection } from '../types';
 
@@ -16,14 +16,14 @@ interface AskPanelProps {
 const MINIMUM_QUESTION_LENGTH = 3;
 
 export const AskPanel = ({ selection, onClose, onSignIn }: AskPanelProps) => {
-  const courseModule = useContext(ModuleCtx);
+  const courseModule = useContext(ModuleContext);
   const { panel, request, ask } = useAskSession(selection.sectionId);
   const [draft, setDraft] = useState('');
   const [openEarlierId, setOpenEarlierId] = useState<string | null>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const inputReference = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    inputRef.current?.focus({ preventScroll: true });
+    inputReference.current?.focus({ preventScroll: true });
   }, []);
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -75,7 +75,7 @@ export const AskPanel = ({ selection, onClose, onSignIn }: AskPanelProps) => {
             }}
           >
             <textarea
-              ref={inputRef}
+              ref={inputReference}
               className="ask-input"
               rows={2}
               value={draft}

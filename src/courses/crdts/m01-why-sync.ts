@@ -1,5 +1,5 @@
 import type { ModulePack } from '../../../convex/lib/courseSchema';
-import { callout, check, code, compare, flow, ol, p, section, terms, ul, h3 } from './b';
+import { callout, check, code, compare, flow, ol, paragraph, section, terms, ul, h3 } from './b';
 
 export const m01: ModulePack = {
   id: 'why-sync',
@@ -13,13 +13,13 @@ export const m01: ModulePack = {
     section(
       'replicas',
       'Every app is a distributed system',
-      p(
+      paragraph(
         'The moment your data lives in more than one place, you have a distributed system. A phone with an offline cache, a browser tab with optimistic state, a server with a read replica: each holds a **replica**, a full or partial copy of the same logical data.'
       ),
-      p(
+      paragraph(
         "Replicas exist for three reasons: **latency** (reading local memory takes microseconds, a round trip to a server takes 50–300 ms), **availability** (the app keeps working on a plane or in a tunnel), and **fault tolerance** (one machine dying doesn't lose the data)."
       ),
-      p(
+      paragraph(
         "The cost is that replicas can change independently. If Alice edits a document on her laptop while Bob edits the same document on his phone, and neither can reach the other, there are now two different versions. Sync is the problem of getting them back to one, without losing either person's work and without needing both to be online at once."
       ),
       callout(
@@ -43,10 +43,10 @@ export const m01: ModulePack = {
     section(
       'cap',
       'CAP and PACELC: the trade you cannot avoid',
-      p(
+      paragraph(
         'The **CAP theorem** (Brewer 2000, proved by Gilbert and Lynch 2002) says that during a network **P**artition a system must choose between **C**onsistency (here meaning linearizability: every read sees the latest write) and **A**vailability (every request to a non-failed replica gets a response). You cannot have both while the network is split.'
       ),
-      p(
+      paragraph(
         '**PACELC** (Abadi 2010) adds the part CAP leaves out: **E**lse, when there is no partition, you still trade **L**atency against **C**onsistency. A linearizable write must wait for coordination (a round trip to a leader or a quorum); a local-first write returns immediately.'
       ),
       compare(
@@ -86,7 +86,7 @@ export const m01: ModulePack = {
     section(
       'models',
       'A ladder of consistency models',
-      p(
+      paragraph(
         'Consistency models are contracts about what reads may return. Stronger contracts are easier to program against and more expensive to provide. From strongest to weakest:'
       ),
       ol(
@@ -96,7 +96,7 @@ export const m01: ModulePack = {
         '**Eventual consistency**: if writes stop, replicas *eventually* agree. Says nothing about what you see in the meantime, or how conflicts are resolved.',
         '**Strong eventual consistency (SEC)**: eventual consistency plus a guarantee that any two replicas that have delivered the same set of updates are in the same state, immediately, with no rollback or conflict-resolution round.'
       ),
-      p(
+      paragraph(
         'Causal consistency is the strongest model that can remain available under partition (Mahajan, Alvisi and Dahlin 2011 showed "real-time causal" is the strongest such model). This is why causality is the backbone of almost every CRDT design, and why module 2 is about clocks.'
       ),
       check(
@@ -114,7 +114,7 @@ export const m01: ModulePack = {
     section(
       'sec',
       'Strong eventual consistency, precisely',
-      p(
+      paragraph(
         'Shapiro, Preguiça, Baquero and Zawirski defined CRDTs in 2011 around three properties. A system provides strong eventual consistency when:'
       ),
       ul(
@@ -122,7 +122,7 @@ export const m01: ModulePack = {
         '**Convergence**: correct replicas that have delivered the same updates have equivalent state.',
         '**Termination**: every method execution terminates (no unbounded waiting or consensus rounds).'
       ),
-      p(
+      paragraph(
         'Notice what is *not* required: no agreement on a global order, no leader, no locks, no "conflict detected, please choose" step. Merging is a deterministic function of the updates seen, so two replicas never need to talk to each other to agree on what the merge is.'
       ),
       flow({
@@ -237,7 +237,7 @@ export const m01: ModulePack = {
     section(
       'naive',
       'Why the naive approach fails',
-      p(
+      paragraph(
         'The obvious way to sync is to send the whole new state and overwrite the old one. Here is what happens with a counter that two replicas increment while offline.'
       ),
       code(
@@ -264,7 +264,7 @@ console.log(alice.count, bob.count); // 6 6, but two increments happened: should
 `,
         'Both replicas converge, and both are wrong. Overwriting loses one increment. The fix (module 3) is to store more information: one counter per replica, merged with max.'
       ),
-      p(
+      paragraph(
         "Adding the two values instead (6 + 6 = 12) is also wrong, and worse: if the same sync message is delivered twice, the count grows again. A correct merge must be **idempotent** (applying it twice is harmless), **commutative** (order doesn't matter) and **associative** (grouping doesn't matter). Module 3 shows these three properties are exactly what make a state-based CRDT."
       ),
       check(
@@ -277,7 +277,7 @@ console.log(alice.count, bob.count); // 6 6, but two increments happened: should
     section(
       'server-vs-p2p',
       'Server-authoritative vs replicated sync',
-      p(
+      paragraph(
         'Many "realtime" products (Convex, Firebase, Linear\'s sync engine) do not use CRDTs at their core. They keep one authoritative copy on a server that orders every write, and clients hold caches plus optimistic guesses. That design is simpler and can enforce any invariant, because one place sees every write in order. CRDTs are the tool when you need writes to succeed with no authority reachable: offline-first apps, peer-to-peer collaboration, multi-region active-active databases.'
       ),
       flow({
@@ -350,7 +350,7 @@ console.log(alice.count, bob.count); // 6 6, but two increments happened: should
         'Converging is necessary but not sufficient: the merged result must also match user intent.'
       ),
       h3('Next'),
-      p(
+      paragraph(
         'To merge correctly you need to know which updates happened *before* others and which were concurrent. Module 2 builds that from first principles.'
       )
     )

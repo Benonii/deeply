@@ -80,7 +80,7 @@ export async function searchVideoCandidates(options: VideoSearchOptions): Promis
   for (const query of searchedQueries) {
     const answer = await callYouTube({
       call: 'search',
-      params: {
+      queryParameters: {
         part: 'id',
         type: 'video',
         videoEmbeddable: 'true',
@@ -103,7 +103,7 @@ export async function searchVideoCandidates(options: VideoSearchOptions): Promis
   if (foundIds.length === 0) return { candidates: [], rejected: [], quota: spend, searchedQueries };
   const details = await callYouTube({
     call: 'videos',
-    params: {
+    queryParameters: {
       part: 'snippet,contentDetails,statistics,status',
       id: foundIds.slice(0, finderThresholds.maxVideoIdsPerRequest).join(',')
     },
@@ -146,7 +146,7 @@ async function attachComments(
     if (candidate.commentCount === 0) continue;
     const answer = await callYouTube({
       call: 'commentThreads',
-      params: {
+      queryParameters: {
         part: 'snippet',
         videoId: candidate.youtubeId,
         order: 'relevance',
@@ -176,7 +176,7 @@ async function attachChannelRecords(
   if (channelIds.length === 0) return;
   const answer = await callYouTube({
     call: 'channels',
-    params: { part: 'statistics', id: channelIds.slice(0, finderThresholds.maxVideoIdsPerRequest).join(',') },
+    queryParameters: { part: 'statistics', id: channelIds.slice(0, finderThresholds.maxVideoIdsPerRequest).join(',') },
     schema: YouTubeChannelListResponse,
     apiKey,
     fetchResponse,

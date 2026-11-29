@@ -27,9 +27,9 @@ interface StubOptions {
 
 const stubFetch = (options: StubOptions = {}) => {
   const calls: string[] = [];
-  const fetchResponse = async (input: string | URL | Request, init?: RequestInit) => {
+  const fetchResponse = async (input: string | URL | Request, requestOptions?: RequestInit) => {
     const url = String(input);
-    const method = init?.method ?? 'GET';
+    const method = requestOptions?.method ?? 'GET';
     calls.push(`${method} ${url}`);
     if (url.startsWith('https://www.googleapis.com/youtube/v3/videos'))
       return new Response(JSON.stringify(apiBody(options.knownVideoIds ?? [VIDEO_ID], options.duration ?? 'PT8M30S')), {

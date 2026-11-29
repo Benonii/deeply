@@ -70,9 +70,9 @@ export const myCourses = query({
       .withIndex('by_owner', (indexRange) => indexRange.eq('ownerId', me))
       .order('desc')
       .take(50);
-    const out = [];
+    const courseCards = [];
     for (const course of rows) {
-      out.push({
+      courseCards.push({
         slug: course.slug,
         title: course.meta?.title ?? course.topic,
         topic: course.topic,
@@ -82,7 +82,7 @@ export const myCourses = query({
         createdAt: course._creationTime
       });
     }
-    return out;
+    return courseCards;
   }
 });
 
@@ -110,35 +110,35 @@ type CreateResult =
   | { status: 'rate'; retryAfterMs: number }
   | { status: 'invalid'; message: string };
 
-const createArgs = {
+const createCourseArguments = {
   topic: v.string(),
   kind: v.union(v.literal('concept'), v.literal('repo')),
   repoUrl: v.optional(v.string())
 };
 
 export const create = mutation({
-  args: createArgs,
-  handler: async (context, args): Promise<CreateResult> => {
+  args: createCourseArguments,
+  handler: async (context, input): Promise<CreateResult> => {
     const me = await userId(context);
     if (!me) return { status: 'auth' };
-    return startCourse(context, me, args);
+    return startCourse(context, me, input);
   }
 });
 
 export const createForUser = internalMutation({
-  args: { userId: v.string(), ...createArgs },
-  handler: (context, { userId, ...args }) => startCourse(context, userId, args)
+  args: { userId: v.string(), ...createCourseArguments },
+  handler: (context, { userId, ...courseInput }) => startCourse(context, userId, courseInput)
 });
 
 async function startCourse(
   context: MutationCtx,
   me: string,
-  args: { topic: string; kind: 'concept' | 'repo'; repoUrl?: string }
+  courseInput: { topic: string; kind: 'concept' | 'repo'; repoUrl?: string }
 ): Promise<CreateResult> {
-  let topic = args.topic.trim().replace(/\s+/g, ' ');
+  let topic = courseInput.topic.trim().replace(/\s+/g, ' ');
   let repo: { owner: string; name: string } | null = null;
-  if (args.kind === 'repo') {
-    repo = parseRepoUrl(args.repoUrl ?? args.topic);
+  if (courseInput.kind === 'repo') {
+    repo = parseRepoUrl(courseInput.repoUrl ?? courseInput.topic);
     if (!repo)
       return { status: 'invalid', message: 'Enter a GitHub repository URL like https://github.com/owner/name.' };
     if (topic.length < 3 || /github\.com/.test(topic)) topic = `${repo.owner}/${repo.name}`;
@@ -158,11 +158,11 @@ async function startCourse(
 
   const slug = await pickFreeCourseSlug(context, topic);
 
-  const chargeRef = `course:${slug}:${Date.now()}`;
+  const chargeReference = `course:${slug}:${Date.now()}`;
   const charged = await context.runMutation(internal.wallet.charge, {
     userId: me,
     kind: 'generateCourse',
-    ref: chargeRef
+    ref: chargeReference
   });
   if (!chargeOk(charged)) return { status: 'credits', needed: COST.generateCourse };
   if (!isAdmin) {
@@ -175,10 +175,10 @@ async function startCourse(
     slug,
     ownerId: me,
     topic,
-    kind: args.kind,
+    kind: courseInput.kind,
     repo: repo ? { ...repo, sha: '' } : undefined,
     status: 'queued',
-    chargeRef
+    chargeRef: chargeReference
   });
   await context.db.insert('generationEvents', {
     courseId,

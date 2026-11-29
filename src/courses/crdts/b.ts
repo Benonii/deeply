@@ -3,7 +3,7 @@ import type { Block, Section } from '../../../convex/lib/courseSchema';
 type FlowBlock = Extract<Block, { type: 'flow' }>;
 type CalloutKind = Extract<Block, { type: 'callout' }>['kind'];
 
-export const p = (text: string): Block => ({ type: 'p', text });
+export const paragraph = (text: string): Block => ({ type: 'p', text });
 export const h3 = (text: string): Block => ({ type: 'h3', text });
 export const ul = (...items: string[]): Block => ({ type: 'list', items });
 export const ol = (...items: string[]): Block => ({ type: 'list', ordered: true, items });
@@ -13,11 +13,11 @@ export const callout = (kind: CalloutKind, title: string, text: string): Block =
   title,
   text
 });
-export const code = (lang: string, title: string, src: string, note?: string): Block => ({
+export const code = (lang: string, title: string, source: string, note?: string): Block => ({
   type: 'code',
   lang,
   title,
-  code: src.replace(/^\n/, '').replace(/\s+$/, ''),
+  code: source.replace(/^\n/, '').replace(/\s+$/, ''),
   ...(note ? { note } : {})
 });
 export const terms = (...pairs: [string, string][]): Block => ({
@@ -30,12 +30,12 @@ export const compare = (caption: string, head: string[], ...rows: string[][]): B
   head,
   rows
 });
-export const check = (q: string, options: string[], answer: number, explain: string): Block => ({
+export const check = (question: string, options: string[], answer: number, explain: string): Block => ({
   type: 'check',
-  q,
+  q: question,
   options,
   answer,
   explain
 });
-export const flow = (f: Omit<FlowBlock, 'type'>): Block => ({ type: 'flow', ...f });
+export const flow = (flowFields: Omit<FlowBlock, 'type'>): Block => ({ type: 'flow', ...flowFields });
 export const section = (id: string, title: string, ...blocks: Block[]): Section => ({ id, title, blocks });

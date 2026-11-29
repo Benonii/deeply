@@ -1,6 +1,6 @@
 import { useCourseChat } from '../lib/hooks';
 import { ExpandedWindow } from './ExpandedWindow';
-import { useChatDrawerParam, useChatDrawerSeen } from './expandedHooks';
+import { useChatDrawerParameter, useChatDrawerSeen } from './expandedHooks';
 
 import type { CourseChatOpening } from '../../convex/lib/types';
 import type { ShellCourse } from '../platform/model';
@@ -14,7 +14,7 @@ interface ConnectedExpandedWindowProps {
 
 export const ConnectedExpandedWindow = ({ course, section, opening }: ConnectedExpandedWindowProps) => {
   const chat = useCourseChat(opening);
-  const { isOpen } = useChatDrawerParam();
+  const { isOpen } = useChatDrawerParameter();
   const chatId = chat.kind === 'found' ? chat.chatId : null;
   const { hasUnseen, threadVersion } = useChatDrawerSeen(chatId, isOpen && chatId !== null);
   return <ExpandedWindow course={course} routeSection={section} chatLink={{ chat, hasUnseen, threadVersion }} />;

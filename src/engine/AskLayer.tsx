@@ -10,14 +10,14 @@ import type { RefObject } from 'react';
 import type { AskSelection } from '../types';
 
 interface AskLayerProps {
-  proseRef: RefObject<HTMLElement | null>;
+  proseReference: RefObject<HTMLElement | null>;
   onSignIn: () => void;
 }
 
-export const AskLayer = ({ proseRef, onSignIn }: AskLayerProps) => {
+export const AskLayer = ({ proseReference, onSignIn }: AskLayerProps) => {
   const { concepts } = useLesson();
   const host = useLearningHost();
-  const selection = useProseSelection(proseRef);
+  const selection = useProseSelection(proseReference);
   const [target, setTarget] = useState<AskSelection | null>(null);
   if (host && selection)
     return <AskChip selection={selection} label="Ask in chat" onOpen={() => host.askInChat(selection)} />;

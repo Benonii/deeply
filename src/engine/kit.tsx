@@ -10,13 +10,13 @@ import { registerToast, showToast } from './toast';
 
 import type { FlowEdge, FlowNode, FlowStep, RunnableLanguage } from '../types';
 
-export const ModuleCtx = createContext<{ title: string; course?: string; subject: string }>({
+export const ModuleContext = createContext<{ title: string; course?: string; subject: string }>({
   title: 'Deeply',
   subject: 'this topic'
 });
 
 function useBlockSimplify(label: string, getText: () => string) {
-  const courseModule = useContext(ModuleCtx);
+  const courseModule = useContext(ModuleContext);
   return useSimplify(getText, () => [courseModule.course, courseModule.title, label].filter(Boolean).join(' › '));
 }
 
@@ -24,9 +24,9 @@ export function buildPrompt(subject: string, path: string[], body: string) {
   return `I'm studying ${subject}. Explain this part in more depth, check my understanding, and give me an example:\n\n[${path.join(' › ')}]\n\n${body.trim()}\n`;
 }
 
-type CodeReq = { ids: string[]; context: string };
-let codeOpener: ((request: CodeReq) => void) | null = null;
-export function registerCodeOpener(opener: ((request: CodeReq) => void) | null) {
+type CodeRequest = { ids: string[]; context: string };
+let codeOpener: ((request: CodeRequest) => void) | null = null;
+export function registerCodeOpener(opener: ((request: CodeRequest) => void) | null) {
   codeOpener = opener;
 }
 export function openCode(ids: string[], context: string) {
@@ -67,7 +67,7 @@ export async function copyText(text: string, label = 'Copied — paste it to Cla
   showToast(label);
 }
 
-export function CopyBtn({ get, label = 'Copy', title }: { get: () => string; label?: string; title?: string }) {
+export function CopyButton({ get, label = 'Copy', title }: { get: () => string; label?: string; title?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
@@ -106,15 +106,18 @@ export function Copyable({
   className?: string;
   extra?: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const courseModule = useContext(ModuleCtx);
-  const body = () => readableText(ref.current?.querySelector('.copyable-body') as HTMLElement);
+  const copyableReference = useRef<HTMLDivElement>(null);
+  const courseModule = useContext(ModuleContext);
+  const body = () => readableText(copyableReference.current?.querySelector('.copyable-body') as HTMLElement);
   const simp = useBlockSimplify(label, body);
   return (
-    <div className={`copyable ${className} ${simp.state.kind !== 'idle' ? 'is-simplified' : ''}`} ref={ref}>
+    <div
+      className={`copyable ${className} ${simp.state.kind !== 'idle' ? 'is-simplified' : ''}`}
+      ref={copyableReference}
+    >
       <div className="copyable-bar">
         <SimplifyMenu onPick={simp.run} busy={simp.state.kind === 'loading'} />
-        <CopyBtn
+        <CopyButton
           get={() =>
             buildPrompt(courseModule.subject, [courseModule.title, label], body() + (extra ? `\n\n${extra}` : ''))
           }
@@ -127,17 +130,17 @@ export function Copyable({
 }
 
 export function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
-  const ref = useRef<HTMLElement>(null);
-  const courseModule = useContext(ModuleCtx);
-  const text = () => readableText(ref.current);
+  const sectionReference = useRef<HTMLElement>(null);
+  const courseModule = useContext(ModuleContext);
+  const text = () => readableText(sectionReference.current);
   const simp = useBlockSimplify(title, text);
   return (
-    <section className="section reveal" id={id} ref={ref}>
+    <section className="section reveal" id={id} ref={sectionReference}>
       <header className="section-head">
         <h2>{title}</h2>
         <span className="section-actions">
           <SimplifyMenu onPick={simp.run} busy={simp.state.kind === 'loading'} />
-          <CopyBtn
+          <CopyButton
             label="Copy section"
             get={() => buildPrompt(courseModule.subject, [courseModule.title, title], text())}
           />
@@ -233,13 +236,14 @@ export function Code({
   runnable?: RunnableLanguage;
   expectedOutput?: string;
 }) {
-  const courseModule = useContext(ModuleCtx);
+  const courseModule = useContext(ModuleContext);
   const body = code.replace(/^\n/, '').replace(/\s+$/, '');
   const highlighted = useMemo(() => highlight(body, lang), [body, lang]);
-  const noteRef = useRef<HTMLDivElement>(null);
+  const noteReference = useRef<HTMLDivElement>(null);
   const simp = useBlockSimplify(
     title ?? 'code',
-    () => `Explain what this code does.\n\n${title ? `${title}\n` : ''}${body}\n\n${readableText(noteRef.current)}`
+    () =>
+      `Explain what this code does.\n\n${title ? `${title}\n` : ''}${body}\n\n${readableText(noteReference.current)}`
   );
   return (
     <figure className="code">
@@ -247,8 +251,8 @@ export function Code({
         <span className="code-title">{title ?? lang}</span>
         <span className="code-actions">
           <SimplifyMenu onPick={simp.run} busy={simp.state.kind === 'loading'} />
-          <CopyBtn label="Code" title="Copy raw code" get={() => body} />
-          <CopyBtn
+          <CopyButton label="Code" title="Copy raw code" get={() => body} />
+          <CopyButton
             label="Ask"
             get={() =>
               buildPrompt(
@@ -272,7 +276,7 @@ export function Code({
         </pre>
       )}
       {note && (
-        <div className="code-note" ref={noteRef}>
+        <div className="code-note" ref={noteReference}>
           {note}
         </div>
       )}
@@ -300,7 +304,7 @@ export function Flow({
 }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const courseModule = useContext(ModuleCtx);
+  const courseModule = useContext(ModuleContext);
   const step = steps[stepIndex];
   useEffect(() => {
     if (!playing) return;
@@ -330,7 +334,7 @@ export function Flow({
         </div>
         <span className="section-actions">
           <SimplifyMenu onPick={simp.run} busy={simp.state.kind === 'loading'} />
-          <CopyBtn
+          <CopyButton
             label="Copy diagram"
             get={() => buildPrompt(courseModule.subject, [courseModule.title, title], describe())}
           />
@@ -363,28 +367,28 @@ export function Flow({
               <path d="M0,0 L10,5 L0,10 z" className="arrow-head on" />
             </marker>
           </defs>
-          {paths.map(({ edge: e, path: d }) => {
-            const on = step.edges?.includes(e.id);
-            const hasCode = !!e.code?.length;
+          {paths.map(({ edge, path: pathData }) => {
+            const on = step.edges?.includes(edge.id);
+            const hasCode = !!edge.code?.length;
             return (
               <g
-                key={e.id}
+                key={edge.id}
                 className={`edge ${on ? 'on' : ''} ${hasCode ? 'has-code' : ''}`}
-                onClick={hasCode ? () => openEdgeCode(e) : undefined}
+                onClick={hasCode ? () => openEdgeCode(edge) : undefined}
               >
                 {hasCode && (
-                  <path d={d} className="edge-hit">
+                  <path d={pathData} className="edge-hit">
                     <title>Show the code for this hop</title>
                   </path>
                 )}
                 <path
-                  id={`p-${title}-${e.id}`.replace(/\W/g, '')}
-                  d={d}
+                  id={`p-${title}-${edge.id}`.replace(/\W/g, '')}
+                  d={pathData}
                   markerEnd={`url(#${on ? 'arrow-on' : 'arrow'})`}
                 />
                 {on && (
                   <circle r="6" className="packet">
-                    <animateMotion dur="1.6s" repeatCount="indefinite" path={d} />
+                    <animateMotion dur="1.6s" repeatCount="indefinite" path={pathData} />
                   </circle>
                 )}
               </g>
@@ -545,7 +549,7 @@ export function Diagram({
   children: React.ReactNode;
   caption?: string;
 }) {
-  const courseModule = useContext(ModuleCtx);
+  const courseModule = useContext(ModuleContext);
   const simp = useBlockSimplify(title, () => `Diagram: ${title}\n${describe}${caption ? `\n${caption}` : ''}`);
   return (
     <figure className="flow reveal">
@@ -556,7 +560,7 @@ export function Diagram({
         </div>
         <span className="section-actions">
           <SimplifyMenu onPick={simp.run} busy={simp.state.kind === 'loading'} />
-          <CopyBtn
+          <CopyButton
             label="Copy diagram"
             get={() => buildPrompt(courseModule.subject, [courseModule.title, title], describe)}
           />
@@ -574,7 +578,7 @@ export function Diagram({
 }
 
 export function Check({
-  question: q,
+  question,
   options,
   answer,
   explain,
@@ -587,11 +591,11 @@ export function Check({
   onAnswer?: (choice: number, isCorrect: boolean) => void;
 }) {
   const [pick, setPick] = useState<number | null>(null);
-  const courseModule = useContext(ModuleCtx);
+  const courseModule = useContext(ModuleContext);
   const simp = useBlockSimplify(
     'Quick check',
     () =>
-      `Rephrase this quiz question in plainer words without giving away the answer.\n\nQuestion: ${q}\nOptions:\n${options.map((option, index) => `${String.fromCharCode(65 + index)}. ${option}`).join('\n')}${pick !== null ? `\n\nExplanation: ${explain}` : ''}`
+      `Rephrase this quiz question in plainer words without giving away the answer.\n\nQuestion: ${question}\nOptions:\n${options.map((option, index) => `${String.fromCharCode(65 + index)}. ${option}`).join('\n')}${pick !== null ? `\n\nExplanation: ${explain}` : ''}`
   );
   return (
     <div className="check reveal">
@@ -599,12 +603,12 @@ export function Check({
         <span className="check-kicker">Quick check</span>
         <span className="section-actions">
           <SimplifyMenu onPick={simp.run} busy={simp.state.kind === 'loading'} />
-          <CopyBtn
+          <CopyButton
             get={() =>
               buildPrompt(
                 courseModule.subject,
                 [courseModule.title, 'Quick check'],
-                `Question: ${q}\nOptions:\n${options.map((option, index) => `${String.fromCharCode(65 + index)}. ${option}`).join('\n')}\n${pick !== null ? `I picked ${String.fromCharCode(65 + pick)}. Correct is ${String.fromCharCode(65 + answer)}.` : ''}\nExplanation given: ${explain}\nWhy is that right, and why are the others wrong?`
+                `Question: ${question}\nOptions:\n${options.map((option, index) => `${String.fromCharCode(65 + index)}. ${option}`).join('\n')}\n${pick !== null ? `I picked ${String.fromCharCode(65 + pick)}. Correct is ${String.fromCharCode(65 + answer)}.` : ''}\nExplanation given: ${explain}\nWhy is that right, and why are the others wrong?`
               )
             }
           />
@@ -612,7 +616,7 @@ export function Check({
       </div>
       <SimplifiedView state={simp.state} onClose={simp.clear} onLevel={simp.run} />
       <div className="check-q">
-        <Inline text={q} />
+        <Inline text={question} />
       </div>
       <div className="check-opts">
         {options.map((option, index) => (

@@ -2,10 +2,10 @@ import { v } from 'convex/values';
 import { internalAction, type ActionCtx } from '../_generated/server';
 import { internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
-import { lintModule, type CodeRefPack, type ModulePack } from '../lib/courseSchema';
+import { lintModule, type CodeReferencePack, type ModulePack } from '../lib/courseSchema';
 import { makeBrandMonochrome } from '../lib/brandContrast';
 import { fetchRepoContext, MONOCHROME_HINT, numbered, RepoError } from './github';
-import { resolveRef, type RepoContext, type RepoFile } from './github';
+import { resolveCodeReference, type RepoContext, type RepoFile } from './github';
 import { GenerationError, generateJson } from './llm';
 import { fakeChallenges, fakeModule, fakePlan, isFake } from './fake';
 import { challengesPrompt, modulePrompt, planPrompt } from './prompts';
@@ -56,7 +56,7 @@ export const plan = internalAction({
         courseId,
         isFake() ? 'Planning (fake mode)' : 'Planning modules and visual identity with Claude'
       );
-      const planOut: PlanOutput = isFake()
+      const planOutput: PlanOutput = isFake()
         ? fakePlan(course.topic, course.kind, repo?.files.map((file) => file.path) ?? [])
         : (
             await generateJson({
@@ -73,17 +73,17 @@ export const plan = internalAction({
           ).value;
 
       const known = new Set(repo?.files.map((file) => file.path) ?? []);
-      const outlines = planOut.modules.map((plannedModule) => ({
+      const outlines = planOutput.modules.map((plannedModule) => ({
         ...plannedModule,
         files: plannedModule.files.filter((filePath) => known.has(filePath))
       }));
       const meta = {
         id: course.slug,
-        title: planOut.meta.title,
-        tagline: planOut.meta.tagline,
-        summary: planOut.meta.summary,
+        title: planOutput.meta.title,
+        tagline: planOutput.meta.tagline,
+        summary: planOutput.meta.summary,
         kind: course.kind,
-        brand: repo?.brandDigest.includes(MONOCHROME_HINT) ? makeBrandMonochrome(planOut.brand) : planOut.brand,
+        brand: repo?.brandDigest.includes(MONOCHROME_HINT) ? makeBrandMonochrome(planOutput.brand) : planOutput.brand,
         challenges: [],
         codeRefs: {}
       };
@@ -123,44 +123,44 @@ export const writeModule = internalAction({
             .filter((file): file is RepoFile => !!file)
         : [];
 
-      let out: ModuleOutput;
+      let moduleOutput: ModuleOutput;
       if (isFake()) {
-        out = fakeModule(outline, moduleNumber, files[0]);
+        moduleOutput = fakeModule(outline, moduleNumber, files[0]);
       } else {
         const fileText = files.length
           ? files.map((file) => `=== ${file.path} ===\n${numbered(file)}`).join('\n\n')
           : undefined;
-        out = (
+        moduleOutput = (
           await generateJson({
             prompt: modulePrompt({
               courseTitle: course.meta?.title ?? course.topic,
               topic: course.topic,
               kind: course.kind,
               outline,
-              n: moduleNumber,
+              moduleNumber,
               allModules: courseModules.map((courseModule) => ({
-                n: courseModule.n,
+                moduleNumber: courseModule.n,
                 title: courseModule.outline.title,
                 summary: courseModule.outline.summary
               })),
               files: fileText
             }),
             schema: ModuleOutput,
-            lint: (pack) => lintModule(pack, new Set(pack.codeRefs.map((codeRef) => codeRef.id)))
+            lint: (pack) => lintModule(pack, new Set(pack.codeRefs.map((codeReference) => codeReference.id)))
           })
         ).value;
       }
 
-      const refs: Record<string, CodeRefPack> = {};
+      const refs: Record<string, CodeReferencePack> = {};
       let dropped = 0;
       if (repo) {
-        for (const request of out.codeRefs) {
-          const resolved = resolveRef(request, files, repo);
+        for (const request of moduleOutput.codeRefs) {
+          const resolved = resolveCodeReference(request, files, repo);
           if (resolved) refs[resolved.id] = resolved;
           else dropped++;
         }
       }
-      const { codeRefs: _ignored, ...rest } = out;
+      const { codeRefs: _ignored, ...rest } = moduleOutput;
       const pack: ModulePack = stripMissingRefs(
         { ...rest, n: moduleNumber, id: outline.id },
         new Set(Object.keys(refs))
@@ -216,14 +216,14 @@ export const writeChallenges = internalAction({
     if (!course || course.challengesStatus !== 'writing') return;
     try {
       await log(actionContext, courseId, 'Writing challenges');
-      const out = isFake()
+      const challengeOutput = isFake()
         ? fakeChallenges(courseModules.map((courseModule) => ({ title: courseModule.pack.title })))
         : (
             await generateJson({
               prompt: challengesPrompt({
                 courseTitle: course.meta?.title ?? course.topic,
                 modules: courseModules.map((courseModule) => ({
-                  n: courseModule.n,
+                  moduleNumber: courseModule.n,
                   title: courseModule.pack.title,
                   summary: courseModule.pack.summary,
                   keyFacts: keyFacts(courseModule.pack as ModulePack)
@@ -239,7 +239,7 @@ export const writeChallenges = internalAction({
           ).value;
       await actionContext.runMutation(internal.generate.state.challengesResult, {
         courseId,
-        challenges: out.challenges
+        challenges: challengeOutput.challenges
       });
     } catch (error) {
       await actionContext.runMutation(internal.generate.state.challengesResult, {

@@ -26,9 +26,9 @@ export const save = mutation({
     done: v.record(v.string(), v.boolean()),
     challenges: v.record(v.string(), v.boolean())
   },
-  handler: async (context, args) => {
-    if (args.deviceId.length > 64) throw new Error('Invalid device id');
-    if (Object.keys(args.done).length > 1000 || Object.keys(args.challenges).length > 5000)
+  handler: async (context, input) => {
+    if (input.deviceId.length > 64) throw new Error('Invalid device id');
+    if (Object.keys(input.done).length > 1000 || Object.keys(input.challenges).length > 5000)
       throw new Error('Too many entries');
     const user = await currentUser(context);
     const existing =
@@ -39,10 +39,10 @@ export const save = mutation({
           .first())) ||
       (await context.db
         .query('progress')
-        .withIndex('by_device', (indexRange) => indexRange.eq('deviceId', args.deviceId))
+        .withIndex('by_device', (indexRange) => indexRange.eq('deviceId', input.deviceId))
         .unique());
-    const doc = { ...args, ...(user ? { userId: user._id } : {}), updatedAt: Date.now() };
-    if (existing) await context.db.patch(existing._id, doc);
-    else await context.db.insert('progress', doc);
+    const progressRow = { ...input, ...(user ? { userId: user._id } : {}), updatedAt: Date.now() };
+    if (existing) await context.db.patch(existing._id, progressRow);
+    else await context.db.insert('progress', progressRow);
   }
 });

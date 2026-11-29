@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { CopyBtn, buildPrompt } from '../../../engine/kit';
+import { CopyButton, buildPrompt } from '../../../engine/kit';
 
-type DocId = 'counter' | 'stats';
+type DocumentId = 'counter' | 'stats';
 type Version = { ts: number; value: number };
-type Commit = { ts: number; by: string; writes: DocId[] };
+type Commit = { ts: number; by: string; writes: DocumentId[] };
 type Mut = {
   name: 'A' | 'B';
   step: 0 | 1 | 2 | 3 | 4;
@@ -16,7 +16,7 @@ type Mut = {
 const STEP_LABELS = ['begin (snapshot ts)', 'ctx.db.get', 'ctx.db.patch (buffered)', 'commit'];
 
 export function OccSim() {
-  const [hist, setHist] = useState<Record<DocId, Version[]>>({
+  const [hist, setHist] = useState<Record<DocumentId, Version[]>>({
     counter: [{ ts: 100, value: 5 }],
     stats: [{ ts: 100, value: 0 }]
   });
@@ -29,70 +29,71 @@ export function OccSim() {
   const fresh = (name: 'A' | 'B'): Mut => ({ name, step: 0, beginTs: null, read: null, attempts: 0, note: '' });
   const [muts, setMuts] = useState<Record<'A' | 'B', Mut>>({ A: fresh('A'), B: fresh('B') });
 
-  const docOf = (m: 'A' | 'B'): DocId => (m === 'B' && bOther ? 'stats' : 'counter');
-  const valueAt = (id: DocId, at: number, h = hist) => [...h[id]].reverse().find((v) => v.ts <= at)!.value;
-  const latest = (id: DocId) => hist[id][hist[id].length - 1].value;
-  const ev = (s: string) => setEvents((e) => [s, ...e].slice(0, 30));
+  const documentOf = (mutationName: 'A' | 'B'): DocumentId => (mutationName === 'B' && bOther ? 'stats' : 'counter');
+  const valueAt = (id: DocumentId, at: number, history = hist) =>
+    [...history[id]].reverse().find((version) => version.ts <= at)!.value;
+  const latest = (id: DocumentId) => hist[id][hist[id].length - 1].value;
+  const ev = (eventText: string) => setEvents((currentEvents) => [eventText, ...currentEvents].slice(0, 30));
 
   function advance(name: 'A' | 'B') {
-    const m = muts[name];
-    const id = docOf(name);
-    const upd = (p: Partial<Mut>) => setMuts((ms) => ({ ...ms, [name]: { ...ms[name], ...p } }));
-    if (m.step === 0) {
+    const mutation = muts[name];
+    const id = documentOf(name);
+    const upd = (changes: Partial<Mut>) => setMuts((ms) => ({ ...ms, [name]: { ...ms[name], ...changes } }));
+    if (mutation.step === 0) {
       upd({ step: 1, beginTs: ts, note: `snapshot at ts ${ts}` });
       ev(`${name}: begins, reading from snapshot ts ${ts}.`);
-    } else if (m.step === 1) {
-      const v = valueAt(id, m.beginTs!);
-      upd({ step: 2, read: v, note: `read ${id} = ${v} (read set: {${id}})` });
-      ev(`${name}: ctx.db.get(${id}) → ${v} as of ts ${m.beginTs}. Read set now {${id}}.`);
-    } else if (m.step === 2) {
-      upd({ step: 3, note: `buffered write ${id} = ${m.read! + 1}` });
-      ev(`${name}: patch ${id} = ${m.read! + 1} — buffered in the transaction, invisible to others.`);
-    } else if (m.step === 3) {
-      const conflicting = log.filter((c) => c.ts > m.beginTs! && c.writes.includes(id));
+    } else if (mutation.step === 1) {
+      const value = valueAt(id, mutation.beginTs!);
+      upd({ step: 2, read: value, note: `read ${id} = ${value} (read set: {${id}})` });
+      ev(`${name}: ctx.db.get(${id}) → ${value} as of ts ${mutation.beginTs}. Read set now {${id}}.`);
+    } else if (mutation.step === 2) {
+      upd({ step: 3, note: `buffered write ${id} = ${mutation.read! + 1}` });
+      ev(`${name}: patch ${id} = ${mutation.read! + 1} — buffered in the transaction, invisible to others.`);
+    } else if (mutation.step === 3) {
+      const conflicting = log.filter((commit) => commit.ts > mutation.beginTs! && commit.writes.includes(id));
       if (conflicting.length) {
-        const c = conflicting[0];
+        const firstConflict = conflicting[0];
         upd({
           step: 0,
           beginTs: null,
           read: null,
-          attempts: m.attempts + 1,
-          note: `OCC conflict with ${c.by}@ts ${c.ts} → retrying`
+          attempts: mutation.attempts + 1,
+          note: `OCC conflict with ${firstConflict.by}@ts ${firstConflict.ts} → retrying`
         });
         ev(
-          `${name}: COMMIT REJECTED. ${c.by} wrote ${id} at ts ${c.ts}, after ${name}'s snapshot ts ${m.beginTs}. Buffered writes discarded; Convex re-runs ${name} from scratch (deterministic, so safe). Without OCC this would be a lost update.`
+          `${name}: COMMIT REJECTED. ${firstConflict.by} wrote ${id} at ts ${firstConflict.ts}, after ${name}'s snapshot ts ${mutation.beginTs}. Buffered writes discarded; Convex re-runs ${name} from scratch (deterministic, so safe). Without OCC this would be a lost update.`
         );
       } else {
         const nts = ts + 1;
         setTs(nts);
-        setHist((h) => ({ ...h, [id]: [...h[id], { ts: nts, value: m.read! + 1 }] }));
-        setLog((l) => [...l, { ts: nts, by: name, writes: [id] }]);
-        upd({ step: 4, note: `committed ${id} = ${m.read! + 1} at ts ${nts}` });
-        ev(`${name}: committed at ts ${nts}. No commit since ts ${m.beginTs} touched its read set {${id}}.`);
+        setHist((history) => ({ ...history, [id]: [...history[id], { ts: nts, value: mutation.read! + 1 }] }));
+        setLog((currentLog) => [...currentLog, { ts: nts, by: name, writes: [id] }]);
+        upd({ step: 4, note: `committed ${id} = ${mutation.read! + 1} at ts ${nts}` });
+        ev(`${name}: committed at ts ${nts}. No commit since ts ${mutation.beginTs} touched its read set {${id}}.`);
       }
     }
   }
 
   function runToEnd(name: 'A' | 'B') {
-    const m = { ...muts[name] };
-    const id = docOf(name);
-    if (m.step === 4) return;
-    const begin = m.step === 0 ? ts : m.beginTs!;
-    const conflict = m.step > 0 && log.some((c) => c.ts > begin && c.writes.includes(id));
+    const mutation = { ...muts[name] };
+    const id = documentOf(name);
+    if (mutation.step === 4) return;
+    const begin = mutation.step === 0 ? ts : mutation.beginTs!;
+    const conflict = mutation.step > 0 && log.some((commit) => commit.ts > begin && commit.writes.includes(id));
     const startTs = conflict ? ts : begin;
     const read = valueAt(id, startTs);
     const nts = ts + 1;
     setTs(nts);
-    setHist((h) => ({ ...h, [id]: [...h[id], { ts: nts, value: read + 1 }] }));
-    setLog((l) => [...l, { ts: nts, by: name, writes: [id] }]);
+    setHist((history) => ({ ...history, [id]: [...history[id], { ts: nts, value: read + 1 }] }));
+    setLog((currentLog) => [...currentLog, { ts: nts, by: name, writes: [id] }]);
     setMuts((ms) => ({
       ...ms,
       [name]: {
-        ...m,
+        ...mutation,
         step: 4,
         beginTs: startTs,
         read,
-        attempts: m.attempts + (conflict ? 1 : 0),
+        attempts: mutation.attempts + (conflict ? 1 : 0),
         note: `committed ${id} = ${read + 1} at ts ${nts}`
       }
     }));
@@ -118,8 +119,8 @@ export function OccSim() {
       A: { name: 'A', step: 4, beginTs: 100, read: 5, attempts: 0, note: 'committed counter = 6 at ts 101' },
       B: { name: 'B', step: 3, beginTs: 100, read: 5, attempts: 0, note: 'buffered write counter = 6' }
     });
-    setHist((h) => ({
-      ...h,
+    setHist((history) => ({
+      ...history,
       counter: [
         { ts: 100, value: 5 },
         { ts: 101, value: 6 }
@@ -133,9 +134,9 @@ export function OccSim() {
   }
 
   const stateText = () =>
-    `OCC simulator. Current ts ${ts}. B reads ${bOther ? 'a DIFFERENT doc (stats)' : 'the SAME doc (counter)'}.\nVersions:\n  counter: ${hist.counter.map((v) => `${v.value}@${v.ts}`).join(', ')}\n  stats: ${hist.stats.map((v) => `${v.value}@${v.ts}`).join(', ')}\nMutation A: step ${muts.A.step}, ${muts.A.note}, retries ${muts.A.attempts}\nMutation B: step ${muts.B.step}, ${muts.B.note}, retries ${muts.B.attempts}\nEvents:\n${events
+    `OCC simulator. Current ts ${ts}. B reads ${bOther ? 'a DIFFERENT doc (stats)' : 'the SAME doc (counter)'}.\nVersions:\n  counter: ${hist.counter.map((version) => `${version.value}@${version.ts}`).join(', ')}\n  stats: ${hist.stats.map((version) => `${version.value}@${version.ts}`).join(', ')}\nMutation A: step ${muts.A.step}, ${muts.A.note}, retries ${muts.A.attempts}\nMutation B: step ${muts.B.step}, ${muts.B.note}, retries ${muts.B.attempts}\nEvents:\n${events
       .slice(0, 8)
-      .map((e) => `  ${e}`)
+      .map((event) => `  ${event}`)
       .join(
         '\n'
       )}\n\nExplain what Convex's committer is doing here, why the conflict happened (or didn't), and how this relates to serializability.`;
@@ -152,7 +153,10 @@ export function OccSim() {
             automatically.
           </p>
         </div>
-        <CopyBtn label="Copy state" get={() => buildPrompt('Convex', ['Playground', 'OCC simulator'], stateText())} />
+        <CopyButton
+          label="Copy state"
+          get={() => buildPrompt('Convex', ['Playground', 'OCC simulator'], stateText())}
+        />
       </div>
 
       <div className="pg-toolbar">
@@ -160,8 +164,8 @@ export function OccSim() {
           <input
             type="checkbox"
             checked={bOther}
-            onChange={(e) => {
-              setBOther(e.target.checked);
+            onChange={(event) => {
+              setBOther(event.target.checked);
             }}
           />{' '}
           B reads & writes a different doc (<span className="pg-mono">stats</span>)
@@ -171,30 +175,34 @@ export function OccSim() {
       </div>
 
       <div className="pg-grid2">
-        {(['A', 'B'] as const).map((n) => {
-          const m = muts[n];
+        {(['A', 'B'] as const).map((mutationName) => {
+          const mutation = muts[mutationName];
           return (
             <div
-              key={n}
-              className={`pg-panel pg-mut ${m.note.includes('conflict') ? 'conflict' : ''} ${m.step === 4 ? 'done' : ''}`}
+              key={mutationName}
+              className={`pg-panel pg-mut ${mutation.note.includes('conflict') ? 'conflict' : ''} ${mutation.step === 4 ? 'done' : ''}`}
             >
               <div className="pg-panel-title">
-                Mutation {n} <span className="pg-ts">{m.attempts ? `retries: ${m.attempts}` : ''}</span>
+                Mutation {mutationName}{' '}
+                <span className="pg-ts">{mutation.attempts ? `retries: ${mutation.attempts}` : ''}</span>
               </div>
-              <div className="pg-mono pg-small pg-muted">{`const d = await ctx.db.get(${docOf(n)}Id);\nawait ctx.db.patch(d._id, { value: d.value + 1 });`}</div>
+              <div className="pg-mono pg-small pg-muted">{`const d = await ctx.db.get(${documentOf(mutationName)}Id);\nawait ctx.db.patch(d._id, { value: d.value + 1 });`}</div>
               <div className="pg-steps">
-                {STEP_LABELS.map((s, k) => (
-                  <div key={s} className={`pg-step ${m.step > k ? 'past' : m.step === k ? 'next' : ''}`}>
-                    {k + 1}. {s}
+                {STEP_LABELS.map((stepLabel, stepIndex) => (
+                  <div
+                    key={stepLabel}
+                    className={`pg-step ${mutation.step > stepIndex ? 'past' : mutation.step === stepIndex ? 'next' : ''}`}
+                  >
+                    {stepIndex + 1}. {stepLabel}
                   </div>
                 ))}
               </div>
-              <div className="pg-note">{m.note || 'not started'}</div>
+              <div className="pg-note">{mutation.note || 'not started'}</div>
               <div className="pg-row">
-                <button disabled={m.step === 4} onClick={() => advance(n)}>
-                  {m.step === 4 ? 'Committed' : `Step: ${STEP_LABELS[m.step]}`}
+                <button disabled={mutation.step === 4} onClick={() => advance(mutationName)}>
+                  {mutation.step === 4 ? 'Committed' : `Step: ${STEP_LABELS[mutation.step]}`}
                 </button>
-                <button className="ghost" disabled={m.step === 4} onClick={() => runToEnd(n)}>
+                <button className="ghost" disabled={mutation.step === 4} onClick={() => runToEnd(mutationName)}>
                   Run to commit
                 </button>
               </div>
@@ -208,13 +216,13 @@ export function OccSim() {
           <div className="pg-panel-title">
             MVCC versions <span className="pg-ts">ts {ts}</span>
           </div>
-          {(['counter', 'stats'] as DocId[]).map((id) => (
+          {(['counter', 'stats'] as DocumentId[]).map((id) => (
             <div key={id} className="pg-versions">
               <span className="pg-mono">{id}</span>
-              {hist[id].map((v) => (
-                <span key={v.ts} className="pg-ver">
-                  {v.value}
-                  <small>@{v.ts}</small>
+              {hist[id].map((version) => (
+                <span key={version.ts} className="pg-ver">
+                  {version.value}
+                  <small>@{version.ts}</small>
                 </span>
               ))}
             </div>
@@ -222,9 +230,9 @@ export function OccSim() {
           <div className="pg-panel-title" style={{ marginTop: 14 }}>
             Commit log
           </div>
-          {log.map((c) => (
-            <div key={c.ts + c.by} className="pg-mono pg-small">
-              ts {c.ts} · {c.by} wrote {c.writes.join(', ')}
+          {log.map((commit) => (
+            <div key={commit.ts + commit.by} className="pg-mono pg-small">
+              ts {commit.ts} · {commit.by} wrote {commit.writes.join(', ')}
             </div>
           ))}
           <div className="pg-final">
@@ -236,12 +244,12 @@ export function OccSim() {
         </div>
         <div className="pg-panel pg-events">
           <div className="pg-panel-title">What happened</div>
-          {events.map((e, k) => (
+          {events.map((event, index) => (
             <div
-              key={events.length - k}
-              className={`pg-log-line ${e.includes('REJECTED') || e.includes('conflict') ? 'tone-r' : 'tone-m'}`}
+              key={events.length - index}
+              className={`pg-log-line ${event.includes('REJECTED') || event.includes('conflict') ? 'tone-r' : 'tone-m'}`}
             >
-              {e}
+              {event}
             </div>
           ))}
         </div>

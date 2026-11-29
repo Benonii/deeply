@@ -1,7 +1,7 @@
 import { CoursePaneHeader } from './CoursePaneHeader';
 import { CoursePaneReader } from './CoursePaneReader';
 import { CoursePaneSheetHeader } from './CoursePaneSheetHeader';
-import { formatPaneModuleParam, resolvePaneModuleIndex } from './paneParams';
+import { formatPaneModuleParameter, resolvePaneModuleIndex } from './paneParams';
 
 import type { ShellCourse } from '../platform/model';
 import type { PaneSectionTarget } from '../types';
@@ -9,12 +9,12 @@ import type { PaneSectionTarget } from '../types';
 interface CoursePaneContentProps {
   chatId: string;
   course: ShellCourse | null | undefined;
-  moduleParam: string;
+  moduleParameter: string;
   isSheet: boolean;
   quizModuleId: string | null;
   sectionTarget: PaneSectionTarget | null;
   onSectionShown: () => void;
-  onSelectModule: (moduleParam: string) => void;
+  onSelectModule: (moduleParameter: string) => void;
   onOpenQuiz: (moduleId: string | null) => void;
   onClose: () => void;
 }
@@ -22,7 +22,7 @@ interface CoursePaneContentProps {
 export const CoursePaneContent = ({
   chatId,
   course,
-  moduleParam,
+  moduleParameter,
   isSheet,
   quizModuleId,
   sectionTarget,
@@ -39,7 +39,7 @@ export const CoursePaneContent = ({
       </div>
     );
   }
-  const index = course ? resolvePaneModuleIndex(course.modules, moduleParam) : null;
+  const index = course ? resolvePaneModuleIndex(course.modules, moduleParameter) : null;
   const courseModule = index === null ? undefined : course?.modules[index];
   if (!course || index === null || !courseModule) {
     return (
@@ -51,7 +51,7 @@ export const CoursePaneContent = ({
       </div>
     );
   }
-  const selectIndex = (nextIndex: number) => onSelectModule(formatPaneModuleParam(nextIndex));
+  const selectIndex = (nextIndex: number) => onSelectModule(formatPaneModuleParameter(nextIndex));
   const openModule = (moduleId: string) => selectIndex(resolvePaneModuleIndex(course.modules, moduleId) ?? 0);
   const Header = isSheet ? CoursePaneSheetHeader : CoursePaneHeader;
   return (

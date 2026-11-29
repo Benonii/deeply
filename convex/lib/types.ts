@@ -26,7 +26,7 @@ export interface Citation {
 
 export interface LessonLintOptions {
   termIdsTaughtEarlier?: Set<string>;
-  codeRefIds?: Set<string>;
+  codeReferenceIds?: Set<string>;
 }
 
 export type MasteryCard = Infer<typeof masteryCard>;

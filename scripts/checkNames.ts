@@ -36,7 +36,28 @@ export const EXCLUDED_PATHS = [
   'convex/lib/readableNames.ts'
 ];
 
-export const EXCEPTIONS: Record<string, string[]> = {};
+const STORED_COURSE_FIELDS: Record<string, string[]> = {
+  'convex/generate/fake.ts': ['q'],
+  'convex/lib/courseSchema.test.ts': ['n', 'q'],
+  'convex/lib/types.ts': ['n'],
+  'convex/mcp/researchTools.ts': ['n'],
+  'src/create/index.tsx': ['n'],
+  'src/engine/kit.tsx': ['n'],
+  'src/engine/lesson.ts': ['n'],
+  'src/engine/lessonIndex.ts': ['n'],
+  'src/engine/PackModule.tsx': ['col'],
+  'src/platform/model.ts': ['n'],
+  'src/types.ts': ['w', 'h']
+};
+
+const OUTSIDE_API_KEYS: Record<string, string[]> = {
+  'convex/finder/videoSearch.ts': ['q'],
+  'src/pages/BuiltinCoursePage.tsx': ['params'],
+  'src/pages/GeneratedCoursePage.tsx': ['params'],
+  'src/pages/PlatformChatPage.tsx': ['params']
+};
+
+export const EXCEPTIONS: Record<string, string[]> = { ...STORED_COURSE_FIELDS, ...OUTSIDE_API_KEYS };
 
 const VALIDATOR_BUILDERS = new Set(['object', 'defineTable', 'defineSchema']);
 const CONVEX_FUNCTION_BUILDERS =
@@ -182,6 +203,7 @@ function typeDeclaresProperty(checker: Checker, type: Type | undefined, name: st
   return candidates.some((candidate) => {
     const property = checker.getPropertyOfType(candidate, name);
     if (property === undefined) return false;
+    if (property.declarations.length === 0) return true;
     return property.declarations.some(
       (declaration) => declaration.path !== ownPath || declaration.kind !== SyntaxKind.BindingElement
     );

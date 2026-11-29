@@ -1,5 +1,5 @@
 import type { ModulePack } from '../../../convex/lib/courseSchema';
-import { callout, check, code, compare, flow, h3, ol, p, section, terms, ul } from './b';
+import { callout, check, code, compare, flow, h3, ol, paragraph, section, terms, ul } from './b';
 
 export const m07: ModulePack = {
   id: 'local-first',
@@ -13,7 +13,7 @@ export const m07: ModulePack = {
     section(
       'ideals',
       'What "local-first" promises',
-      p(
+      paragraph(
         'Ink & Switch\'s 2019 essay "Local-first software: you own your data, in spite of the cloud" (Kleppmann, Wiggins, van Hardenberg, McGranaghan) lists seven ideals:'
       ),
       ol(
@@ -25,7 +25,7 @@ export const m07: ModulePack = {
         '**Security and privacy by default**: servers need not see plaintext.',
         '**You retain ultimate ownership and control** of your data.'
       ),
-      p(
+      paragraph(
         'CRDTs make 1–4 possible without a central authority. 5–7 are architecture decisions: open formats, local storage as the source of truth, and servers that relay and store rather than own.'
       )
     ),
@@ -147,10 +147,10 @@ declare function renderPresence(users: unknown[]): void;
     section(
       'protocols',
       'Sync protocols',
-      p(
+      paragraph(
         "**Yjs (y-protocols)** uses three message types over any transport: *SyncStep1* (my state vector), *SyncStep2* (the update you are missing, computed from your state vector) and *Update* (an incremental update after a local change). Each side sends SyncStep1 on connect and answers the other's SyncStep1 with SyncStep2. The exchange takes one round trip."
       ),
-      p(
+      paragraph(
         "**Automerge**'s sync protocol works on its change DAG. Each peer keeps a small sync state per peer. Messages carry the sender's current **heads** (latest change hashes), the hashes it **needs**, and a **Bloom filter** summarizing the changes it has since the last heads both sides agreed on. The receiver sends any changes not in the filter. A few rounds may be needed when histories diverged widely; false positives in the filter are resolved by explicit need requests (approximate description; see the Automerge sync docs)."
       ),
       callout(
@@ -173,7 +173,7 @@ declare function renderPresence(users: unknown[]): void;
     section(
       'presence',
       'Presence is not document state',
-      p(
+      paragraph(
         'Cursors, selections, "Alice is typing" and who is online change constantly and are worthless after the session. Storing them in the CRDT would bloat history forever. Libraries keep them in a separate **ephemeral** channel. Yjs\'s awareness protocol keeps a map clientID → JSON state with a per-client counter; peers rebroadcast periodically, and a client whose state hasn\'t been renewed for about 30 seconds is considered offline and removed.'
       ),
       callout(
@@ -196,7 +196,7 @@ declare function renderPresence(users: unknown[]): void;
     section(
       'servers',
       'Sync servers: relay, store, authorize',
-      p(
+      paragraph(
         "Peer-to-peer sounds ideal, but browsers can't accept incoming connections, NAT traversal is unreliable, and two peers are rarely online at the same time. Most local-first products use a server anyway, with a narrower job than a traditional backend:"
       ),
       ul(
@@ -307,7 +307,7 @@ declare function saveUpdate(roomId: string, update: Uint8Array): Promise<void>;
     section(
       'permissions',
       'Permissions are the hard part',
-      p(
+      paragraph(
         'A traditional backend validates every write: "only the owner may change the price". A relay that just merges CRDT updates can\'t easily do this, because an update is an opaque batch of low-level item insertions, and the write is already final on the client that made it. Options, from simplest to most ambitious:'
       ),
       ul(
@@ -336,10 +336,10 @@ declare function saveUpdate(roomId: string, update: Uint8Array): Promise<void>;
     section(
       'storage-migration',
       'Storage, compaction and schema changes',
-      p(
+      paragraph(
         'Typical local storage keeps a **snapshot** plus a log of **incremental updates** since the snapshot. Writes append (cheap, crash-safe); on load you apply the snapshot then the updates; occasionally you write a fresh snapshot and truncate the log. Automerge exposes this directly (`save` for a full compacted document, `saveIncremental` for the changes since the last save); y-indexeddb stores updates and periodically merges them.'
       ),
-      p(
+      paragraph(
         'Schema changes are harder than in a server database, because old clients with old code may keep editing for months and their edits must still merge. Practical rules:'
       ),
       ul(
@@ -375,7 +375,7 @@ declare function saveUpdate(roomId: string, update: Uint8Array): Promise<void>;
         ['Cambria lens', 'A bidirectional translation between schema versions.']
       ),
       h3('Next'),
-      p(
+      paragraph(
         'Module 8 asks the uncomfortable question: when should you not use CRDTs at all, and what do hybrid designs look like?'
       )
     )
