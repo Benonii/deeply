@@ -17,4 +17,4 @@ export const siteMetadata: Metadata = {
   twitter: { card: 'summary_large_image' }
 };
 
-export const siteViewport: Viewport = { themeColor: '#000000' };
+export const siteViewport: Viewport = { themeColor: '#000000', interactiveWidget: 'resizes-content' };
