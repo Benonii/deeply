@@ -1,6 +1,6 @@
 import { TERM_MARK } from '../lib/lessonMarks';
 import type { ModulePack, Section } from '../lib/courseSchema';
-import type { LinkTarget, QuizQuestion, RunnableCodeBlock, TextField, VideoTarget } from './types';
+import type { AuthoredCodeBlock, LinkTarget, QuizQuestion, RunnableCodeBlock, TextField, VideoTarget } from './types';
 
 export { normalizeOutput } from '../lib/outputText';
 
@@ -62,6 +62,22 @@ export function listRunnableCodeBlocks(pack: ModulePack): RunnableCodeBlock[] {
         lang: block.runnable,
         code: block.code,
         expectedOutput: block.expectedOutput
+      });
+    }
+  return blocks;
+}
+
+export function listCodeBlocks(pack: ModulePack): AuthoredCodeBlock[] {
+  const blocks: AuthoredCodeBlock[] = [];
+  for (const section of pack.sections)
+    for (const block of section.blocks) {
+      if (block.type !== 'code') continue;
+      const position = blocks.length + 1;
+      blocks.push({
+        position,
+        where: `${section.id}/${block.title ?? `code block ${position}`}`,
+        lang: block.lang,
+        code: block.code
       });
     }
   return blocks;

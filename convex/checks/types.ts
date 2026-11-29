@@ -9,6 +9,7 @@ export type CheckID =
   | 'order'
   | 'jargon'
   | 'load'
+  | 'readable-names'
   | 'quiz-quality'
   | 'links-and-videos'
   | 'teaching-quality';
@@ -81,6 +82,13 @@ export interface RunnableCodeBlock {
   lang: string;
   code: string;
   expectedOutput?: string;
+}
+
+export interface AuthoredCodeBlock {
+  position: number;
+  where: string;
+  lang: string;
+  code: string;
 }
 
 export interface QuizQuestion {

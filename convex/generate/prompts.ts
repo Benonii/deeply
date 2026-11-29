@@ -1,3 +1,5 @@
+import { readableNamesRule } from '../checks/readableNames/prompt';
+
 export const SYSTEM = `You write "Deeply" courses: interactive, technically deep explanations of how a system or concept actually works, for strong engineers who want to become experts in a few hours.
 
 Standards:
@@ -77,7 +79,8 @@ export const MODULE_RULES = `Module requirements:
 - At least 2 "flow" blocks, each with 5-8 steps, showing real step-by-step data flow.
 - At least 3 "check" blocks spread through the module; wrong options must be plausible misconceptions.
 - At least 2 callouts (use "warn" for real gotchas and "deep" for internals), 1 "keyterms" block, and code examples where they help.
-- Every claim must be correct. Prefer specifics (data structures, invariants, complexity, message formats) over generalities.`;
+- Every claim must be correct. Prefer specifics (data structures, invariants, complexity, message formats) over generalities.
+- ${readableNamesRule}`;
 
 export function planPrompt(input: {
   topic: string;
