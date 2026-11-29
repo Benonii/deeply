@@ -52,7 +52,7 @@ export const submit = mutation({
     const chat = await loadChatForOwner(context, String(user._id), args.chatId);
     if (!chat || (await readLearnerCourseIdForChat(context, chat)) !== args.courseId)
       return { status: 'invalid', message: NOT_THIS_COURSE_MESSAGE };
-    const source = await readCourseSource(context, args.courseId);
+    const source = await readCourseSource(context, args.courseId, String(user._id));
     const pack = source ? findModule(source, args.moduleId) : null;
     if (!pack) return { status: 'invalid', message: 'That module is not in this course.' };
     const scoring = scoreQuizAnswers(listModuleQuestions(pack), args.choices);

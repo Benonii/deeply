@@ -84,7 +84,6 @@ export interface EngineCourseView {
   id: Id<'courses'>;
   slug: string;
   status: string;
-  visibility: 'public' | 'unlisted';
   challengeCount: number;
 }
 

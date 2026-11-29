@@ -1,4 +1,3 @@
-import { showToast } from '../engine/toast';
 import { OTHER_LAYER_SELECTOR } from './layout';
 import { readCourseLinkTarget } from './paneParams';
 
@@ -15,16 +14,6 @@ export function isOtherLayerOpen(): boolean {
 
 function readAbsoluteURL(path: string): string {
   return new URL(path, window.location.origin).href;
-}
-
-export async function copyCourseLink(path: string): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(readAbsoluteURL(path));
-    showToast('Link copied');
-  } catch (caughtError) {
-    console.error(caughtError instanceof Error ? caughtError.message : String(caughtError));
-    showToast("Couldn't copy the link.");
-  }
 }
 
 export function openInNewTab(path: string) {

@@ -22,33 +22,6 @@ async function moduleCounts(context: QueryCtx, courseId: Id<'courses'>) {
   return { moduleCount: progress.total, readyModules: progress.ready };
 }
 
-export const listPublic = query({
-  args: {},
-  handler: async (context) => {
-    const out = [];
-    for (const status of ['ready', 'writing'] as const) {
-      const rows = await context.db
-        .query('courses')
-        .withIndex('by_status_visibility', (indexRange) => indexRange.eq('status', status).eq('visibility', 'public'))
-        .order('desc')
-        .take(50);
-      for (const course of rows) {
-        out.push({
-          slug: course.slug,
-          title: course.meta?.title ?? course.topic,
-          tagline: course.meta?.tagline ?? '',
-          kind: course.kind,
-          brand: course.meta?.brand ?? null,
-          status: course.status,
-          ...(await moduleCounts(context, course._id)),
-          createdAt: course._creationTime
-        });
-      }
-    }
-    return out.sort((first, second) => second.createdAt - first.createdAt).slice(0, 50);
-  }
-});
-
 export const getBySlug = query({
   args: { slug: v.string() },
   handler: async (context, { slug }) => {
@@ -56,8 +29,8 @@ export const getBySlug = query({
       .query('courses')
       .withIndex('by_slug', (indexRange) => indexRange.eq('slug', slug))
       .unique();
-    if (!course) return null;
     const me = await userId(context);
+    if (!course || !me || course.ownerId !== me) return null;
     const courseModules = await context.db
       .query('courseModules')
       .withIndex('by_course', (indexRange) => indexRange.eq('courseId', course._id))
@@ -70,11 +43,9 @@ export const getBySlug = query({
         topic: course.topic,
         kind: course.kind,
         repo: course.repo ?? null,
-        visibility: course.visibility,
         meta: course.meta ?? null,
         error: course.error ?? null,
         challengesStatus: course.challengesStatus ?? null,
-        isOwner: me === course.ownerId,
         createdAt: course._creationTime
       },
       modules: courseModules.map((courseModule) => ({
@@ -107,7 +78,6 @@ export const myCourses = query({
         topic: course.topic,
         kind: course.kind,
         status: course.status,
-        visibility: course.visibility,
         ...(await moduleCounts(context, course._id)),
         createdAt: course._creationTime
       });
@@ -119,6 +89,9 @@ export const myCourses = query({
 export const events = query({
   args: { courseId: v.id('courses') },
   handler: async (context, { courseId }) => {
+    const me = await userId(context);
+    const course = await context.db.get(courseId);
+    if (!course || !me || course.ownerId !== me) return [];
     const rows = await context.db
       .query('generationEvents')
       .withIndex('by_course', (indexRange) => indexRange.eq('courseId', courseId))
@@ -140,8 +113,7 @@ type CreateResult =
 const createArgs = {
   topic: v.string(),
   kind: v.union(v.literal('concept'), v.literal('repo')),
-  repoUrl: v.optional(v.string()),
-  visibility: v.union(v.literal('public'), v.literal('unlisted'))
+  repoUrl: v.optional(v.string())
 };
 
 export const create = mutation({
@@ -161,7 +133,7 @@ export const createForUser = internalMutation({
 async function startCourse(
   context: MutationCtx,
   me: string,
-  args: { topic: string; kind: 'concept' | 'repo'; repoUrl?: string; visibility: 'public' | 'unlisted' }
+  args: { topic: string; kind: 'concept' | 'repo'; repoUrl?: string }
 ): Promise<CreateResult> {
   let topic = args.topic.trim().replace(/\s+/g, ' ');
   let repo: { owner: string; name: string } | null = null;
@@ -206,7 +178,6 @@ async function startCourse(
     kind: args.kind,
     repo: repo ? { ...repo, sha: '' } : undefined,
     status: 'queued',
-    visibility: args.visibility,
     chargeRef
   });
   await context.db.insert('generationEvents', {
@@ -225,19 +196,6 @@ function chargeOk(chargeResult: unknown): boolean {
     return Boolean((chargeResult as { ok: unknown }).ok);
   return chargeResult !== null && chargeResult !== undefined;
 }
-
-export const setVisibility = mutation({
-  args: { slug: v.string(), visibility: v.union(v.literal('public'), v.literal('unlisted')) },
-  handler: async (context, { slug, visibility }) => {
-    const me = await userId(context);
-    const course = await context.db
-      .query('courses')
-      .withIndex('by_slug', (indexRange) => indexRange.eq('slug', slug))
-      .unique();
-    if (!course || !me || course.ownerId !== me) throw new Error('Not your course');
-    await context.db.patch(course._id, { visibility });
-  }
-});
 
 export const remove = mutation({
   args: { slug: v.string() },

@@ -77,7 +77,6 @@ function Form() {
   const [kind, setKind] = useState<'concept' | 'repo'>('concept');
   const [topic, setTopic] = useState('');
   const [repoUrl, setRepoUrl] = useState('');
-  const [visibility, setVisibility] = useState<'public' | 'unlisted'>('public');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<React.ReactNode>(null);
   const cost = COST.generateCourse;
@@ -92,8 +91,7 @@ function Form() {
       const result = (await create({
         topic: kind === 'repo' ? topic || repoUrl : topic,
         kind,
-        repoUrl: kind === 'repo' ? repoUrl : undefined,
-        visibility
+        repoUrl: kind === 'repo' ? repoUrl : undefined
       })) as CreateResult;
       if (result.status === 'ok') navigateTo(`/create/${result.slug}`);
       else if (result.status === 'auth') openSignIn('Sign in to create a course.');
@@ -182,23 +180,6 @@ function Form() {
           </button>
         ))}
       </div>
-
-      <fieldset className="cr-vis">
-        <legend>Who can see it</legend>
-        <label>
-          <input type="radio" name="vis" checked={visibility === 'public'} onChange={() => setVisibility('public')} />{' '}
-          Public, listed in the catalog
-        </label>
-        <label>
-          <input
-            type="radio"
-            name="vis"
-            checked={visibility === 'unlisted'}
-            onChange={() => setVisibility('unlisted')}
-          />{' '}
-          Unlisted, anyone with the link
-        </label>
-      </fieldset>
 
       <div className="cr-submit">
         <button className="btn primary" type="submit" disabled={busy}>
@@ -398,20 +379,12 @@ function MyCourses({ current }: { current: string | null }) {
       <h3>Your courses</h3>
       <ul>
         {mine.map(
-          (course: {
-            slug: string;
-            title: string;
-            status: Status;
-            readyModules: number;
-            moduleCount: number;
-            visibility: string;
-          }) => (
+          (course: { slug: string; title: string; status: Status; readyModules: number; moduleCount: number }) => (
             <li key={course.slug} className={course.slug === current ? 'on' : ''}>
               <Link href={course.status === 'ready' ? `/g/${course.slug}` : `/create/${course.slug}`}>
                 <span className="cr-mine-title">{course.title}</span>
                 <span className="muted small">
-                  {STATUS_LABEL[course.status]} · {course.readyModules}/{course.moduleCount} modules ·{' '}
-                  {course.visibility}
+                  {STATUS_LABEL[course.status]} · {course.readyModules}/{course.moduleCount} modules
                 </span>
               </Link>
               {course.status !== 'ready' && course.status !== 'failed' && (

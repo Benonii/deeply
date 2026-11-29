@@ -30,7 +30,7 @@ export function describeEngineState(state: EngineStateView): string {
     `Sources stored: ${state.sourceCount}`,
     ...(course
       ? [
-          `Course: ${course.slug} (${course.status}, ${course.visibility}, ${course.challengeCount} challenges)`,
+          `Course: ${course.slug} (${course.status}, ${course.challengeCount} challenges)`,
           'Modules:',
           ...modules.map(
             (courseModule) =>

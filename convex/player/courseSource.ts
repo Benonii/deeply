@@ -39,12 +39,12 @@ async function readStoredMap(context: QueryCtx, courseId: Id<'courses'>): Promis
   return parsed.success ? parsed.data : null;
 }
 
-async function readGeneratedSource(context: QueryCtx, slug: string): Promise<CourseSource | null> {
+async function readGeneratedSource(context: QueryCtx, slug: string, viewerId: string): Promise<CourseSource | null> {
   const course = await context.db
     .query('courses')
     .withIndex('by_slug', (indexRange) => indexRange.eq('slug', slug))
     .unique();
-  if (!course) return null;
+  if (!course || course.ownerId !== viewerId) return null;
   const rows = await context.db
     .query('courseModules')
     .withIndex('by_course', (indexRange) => indexRange.eq('courseId', course._id))
@@ -63,9 +63,13 @@ async function readGeneratedSource(context: QueryCtx, slug: string): Promise<Cou
   };
 }
 
-export async function readCourseSource(context: QueryCtx, courseId: string): Promise<CourseSource | null> {
+export async function readCourseSource(
+  context: QueryCtx,
+  courseId: string,
+  viewerId: string
+): Promise<CourseSource | null> {
   if (courseId.startsWith(GENERATED_PREFIX))
-    return await readGeneratedSource(context, courseId.slice(GENERATED_PREFIX.length));
+    return await readGeneratedSource(context, courseId.slice(GENERATED_PREFIX.length), viewerId);
   return BUILTIN_SOURCES[courseId] ?? null;
 }
 

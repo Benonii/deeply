@@ -65,7 +65,6 @@ export const readState = internalQuery({
             id: course._id,
             slug: course.slug,
             status: course.status,
-            visibility: course.visibility,
             challengeCount: countCourseChallenges(course.meta)
           }
         : null,
@@ -118,7 +117,6 @@ export const saveMap = internalMutation({
       topic: request.topic,
       kind: 'concept',
       status: 'writing',
-      visibility: 'unlisted',
       meta: { schemaVersion: 2, kind: 'concept', challenges: [] }
     });
     for (const outline of moduleOutlines)
