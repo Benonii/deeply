@@ -10,7 +10,8 @@ import type { courseRequestFields } from './courseRequests';
 import type { articleCheckInOutcome, conceptActivityDetail, conceptActivityInput } from './validators';
 import type { conceptActivityRow, masteryCard, masteryRow } from './validators';
 import type { chatCourseKind, courseChatOpening } from './validators';
-import type { chatMemory, conceptScore, quizAttemptAnswer } from './validators';
+import type { chatImageMediaType, chatMemory, conceptScore } from './validators';
+import type { quizAttemptAnswer } from './validators';
 import type { quizChoice } from './validators';
 
 export type ModelProvider = 'openai' | 'anthropic';
@@ -251,8 +252,60 @@ export interface StoredChatMessage {
   parts: unknown[];
 }
 
-export interface ChatTurn {
-  chatId: Id<'chats'>;
+export type ChatTurn =
+  | { kind: 'started'; chatId: Id<'chats'> }
+  | { kind: 'chat missing' }
+  | { kind: 'image rejected'; message: string };
+
+export type ChatImageMediaType = Infer<typeof chatImageMediaType>;
+
+export type TurnInput =
+  | { kind: 'accepted'; text: string; imageIds: string[] }
+  | { kind: 'rejected'; status: 400 | 413; message: string };
+
+export type ImageIdReading = { kind: 'read'; imageIds: string[] } | { kind: 'rejected'; message: string };
+
+export interface ChatImageUpload {
+  contentType: string | undefined;
+  byteSize: number;
+  width: number;
+  height: number;
+}
+
+export type UploadCheck = { kind: 'accepted'; mediaType: ChatImageMediaType } | { kind: 'rejected'; message: string };
+
+export type ChatImageRegistration =
+  | { kind: 'registered'; imageId: Id<'chatImages'>; width: number; height: number }
+  | { kind: 'rejected'; message: string };
+
+export interface ChatImageClaim {
+  ownerId: string;
+  chatId?: Id<'chats'>;
+  messageId?: Id<'chatMessages'>;
+}
+
+export interface StoredImagePart {
+  type: 'file';
+  mediaType: ChatImageMediaType;
+  filename: string;
+  imageId: string;
+}
+
+export interface ShownImage {
+  imageId: string;
+  url: string;
+  mediaType: ChatImageMediaType;
+  filename: string;
+  width: number;
+  height: number;
+}
+
+export interface ShownImagePart {
+  type: 'file';
+  url: string;
+  mediaType: ChatImageMediaType;
+  filename: string;
+  providerMetadata: { deeply: { imageId: string; width: number; height: number } };
 }
 
 export interface ChatSummary {

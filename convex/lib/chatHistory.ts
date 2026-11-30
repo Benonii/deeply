@@ -1,5 +1,6 @@
 import { describeChart, describeDiagram } from '../chat/diagram';
 import { shorten } from '../checks/moduleText';
+import { describeImagePart, isStoredImagePart } from './chatImages';
 import { DRAW_CHART_PART_TYPE, DRAW_DIAGRAM_PART_TYPE } from './chatParts';
 import { EXPLAIN_BACK_GRADE_PART_TYPE, EXPLAIN_BACK_PART_TYPE } from './chatParts';
 import { QUIZ_REVIEW_PART_TYPE, QUOTE_PART_TYPE } from './chatParts';
@@ -86,6 +87,7 @@ function formatPart(part: unknown): string {
   const loose = part as LoosePart;
   if (type === 'text' && typeof loose.text === 'string') return loose.text;
   if (type === QUOTE_PART_TYPE) return `> ${readQuoteText([part]) ?? ''}`;
+  if (isStoredImagePart(part)) return describeImagePart(part);
   if (type.startsWith('tool-')) return formatToolPart(type, loose);
   return '';
 }

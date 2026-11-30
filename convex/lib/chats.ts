@@ -1,9 +1,11 @@
 import { shorten } from '../checks/moduleText';
+import { CHAT_MESSAGE_TOO_LONG_MESSAGE, USER_MESSAGE_MAX_LENGTH } from './chat';
 import { isQuotePart, readQuoteText } from './chatHistory';
+import { EMPTY_MESSAGE_MESSAGE, readImageIds } from './chatImages';
 
 import type { UIMessage } from 'ai';
 import type { ChatCourseLink, ChatOwnership, MasteryResultRow } from './types';
-import type { StoredChatMessage } from './types';
+import type { StoredChatMessage, TurnInput } from './types';
 
 export const CHAT_TITLE_MAX_LENGTH = 80;
 
@@ -28,6 +30,17 @@ export function readUserText(parts: unknown[]): string {
     .map((part) => part.text)
     .join('\n')
     .trim();
+}
+
+export function readTurnInput(parts: unknown[]): TurnInput {
+  const images = readImageIds(parts);
+  if (images.kind === 'rejected') return { kind: 'rejected', status: 400, message: images.message };
+  const text = readUserText(parts);
+  if (!text && images.imageIds.length === 0) return { kind: 'rejected', status: 400, message: EMPTY_MESSAGE_MESSAGE };
+  if (text.length > USER_MESSAGE_MAX_LENGTH) {
+    return { kind: 'rejected', status: 413, message: CHAT_MESSAGE_TOO_LONG_MESSAGE };
+  }
+  return { kind: 'accepted', text, imageIds: images.imageIds };
 }
 
 export function readOwnedChat<Chat extends ChatOwnership>(chat: Chat | null, ownerId: string): Chat | null {

@@ -3,11 +3,13 @@ import { v } from 'convex/values';
 import { internalMutation, mutation, query } from './_generated/server';
 import { currentUser } from './auth';
 import { readChatCourseState, readCourseBySlug } from './chatCourses';
+import { attachImages, buildClaimedImageParts, claimImages, showImages } from './chatImageRows';
 import { isBuiltinCourseId, NEW_CHAT_TITLE, readChatTitle } from './lib/chats';
 import { readOwnedChat } from './lib/chats';
 import { toUIMessage } from './lib/chats';
 import { buildQuotePart } from './lib/chatHistory';
 import { readCourseText } from './lib/courseCards';
+import { UNAVAILABLE_IMAGE_MESSAGE } from './lib/chatImages';
 import { courseChatOpening } from './lib/validators';
 
 import type { UIMessage } from 'ai';
@@ -46,7 +48,8 @@ export async function listRecentMessages(context: QueryCtx, chatId: Id<'chats'>,
     .withIndex('by_chat', (indexRange) => indexRange.eq('chatId', chatId))
     .order('desc')
     .take(limit);
-  return rows.reverse().map(toUIMessage);
+  const shownRows = await Promise.all(rows.reverse().map((row) => showImages(context, row)));
+  return shownRows.map(toUIMessage);
 }
 
 function toChatSummary(chat: Doc<'chats'>): ChatSummary {
@@ -63,11 +66,17 @@ export async function saveMessage(
   context: MutationCtx,
   chatId: Id<'chats'>,
   message: Pick<UIMessage, 'role' | 'parts'>
-) {
+): Promise<Id<'chatMessages'> | null> {
   const now = Date.now();
-  if (message.role === 'system') return;
-  await context.db.insert('chatMessages', { chatId, role: message.role, parts: message.parts, createdAt: now });
+  if (message.role === 'system') return null;
+  const messageId = await context.db.insert('chatMessages', {
+    chatId,
+    role: message.role,
+    parts: message.parts,
+    createdAt: now
+  });
   await context.db.patch(chatId, { updatedAt: now });
+  return messageId;
 }
 
 async function openChatForTurn(context: MutationCtx, ownerId: string, chatId: string | undefined, text: string) {
@@ -182,14 +191,24 @@ export const get = query({
 });
 
 export const beginTurn = internalMutation({
-  args: { ownerId: v.string(), chatId: v.optional(v.string()), text: v.string(), quote: v.optional(v.string()) },
-  handler: async (context, { ownerId, chatId, text, quote }): Promise<ChatTurn | null> => {
+  args: {
+    ownerId: v.string(),
+    chatId: v.optional(v.string()),
+    text: v.string(),
+    quote: v.optional(v.string()),
+    imageIds: v.array(v.string())
+  },
+  handler: async (context, { ownerId, chatId, text, quote, imageIds }): Promise<ChatTurn> => {
+    const images = await claimImages(context, ownerId, imageIds);
+    if (!images) return { kind: 'image rejected', message: UNAVAILABLE_IMAGE_MESSAGE };
     const openChatId = await openChatForTurn(context, ownerId, chatId, text);
-    if (!openChatId) return null;
-    const textPart = { type: 'text' as const, text };
-    const parts = quote ? [buildQuotePart(quote), textPart] : [textPart];
-    await saveMessage(context, openChatId, { role: 'user', parts: parts as UIMessage['parts'] });
-    return { chatId: openChatId };
+    if (!openChatId) return { kind: 'chat missing' };
+    const textParts = text ? [{ type: 'text' as const, text }] : [];
+    const quoteParts = quote ? [buildQuotePart(quote)] : [];
+    const parts = [...quoteParts, ...buildClaimedImageParts(images), ...textParts];
+    const messageId = await saveMessage(context, openChatId, { role: 'user', parts: parts as UIMessage['parts'] });
+    if (messageId) await attachImages(context, images, { chatId: openChatId, messageId });
+    return { kind: 'started', chatId: openChatId };
   }
 });
 

@@ -26,6 +26,11 @@ export const panePosition = v.object({ courseId: v.string(), moduleId: v.string(
 
 const shortID = z.string().max(200);
 
+export const chatImageFilePart = z.object({
+  type: z.literal('file'),
+  providerMetadata: z.object({ deeply: z.object({ imageId: shortID }) })
+});
+
 export const chatRequestBody = z.object({
   chatId: z.string().max(64).optional(),
   message: z.object({
