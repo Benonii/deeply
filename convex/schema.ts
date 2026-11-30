@@ -114,6 +114,7 @@ export default defineSchema({
     chatId: v.id('chats'),
     role: chatMessageRole,
     parts: v.array(v.any()),
+    clientMessageId: v.optional(v.string()),
     createdAt: v.number()
   }).index('by_chat', ['chatId', 'createdAt']),
 

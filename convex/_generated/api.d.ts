@@ -34,6 +34,7 @@ import type * as chat_validators from "../chat/validators.js";
 import type * as chatCourses from "../chatCourses.js";
 import type * as chatImageRows from "../chatImageRows.js";
 import type * as chatImages from "../chatImages.js";
+import type * as chatLive from "../chatLive.js";
 import type * as chatPushes from "../chatPushes.js";
 import type * as chats from "../chats.js";
 import type * as checks_actions from "../checks/actions.js";
@@ -221,6 +222,7 @@ declare const fullApi: ApiFromModules<{
   chatCourses: typeof chatCourses;
   chatImageRows: typeof chatImageRows;
   chatImages: typeof chatImages;
+  chatLive: typeof chatLive;
   chatPushes: typeof chatPushes;
   chats: typeof chats;
   "checks/actions": typeof checks_actions;

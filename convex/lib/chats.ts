@@ -67,8 +67,9 @@ export function readSavableParts(parts: UIMessage['parts']): UIMessage['parts'] 
 export function toUIMessage(row: StoredChatMessage): UIMessage {
   const quote = readQuoteText(row.parts);
   const parts = row.parts.filter((part) => !isQuotePart(part)) as UIMessage['parts'];
-  if (!quote) return { id: row._id, role: row.role, parts };
-  return { id: row._id, role: row.role, parts, metadata: { custom: { quote: { text: quote, messageId: row._id } } } };
+  const id = row.clientMessageId ?? row._id;
+  if (!quote) return { id, role: row.role, parts };
+  return { id, role: row.role, parts, metadata: { custom: { quote: { text: quote, messageId: id } } } };
 }
 
 export function readQuoteFromMetadata(metadata: unknown): string | null {

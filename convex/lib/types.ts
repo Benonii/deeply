@@ -250,6 +250,13 @@ export interface StoredChatMessage {
   _id: string;
   role: 'user' | 'assistant';
   parts: unknown[];
+  clientMessageId?: string;
+}
+
+export interface SavedChatMessage {
+  role: UIMessage['role'];
+  parts: UIMessage['parts'];
+  clientMessageId?: string;
 }
 
 export type ChatTurn =
