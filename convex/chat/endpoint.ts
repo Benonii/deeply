@@ -7,8 +7,8 @@ import { CHAT_ID_HEADER, CHAT_MISSING_MESSAGE, CHAT_SIGNED_OUT_MESSAGE } from '.
 import { CHAT_UNAVAILABLE_MESSAGE, readAskCapMessage, readMessageCapMessage } from '../lib/chat';
 import { readQuoteFromMetadata, readSavableParts, readTurnInput } from '../lib/chats';
 import { rateLimiter } from '../rateLimits';
-import { buildChatContext } from './context';
 import { respondWithExplainBackGrade } from './explainBackTurn';
+import { loadChatContext } from './images';
 import { buildChatPrompt, logChatContext, logChatUsage } from './model';
 import { selectChatModel } from './model';
 import { buildChatTools } from './tools';
@@ -66,7 +66,7 @@ async function streamReply(
 ): Promise<Response> {
   const turnData = await actionContext.runQuery(internal.chat.turnData.read, { ownerId: userId, chatId, pane });
   if (!turnData) return textResponse(404, CHAT_MISSING_MESSAGE);
-  const context = buildChatContext(turnData);
+  const context = await loadChatContext(actionContext, turnData);
   const prompt = buildChatPrompt(context);
   logChatContext('chat context', chatId, context, prompt);
   const { model, providerOptions } = selectChatModel(chatId);
@@ -117,7 +117,8 @@ export const handleChatRequest = httpAction(async (actionContext, request) => {
   if (turn.kind === 'image rejected') return textResponse(400, turn.message);
   if (explainBack) {
     const deviceId = body.data.deviceId ?? FALLBACK_DEVICE_ID;
-    return respondWithExplainBackGrade(actionContext, userId, { chatId: turn.chatId, ...explainBack, deviceId, text });
+    const answer = { chatId: turn.chatId, ...explainBack, deviceId, text, imageIds };
+    return respondWithExplainBackGrade(actionContext, userId, answer);
   }
   return streamReply(actionContext, userId, turn.chatId, body.data.pane ?? undefined);
 });

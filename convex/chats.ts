@@ -1,5 +1,6 @@
 import { v } from 'convex/values';
 
+import { internal } from './_generated/api';
 import { internalMutation, mutation, query } from './_generated/server';
 import { currentUser } from './auth';
 import { readChatCourseState, readCourseBySlug } from './chatCourses';
@@ -207,7 +208,10 @@ export const beginTurn = internalMutation({
     const quoteParts = quote ? [buildQuotePart(quote)] : [];
     const parts = [...quoteParts, ...buildClaimedImageParts(images), ...textParts];
     const messageId = await saveMessage(context, openChatId, { role: 'user', parts: parts as UIMessage['parts'] });
-    if (messageId) await attachImages(context, images, { chatId: openChatId, messageId });
+    if (messageId && images.length > 0) {
+      await attachImages(context, images, { chatId: openChatId, messageId });
+      await context.scheduler.runAfter(0, internal.chat.captions.write, { messageId, attempt: 0 });
+    }
     return { kind: 'started', chatId: openChatId };
   }
 });

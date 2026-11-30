@@ -1,14 +1,15 @@
 import { describeChart, describeDiagram } from '../chat/diagram';
 import { shorten } from '../checks/moduleText';
-import { describeImagePart, isStoredImagePart } from './chatImages';
+import { describeImagePart, isStoredImagePart, listStoredImageParts } from './chatImages';
+import { toImageFilePart } from './chatImages';
 import { DRAW_CHART_PART_TYPE, DRAW_DIAGRAM_PART_TYPE } from './chatParts';
 import { EXPLAIN_BACK_GRADE_PART_TYPE, EXPLAIN_BACK_PART_TYPE } from './chatParts';
 import { QUIZ_REVIEW_PART_TYPE, QUOTE_PART_TYPE } from './chatParts';
 import { formatQuizReviewForModel } from './quizReview';
 
-import type { ModelMessage } from 'ai';
+import type { FilePart, ModelMessage, TextPart } from 'ai';
 import type { ChatChart, ChatDiagram, DrawDiagramOutcome, ExplainBackGradeView, ExplainBackPrompt } from './types';
-import type { QuizReview, StoredChatRow } from './types';
+import type { ChatImageContent, QuizReview, StoredChatRow } from './types';
 
 const PUSHED_PART_TYPES = new Set([QUIZ_REVIEW_PART_TYPE, EXPLAIN_BACK_PART_TYPE]);
 
@@ -82,24 +83,53 @@ function formatToolPart(type: string, part: LoosePart): string {
   return `[${toolName} ${JSON.stringify(part.input ?? {})} returned ${preview}]`;
 }
 
-function formatPart(part: unknown): string {
+function formatPart(part: unknown, captions: ReadonlyMap<string, string>): string {
   const type = readPartType(part);
   const loose = part as LoosePart;
   if (type === 'text' && typeof loose.text === 'string') return loose.text;
   if (type === QUOTE_PART_TYPE) return `> ${readQuoteText([part]) ?? ''}`;
-  if (isStoredImagePart(part)) return describeImagePart(part);
+  if (isStoredImagePart(part)) return describeImagePart(part, captions.get(part.imageId));
   if (type.startsWith('tool-')) return formatToolPart(type, loose);
   return '';
 }
 
-export function renderStoredMessage(row: StoredChatRow): string {
-  return row.parts
-    .map(formatPart)
+function joinPartTexts(parts: unknown[], captions: ReadonlyMap<string, string>): string {
+  return parts
+    .map((part) => formatPart(part, captions))
     .filter((text) => text.trim().length > 0)
     .join('\n');
 }
 
-export function toModelMessage(row: StoredChatRow): ModelMessage | null {
+export function renderStoredMessage(row: StoredChatRow, captions: ReadonlyMap<string, string> = new Map()): string {
+  return joinPartTexts(row.parts, captions);
+}
+
+export function measureStoredMessage(row: StoredChatRow) {
+  const images = listStoredImageParts(row.parts).length;
+  const text = joinPartTexts(
+    row.parts.filter((part) => !isStoredImagePart(part)),
+    new Map()
+  );
+  return { characters: text.length, images };
+}
+
+function toContentPart(part: unknown, images: ReadonlyMap<string, ChatImageContent>): TextPart | FilePart | null {
+  const image = isStoredImagePart(part) ? images.get(part.imageId) : undefined;
+  if (image) return toImageFilePart(image);
+  const text = formatPart(part, new Map());
+  return text.trim().length > 0 ? { type: 'text', text } : null;
+}
+
+function buildImageMessage(row: StoredChatRow, images: ReadonlyMap<string, ChatImageContent>): ModelMessage | null {
+  const content = row.parts.map((part) => toContentPart(part, images)).filter((part) => part !== null);
+  return content.length > 0 ? { role: 'user', content } : null;
+}
+
+export function toModelMessage(
+  row: StoredChatRow,
+  images: ReadonlyMap<string, ChatImageContent> = new Map()
+): ModelMessage | null {
+  if (row.role === 'user' && row.parts.some(isStoredImagePart)) return buildImageMessage(row, images);
   const text = renderStoredMessage(row);
   if (!text) return null;
   return { role: row.role, content: text };

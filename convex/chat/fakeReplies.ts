@@ -1,7 +1,7 @@
 import { collapseSpaces, shorten } from '../checks/moduleText';
 import { SITUATION_NOTE_TAG } from './contextLayers';
 
-import type { LanguageModelV4Prompt } from '@ai-sdk/provider';
+import type { LanguageModelV4FilePart, LanguageModelV4Prompt } from '@ai-sdk/provider';
 import type { ChatChart, ChatDiagram } from '../lib/types';
 
 const PREVIEW_LENGTH = 220;
@@ -104,6 +104,21 @@ export function buildFakeCourseAnswer(contextText: string, userText: string): st
 
 export function buildFakeToolFollowUp(toolOutput: unknown): string {
   return `From the course: ${shorten(JSON.stringify(toolOutput ?? null), PREVIEW_LENGTH)}`;
+}
+
+export function describeFakeImages(count: number): string {
+  return `I see ${count} image(s).`;
+}
+
+function readFileByteLength(part: LanguageModelV4FilePart): number {
+  const { data } = part;
+  return data.type === 'data' && data.data instanceof Uint8Array ? data.data.byteLength : 0;
+}
+
+export function buildFakeCaption(images: LanguageModelV4FilePart[]): string {
+  const image = images[0];
+  if (!image) return '';
+  return `An image the fixture model did not look at: ${image.mediaType}, ${readFileByteLength(image)} bytes.`;
 }
 
 export function hasCourseContext(contextText: string): boolean {

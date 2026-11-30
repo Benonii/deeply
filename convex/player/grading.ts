@@ -3,8 +3,10 @@ import { streamText } from 'ai';
 import { internal } from '../_generated/api';
 import { rateLimiter } from '../rateLimits';
 import { selectGradeModel } from './model';
-import { buildGradePrompt, GRADE_SYSTEM } from './prompts';
+import { buildGradeMessages, GRADE_SYSTEM } from './prompts';
 import { readRubricResult } from './rubric';
+
+import type { FilePart } from 'ai';
 
 import type { ActionCtx } from '../_generated/server';
 import type { GradeOutcome, GradeRequest, GradeSubject } from './types';
@@ -22,12 +24,17 @@ async function takeGradeAllowance(actionContext: ActionCtx, userId: string) {
   return { ok: false, retryAfterMs: everyone.retryAfter };
 }
 
-async function markAnswer(actionContext: ActionCtx, request: GradeRequest, subject: GradeSubject) {
+async function markAnswer(
+  actionContext: ActionCtx,
+  request: GradeRequest,
+  subject: GradeSubject,
+  answerImages: FilePart[]
+) {
   const { model, providerOptions } = selectGradeModel();
   const stream = streamText({
     model,
     system: GRADE_SYSTEM,
-    prompt: buildGradePrompt(subject.block, subject.answer),
+    messages: buildGradeMessages(subject.block, subject.answer, answerImages),
     maxOutputTokens: MAXIMUM_GRADE_TOKENS,
     maxRetries: 2,
     providerOptions
@@ -43,14 +50,18 @@ async function markAnswer(actionContext: ActionCtx, request: GradeRequest, subje
   return { saved, reading };
 }
 
-export async function gradeExplainBack(actionContext: ActionCtx, request: GradeRequest): Promise<GradeOutcome> {
+export async function gradeExplainBack(
+  actionContext: ActionCtx,
+  request: GradeRequest,
+  answerImages: FilePart[] = []
+): Promise<GradeOutcome> {
   const subject = await actionContext.runQuery(internal.player.explainBack.readSubject, request);
   if (!subject) return { result: { status: 'unsupported' }, subject: null, points: [] };
   if (subject.isGraded) return { result: { status: 'alreadyGraded' }, subject, points: [] };
   const allowance = await takeGradeAllowance(actionContext, request.userId);
   if (!allowance.ok) return { result: { status: 'rate', retryAfterMs: allowance.retryAfterMs }, subject, points: [] };
   try {
-    const { saved, reading } = await markAnswer(actionContext, request, subject);
+    const { saved, reading } = await markAnswer(actionContext, request, subject, answerImages);
     if (saved.status === 'notFound') return { result: { status: 'unsupported' }, subject, points: [] };
     if (saved.status === 'alreadyGraded') return { result: { status: 'alreadyGraded' }, subject, points: [] };
     return { result: { status: 'graded', isPass: reading.isPass }, subject, points: reading.points };

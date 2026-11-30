@@ -46,16 +46,29 @@ export async function generateChatText(request: ChatTextRequest): Promise<string
   return (await stream.text).trim();
 }
 
+function listImageByteSizes(message: SystemModelMessage | ModelMessage): number[] {
+  if (typeof message.content === 'string') return [];
+  return message.content.flatMap((part) =>
+    part.type === 'file' && part.mediaType.startsWith('image') && part.data instanceof Uint8Array
+      ? [part.data.byteLength]
+      : []
+  );
+}
+
 function describeMessage(message: SystemModelMessage | ModelMessage): string {
   const isCached = message.providerOptions?.anthropic?.cacheControl !== undefined;
   const isSituation = typeof message.content === 'string' && message.content.startsWith(`<${SITUATION_NOTE_TAG}>`);
-  const label = isSituation ? 'situation' : message.role;
+  const imageCount = listImageByteSizes(message).length;
+  const role = isSituation ? 'situation' : message.role;
+  const label = imageCount > 0 ? `${role}+images:${imageCount}` : role;
   return isCached ? `${label}+cache` : label;
 }
 
 export function logChatContext(label: string, chatId: string, context: ChatContext, prompt: ChatPrompt) {
-  const order = [...prompt.instructions, ...prompt.messages].map(describeMessage);
-  console.log(`${label} ${JSON.stringify({ chatId, order, parts: context.parts })}`);
+  const messages = [...prompt.instructions, ...prompt.messages];
+  const order = messages.map(describeMessage);
+  const imageBytes = messages.flatMap(listImageByteSizes);
+  console.log(`${label} ${JSON.stringify({ chatId, order, imageBytes, parts: context.parts })}`);
 }
 
 export function logChatUsage(chatId: string, usage: LanguageModelUsage) {

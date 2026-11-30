@@ -46,6 +46,7 @@ function input(overrides: Partial<ChatContextInput> = {}): ChatContextInput {
     attempts: [],
     explainBacks: [],
     memory: null,
+    images: [],
     history: [row(1, 'user', 'what does this mean?')],
     ...overrides
   };
@@ -171,20 +172,20 @@ describe('buildChatContext', () => {
 });
 
 describe('recent turns and the rolling summary', () => {
-  const longTurn = 'x'.repeat(10000);
+  const longTurn = 'x'.repeat(20000);
   const history = Array.from({ length: 8 }, (_, index) => row(index + 1, index % 2 ? 'assistant' : 'user', longTurn));
 
   it('keeps the newest turns inside the budget and marks the rest as trimmed', () => {
     const recent = selectRecentTurns(history, CONTEXT_BUDGETS.recentTurns);
     assert.ok(recent.characters <= CONTEXT_BUDGETS.recentTurns);
-    assert.equal(recent.messages.length, 4);
+    assert.equal(recent.rows.length, 4);
     assert.equal(recent.olderCount, 4);
     assert.equal(recent.oldestKept?.id, 'message-5');
   });
 
   it('always keeps the newest turn even when it alone is over budget', () => {
-    const recent = selectRecentTurns([row(1, 'user', 'y'.repeat(60000))], CONTEXT_BUDGETS.recentTurns);
-    assert.equal(recent.messages.length, 1);
+    const recent = selectRecentTurns([row(1, 'user', 'y'.repeat(120000))], CONTEXT_BUDGETS.recentTurns);
+    assert.equal(recent.rows.length, 1);
   });
 
   it('asks for a summary up to the oldest kept turn when older turns are not summarized yet', () => {
@@ -220,6 +221,6 @@ describe('budgets', () => {
   });
 
   it('sizes each layer from the token budget at four characters a token', () => {
-    assert.deepEqual(CONTEXT_BUDGETS, { brief: 16000, module: 32000, state: 4000, summary: 8000, recentTurns: 48000 });
+    assert.deepEqual(CONTEXT_BUDGETS, { brief: 16000, module: 32000, state: 4000, summary: 8000, recentTurns: 96000 });
   });
 });

@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 
 import { internalQuery } from '../_generated/server';
 import { readLearnerCourseIdForChat } from '../chatCourses';
+import { listHistoryImages } from '../chatImageRows';
 import { loadChatForOwner } from '../chats';
 import { readCourseSource } from '../player/courseSource';
 import { panePosition } from './validators';
@@ -84,6 +85,7 @@ export async function readTurnData(
   const learnerCourseId = await readLearnerCourseIdForChat(context, chat);
   const course = learnerCourseId ? await readCourseSource(context, learnerCourseId, chat.ownerId) : null;
   const hasCourse = Boolean(course && course.modules.length > 0);
+  const history = await listHistoryRows(context, chat._id, HISTORY_ROW_LIMIT);
   return {
     chatId: chat._id,
     learnerCourseId,
@@ -94,7 +96,8 @@ export async function readTurnData(
     attempts: await listRecentAttempts(context, chat._id),
     explainBacks: learnerCourseId ? await listExplainBackGrades(context, chat.ownerId, learnerCourseId) : [],
     memory: chat.memory ?? null,
-    history: await listHistoryRows(context, chat._id, HISTORY_ROW_LIMIT)
+    history,
+    historyImages: await listHistoryImages(context, history)
   };
 }
 

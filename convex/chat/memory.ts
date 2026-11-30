@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 
 import { internal } from '../_generated/api';
 import { internalAction, internalMutation, internalQuery } from '../_generated/server';
+import { listHistoryImages, readCaptions } from '../chatImageRows';
 import { renderStoredMessage } from '../lib/chatHistory';
 import { fitText } from '../lib/textBudget';
 import { CONTEXT_BUDGETS } from './context';
@@ -29,8 +30,10 @@ export const readOlderTurns = internalQuery({
         indexRange.eq('chatId', chatId).gt('createdAt', coveredUntil).lt('createdAt', until)
       )
       .take(OLDER_ROW_LIMIT);
-    const lines = rows.map(
-      (row) => `${row.role === 'user' ? 'Person' : 'Assistant'}: ${renderStoredMessage({ ...row, id: row._id })}`
+    const storedRows = rows.map((row) => ({ ...row, id: row._id }));
+    const captions = readCaptions(await listHistoryImages(context, storedRows));
+    const lines = storedRows.map(
+      (row) => `${row.role === 'user' ? 'Person' : 'Assistant'}: ${renderStoredMessage(row, captions)}`
     );
     return { previousSummary: chat.memory?.text ?? '', text: lines.join('\n') };
   }

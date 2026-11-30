@@ -1,6 +1,9 @@
 import { chatImageFilePart } from '../chat/validators';
 
-import type { ChatImageClaim, ChatImageMediaType, ChatImageUpload } from './types';
+import type { FilePart } from 'ai';
+
+import type { ChatImageClaim, ChatImageContent, ChatImageMediaType } from './types';
+import type { ChatImageUpload } from './types';
 import type { ImageIdReading, ShownImage, ShownImagePart } from './types';
 import type { StoredImagePart, UploadCheck } from './types';
 
@@ -97,6 +100,14 @@ export function buildShownImagePart(image: ShownImage): ShownImagePart {
   return { type: 'file', url: image.url, mediaType: image.mediaType, filename: image.filename, providerMetadata };
 }
 
-export function describeImagePart(part: StoredImagePart): string {
-  return `[Image: ${part.filename}]`;
+export function describeImagePart(part: StoredImagePart, caption?: string): string {
+  return `[Image the learner shared: ${caption ?? part.filename}]`;
+}
+
+export function listStoredImageParts(parts: unknown[]): StoredImagePart[] {
+  return parts.filter(isStoredImagePart);
+}
+
+export function toImageFilePart(content: ChatImageContent): FilePart {
+  return { type: 'file', data: content.bytes, mediaType: content.mediaType };
 }
