@@ -95,8 +95,8 @@ export function buildStoredImagePart(image: Omit<StoredImagePart, 'type'>): Stor
 }
 
 export function buildShownImagePart(image: ShownImage): ShownImagePart {
-  const { imageId, width, height } = image;
-  const providerMetadata = { deeply: { imageId, width, height } };
+  const { imageId, width, height, caption } = image;
+  const providerMetadata = { deeply: { imageId, width, height, ...(caption ? { caption } : {}) } };
   return { type: 'file', url: image.url, mediaType: image.mediaType, filename: image.filename, providerMetadata };
 }
 
