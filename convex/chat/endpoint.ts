@@ -1,4 +1,4 @@
-import { stepCountIs, streamText } from 'ai';
+import { generateId, stepCountIs, streamText } from 'ai';
 
 import { internal } from '../_generated/api';
 import { httpAction } from '../_generated/server';
@@ -81,9 +81,11 @@ async function streamReply(
   });
   return stream.toUIMessageStreamResponse({
     headers: { [CHAT_ID_HEADER]: chatId },
+    generateMessageId: generateId,
     onEnd: async ({ responseMessage }) => {
       const parts = readSavableParts(responseMessage.parts);
-      await actionContext.runMutation(internal.chats.saveReply, { ownerId: userId, chatId, parts });
+      const reply = { ownerId: userId, chatId, parts, clientMessageId: responseMessage.id };
+      await actionContext.runMutation(internal.chats.saveReply, reply);
       if (context.summaryUntil === null) return;
       await actionContext.scheduler.runAfter(0, internal.chat.memory.refresh, { chatId, until: context.summaryUntil });
     },
@@ -111,6 +113,7 @@ export const handleChatRequest = httpAction(async (actionContext, request) => {
     chatId: body.data.chatId,
     text,
     imageIds,
+    clientMessageId: body.data.message.id,
     ...(quote ? { quote } : {})
   });
   if (turn.kind === 'chat missing') return textResponse(404, CHAT_MISSING_MESSAGE);

@@ -14,18 +14,18 @@ export const ChatLiveSync = () => {
   const chatId = useActiveChatId();
   const chat = useAISDKChat();
   const isLoading = useAuiState((state) => state.thread.isLoading);
-  const pushed = useQuery(anyApi.chatPushes.listPushed, chatId ? { chatId } : 'skip') as UIMessage[] | undefined;
+  const latest = useQuery(anyApi.chatLive.listLatest, chatId ? { chatId } : 'skip') as UIMessage[] | undefined;
   const isBusy = !chat || isLoading || BUSY_STATUSES.has(chat.status);
   const shownIds = chat?.messages.map((message) => message.id).join(' ') ?? '';
   useEffect(() => {
-    if (!chat || !pushed || isBusy) return;
+    if (!chat || !latest || isBusy) return;
     const shown = new Set(shownIds.split(' '));
-    const fresh = pushed.filter((message) => !shown.has(message.id));
-    if (fresh.length === 0) return;
+    const unseen = latest.filter((message) => !shown.has(message.id));
+    if (unseen.length === 0) return;
     chat.setMessages((current) => [
       ...current,
-      ...fresh.filter((message) => !current.some((existing) => existing.id === message.id))
+      ...unseen.filter((message) => !current.some((existing) => existing.id === message.id))
     ]);
-  }, [chat, pushed, isBusy, shownIds]);
+  }, [chat, latest, isBusy, shownIds]);
   return null;
 };

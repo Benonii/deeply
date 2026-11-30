@@ -11,8 +11,6 @@ import type { FilePart, ModelMessage, TextPart } from 'ai';
 import type { ChatChart, ChatDiagram, DrawDiagramOutcome, ExplainBackGradeView, ExplainBackPrompt } from './types';
 import type { ChatImageContent, QuizReview, StoredChatRow } from './types';
 
-const PUSHED_PART_TYPES = new Set([QUIZ_REVIEW_PART_TYPE, EXPLAIN_BACK_PART_TYPE]);
-
 const TOOL_RESULT_PREVIEW_LENGTH = 200;
 
 interface LoosePart {
@@ -27,10 +25,6 @@ function readPartType(part: unknown): string {
   if (typeof part !== 'object' || part === null) return '';
   const type = (part as LoosePart).type;
   return typeof type === 'string' ? type : '';
-}
-
-export function isPushedMessage(parts: unknown[]): boolean {
-  return parts.some((part) => PUSHED_PART_TYPES.has(readPartType(part)));
 }
 
 export function findPartOutput<Output>(parts: unknown[], type: string): Output | null {

@@ -5,7 +5,7 @@ import { countPassedConcepts, hasCourse, isBuiltinCourseId } from './chats';
 import { readChatTitle, readOwnedChat } from './chats';
 import { readQuoteFromMetadata, readSavableParts, readUserText } from './chats';
 import { toUIMessage } from './chats';
-import { buildQuotePart, isPushedMessage } from './chatHistory';
+import { buildQuotePart } from './chatHistory';
 
 import type { UIMessage } from 'ai';
 
@@ -98,6 +98,12 @@ describe('toUIMessage', () => {
     const message = toUIMessage({ _id: 'message-1', role: 'assistant', parts: [courseRequestPart] });
     assert.deepEqual(message, { id: 'message-1', role: 'assistant', parts: [courseRequestPart] });
   });
+
+  it('keeps the id the sending device gave the message, so every device shows it once', () => {
+    const row = { _id: 'message-3', role: 'user' as const, parts: [{ type: 'text', text: 'hi' }] };
+    const message = toUIMessage({ ...row, clientMessageId: 'sent-on-phone' });
+    assert.equal(message.id, 'sent-on-phone');
+  });
 });
 
 describe('isBuiltinCourseId', () => {
@@ -140,14 +146,5 @@ describe('quoted passages', () => {
     assert.equal(quote?.length, 1200);
     assert.equal(readQuoteFromMetadata(undefined), null);
     assert.equal(readQuoteFromMetadata({ custom: {} }), null);
-  });
-});
-
-describe('isPushedMessage', () => {
-  it('picks out the messages the server posts on its own', () => {
-    assert.equal(isPushedMessage([{ type: 'tool-quiz_review', output: {} }]), true);
-    assert.equal(isPushedMessage([{ type: 'tool-explain_back', output: {} }]), true);
-    assert.equal(isPushedMessage([courseRequestPart]), false);
-    assert.equal(isPushedMessage([{ type: 'text', text: 'hi' }]), false);
   });
 });

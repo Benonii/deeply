@@ -1,4 +1,4 @@
-import { createUIMessageStream, createUIMessageStreamResponse } from 'ai';
+import { createUIMessageStream, createUIMessageStreamResponse, generateId } from 'ai';
 
 import { internal } from '../_generated/api';
 import { CHAT_ID_HEADER, formatWait } from '../lib/chat';
@@ -61,13 +61,15 @@ export async function respondWithExplainBackGrade(
   const view = await markAnswer(actionContext, userId, answer);
   const toolCallId = `explain-back-grade-${Date.now()}`;
   const part = { type: EXPLAIN_BACK_GRADE_PART_TYPE, toolCallId, state: 'output-available', input: {}, output: view };
+  const messageId = generateId();
   await actionContext.runMutation(internal.chatPushes.postAssistantMessage, {
     chatId: answer.chatId as Id<'chats'>,
-    parts: [part]
+    parts: [part],
+    clientMessageId: messageId
   });
   const stream = createUIMessageStream({
     execute: ({ writer }) => {
-      writer.write({ type: 'start' });
+      writer.write({ type: 'start', messageId });
       writer.write({ type: 'tool-input-available', toolCallId, toolName: GRADE_TOOL_NAME, input: {} });
       writer.write({ type: 'tool-output-available', toolCallId, output: view });
       writer.write({ type: 'finish' });
