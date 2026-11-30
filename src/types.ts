@@ -5,7 +5,7 @@ import type { Block, Challenge, ModulePack } from '../convex/lib/courseSchema';
 import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/types';
 import type { ConceptActivityRow, MasteryRow } from '../convex/lib/types';
 import type { ChatListRow, PanePosition } from '../convex/lib/types';
-import type { ChatChart } from '../convex/lib/types';
+import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
 import type { GradeResult } from '../convex/player/types';
 import type { ShellCourse } from './platform/model';
 
@@ -508,7 +508,7 @@ export interface ShownPane {
   moduleParameter: string;
 }
 
-export type PaneIconName = 'previous' | 'next' | 'expand' | 'close' | 'menu';
+export type PaneIconName = 'previous' | 'next' | 'expand' | 'close' | 'menu' | 'image';
 
 export type CourseChatState =
   | { kind: 'offline' }
@@ -590,3 +590,34 @@ export interface ChartSelectionProps {
 }
 
 export type DiagramGridNode = Omit<FlowNode, 'x' | 'y'> & { col: number; row: number };
+
+export interface ImageSize {
+  width: number;
+  height: number;
+}
+
+export interface ShrunkImage extends ImageSize {
+  blob: Blob;
+  mediaType: ChatImageMediaType;
+}
+
+export interface ChatImageView {
+  url: string;
+  alt: string;
+  caption: string | null;
+  size: ImageSize | null;
+}
+
+export interface ImageUploadRequest {
+  uploadURL: string;
+  blob: Blob;
+  signal: AbortSignal;
+  onProgress: (fraction: number) => void;
+}
+
+export type ComposerImageNote = { kind: 'limit'; message: string } | { kind: 'error'; message: string };
+
+export interface ImageAttachmentQueue {
+  activeAttachmentIDs: Set<string>;
+  lastPreparation: Promise<unknown>;
+}
