@@ -3,7 +3,7 @@ import { registerHooks } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { transformSync } from 'esbuild';
 
-const SOURCE_EXTENSIONS = ['.ts', '.tsx'];
+const SOURCE_EXTENSIONS = ['.ts', '.tsx', '.js'];
 
 const resolveExtensionlessTs = (specifier, context, nextResolve) => {
   if (!specifier.startsWith('.') || /\.[cm]?[jt]sx?$/.test(specifier)) return nextResolve(specifier, context);
