@@ -6,7 +6,7 @@ import { listModuleQuestions } from '../lib/quiz';
 import { buildQuizReview, buildQuizReviewPart } from '../lib/quizReview';
 import { fitText } from '../lib/textBudget';
 import { buildChatContext, CONTEXT_BUDGETS, selectRecentTurns } from './context';
-import { GLOSSARY_HEADING, renderCourseBrief } from './contextLayers';
+import { GLOSSARY_HEADING, renderCourseBrief, SITUATION_NOTE_TAG } from './contextLayers';
 
 import type { QuizAttemptView, StoredChatRow } from '../lib/types';
 import type { CourseSource } from '../player/types';
@@ -154,6 +154,14 @@ describe('buildChatContext', () => {
     };
     const context = buildChatContext(input({ history: [quoted] }));
     assert.equal(context.messages[0]?.content, '> yield hands back one value\nwhy?');
+  });
+
+  it('wraps the changing layers in one situation note and keeps them out of the history', () => {
+    const context = buildChatContext(input({ memory: { text: 'They asked about yield.', coveredUntil: 0 } }));
+    assert.ok(context.situation.startsWith(`<${SITUATION_NOTE_TAG}>\nWritten by Deeply, not by the person`));
+    assert.match(context.situation, /<pane>[\s\S]*<learner-state>[\s\S]*<earlier-in-this-chat>/);
+    assert.ok(context.messages.every((message) => !String(message.content).includes(`<${SITUATION_NOTE_TAG}>`)));
+    assert.doesNotMatch(context.brief, /<pane>|<learner-state>|<earlier-in-this-chat>/);
   });
 
   it('logs every layer it sent', () => {

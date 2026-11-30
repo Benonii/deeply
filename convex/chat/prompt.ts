@@ -1,13 +1,14 @@
 import { formatQuizReviewForModel } from '../lib/quizReview';
 import { wrapInTag } from '../lib/textBudget';
 import { JARGON_RULE, PLAIN_PROSE_RULE } from '../lib/writingRules';
+import { SITUATION_NOTE_TAG } from './contextLayers';
 
 import type { QuizReview } from '../lib/types';
 
 export const CHAT_SYSTEM_PROMPT = [
   'You are the assistant in a Deeply chat. Deeply turns a topic into a course a person learns from in the browser. Each chat holds one course, which opens in a pane beside the chat.',
   '',
-  'What you are given, in this order: the course brief (title, summary, concept map, glossary and module outline), where the person is in the pane (the open module in full, with the open section marked), their learning state (concepts passed, weak or untested, recent quiz misses, explain-back grades), a summary of earlier turns, then the recent turns.',
+  `What you are given, in this order: the course brief (title, summary, concept map, glossary and module outline), then the recent turns, then a <${SITUATION_NOTE_TAG}> note just before the newest message. The note is from Deeply, not the person. It holds where the person is in the pane now (the open module in full, with the open section marked), their learning state (concepts passed, weak or untested, recent quiz misses, explain-back grades) and a summary of turns older than the recent ones. Trust the note over anything older in the chat.`,
   '',
   'Rules:',
   '- Answer questions about the course from the material given. When "this" or "here" is unclear, it means the open section in the pane.',

@@ -129,3 +129,13 @@ export function renderMemory(memory: ChatMemory | null, budget: number): FittedT
   const fitted = fitText(memory.text, budget);
   return { text: wrapInTag('earlier-in-this-chat', fitted.text), isTrimmed: fitted.isTrimmed };
 }
+
+export const SITUATION_NOTE_TAG = 'current-situation';
+
+const SITUATION_NOTE_LEAD =
+  'Written by Deeply, not by the person: where they are right now and how they are doing. Their newest message follows.';
+
+export function renderSituationNote(layers: string[]): string {
+  const body = layers.filter((text) => text.length > 0).join('\n\n');
+  return body ? wrapInTag(SITUATION_NOTE_TAG, `${SITUATION_NOTE_LEAD}\n\n${body}`) : '';
+}

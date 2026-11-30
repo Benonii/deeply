@@ -1,7 +1,7 @@
 import { toModelMessage } from '../lib/chatHistory';
 import { readTokenBudget } from '../lib/textBudget';
 import { renderCourseBrief, renderLearnerState, renderMemory } from './contextLayers';
-import { renderPaneLayer, renderRequestBrief } from './contextLayers';
+import { renderPaneLayer, renderRequestBrief, renderSituationNote } from './contextLayers';
 
 import type { ModelMessage } from 'ai';
 import type { ContextPart, StoredChatRow } from '../lib/types';
@@ -74,7 +74,7 @@ export function buildChatContext(input: ChatContextInput): ChatContext {
   ];
   return {
     brief: brief.text,
-    situation: [pane.text, state.text, memory.text].filter((text) => text.length > 0).join('\n\n'),
+    situation: renderSituationNote([pane.text, state.text, memory.text]),
     messages: startWithUserTurn(recent.messages),
     parts,
     summaryUntil: readSummaryUntil(input, recent.oldestKept, recent.olderCount)

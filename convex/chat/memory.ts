@@ -53,11 +53,11 @@ export const refresh = internalAction({
     try {
       const turns = fitText(older.text, OLDER_TURNS_CHARACTERS).text;
       const prompt = buildSummaryPrompt(older.previousSummary, turns);
-      const summary = await generateChatText(
-        SUMMARY_SYSTEM,
-        [{ role: 'user', content: prompt }],
-        SUMMARY_OUTPUT_TOKENS
-      );
+      const summary = await generateChatText({
+        instructions: SUMMARY_SYSTEM,
+        messages: [{ role: 'user', content: prompt }],
+        maxOutputTokens: SUMMARY_OUTPUT_TOKENS
+      });
       if (!summary) return;
       const text = fitText(summary, CONTEXT_BUDGETS.summary).text;
       await actionContext.runMutation(internal.chat.memory.saveMemory, { chatId, text, coveredUntil: until });
