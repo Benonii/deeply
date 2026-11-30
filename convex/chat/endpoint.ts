@@ -4,9 +4,8 @@ import { internal } from '../_generated/api';
 import { httpAction } from '../_generated/server';
 import { currentUser } from '../auth';
 import { CHAT_ID_HEADER, CHAT_MISSING_MESSAGE, CHAT_SIGNED_OUT_MESSAGE } from '../lib/chat';
-import { CHAT_MESSAGE_TOO_LONG_MESSAGE, CHAT_UNAVAILABLE_MESSAGE, USER_MESSAGE_MAX_LENGTH } from '../lib/chat';
-import { readAskCapMessage, readMessageCapMessage } from '../lib/chat';
-import { readQuoteFromMetadata, readSavableParts, readUserText } from '../lib/chats';
+import { CHAT_UNAVAILABLE_MESSAGE, readAskCapMessage, readMessageCapMessage } from '../lib/chat';
+import { readQuoteFromMetadata, readSavableParts, readTurnInput } from '../lib/chats';
 import { rateLimiter } from '../rateLimits';
 import { buildChatContext } from './context';
 import { respondWithExplainBackGrade } from './explainBackTurn';
@@ -96,9 +95,9 @@ export const handleChatRequest = httpAction(async (actionContext, request) => {
 
   const body = chatRequestBody.safeParse(await request.json().catch(() => null));
   if (!body.success) return textResponse(400, BAD_REQUEST_MESSAGE);
-  const text = readUserText(body.data.message.parts);
-  if (!text) return textResponse(400, BAD_REQUEST_MESSAGE);
-  if (text.length > USER_MESSAGE_MAX_LENGTH) return textResponse(413, CHAT_MESSAGE_TOO_LONG_MESSAGE);
+  const input = readTurnInput(body.data.message.parts);
+  if (input.kind === 'rejected') return textResponse(input.status, input.message);
+  const { text, imageIds } = input;
   const quote = readQuoteFromMetadata(body.data.message.metadata);
   const explainBack = quote ? null : body.data.explainBack;
 
@@ -109,9 +108,11 @@ export const handleChatRequest = httpAction(async (actionContext, request) => {
     ownerId: userId,
     chatId: body.data.chatId,
     text,
+    imageIds,
     ...(quote ? { quote } : {})
   });
-  if (!turn) return textResponse(404, CHAT_MISSING_MESSAGE);
+  if (turn.kind === 'chat missing') return textResponse(404, CHAT_MISSING_MESSAGE);
+  if (turn.kind === 'image rejected') return textResponse(400, turn.message);
   if (explainBack) {
     const deviceId = body.data.deviceId ?? FALLBACK_DEVICE_ID;
     return respondWithExplainBackGrade(actionContext, userId, { chatId: turn.chatId, ...explainBack, deviceId, text });

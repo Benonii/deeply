@@ -1,5 +1,7 @@
 import { v } from 'convex/values';
 
+export const chatImageMediaType = v.union(v.literal('image/jpeg'), v.literal('image/png'));
+
 export const articleCheckInOutcome = v.union(v.literal('finished'), v.literal('partway'), v.literal('skip'));
 
 const quizAnswer = v.object({ kind: v.literal('quizAnswer'), choice: v.number(), isCorrect: v.boolean() });

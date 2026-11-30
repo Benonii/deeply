@@ -3,7 +3,8 @@ import { v } from 'convex/values';
 import { askRow } from './player/validators';
 import { checkMode } from './checks/validators';
 import { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './lib/courseRequests';
-import { chatMemory, chatMessageRole, conceptActivityRow } from './lib/validators';
+import { chatImageMediaType, chatMemory, chatMessageRole } from './lib/validators';
+import { conceptActivityRow } from './lib/validators';
 import { conceptScore, masteryRow, quizAttemptAnswer } from './lib/validators';
 
 export default defineSchema({
@@ -115,6 +116,23 @@ export default defineSchema({
     parts: v.array(v.any()),
     createdAt: v.number()
   }).index('by_chat', ['chatId', 'createdAt']),
+
+  chatImages: defineTable({
+    ownerId: v.string(),
+    chatId: v.optional(v.id('chats')),
+    messageId: v.optional(v.id('chatMessages')),
+    storageId: v.id('_storage'),
+    mediaType: chatImageMediaType,
+    width: v.number(),
+    height: v.number(),
+    byteSize: v.number(),
+    filename: v.string(),
+    caption: v.optional(v.string()),
+    createdAt: v.number()
+  })
+    .index('by_message', ['messageId'])
+    .index('by_chat_created', ['chatId', 'createdAt'])
+    .index('by_storage', ['storageId']),
 
   quizAttempts: defineTable({
     chatId: v.id('chats'),
