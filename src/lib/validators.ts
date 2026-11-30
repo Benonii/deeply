@@ -8,3 +8,12 @@ export const desktopSessionBodySchema = z.object({
 export const desktopSignInBodySchema = z.object({
   pairingCode: z.string().regex(PAIRING_CODE_PATTERN)
 });
+
+export const chatImageMetadataSchema = z.object({
+  deeply: z.object({
+    imageId: z.string(),
+    width: z.number(),
+    height: z.number(),
+    caption: z.string().optional()
+  })
+});

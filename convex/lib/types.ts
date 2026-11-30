@@ -298,6 +298,7 @@ export interface ShownImage {
   filename: string;
   width: number;
   height: number;
+  caption?: string;
 }
 
 export interface ShownImagePart {
@@ -305,7 +306,7 @@ export interface ShownImagePart {
   url: string;
   mediaType: ChatImageMediaType;
   filename: string;
-  providerMetadata: { deeply: { imageId: string; width: number; height: number } };
+  providerMetadata: { deeply: { imageId: string; width: number; height: number; caption?: string } };
 }
 
 export interface ChatSummary {

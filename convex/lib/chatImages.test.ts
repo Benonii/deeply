@@ -168,6 +168,18 @@ describe('image parts', () => {
     });
   });
 
+  it('carries the caption once it is written', () => {
+    const caption = 'A line graph of loss falling over ten steps.';
+    const shown = buildShownImagePart({
+      ...image,
+      url: 'https://images.example/graph',
+      width: 800,
+      height: 600,
+      caption
+    });
+    assert.equal(shown.providerMetadata.deeply.caption, caption);
+  });
+
   it('reaches the model as the real bytes next to the text', () => {
     const row = {
       id: 'message-1',
