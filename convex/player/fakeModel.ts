@@ -68,8 +68,15 @@ function listKeywords(point: string): string[] {
     .filter((word) => word.length >= MINIMUM_KEYWORD_LENGTH && !STOP_WORDS.has(word));
 }
 
+function countPromptImages(prompt: LanguageModelV4Prompt): number {
+  const message = [...prompt].reverse().find((candidate) => candidate.role === 'user');
+  return message?.role === 'user' ? message.content.filter((part) => part.type === 'file').length : 0;
+}
+
 function buildFakeGrade(prompt: LanguageModelV4Prompt): string {
   const text = readPromptText(prompt);
+  const imageCount = countPromptImages(prompt);
+  const imageNote = imageCount > 0 ? ` The fixture got ${imageCount} image(s).` : '';
   const answer = readTag(text, 'learner-answer').toLowerCase();
   const points = readTag(text, 'rubric')
     .split('\n')
@@ -81,8 +88,8 @@ function buildFakeGrade(prompt: LanguageModelV4Prompt): string {
         isMet: hits.length > 0,
         note:
           hits.length > 0
-            ? `You covered this: ${hits.slice(0, 3).join(', ')}.`
-            : 'Your answer does not make this point.'
+            ? `You covered this: ${hits.slice(0, 3).join(', ')}.${imageNote}`
+            : `Your answer does not make this point.${imageNote}`
       };
     });
   return JSON.stringify({ points });

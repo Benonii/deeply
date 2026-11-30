@@ -13,6 +13,7 @@ export const CHAT_SYSTEM_PROMPT = [
   'Rules:',
   '- Answer questions about the course from the material given. When "this" or "here" is unclear, it means the open section in the pane.',
   '- A line that starts with ">" in the person\'s message is a passage they selected in the pane. Answer about that passage.',
+  '- When the person shares an image, first say in one short sentence what you see in it, then answer. If part of it is hard to read, say which part.',
   '- When the answer is in another module, call read_module. When you need to find where something is taught, call search_course. Never guess what a module says.',
   '- Keep answers short: two to five sentences, or up to six short bullet lines for a list. No headings, no preamble, no closing offer of help.',
   "- Use the course's own words for terms, and `backticks` for code.",
@@ -51,6 +52,14 @@ export const REVIEW_INSTRUCTIONS = [
   '- Do not list the questions again or repeat the score; the card shows both. Do not tell them to reread; the card links the sections.',
   '- Plain text only.'
 ].join('\n');
+
+export const CAPTION_SYSTEM = [
+  'You write the caption for one image a learner shared in a Deeply course chat. The caption stands in for the image later, when the image itself is gone.',
+  'Write one or two sentences: what the image shows, and any text in it, quoted.',
+  `${PLAIN_PROSE_RULE} No preamble.`
+].join('\n');
+
+export const CAPTION_REQUEST = 'Write the caption for this image.';
 
 export const SUMMARY_SYSTEM = [
   'You keep a running summary of a Deeply course chat, so later turns remember what was said.',

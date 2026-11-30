@@ -3,8 +3,11 @@ import { MockLanguageModelV4, simulateReadableStream } from 'ai/test';
 import { buildFakeCourseAnswer, buildFakeReviewText, buildFakeSummaryText } from './fakeReplies';
 import { buildFakeToolFollowUp, hasCourseContext, readContextText } from './fakeReplies';
 import { FAKE_CHART, FAKE_DIAGRAM, FAKE_DIAGRAM_FOLLOW_UP } from './fakeReplies';
+import { buildFakeCaption, describeFakeImages } from './fakeReplies';
+import { CAPTION_REQUEST } from './prompt';
 
-import type { LanguageModelV4Prompt, LanguageModelV4StreamPart, LanguageModelV4Usage } from '@ai-sdk/provider';
+import type { LanguageModelV4FilePart, LanguageModelV4Prompt } from '@ai-sdk/provider';
+import type { LanguageModelV4StreamPart, LanguageModelV4Usage } from '@ai-sdk/provider';
 import type { CourseCardFilter } from '../lib/types';
 
 export const isChatFake = () => process.env.CHAT_FAKE === '1';
@@ -61,6 +64,14 @@ function readLastUserText(prompt: LanguageModelV4Prompt): string {
       .join('\n');
   }
   return '';
+}
+
+function listLastUserImages(prompt: LanguageModelV4Prompt): LanguageModelV4FilePart[] {
+  const message = [...prompt].reverse().find((candidate) => candidate.role === 'user');
+  if (message?.role !== 'user') return [];
+  return message.content.filter(
+    (part): part is LanguageModelV4FilePart => part.type === 'file' && part.mediaType.startsWith('image')
+  );
 }
 
 function readCourseTopic(text: string): string | null {
@@ -123,12 +134,20 @@ function planLearningReply(text: string, contextText: string): LanguageModelV4St
   return null;
 }
 
+function planImageReply(text: string, contextText: string, images: LanguageModelV4FilePart[]) {
+  if (text.includes(CAPTION_REQUEST)) return textParts(buildFakeCaption(images));
+  const answer = hasCourseContext(contextText) ? buildFakeCourseAnswer(contextText, text) : FALLBACK_TEXT;
+  return textParts(`${describeFakeImages(images.length)}\n\n${answer}`);
+}
+
 function planFakeReply(prompt: LanguageModelV4Prompt): LanguageModelV4StreamPart[] {
   if (prompt.at(-1)?.role === 'tool') return planToolFollowUp(prompt);
   const text = readLastUserText(prompt);
   const contextText = readContextText(prompt);
   const learning = planLearningReply(text, contextText);
   if (learning) return learning;
+  const images = listLastUserImages(prompt);
+  if (images.length > 0) return planImageReply(text, contextText, images);
   const topic = readCourseTopic(text);
   if (topic) return toolCallParts('create_course_request', { topic });
   const filter = readCoursesFilter(text);

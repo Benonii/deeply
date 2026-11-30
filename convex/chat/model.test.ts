@@ -49,6 +49,7 @@ function input(overrides: Partial<ChatContextInput>): ChatContextInput {
     attempts: [],
     explainBacks: [],
     memory: null,
+    images: [],
     history: firstTurnRows,
     ...overrides
   };

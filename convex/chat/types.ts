@@ -1,7 +1,8 @@
 import type { ModelMessage, SystemModelMessage } from 'ai';
 
 import type { ActionCtx } from '../_generated/server';
-import type { ChatMemory, ContextPart, QuizAttemptView, StoredChatRow } from '../lib/types';
+import type { ChatImageContent, ChatMemory, ContextPart } from '../lib/types';
+import type { QuizAttemptView, StoredChatRow, TurnImage } from '../lib/types';
 import type { CourseSource } from '../player/types';
 
 export interface ChatToolContext {
@@ -43,6 +44,7 @@ export interface ChatContextInput {
   explainBacks: ExplainBackGradeLine[];
   memory: ChatMemory | null;
   history: StoredChatRow[];
+  images: ChatImageContent[];
 }
 
 export interface ChatContext {
@@ -65,9 +67,10 @@ export interface ChatTextRequest {
   promptCacheKey?: string;
 }
 
-export interface ChatTurnData extends ChatContextInput {
+export interface ChatTurnData extends Omit<ChatContextInput, 'images'> {
   chatId: string;
   learnerCourseId: string | null;
+  historyImages: TurnImage[];
 }
 
 export interface TextSegment {

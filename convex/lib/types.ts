@@ -513,6 +513,26 @@ export interface ContextPart {
   name: string;
   characters: number;
   isTrimmed: boolean;
+  images?: number;
+}
+
+export interface TurnImage {
+  imageId: string;
+  storageId: Id<'_storage'>;
+  mediaType: ChatImageMediaType;
+  caption?: string;
+}
+
+export interface ChatImageContent {
+  imageId: string;
+  mediaType: ChatImageMediaType;
+  bytes: Uint8Array;
+}
+
+export interface MeasuredChatRow {
+  row: StoredChatRow;
+  characters: number;
+  images: number;
 }
 
 export interface FittedText {
@@ -551,4 +571,5 @@ export interface ExplainBackAnswer {
   subjectId: string;
   deviceId: string;
   text: string;
+  imageIds: string[];
 }

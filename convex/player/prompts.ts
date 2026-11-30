@@ -1,3 +1,5 @@
+import type { FilePart, ModelMessage, TextPart } from 'ai';
+
 import type { ResolvedExplainBack } from './types';
 
 export const ASK_SYSTEM = `You answer one question a learner asked about a passage they selected in a Deeply course.
@@ -19,8 +21,11 @@ Rules:
 - Judge each rubric point on its own, in the order given. A point is met when the answer makes that point in its own words, however informally. Wording does not have to match.
 - A point is not met when the answer is silent on it, hedges without committing, or states it wrongly.
 - Reward understanding, not vocabulary. Penalise a confident statement that is wrong.
+- The answer can include images the learner attached, such as a sketch, a diagram or handwritten working. They are part of the answer: read them and judge what they show like written words. An answer can be images only.
 - Write one note per point, at most 20 words, addressed to the learner as "you". Say what they did or what is missing. No praise, no advice to study more.
 - Reply with JSON only, no prose and no code fence: {"points":[{"isMet":true,"note":"..."}]} with exactly one entry per rubric point, in order.`;
+
+export const IMAGE_ONLY_ANSWER = 'No written answer. The answer is in the attached images.';
 
 export function buildGradePrompt(block: ResolvedExplainBack, answer: string): string {
   const rubric = block.rubric.map((point, index) => `${index + 1}. ${point}`).join('\n');
@@ -31,8 +36,17 @@ export function buildGradePrompt(block: ResolvedExplainBack, answer: string): st
     glossary.length > 0 ? `<glossary>\n${glossary}\n</glossary>` : '',
     `<prompt-the-learner-answered>\n${block.prompt}\n</prompt-the-learner-answered>`,
     `<rubric>\n${rubric}\n</rubric>`,
-    `<learner-answer>\n${answer}\n</learner-answer>`
+    `<learner-answer>\n${answer.length > 0 ? answer : IMAGE_ONLY_ANSWER}\n</learner-answer>`
   ]
     .filter((segment) => segment.length > 0)
     .join('\n\n');
+}
+
+export function buildGradeMessages(
+  block: ResolvedExplainBack,
+  answer: string,
+  answerImages: FilePart[]
+): ModelMessage[] {
+  const text: TextPart = { type: 'text', text: buildGradePrompt(block, answer) };
+  return [{ role: 'user', content: [text, ...answerImages] }];
 }

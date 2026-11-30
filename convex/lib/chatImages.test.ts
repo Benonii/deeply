@@ -168,13 +168,29 @@ describe('image parts', () => {
     });
   });
 
-  it('reaches the model as a short placeholder next to the text', () => {
+  it('reaches the model as the real bytes next to the text', () => {
     const row = {
       id: 'message-1',
       role: 'user' as const,
       parts: [buildStoredImagePart(image), textPart],
       createdAt: 1
     };
-    assert.deepEqual(toModelMessage(row), { role: 'user', content: `[Image: graph.png]\n${textPart.text}` });
+    const bytes = new Uint8Array([0xff, 0xd8, 0xff]);
+    const images = new Map([['image-1', { imageId: 'image-1', mediaType: 'image/png' as const, bytes }]]);
+    assert.deepEqual(toModelMessage(row, images), {
+      role: 'user',
+      content: [
+        { type: 'file', data: bytes, mediaType: 'image/png' },
+        { type: 'text', text: textPart.text }
+      ]
+    });
+  });
+
+  it('falls back to a line naming the file when the bytes are missing', () => {
+    const row = { id: 'message-1', role: 'user' as const, parts: [buildStoredImagePart(image)], createdAt: 1 };
+    assert.deepEqual(toModelMessage(row), {
+      role: 'user',
+      content: [{ type: 'text', text: '[Image the learner shared: graph.png]' }]
+    });
   });
 });

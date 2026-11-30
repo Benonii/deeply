@@ -4,6 +4,7 @@ import { internal } from '../_generated/api';
 import { CHAT_ID_HEADER, formatWait } from '../lib/chat';
 import { EXPLAIN_BACK_GRADE_PART_TYPE } from '../lib/chatParts';
 import { gradeExplainBack } from '../player/grading';
+import { readSentImageParts } from './images';
 
 import type { Id } from '../_generated/dataModel';
 import type { ActionCtx } from '../_generated/server';
@@ -48,7 +49,8 @@ async function markAnswer(actionContext: ActionCtx, userId: string, answer: Expl
     conceptId: subject.conceptId,
     detail: { kind: 'explainBack', text: answer.text }
   });
-  return toGradeView(await gradeExplainBack(actionContext, request), subject);
+  const answerImages = await readSentImageParts(actionContext, userId, answer.imageIds);
+  return toGradeView(await gradeExplainBack(actionContext, request, answerImages), subject);
 }
 
 export async function respondWithExplainBackGrade(

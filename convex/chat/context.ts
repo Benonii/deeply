@@ -1,10 +1,11 @@
-import { toModelMessage } from '../lib/chatHistory';
+import { measureStoredMessage, toModelMessage } from '../lib/chatHistory';
+import { listStoredImageParts } from '../lib/chatImages';
 import { readTokenBudget } from '../lib/textBudget';
 import { renderCourseBrief, renderLearnerState, renderMemory } from './contextLayers';
 import { renderPaneLayer, renderRequestBrief, renderSituationNote } from './contextLayers';
 
 import type { ModelMessage } from 'ai';
-import type { ContextPart, StoredChatRow } from '../lib/types';
+import type { ChatImageContent, ContextPart, MeasuredChatRow, StoredChatRow } from '../lib/types';
 import type { ChatContext, ChatContextInput } from './types';
 
 export const CONTEXT_BUDGETS = {
@@ -12,26 +13,45 @@ export const CONTEXT_BUDGETS = {
   module: readTokenBudget(8000),
   state: readTokenBudget(1000),
   summary: readTokenBudget(2000),
-  recentTurns: readTokenBudget(12000)
+  recentTurns: readTokenBudget(24000)
 };
+
+export const IMAGE_CHARACTERS = readTokenBudget(1600);
 
 const CHAT_START_NOTE = '[The chat starts here.]';
 
+function measureRow(row: StoredChatRow): MeasuredChatRow | null {
+  const { characters, images } = measureStoredMessage(row);
+  if (characters === 0 && images === 0) return null;
+  return { row, characters: characters + images * IMAGE_CHARACTERS, images };
+}
+
 export function selectRecentTurns(history: StoredChatRow[], budget: number) {
-  const kept: { row: StoredChatRow; message: ModelMessage; characters: number }[] = [];
+  const kept: MeasuredChatRow[] = [];
   let used = 0;
   for (let index = history.length - 1; index >= 0; index -= 1) {
     const row = history[index];
-    const message = row ? toModelMessage(row) : null;
-    if (!row || !message) continue;
-    const characters = String(message.content).length;
-    if (kept.length > 0 && used + characters > budget) break;
-    kept.unshift({ row, message, characters });
-    used += characters;
+    const measured = row ? measureRow(row) : null;
+    if (!measured) continue;
+    if (kept.length > 0 && used + measured.characters > budget) break;
+    kept.unshift(measured);
+    used += measured.characters;
   }
   const oldestKept = kept[0]?.row ?? null;
   const olderCount = oldestKept ? history.indexOf(oldestKept) : history.length;
-  return { messages: kept.map((entry) => entry.message), characters: used, olderCount, oldestKept };
+  const images = kept.reduce((total, entry) => total + entry.images, 0);
+  return { rows: kept.map((entry) => entry.row), characters: used, images, olderCount, oldestKept };
+}
+
+export function listRecentImageIds(history: StoredChatRow[]): string[] {
+  return selectRecentTurns(history, CONTEXT_BUDGETS.recentTurns).rows.flatMap((row) =>
+    listStoredImageParts(row.parts).map((part) => part.imageId)
+  );
+}
+
+function toModelMessages(rows: StoredChatRow[], images: ChatImageContent[]): ModelMessage[] {
+  const imagesById = new Map(images.map((image) => [image.imageId, image]));
+  return rows.map((row) => toModelMessage(row, imagesById)).filter((message) => message !== null);
 }
 
 function startWithUserTurn(messages: ModelMessage[]): ModelMessage[] {
@@ -70,12 +90,12 @@ export function buildChatContext(input: ChatContextInput): ChatContext {
       : { name: 'module:none', characters: 0, isTrimmed: false },
     { name: 'state', characters: state.text.length, isTrimmed: state.isTrimmed },
     { name: 'summary', characters: memory.text.length, isTrimmed: memory.isTrimmed },
-    { name: 'recentTurns', characters: recent.characters, isTrimmed: recent.olderCount > 0 }
+    { name: 'recentTurns', characters: recent.characters, isTrimmed: recent.olderCount > 0, images: recent.images }
   ];
   return {
     brief: brief.text,
     situation: renderSituationNote([pane.text, state.text, memory.text]),
-    messages: startWithUserTurn(recent.messages),
+    messages: startWithUserTurn(toModelMessages(recent.rows, input.images)),
     parts,
     summaryUntil: readSummaryUntil(input, recent.oldestKept, recent.olderCount)
   };

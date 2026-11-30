@@ -4,7 +4,7 @@ import { internal } from '../_generated/api';
 import { internalAction } from '../_generated/server';
 import { buildQuizReview, buildQuizReviewPart } from '../lib/quizReview';
 import { findModule } from '../player/courseSource';
-import { buildChatContext } from './context';
+import { loadChatContext } from './images';
 import { buildChatPrompt, generateChatText, logChatContext } from './model';
 import { buildReviewPrompt } from './prompt';
 
@@ -41,7 +41,7 @@ export const run = internalAction({
     });
     const pack = turnData?.course ? findModule(turnData.course, attempt.moduleId) : null;
     if (!turnData || !pack) return;
-    const context = buildChatContext(turnData);
+    const context = await loadChatContext(actionContext, turnData);
     const summary = await writeReviewSummary(attempt.chatId, context, buildQuizReview(attempt, pack));
     const review = buildQuizReview(attempt, pack, summary);
     await actionContext.runMutation(internal.chatPushes.postAssistantMessage, {
