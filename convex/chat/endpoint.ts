@@ -9,7 +9,8 @@ import { readQuoteFromMetadata, readSavableParts, readTurnInput } from '../lib/c
 import { rateLimiter } from '../rateLimits';
 import { buildChatContext } from './context';
 import { respondWithExplainBackGrade } from './explainBackTurn';
-import { buildChatInstructions, logChatContext, selectChatModel } from './model';
+import { buildChatPrompt, logChatContext, logChatUsage } from './model';
+import { selectChatModel } from './model';
 import { buildChatTools } from './tools';
 import { chatRequestBody } from './validators';
 
@@ -66,16 +67,17 @@ async function streamReply(
   const turnData = await actionContext.runQuery(internal.chat.turnData.read, { ownerId: userId, chatId, pane });
   if (!turnData) return textResponse(404, CHAT_MISSING_MESSAGE);
   const context = buildChatContext(turnData);
-  logChatContext('chat context', chatId, context);
-  const { model, providerOptions } = selectChatModel();
+  const prompt = buildChatPrompt(context);
+  logChatContext('chat context', chatId, context, prompt);
+  const { model, providerOptions } = selectChatModel(chatId);
   const stream = streamText({
     model,
     providerOptions,
-    instructions: buildChatInstructions(context),
-    messages: context.messages,
+    ...prompt,
     tools: buildChatTools({ actionContext, userId, chatId, course: turnData.course }),
     stopWhen: stepCountIs(MAX_STEPS),
-    maxOutputTokens: MAX_OUTPUT_TOKENS
+    maxOutputTokens: MAX_OUTPUT_TOKENS,
+    onEnd: ({ totalUsage }) => logChatUsage(chatId, totalUsage)
   });
   return stream.toUIMessageStreamResponse({
     headers: { [CHAT_ID_HEADER]: chatId },

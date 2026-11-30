@@ -5,7 +5,7 @@ import { internalAction } from '../_generated/server';
 import { buildQuizReview, buildQuizReviewPart } from '../lib/quizReview';
 import { findModule } from '../player/courseSource';
 import { buildChatContext } from './context';
-import { buildChatInstructions, generateChatText, logChatContext } from './model';
+import { buildChatPrompt, generateChatText, logChatContext } from './model';
 import { buildReviewPrompt } from './prompt';
 
 import type { Id } from '../_generated/dataModel';
@@ -14,10 +14,14 @@ import type { ChatContext } from './types';
 
 const REVIEW_OUTPUT_TOKENS = 400;
 
-async function writeReviewSummary(context: ChatContext, review: QuizReview): Promise<string> {
+async function writeReviewSummary(chatId: string, context: ChatContext, review: QuizReview): Promise<string> {
   try {
-    const messages = [...context.messages, { role: 'user' as const, content: buildReviewPrompt(review) }];
-    return await generateChatText(buildChatInstructions(context), messages, REVIEW_OUTPUT_TOKENS);
+    const prompt = buildChatPrompt(context, [
+      ...context.messages,
+      { role: 'user', content: buildReviewPrompt(review) }
+    ]);
+    logChatContext('quiz review context', chatId, context, prompt);
+    return await generateChatText({ ...prompt, maxOutputTokens: REVIEW_OUTPUT_TOKENS, promptCacheKey: chatId });
   } catch (error) {
     console.error('quiz review failed', error instanceof Error ? error.message : String(error));
     return '';
@@ -38,8 +42,7 @@ export const run = internalAction({
     const pack = turnData?.course ? findModule(turnData.course, attempt.moduleId) : null;
     if (!turnData || !pack) return;
     const context = buildChatContext(turnData);
-    logChatContext('quiz review context', attempt.chatId, context);
-    const summary = await writeReviewSummary(context, buildQuizReview(attempt, pack));
+    const summary = await writeReviewSummary(attempt.chatId, context, buildQuizReview(attempt, pack));
     const review = buildQuizReview(attempt, pack, summary);
     await actionContext.runMutation(internal.chatPushes.postAssistantMessage, {
       chatId: attempt.chatId as Id<'chats'>,

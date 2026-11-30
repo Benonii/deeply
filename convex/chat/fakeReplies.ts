@@ -1,4 +1,5 @@
 import { collapseSpaces, shorten } from '../checks/moduleText';
+import { SITUATION_NOTE_TAG } from './contextLayers';
 
 import type { LanguageModelV4Prompt } from '@ai-sdk/provider';
 import type { ChatChart, ChatDiagram } from '../lib/types';
@@ -19,10 +20,17 @@ function readTagAttribute(text: string, tag: string, attribute: string): string 
   return match?.[1] ?? '';
 }
 
-export function readSystemText(prompt: LanguageModelV4Prompt): string {
+function readMessageText(message: LanguageModelV4Prompt[number]): string {
+  if (message.role === 'system') return message.content;
+  if (message.role !== 'user') return '';
+  const text = message.content.map((part) => (part.type === 'text' ? part.text : '')).join('\n');
+  return text.startsWith(`<${SITUATION_NOTE_TAG}>`) ? text : '';
+}
+
+export function readContextText(prompt: LanguageModelV4Prompt): string {
   return prompt
-    .filter((message) => message.role === 'system')
-    .map((message) => message.content)
+    .map(readMessageText)
+    .filter((text) => text.length > 0)
     .join('\n\n');
 }
 
@@ -57,14 +65,14 @@ const GLOSSARY_LINE = /^- \[\[([^\]]+)\]\] ([^:\n]+):/m;
 
 const FIXTURE_DEFINITION = '[[fixture model::a stand-in that answers without calling a real model]]';
 
-function readFirstGlossaryMark(systemText: string): string {
-  const match = GLOSSARY_LINE.exec(readTag(systemText, 'course-brief'));
+function readFirstGlossaryMark(contextText: string): string {
+  const match = GLOSSARY_LINE.exec(readTag(contextText, 'course-brief'));
   return match?.[1] && match[2] ? `[[${match[1]}|${match[2].trim()}]]` : '';
 }
 
-function listCourseAnswerLines(systemText: string, quote: string, question: string): string[] {
-  const title = readTagAttribute(systemText, 'open-module', 'title');
-  const termMark = readFirstGlossaryMark(systemText);
+function listCourseAnswerLines(contextText: string, quote: string, question: string): string[] {
+  const title = readTagAttribute(contextText, 'open-module', 'title');
+  const termMark = readFirstGlossaryMark(contextText);
   return [
     title ? `- The open module is "${title}".` : '- The pane is closed.',
     quote ? `- You selected: "${shorten(quote, 160)}".` : '',
@@ -73,8 +81,8 @@ function listCourseAnswerLines(systemText: string, quote: string, question: stri
   ].filter((line) => line.length > 0);
 }
 
-export function buildFakeCourseAnswer(systemText: string, userText: string): string {
-  const pane = collapseSpaces(readTag(systemText, 'pane'));
+export function buildFakeCourseAnswer(contextText: string, userText: string): string {
+  const pane = collapseSpaces(readTag(contextText, 'pane'));
   const quote = userText
     .split('\n')
     .filter((line) => line.startsWith('> '))
@@ -84,10 +92,10 @@ export function buildFakeCourseAnswer(systemText: string, userText: string): str
     .split('\n')
     .filter((line) => !line.startsWith('> '))
     .join(' ');
-  const moduleId = readTagAttribute(systemText, 'open-module', 'id');
+  const moduleId = readTagAttribute(contextText, 'open-module', 'id');
   return [
     `**From the course.** ${pane}`,
-    listCourseAnswerLines(systemText, quote, question).join('\n'),
+    listCourseAnswerLines(contextText, quote, question).join('\n'),
     `A ${FIXTURE_DEFINITION} wrote this reply. It read \`${moduleId || 'no module'}\` for you.`,
     '```text\nreply: fixture\n```',
     FIXTURE_NOTE
@@ -98,8 +106,8 @@ export function buildFakeToolFollowUp(toolOutput: unknown): string {
   return `From the course: ${shorten(JSON.stringify(toolOutput ?? null), PREVIEW_LENGTH)}`;
 }
 
-export function hasCourseContext(systemText: string): boolean {
-  return systemText.includes('<course-brief>');
+export function hasCourseContext(contextText: string): boolean {
+  return contextText.includes('<course-brief>');
 }
 
 export const FAKE_DIAGRAM_FOLLOW_UP = `Step through it with the arrows. ${FIXTURE_NOTE}`;

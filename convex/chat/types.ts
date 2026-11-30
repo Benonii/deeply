@@ -1,4 +1,4 @@
-import type { ModelMessage } from 'ai';
+import type { ModelMessage, SystemModelMessage } from 'ai';
 
 import type { ActionCtx } from '../_generated/server';
 import type { ChatMemory, ContextPart, QuizAttemptView, StoredChatRow } from '../lib/types';
@@ -51,6 +51,18 @@ export interface ChatContext {
   messages: ModelMessage[];
   parts: ContextPart[];
   summaryUntil: number | null;
+}
+
+export interface ChatPrompt {
+  instructions: SystemModelMessage[];
+  messages: ModelMessage[];
+}
+
+export interface ChatTextRequest {
+  instructions: string | SystemModelMessage[];
+  messages: ModelMessage[];
+  maxOutputTokens: number;
+  promptCacheKey?: string;
 }
 
 export interface ChatTurnData extends ChatContextInput {

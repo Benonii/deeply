@@ -1,7 +1,7 @@
 import { MockLanguageModelV4, simulateReadableStream } from 'ai/test';
 
 import { buildFakeCourseAnswer, buildFakeReviewText, buildFakeSummaryText } from './fakeReplies';
-import { buildFakeToolFollowUp, hasCourseContext, readSystemText } from './fakeReplies';
+import { buildFakeToolFollowUp, hasCourseContext, readContextText } from './fakeReplies';
 import { FAKE_CHART, FAKE_DIAGRAM, FAKE_DIAGRAM_FOLLOW_UP } from './fakeReplies';
 
 import type { LanguageModelV4Prompt, LanguageModelV4StreamPart, LanguageModelV4Usage } from '@ai-sdk/provider';
@@ -112,10 +112,10 @@ function planToolFollowUp(prompt: LanguageModelV4Prompt): LanguageModelV4StreamP
   return textParts(buildFakeToolFollowUp(toolResult.output));
 }
 
-function planLearningReply(text: string, systemText: string): LanguageModelV4StreamPart[] | null {
+function planLearningReply(text: string, contextText: string): LanguageModelV4StreamPart[] | null {
   if (text.includes('<older-turns>')) return textParts(buildFakeSummaryText(text));
   if (text.includes('<quiz-attempt')) return textParts(buildFakeReviewText(text));
-  if (!hasCourseContext(systemText)) return null;
+  if (!hasCourseContext(contextText)) return null;
   const moduleReference = MODULE_READ_PATTERN.exec(text)?.[1];
   if (moduleReference) return toolCallParts('read_module', { module: moduleReference });
   const query = COURSE_SEARCH_PATTERN.exec(text)?.[1];
@@ -126,8 +126,8 @@ function planLearningReply(text: string, systemText: string): LanguageModelV4Str
 function planFakeReply(prompt: LanguageModelV4Prompt): LanguageModelV4StreamPart[] {
   if (prompt.at(-1)?.role === 'tool') return planToolFollowUp(prompt);
   const text = readLastUserText(prompt);
-  const systemText = readSystemText(prompt);
-  const learning = planLearningReply(text, systemText);
+  const contextText = readContextText(prompt);
+  const learning = planLearningReply(text, contextText);
   if (learning) return learning;
   const topic = readCourseTopic(text);
   if (topic) return toolCallParts('create_course_request', { topic });
@@ -135,7 +135,7 @@ function planFakeReply(prompt: LanguageModelV4Prompt): LanguageModelV4StreamPart
   if (filter) return toolCallParts('show_courses', { filter });
   if (CHART_PATTERN.test(text)) return toolCallParts('draw_chart', FAKE_CHART);
   if (DIAGRAM_PATTERN.test(text)) return toolCallParts('draw_diagram', FAKE_DIAGRAM);
-  if (hasCourseContext(systemText)) return textParts(buildFakeCourseAnswer(systemText, text));
+  if (hasCourseContext(contextText)) return textParts(buildFakeCourseAnswer(contextText, text));
   return textParts(FALLBACK_TEXT);
 }
 
