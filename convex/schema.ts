@@ -83,7 +83,8 @@ export default defineSchema({
     challengesStatus: v.optional(
       v.union(v.literal('pending'), v.literal('writing'), v.literal('ready'), v.literal('failed'))
     ),
-    parentCourseId: v.optional(v.string())
+    parentCourseId: v.optional(v.string()),
+    retiredCourseId: v.optional(v.string())
   })
     .index('by_slug', ['slug'])
     .index('by_owner', ['ownerId']),
