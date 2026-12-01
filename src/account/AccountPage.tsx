@@ -7,6 +7,7 @@ import { PRODUCTION_WEB_URL } from '../lib/deployment';
 import { useConvexClient } from '../platform/convexClient';
 import { countCourses } from '../../convex/lib/pricing';
 import { AgentKeys } from './AgentKeys';
+import { AppearanceSetting } from './AppearanceSetting';
 import { ConnectedApps } from './ConnectedApps';
 import { Avatar, formatCredits, openSignIn, readCredits } from './index';
 
@@ -23,6 +24,7 @@ export function AccountPage() {
           <h1>Account</h1>
         </header>
         <p className="acc-muted">Accounts need a Convex backend. This build isn't connected to one.</p>
+        <AppearanceSetting />
       </div>
     );
   }
@@ -66,6 +68,7 @@ function AccountPageInner() {
         <button className="acc-primary" onClick={() => openSignIn()}>
           Sign in
         </button>
+        <AppearanceSetting />
       </div>
     );
   }
@@ -158,6 +161,8 @@ function AccountPageInner() {
         {error && <p className="acc-error">{error}</p>}
         <p className="acc-fine">Payments are handled by Polar. Credits don't expire.</p>
       </section>
+
+      <AppearanceSetting />
 
       <ConnectedApps />
 

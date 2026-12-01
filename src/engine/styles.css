@@ -1,19 +1,28 @@
 :root {
-  /* Defaults (the Deeply platform look). Courses override these on .themed. */
-  --accent: #c9f0ff;
-  --accent2: #ff8f70;
-  --accent3: #a99bff;
-  --on-accent: #001018;
-  --bg: #000000;
-  --bg2: #0a0a0a;
-  --panel: #141414;
-  --panel2: #1c1c1c;
-  --fg: #f5f5f5;
-  --fg2: #d0d0d0;
-  --muted: #8c8c8c;
-  --line: #262626;
-  --line2: #363636;
-  --ok: #7fc98a;
+  --accent: #2f6fed;
+  --accent2: #e0533d;
+  --accent3: #6d5bd0;
+  --on-accent: #ffffff;
+  --bg: #ffffff;
+  --bg2: #fafafa;
+  --panel: #f4f4f5;
+  --panel2: #ececee;
+  --fg: #111113;
+  --fg2: #3f3f46;
+  --muted: #71717a;
+  --line: #e4e4e7;
+  --line2: #d4d4d8;
+  --ok: #2f8a3e;
+  --shadow-color-soft: rgb(0 0 0 / 0.08);
+  --shadow-color: rgb(0 0 0 / 0.12);
+  --shadow-color-strong: rgb(0 0 0 / 0.16);
+  --scrim: rgb(0 0 0 / 0.28);
+  --ghost-fill: rgb(255 255 255 / 0.7);
+  --syntax-keyword: #c8372d;
+  --syntax-string: #9a6700;
+  --syntax-comment: #6e6e76;
+  --syntax-number: #a3359a;
+  --syntax-function: #1f6fb2;
   --font-sans: 'Lexend', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-size-2xs: 10px;
@@ -35,7 +44,66 @@
   --font-weight-semibold: 600;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --side: 288px;
+  color-scheme: light;
+}
+:root[data-scheme='dark'] {
+  --accent: #c9f0ff;
+  --accent2: #ff8f70;
+  --accent3: #a99bff;
+  --on-accent: #001018;
+  --bg: #000000;
+  --bg2: #0a0a0a;
+  --panel: #141414;
+  --panel2: #1c1c1c;
+  --fg: #f5f5f5;
+  --fg2: #d0d0d0;
+  --muted: #8c8c8c;
+  --line: #262626;
+  --line2: #363636;
+  --ok: #7fc98a;
+  --shadow-color-soft: #0008;
+  --shadow-color: #000a;
+  --shadow-color-strong: #000c;
+  --scrim: #000a;
+  --ghost-fill: #0006;
+  --syntax-keyword: #ff7a6e;
+  --syntax-string: #f3c55a;
+  --syntax-comment: #7a7a7a;
+  --syntax-number: #d68ad0;
+  --syntax-function: #9fd3ff;
   color-scheme: dark;
+}
+.themed {
+  --bg: var(--light-bg);
+  --bg2: var(--light-bg2);
+  --panel: var(--light-panel);
+  --panel2: var(--light-panel2);
+  --fg: var(--light-fg);
+  --fg2: var(--light-fg2);
+  --muted: var(--light-muted);
+  --line: var(--light-line);
+  --line2: var(--light-line2);
+  --accent: var(--light-accent);
+  --accent2: var(--light-accent2);
+  --accent3: var(--light-accent3);
+  --on-accent: var(--light-on-accent);
+  color-scheme: var(--light-color-scheme);
+}
+:root[data-scheme='dark'] .themed {
+  --bg: var(--dark-bg);
+  --bg2: var(--dark-bg2);
+  --panel: var(--dark-panel);
+  --panel2: var(--dark-panel2);
+  --fg: var(--dark-fg);
+  --fg2: var(--dark-fg2);
+  --muted: var(--dark-muted);
+  --line: var(--dark-line);
+  --line2: var(--dark-line2);
+  --accent: var(--dark-accent);
+  --accent2: var(--dark-accent2);
+  --accent3: var(--dark-accent3);
+  --on-accent: var(--dark-on-accent);
+  color-scheme: var(--dark-color-scheme);
 }
 /* Derived tokens and legacy aliases. Declared wherever brand tokens are set so they resolve against them. */
 :root,
@@ -262,7 +330,7 @@ li {
   }
   .sidebar.open {
     transform: none;
-    box-shadow: 0 0 60px #000a;
+    box-shadow: 0 0 60px var(--shadow-color);
   }
   .nav-toggle {
     display: block;
@@ -306,7 +374,7 @@ li {
 }
 .btn.ghost {
   border-color: var(--line2);
-  background: #0006;
+  background: var(--ghost-fill);
   color: var(--fg);
   backdrop-filter: blur(6px);
 }
@@ -870,20 +938,20 @@ li {
   background: var(--bg2);
 }
 .tk-kw {
-  color: #ff7a6e;
+  color: var(--syntax-keyword);
 }
 .tk-str {
-  color: #f3c55a;
+  color: var(--syntax-string);
 }
 .tk-com {
-  color: #7a7a7a;
+  color: var(--syntax-comment);
   font-style: italic;
 }
 .tk-num {
-  color: #d68ad0;
+  color: var(--syntax-number);
 }
 .tk-fn {
-  color: #9fd3ff;
+  color: var(--syntax-function);
 }
 .tk-ctx {
   color: var(--accent);
@@ -1556,7 +1624,7 @@ li {
 .cd-scrim {
   position: fixed;
   inset: 0;
-  background: #0009;
+  background: var(--scrim);
   z-index: 80;
   opacity: 0;
   pointer-events: none;
@@ -1577,13 +1645,15 @@ li {
   z-index: 90;
   background: var(--bg2);
   transform: translateX(100%);
-  transition: transform 0.35s var(--ease-out);
   display: flex;
   flex-direction: column;
-  box-shadow: -30px 0 80px #000a;
+  transition:
+    transform 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out);
 }
 .cd.open {
   transform: none;
+  box-shadow: -30px 0 80px var(--shadow-color);
 }
 .cd-head {
   padding: 16px 18px 12px;
@@ -1842,7 +1912,7 @@ li {
   border-radius: 12px;
   background: var(--panel);
   border: 1px solid var(--line2);
-  box-shadow: 0 18px 40px #0008;
+  box-shadow: 0 18px 40px var(--shadow-color-soft);
   animation: fadeUp 0.18s var(--ease-out);
 }
 .simp-menu button {
@@ -2790,7 +2860,7 @@ li {
   color: var(--on-accent);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  box-shadow: 0 6px 20px #0008;
+  box-shadow: 0 6px 20px var(--shadow-color-soft);
 }
 .ask-chip:hover {
   background: color-mix(in oklab, var(--accent) 86%, var(--fg));
@@ -2800,7 +2870,7 @@ li {
   color: var(--fg);
   box-shadow:
     inset 0 0 0 1px var(--line2),
-    0 6px 20px #0008;
+    0 6px 20px var(--shadow-color-soft);
 }
 .ask-chip.is-secondary:hover {
   background: var(--panel2);

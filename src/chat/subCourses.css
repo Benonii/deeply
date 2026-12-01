@@ -112,7 +112,7 @@
   animation: chat-rise 240ms var(--ease-out) both;
 }
 .chat-delete::backdrop {
-  background: #000a;
+  background: var(--scrim);
 }
 .chat-delete-title {
   margin: 0 0 8px;
