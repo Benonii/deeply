@@ -1,3 +1,5 @@
+import { BookOpen, CircleUser, Menu, MessageSquare, Plus } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type React from 'react';
 import { useQuery } from 'convex/react';
@@ -70,7 +72,7 @@ export function Shell({ brand, nav, children }: { brand: Brand; nav: React.React
           aria-label="Toggle navigation"
           aria-expanded={open}
         >
-          ☰
+          <Menu size={18} aria-hidden />
         </button>
         <aside className={`sidebar ${open ? 'open' : ''}`}>
           <Wordmark />
@@ -85,10 +87,22 @@ export function Shell({ brand, nav, children }: { brand: Brand; nav: React.React
   );
 }
 
-function NavItem({ href, label, icon, isOn }: { href: string; label: string; icon: string; isOn: boolean }) {
+function NavItem({
+  href,
+  label,
+  icon: NavIcon,
+  isOn
+}: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  isOn: boolean;
+}) {
   return (
     <Link href={href} className={`nav-item ${isOn ? 'on' : ''}`}>
-      <span className="nav-n">{icon}</span>
+      <span className="nav-n">
+        <NavIcon size={16} aria-hidden />
+      </span>
       <span className="nav-t">{label}</span>
     </Link>
   );
@@ -106,7 +120,7 @@ function PublishedCourseLinks() {
           key={publishedCourse.slug}
           href={`/g/${publishedCourse.slug}`}
           label={publishedCourse.title}
-          icon="▸"
+          icon={BookOpen}
           isOn={false}
         />
       ))}
@@ -117,15 +131,15 @@ function PublishedCourseLinks() {
 function PlatformNav() {
   const route = usePathname();
   const client = useConvexClient();
-  const navItem = (href: string, label: string, icon: string, on: boolean) => (
+  const navItem = (href: string, label: string, icon: LucideIcon, on: boolean) => (
     <NavItem key={href} href={href} label={label} icon={icon} isOn={on} />
   );
   return (
     <nav aria-label="Deeply">
       <div className="nav-label">Explore</div>
-      {navItem('/', 'Chat', '◈', route === '/')}
-      {navItem('/create', 'Create a course', '+', route.startsWith('/create'))}
-      {navItem('/account', 'Account & credits', '◎', route.startsWith('/account'))}
+      {navItem('/', 'Chat', MessageSquare, route === '/')}
+      {navItem('/create', 'Create a course', Plus, route.startsWith('/create'))}
+      {navItem('/account', 'Account & credits', CircleUser, route.startsWith('/account'))}
       {client && <PublishedCourseLinks />}
     </nav>
   );

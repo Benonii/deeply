@@ -38,7 +38,7 @@ function Card({
         </span>
         <span className="ch-right">
           {solved && <span className="ch-solved">Solved</span>}
-          <CopyButton label="Ask" get={copy} />
+          <CopyButton label="Copy as a prompt for Claude" get={copy} />
         </span>
       </header>
       <div className="check-q">

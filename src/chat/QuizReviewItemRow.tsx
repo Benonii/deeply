@@ -1,3 +1,4 @@
+import { Check, X } from 'lucide-react';
 import type { QuizReviewItem } from '../../convex/lib/types';
 
 interface QuizReviewItemRowProps {
@@ -10,7 +11,7 @@ export const QuizReviewItemRow = ({ reviewItem, number, onReread }: QuizReviewIt
   <li className={`lcard-item ${reviewItem.isCorrect ? 'is-right' : 'is-wrong'}`}>
     <span className="lcard-item-head">
       <span className="lcard-mark" role="img" aria-label={reviewItem.isCorrect ? 'Right' : 'Wrong'}>
-        {reviewItem.isCorrect ? '✓' : '✗'}
+        {reviewItem.isCorrect ? <Check size={14} aria-hidden /> : <X size={14} aria-hidden />}
       </span>
       Q{number} · {reviewItem.question}
     </span>
