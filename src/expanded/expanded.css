@@ -110,7 +110,6 @@
   overflow-y: auto;
   padding: 14px 10px 24px;
   border-right: 1px solid var(--line);
-  scrollbar-width: thin;
 }
 .xwin-toc .nav-label {
   margin: 0;

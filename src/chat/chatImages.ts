@@ -4,7 +4,7 @@ import { chatImageMetadataSchema } from '../lib/validators';
 import type { Attachment, ThreadUserMessagePart } from '@assistant-ui/react';
 import type { ChatImageView, ImageSize } from '../types';
 
-export const CHAT_IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif';
+export const CHAT_IMAGE_ACCEPT = 'image/*,.heic,.heif';
 
 export const ORIGINAL_IMAGE_MAX_BYTES = 20 * 1024 * 1024;
 

@@ -6,7 +6,9 @@ import { anyApi } from 'convex/server';
 import { builtinCourses } from '../courses';
 import { useProgress } from '../engine/progress';
 import { readBuiltinModuleIds } from '../platform/model';
+import { isImeKeyPress, isSecondEnterOnBlankLine } from './composerEnter';
 
+import type { KeyboardEvent } from 'react';
 import type { ChatListRow } from '../../convex/lib/types';
 import type { ModulesDone } from '../types';
 
@@ -55,4 +57,21 @@ export function useAdoptCourseChats() {
       console.error(caughtError instanceof Error ? caughtError.message : String(caughtError));
     });
   }, [isAuthenticated, adoptCourses]);
+}
+
+export function useSendOnSecondEnter() {
+  const aui = useAui();
+  return (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    const textarea = event.currentTarget;
+    const isSecondEnter = isSecondEnterOnBlankLine({
+      key: event.key,
+      hasModifier: event.shiftKey || event.ctrlKey || event.metaKey || event.altKey,
+      isComposing: isImeKeyPress(event.nativeEvent),
+      selection: { text: textarea.value, start: textarea.selectionStart, end: textarea.selectionEnd }
+    });
+    if (!isSecondEnter || aui.thread.getState().isRunning) return;
+    event.preventDefault();
+    aui.composer.setText(textarea.value.trimEnd());
+    textarea.form?.requestSubmit();
+  };
 }

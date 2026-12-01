@@ -7,7 +7,7 @@ import { ChatComposerContext } from './ChatComposerContext';
 import { ComposerImageButton } from './ComposerImageButton';
 import { ComposerImageChip } from './ComposerImageChip';
 import { ComposerImageNote } from './ComposerImageNote';
-import { useActiveChatId } from './chatHooks';
+import { useActiveChatId, useSendOnSecondEnter } from './chatHooks';
 import { useExplainBackAnswer } from './explainBackAnswer';
 import { useHasFailedImage } from './imageHooks';
 import { usePaneReading } from './turnStore';
@@ -27,6 +27,7 @@ export const ChatComposer = () => {
   const reading = usePaneReading(useActiveChatId());
   const explainBack = useExplainBackAnswer();
   const hasFailedImage = useHasFailedImage();
+  const sendOnSecondEnter = useSendOnSecondEnter();
 
   if (allowance && !allowance.isAllowed) {
     return <p className="chat-capped">{readMessageCapMessage(allowance.retryAfterMs)}</p>;
@@ -55,8 +56,11 @@ export const ChatComposer = () => {
         <ComposerPrimitive.Input
           className="chat-input"
           rows={1}
+          maxRows={8}
           autoFocus
           addAttachmentOnPaste
+          submitMode="ctrlEnter"
+          onKeyDown={sendOnSecondEnter}
           placeholder={placeholder}
         />
         <AuiIf condition={(state) => !state.thread.isRunning}>

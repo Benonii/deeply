@@ -1,7 +1,7 @@
 .chat-image-add {
   display: grid;
   place-items: center;
-  width: 36px;
+  width: 34px;
   height: 36px;
   align-self: end;
   padding: 0;
@@ -144,11 +144,7 @@
   .chat-attachments {
     flex-wrap: nowrap;
     overflow-x: auto;
-    scrollbar-width: none;
     padding-top: 8px;
-  }
-  .chat-attachments::-webkit-scrollbar {
-    display: none;
   }
 }
 .chat-images {

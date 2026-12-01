@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { readAttachmentImage, readShrunkSize, readWrappedIndex, renameForMediaType } from './chatImages';
+import {
+  CHAT_IMAGE_ACCEPT,
+  readAttachmentImage,
+  readShrunkSize,
+  readWrappedIndex,
+  renameForMediaType
+} from './chatImages';
 
 import type { CompleteAttachment } from '@assistant-ui/react';
 
@@ -75,5 +81,19 @@ describe('readWrappedIndex', () => {
   it('wraps from the last image to the first and back', () => {
     assert.equal(readWrappedIndex(4, 4), 0);
     assert.equal(readWrappedIndex(-1, 4), 3);
+  });
+});
+
+describe('CHAT_IMAGE_ACCEPT', () => {
+  const acceptedTypes = CHAT_IMAGE_ACCEPT.split(',');
+
+  it('accepts any image type so phone pickers offer the camera next to the gallery', () => {
+    assert.ok(acceptedTypes.includes('image/*'));
+    assert.ok(acceptedTypes.every((acceptedType) => acceptedType === 'image/*' || acceptedType.startsWith('.')));
+  });
+
+  it('still accepts HEIC photos whose file type the browser leaves empty', () => {
+    assert.ok(acceptedTypes.includes('.heic'));
+    assert.ok(acceptedTypes.includes('.heif'));
   });
 });
