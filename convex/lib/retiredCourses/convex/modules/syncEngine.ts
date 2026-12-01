@@ -142,6 +142,20 @@ export const syncEngineModule: ModulePack = {
         {
           type: 'p',
           text: 'The `StateVersion` is the heart of it. It says: “these query results correspond to *query set version N*, evaluated as *identity version M*, at *database timestamp T*.” The client applies a `Transition`only if its `startVersion` equals the client’s current version, which guarantees the client never jumps to a state that skips a query-set or auth change it made.'
+        },
+        {
+          type: 'check',
+          q: 'Why does every update the server pushes name both the version it starts from and the version it ends at?',
+          options: [
+            'For compression',
+            'So the client can verify the diff applies to exactly the state it has, keeping its view consistent',
+            'To let the client reorder transitions',
+            'For logging only'
+          ],
+          answer: 1,
+          explain:
+            "Updates are diffs. A diff is only meaningful relative to a base state. Matching the starting version to the client's current version ensures the client moves atomically from one consistent snapshot (query set + identity + timestamp) to the next.",
+          conceptId: 'query-subscription'
         }
       ]
     },
@@ -508,6 +522,20 @@ export const syncEngineModule: ModulePack = {
           kind: 'deep',
           title: 'Why not just diff results?',
           text: 'Re-running every query after every write would be O(queries × writes). Indexing read sets turns it into “find subscriptions whose ranges contain these keys” — an interval lookup — so cost scales with the queries that actually changed. (The precise data structure is an implementation detail; think “interval index over read ranges.”)'
+        },
+        {
+          type: 'check',
+          q: "A dashboard subscribes to a query that scans the whole projects table and keeps only projects led by the viewer. A colleague creates a project that they lead. What happens to the dashboard's subscription?",
+          options: [
+            'Nothing — the filter excludes it',
+            "A's query is invalidated and re-run, because its read set is the whole tasks table",
+            'The client filters it locally',
+            'The insert is rejected'
+          ],
+          answer: 1,
+          explain:
+            "filter() runs after the scan; the read set covers the entire table. Any write to projects invalidates the subscription. The result is unchanged, but you pay for the re-run. Use an index on the lead field so unrelated writes don't touch your range.",
+          conceptId: 'query-subscription'
         }
       ]
     },
@@ -578,6 +606,20 @@ export const syncEngineModule: ModulePack = {
           title: 'Read-your-writes in practice',
           lang: 'ts',
           code: 'const create = useMutation(api.todos.create);\nconst todos = useQuery(api.todos.list);\n\nasync function onAdd(text: string) {\n  const id = await create({ text });\n  // Guaranteed: `todos` (on the next render) already includes `id`.\n  // No refetch, no invalidateQueries(["todos"]), no race.\n  setSelected(id);\n}'
+        },
+        {
+          type: 'check',
+          q: 'A mutation commits at timestamp 1500 and its reply reaches the client, but the newest update the client has applied is at 1470. What does the client do?',
+          options: [
+            'Resolve the promise immediately',
+            'Hold the promise until an update at 1500 or later is applied, then resolve',
+            'Refetch all queries via HTTP',
+            'Drop the reply'
+          ],
+          answer: 1,
+          explain:
+            "Resolving early would let code after `await` observe query results that don't include its own write. The client waits until its synced view has caught up to the mutation's commit ts.",
+          conceptId: 'consistent-transition'
         }
       ]
     },
@@ -742,6 +784,20 @@ export const syncEngineModule: ModulePack = {
           kind: 'warn',
           title: 'Optimistic update rules',
           text: 'The callback must be pure and fast, must not mutate objects returned by `getQuery` in place (create new arrays/objects), and should handle `undefined` (query not loaded). It may run multiple times as layers are replayed.'
+        },
+        {
+          type: 'check',
+          q: "Two optimistic mutations are pending. The first one's server result arrives. What happens to the second one's optimistic layer?",
+          options: [
+            'It is discarded',
+            'It is re-run on top of the new server state',
+            'It is merged with a three-way diff',
+            'It is committed locally'
+          ],
+          answer: 1,
+          explain:
+            'Optimistic updates are functions, not snapshots. Pending layers are replayed in order on top of the latest authoritative results until their own mutations are reflected.',
+          conceptId: 'consistent-transition'
         }
       ]
     },
@@ -810,6 +866,20 @@ export const syncEngineModule: ModulePack = {
           lang: 'ts',
           code: 'export const list = query({\n  args: { channel: v.id("channels"), paginationOpts: paginationOptsValidator },\n  handler: (context, input) =>\n    context.db\n      .query("messages")\n      .withIndex("by_channel", (range) => range.eq("channel", input.channel))\n      .order("desc")\n      .paginate(input.paginationOpts), // { page, isDone, continueCursor }\n});\n\n// client\nconst { results: messages, status, loadMore } = usePaginatedQuery(\n  api.messages.list, { channel }, { initialNumItems: 25 },\n);',
           note: 'Each loaded page is its own subscription over a fixed index interval (start cursor → end cursor). New items inserted inside a loaded page appear in that page, so pages can grow; boundaries don’t shift.'
+        },
+        {
+          type: 'check',
+          q: 'A nightly script on another server needs one query result and no live updates. Which client fits?',
+          options: [
+            'The React client, always in production',
+            'The HTTP client: stateless, one-off calls, no live updates',
+            'The React client, because it supports optimistic updates',
+            'The React client, because it keeps queries consistent'
+          ],
+          answer: 1,
+          explain:
+            'The HTTP client is stateless request/response: no WebSocket, no subscriptions, no transitions. Use it outside interactive UIs.',
+          conceptId: 'local-prediction'
         }
       ]
     },
@@ -836,82 +906,6 @@ export const syncEngineModule: ModulePack = {
           kind: 'rule',
           title: 'The cost model',
           text: 'Reactivity is not free: every subscription whose read set is hit costs a re-execution. Keep read sets narrow (indexes,`take`, pagination), avoid reading volatile docs (like a global “lastSeen” field) in widely-used queries, and split rapidly-changing data (presence, typing indicators) into their own tables.'
-        }
-      ]
-    },
-    {
-      id: 'check-yourself',
-      title: 'Check yourself',
-      blocks: [
-        {
-          type: 'check',
-          q: 'Why does every update the server pushes name both the version it starts from and the version it ends at?',
-          options: [
-            'For compression',
-            'So the client can verify the diff applies to exactly the state it has, keeping its view consistent',
-            'To let the client reorder transitions',
-            'For logging only'
-          ],
-          answer: 1,
-          explain:
-            "Updates are diffs. A diff is only meaningful relative to a base state. Matching the starting version to the client's current version ensures the client moves atomically from one consistent snapshot (query set + identity + timestamp) to the next.",
-          conceptId: 'query-subscription'
-        },
-        {
-          type: 'check',
-          q: "A dashboard subscribes to a query that scans the whole projects table and keeps only projects led by the viewer. A colleague creates a project that they lead. What happens to the dashboard's subscription?",
-          options: [
-            'Nothing — the filter excludes it',
-            "A's query is invalidated and re-run, because its read set is the whole tasks table",
-            'The client filters it locally',
-            'The insert is rejected'
-          ],
-          answer: 1,
-          explain:
-            "filter() runs after the scan; the read set covers the entire table. Any write to projects invalidates the subscription. The result is unchanged, but you pay for the re-run. Use an index on the lead field so unrelated writes don't touch your range.",
-          conceptId: 'query-subscription'
-        },
-        {
-          type: 'check',
-          q: 'A mutation commits at timestamp 1500 and its reply reaches the client, but the newest update the client has applied is at 1470. What does the client do?',
-          options: [
-            'Resolve the promise immediately',
-            'Hold the promise until an update at 1500 or later is applied, then resolve',
-            'Refetch all queries via HTTP',
-            'Drop the reply'
-          ],
-          answer: 1,
-          explain:
-            "Resolving early would let code after `await` observe query results that don't include its own write. The client waits until its synced view has caught up to the mutation's commit ts.",
-          conceptId: 'consistent-transition'
-        },
-        {
-          type: 'check',
-          q: "Two optimistic mutations are pending. The first one's server result arrives. What happens to the second one's optimistic layer?",
-          options: [
-            'It is discarded',
-            'It is re-run on top of the new server state',
-            'It is merged with a three-way diff',
-            'It is committed locally'
-          ],
-          answer: 1,
-          explain:
-            'Optimistic updates are functions, not snapshots. Pending layers are replayed in order on top of the latest authoritative results until their own mutations are reflected.',
-          conceptId: 'consistent-transition'
-        },
-        {
-          type: 'check',
-          q: 'A nightly script on another server needs one query result and no live updates. Which client fits?',
-          options: [
-            'The React client, always in production',
-            'The HTTP client: stateless, one-off calls, no live updates',
-            'The React client, because it supports optimistic updates',
-            'The React client, because it keeps queries consistent'
-          ],
-          answer: 1,
-          explain:
-            'The HTTP client is stateless request/response: no WebSocket, no subscriptions, no transitions. Use it outside interactive UIs.',
-          conceptId: 'local-prediction'
         },
         {
           type: 'check',

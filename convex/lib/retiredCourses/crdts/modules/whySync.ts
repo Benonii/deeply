@@ -127,6 +127,20 @@ export const whySyncModule: ModulePack = {
         {
           type: 'p',
           text: 'Causal consistency is the strongest model that can remain available under partition (Mahajan, Alvisi and Dahlin 2011 showed "real-time causal" is the strongest such model). This is why causality is the backbone of almost every CRDT design, and why module 2 is about clocks.'
+        },
+        {
+          type: 'check',
+          q: 'Alice posts "Is anyone free for lunch?" and Bob replies "Yes!". Carol sees Bob\'s reply but not Alice\'s question. Which model forbids this?',
+          options: [
+            'Eventual consistency',
+            'Causal consistency',
+            'Strong eventual consistency alone',
+            'None of them; this is always allowed'
+          ],
+          answer: 1,
+          explain:
+            "Bob's reply causally depends on Alice's message (he read it before replying). Causal consistency requires every replica to show the question before the answer. Plain eventual consistency and SEC only constrain the end state, not the order you observe things in.",
+          conceptId: 'replica-divergence'
         }
       ]
     },
@@ -343,6 +357,20 @@ export const whySyncModule: ModulePack = {
           kind: 'warn',
           title: 'LWW is a CRDT too, and that is the trap',
           text: 'A last-writer-wins register technically converges, so it satisfies SEC. But "converges" is not "correct": if two people edit a paragraph at the same time, LWW keeps one and throws the other away without telling anyone. Convergence is the minimum bar. The real question for every CRDT is whether the converged state is the one users intended.'
+        },
+        {
+          type: 'check',
+          q: 'Which property does a CRDT give you that plain eventual consistency does not?',
+          options: [
+            'Replicas agree on a single total order of writes',
+            'Replicas that received the same updates are in the same state, with no extra resolution step',
+            'Reads always return the latest write',
+            'Writes are rejected during a partition'
+          ],
+          answer: 1,
+          explain:
+            'Eventual consistency only promises agreement once writes stop, and may require background repair or manual conflict resolution. SEC guarantees immediate equality for equal sets of delivered updates. No total order is needed; that is exactly what CRDTs avoid.',
+          conceptId: 'availability-trade-off'
         }
       ]
     },
@@ -364,6 +392,15 @@ export const whySyncModule: ModulePack = {
         {
           type: 'p',
           text: "Adding the two values instead (6 + 6 = 12) is also wrong, and worse: if the same sync message is delivered twice, the count grows again. A correct merge must be **idempotent** (applying it twice is harmless), **commutative** (order doesn't matter) and **associative** (grouping doesn't matter). Module 3 shows these three properties are exactly what make a state-based CRDT."
+        },
+        {
+          type: 'check',
+          q: 'A sync protocol may deliver the same message more than once. Which property must the merge have to make that safe?',
+          options: ['Commutativity', 'Associativity', 'Idempotence', 'Monotonic timestamps'],
+          answer: 2,
+          explain:
+            'Idempotence means merge(x, x) = x, so receiving the same state twice changes nothing. Commutativity handles different orders and associativity handles different groupings, but duplicates need idempotence.',
+          conceptId: 'strong-eventual-consistency'
         }
       ]
     },
@@ -483,6 +520,20 @@ export const whySyncModule: ModulePack = {
               nodes: ['r2', 'r1']
             }
           ]
+        },
+        {
+          type: 'check',
+          q: 'Your app must guarantee that no two users ever claim the same username. Which design fits?',
+          options: [
+            'A CRDT set of usernames merged with add-wins',
+            'A server that serializes claims and rejects duplicates',
+            'Last-writer-wins on a username register',
+            'Peer-to-peer sync with per-device version counters'
+          ],
+          answer: 1,
+          explain:
+            'Uniqueness requires knowing about every concurrent claim before accepting one, which is coordination. A CRDT will accept both claims offline and can only detect the clash after the fact.',
+          conceptId: 'strong-eventual-consistency'
         }
       ]
     },
@@ -508,63 +559,6 @@ export const whySyncModule: ModulePack = {
         {
           type: 'p',
           text: 'To merge correctly you need to know which updates happened *before* others and which were concurrent. Module 2 builds that from first principles.'
-        }
-      ]
-    },
-    {
-      id: 'check-yourself',
-      title: 'Check yourself',
-      blocks: [
-        {
-          type: 'check',
-          q: 'Alice posts "Is anyone free for lunch?" and Bob replies "Yes!". Carol sees Bob\'s reply but not Alice\'s question. Which model forbids this?',
-          options: [
-            'Eventual consistency',
-            'Causal consistency',
-            'Strong eventual consistency alone',
-            'None of them; this is always allowed'
-          ],
-          answer: 1,
-          explain:
-            "Bob's reply causally depends on Alice's message (he read it before replying). Causal consistency requires every replica to show the question before the answer. Plain eventual consistency and SEC only constrain the end state, not the order you observe things in.",
-          conceptId: 'replica-divergence'
-        },
-        {
-          type: 'check',
-          q: 'Which property does a CRDT give you that plain eventual consistency does not?',
-          options: [
-            'Replicas agree on a single total order of writes',
-            'Replicas that received the same updates are in the same state, with no extra resolution step',
-            'Reads always return the latest write',
-            'Writes are rejected during a partition'
-          ],
-          answer: 1,
-          explain:
-            'Eventual consistency only promises agreement once writes stop, and may require background repair or manual conflict resolution. SEC guarantees immediate equality for equal sets of delivered updates. No total order is needed; that is exactly what CRDTs avoid.',
-          conceptId: 'availability-trade-off'
-        },
-        {
-          type: 'check',
-          q: 'A sync protocol may deliver the same message more than once. Which property must the merge have to make that safe?',
-          options: ['Commutativity', 'Associativity', 'Idempotence', 'Monotonic timestamps'],
-          answer: 2,
-          explain:
-            'Idempotence means merge(x, x) = x, so receiving the same state twice changes nothing. Commutativity handles different orders and associativity handles different groupings, but duplicates need idempotence.',
-          conceptId: 'strong-eventual-consistency'
-        },
-        {
-          type: 'check',
-          q: 'Your app must guarantee that no two users ever claim the same username. Which design fits?',
-          options: [
-            'A CRDT set of usernames merged with add-wins',
-            'A server that serializes claims and rejects duplicates',
-            'Last-writer-wins on a username register',
-            'Peer-to-peer sync with per-device version counters'
-          ],
-          answer: 1,
-          explain:
-            'Uniqueness requires knowing about every concurrent claim before accepting one, which is coordination. A CRDT will accept both claims offline and can only detect the clash after the fact.',
-          conceptId: 'strong-eventual-consistency'
         }
       ]
     }

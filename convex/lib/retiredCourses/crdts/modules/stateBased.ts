@@ -38,6 +38,15 @@ export const stateBasedModule: ModulePack = {
           kind: 'analogy',
           title: 'Max is the simplest join',
           text: 'Integers with ≤ form a lattice whose join is max. If replicas only ever raise a number and merge by taking the max, they agree on the highest value anyone wrote, regardless of message order or duplication. Every state-based CRDT is this trick generalized to richer structures.'
+        },
+        {
+          type: 'check',
+          q: 'Which of these merge functions is a valid join for a state-based CRDT over sets?',
+          options: ['Intersection', 'Union', 'Symmetric difference', 'Keep the larger set'],
+          answer: 1,
+          explain:
+            'Union is idempotent, commutative and associative, and adding elements only grows the set. Intersection is also a lattice operation but adds would be undone by merge. Symmetric difference is not idempotent. "Keep the larger set" is not associative and drops elements.',
+          conceptId: 'join-semilattice'
         }
       ]
     },
@@ -267,6 +276,20 @@ export const stateBasedModule: ModulePack = {
           lang: 'ts',
           title: 'mv-register.ts',
           code: "import { compare, merge as mergeClocks, tick, type VectorClock } from './vector-clock';\n\nexport type MVRegister<T> = { entries: { value: T; clock: VectorClock }[] };\n\nexport function write<T>(register: MVRegister<T>, newValue: T, me: string): MVRegister<T> {\n  // The new write has seen every current sibling.\n  const seen = register.entries.reduce<VectorClock>((seenSoFar, entry) => mergeClocks(seenSoFar, entry.clock), {});\n  return { entries: [{ value: newValue, clock: tick(seen, me) }] };\n}\n\nexport function merge<T>(left: MVRegister<T>, right: MVRegister<T>): MVRegister<T> {\n  const candidates = [...left.entries, ...right.entries];\n  const kept = candidates.filter(\n    (entry, entryIndex) =>\n      !candidates.some((other, otherIndex) => otherIndex !== entryIndex && compare(entry.clock, other.clock) === 'before')\n  );\n  // Remove exact duplicates (the same write seen via both sides).\n  const unique = kept.filter(\n    (entry, entryIndex) => kept.findIndex((other) => compare(other.clock, entry.clock) === 'equal') === entryIndex\n  );\n  return { entries: unique };\n}\n\nexport const read = <T>(register: MVRegister<T>) => register.entries.map((entry) => entry.value);"
+        },
+        {
+          type: 'check',
+          q: 'Alice sets title = "Plan" and Bob concurrently sets title = "Roadmap". After merge, what does an MV-Register return?',
+          options: [
+            '"Plan" or "Roadmap", whichever has the later timestamp',
+            'Both values',
+            'Neither; the register is cleared',
+            'An error'
+          ],
+          answer: 1,
+          explain:
+            'Neither write dominates the other, so both are kept as siblings. The application (or user) chooses, and that choice becomes a new write that supersedes both.',
+          conceptId: 'convergent-counter'
         }
       ]
     },
@@ -408,6 +431,20 @@ export const stateBasedModule: ModulePack = {
               nodes: ['r']
             }
           ]
+        },
+        {
+          type: 'check',
+          q: 'In an add-wins OR-Set, Alice removes "x" after observing tags {A:1, A:3}. Concurrently Bob, who had only seen A:1, also removes "x". No one adds. After merge, is "x" present?',
+          options: [
+            'Yes, because A:3 was not removed by Bob',
+            'No, all observed tags were removed by someone',
+            'Yes, adds always win',
+            'It depends on timestamps'
+          ],
+          answer: 1,
+          explain:
+            "Tombstones union: Alice removed A:1 and A:3, Bob removed A:1. Every tag is tombstoned, so x is absent. Add-wins only matters when there is an add the removers didn't observe.",
+          conceptId: 'observed-remove-set'
         }
       ]
     },
@@ -428,6 +465,20 @@ export const stateBasedModule: ModulePack = {
           kind: 'deep',
           title: 'Deltas and causal delivery',
           text: 'Some delta CRDTs (like OR-Sets with causal contexts) require deltas to be applied in causal order or as "delta intervals" to be correct. The papers call these causal delta-mutators. This is the same constraint op-based CRDTs face, which is why the two families end up looking alike in production.'
+        },
+        {
+          type: 'check',
+          q: 'Why is it safe to join two pending deltas into one before sending?',
+          options: [
+            'Deltas are operations that commute',
+            'Deltas are lattice states, and join is associative and idempotent',
+            'The receiver deduplicates by message id',
+            'It is only safe over TCP'
+          ],
+          answer: 1,
+          explain:
+            'A delta is just a (small) state. Joining d1 ⊔ d2 and sending once has the same effect as sending both, by associativity; resending is harmless by idempotence.',
+          conceptId: 'observed-remove-set'
         }
       ]
     },
@@ -479,63 +530,6 @@ export const stateBasedModule: ModulePack = {
         {
           type: 'p',
           text: 'State-based CRDTs tolerate any network but can be heavy. Module 4 flips the approach: send small operations, and make the delivery layer do more work.'
-        }
-      ]
-    },
-    {
-      id: 'check-yourself',
-      title: 'Check yourself',
-      blocks: [
-        {
-          type: 'check',
-          q: 'Which of these merge functions is a valid join for a state-based CRDT over sets?',
-          options: ['Intersection', 'Union', 'Symmetric difference', 'Keep the larger set'],
-          answer: 1,
-          explain:
-            'Union is idempotent, commutative and associative, and adding elements only grows the set. Intersection is also a lattice operation but adds would be undone by merge. Symmetric difference is not idempotent. "Keep the larger set" is not associative and drops elements.',
-          conceptId: 'join-semilattice'
-        },
-        {
-          type: 'check',
-          q: 'Alice sets title = "Plan" and Bob concurrently sets title = "Roadmap". After merge, what does an MV-Register return?',
-          options: [
-            '"Plan" or "Roadmap", whichever has the later timestamp',
-            'Both values',
-            'Neither; the register is cleared',
-            'An error'
-          ],
-          answer: 1,
-          explain:
-            'Neither write dominates the other, so both are kept as siblings. The application (or user) chooses, and that choice becomes a new write that supersedes both.',
-          conceptId: 'convergent-counter'
-        },
-        {
-          type: 'check',
-          q: 'In an add-wins OR-Set, Alice removes "x" after observing tags {A:1, A:3}. Concurrently Bob, who had only seen A:1, also removes "x". No one adds. After merge, is "x" present?',
-          options: [
-            'Yes, because A:3 was not removed by Bob',
-            'No, all observed tags were removed by someone',
-            'Yes, adds always win',
-            'It depends on timestamps'
-          ],
-          answer: 1,
-          explain:
-            "Tombstones union: Alice removed A:1 and A:3, Bob removed A:1. Every tag is tombstoned, so x is absent. Add-wins only matters when there is an add the removers didn't observe.",
-          conceptId: 'observed-remove-set'
-        },
-        {
-          type: 'check',
-          q: 'Why is it safe to join two pending deltas into one before sending?',
-          options: [
-            'Deltas are operations that commute',
-            'Deltas are lattice states, and join is associative and idempotent',
-            'The receiver deduplicates by message id',
-            'It is only safe over TCP'
-          ],
-          answer: 1,
-          explain:
-            'A delta is just a (small) state. Joining d1 ⊔ d2 and sending once has the same effect as sending both, by associativity; resending is harmless by idempotence.',
-          conceptId: 'observed-remove-set'
         }
       ]
     }

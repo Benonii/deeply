@@ -59,6 +59,20 @@ export const timeCausalityModule: ModulePack = {
           kind: 'insight',
           title: 'Causality is the information CRDTs need',
           text: 'If an update b happened after a, b was made with knowledge of a, so b should win or build on a. If they are concurrent, neither knew about the other, and the data type must combine them by a rule. Every CRDT design is a way of tracking, or making unnecessary, the distinction between "after" and "concurrent".'
+        },
+        {
+          type: 'check',
+          q: 'Alice writes x=1 at 09:00 on her laptop, offline. Bob writes x=2 at 17:00 on his phone, also offline and without ever having synced with Alice. How are these writes related?',
+          options: [
+            "Alice's write happened before Bob's",
+            "Bob's write happened before Alice's",
+            'They are concurrent',
+            'It depends on clock skew'
+          ],
+          answer: 2,
+          explain:
+            'No message path connects them, so neither happened before the other. Eight hours of wall-clock difference is irrelevant to causality.',
+          conceptId: 'happens-before'
         }
       ]
     },
@@ -349,6 +363,14 @@ export const timeCausalityModule: ModulePack = {
               nodes: ['cmp']
             }
           ]
+        },
+        {
+          type: 'check',
+          q: 'Event X has vector {A:3, B:1}. Event Y has vector {A:2, B:4}. What is their relationship?',
+          options: ['X happened before Y', 'Y happened before X', 'Concurrent', 'Equal'],
+          answer: 2,
+          explain: 'X has more of A (3 > 2), Y has more of B (4 > 1). Neither dominates, so they are concurrent.',
+          conceptId: 'logical-clock'
         }
       ]
     },
@@ -425,6 +447,20 @@ export const timeCausalityModule: ModulePack = {
         {
           type: 'p',
           text: 'HLCs are used by CockroachDB and MongoDB for transaction timestamps, and by local-first systems that want LWW with timestamps humans can read. They still only give a total order, so they replace Lamport clocks, not vector clocks.'
+        },
+        {
+          type: 'check',
+          q: 'Why do some CRDT libraries use HLCs instead of plain Lamport clocks for LWW fields?',
+          options: [
+            'HLCs detect concurrent writes',
+            'HLC timestamps stay close to real time, so "last" roughly matches what users saw, while still respecting causality',
+            'HLCs need no per-replica state',
+            'HLCs remove the need for replica ids in tie-breaks'
+          ],
+          answer: 1,
+          explain:
+            'An HLC behaves like a Lamport clock (causal, monotonic) but tracks physical time, so a value edited "later" in the real world usually wins. Ties still need a replica id, and concurrency still isn\'t detected.',
+          conceptId: 'vector-clock'
         }
       ]
     },
@@ -466,56 +502,6 @@ export const timeCausalityModule: ModulePack = {
           ]
         },
         {
-          type: 'h3',
-          text: 'Next'
-        },
-        {
-          type: 'p',
-          text: 'With causality in hand, module 3 builds the first family of CRDTs: state-based types whose merge is a mathematical join.'
-        }
-      ]
-    },
-    {
-      id: 'check-yourself',
-      title: 'Check yourself',
-      blocks: [
-        {
-          type: 'check',
-          q: 'Alice writes x=1 at 09:00 on her laptop, offline. Bob writes x=2 at 17:00 on his phone, also offline and without ever having synced with Alice. How are these writes related?',
-          options: [
-            "Alice's write happened before Bob's",
-            "Bob's write happened before Alice's",
-            'They are concurrent',
-            'It depends on clock skew'
-          ],
-          answer: 2,
-          explain:
-            'No message path connects them, so neither happened before the other. Eight hours of wall-clock difference is irrelevant to causality.',
-          conceptId: 'happens-before'
-        },
-        {
-          type: 'check',
-          q: 'Event X has vector {A:3, B:1}. Event Y has vector {A:2, B:4}. What is their relationship?',
-          options: ['X happened before Y', 'Y happened before X', 'Concurrent', 'Equal'],
-          answer: 2,
-          explain: 'X has more of A (3 > 2), Y has more of B (4 > 1). Neither dominates, so they are concurrent.',
-          conceptId: 'logical-clock'
-        },
-        {
-          type: 'check',
-          q: 'Why do some CRDT libraries use HLCs instead of plain Lamport clocks for LWW fields?',
-          options: [
-            'HLCs detect concurrent writes',
-            'HLC timestamps stay close to real time, so "last" roughly matches what users saw, while still respecting causality',
-            'HLCs need no per-replica state',
-            'HLCs remove the need for replica ids in tie-breaks'
-          ],
-          answer: 1,
-          explain:
-            'An HLC behaves like a Lamport clock (causal, monotonic) but tracks physical time, so a value edited "later" in the real world usually wins. Ties still need a replica id, and concurrency still isn\'t detected.',
-          conceptId: 'vector-clock'
-        },
-        {
           type: 'check',
           q: 'A sequence CRDT needs to order two concurrent inserts at the same position identically on every replica. What is the minimum it needs?',
           options: [
@@ -528,6 +514,14 @@ export const timeCausalityModule: ModulePack = {
           explain:
             'Concurrent inserts just need *some* order that every replica computes the same way. A Lamport timestamp plus replica id is unique and deterministic, which is what the text algorithms in module 5 use.',
           conceptId: 'vector-clock'
+        },
+        {
+          type: 'h3',
+          text: 'Next'
+        },
+        {
+          type: 'p',
+          text: 'With causality in hand, module 3 builds the first family of CRDTs: state-based types whose merge is a mathematical join.'
         }
       ]
     }

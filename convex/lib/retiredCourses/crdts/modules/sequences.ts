@@ -187,6 +187,20 @@ export const sequencesModule: ModulePack = {
               edges: ['e7', 'e8']
             }
           ]
+        },
+        {
+          type: 'check',
+          q: 'In RGA, why are deleted characters kept as tombstones instead of being removed from the list?',
+          options: [
+            'To support undo',
+            'Concurrent or delayed inserts may reference them as their anchor',
+            'Because the list is append-only on disk',
+            'To keep the document size constant'
+          ],
+          answer: 1,
+          explain:
+            'An insert that arrives later may say "after character 7B". If 7B had been physically removed, the replica could not place the new character consistently with others.',
+          conceptId: 'unique-position-ids'
         }
       ]
     },
@@ -246,6 +260,15 @@ export const sequencesModule: ModulePack = {
           kind: 'insight',
           title: 'Convergence is necessary, not sufficient',
           text: 'Every algorithm in that table converges. They differ in whether the converged text is what humans meant. When you evaluate a CRDT, ask what its concurrent edits produce, not just whether replicas agree.'
+        },
+        {
+          type: 'check',
+          q: 'Alice types "cat" and Bob types "dog" at the same position at the same time. The CRDT converges to "cdaotg". What is this?',
+          options: ['A convergence bug', 'An interleaving anomaly', 'A tombstone leak', 'Clock skew'],
+          answer: 1,
+          explain:
+            'Replicas agree, so convergence held. The problem is that concurrent runs were merged character by character, which no user intended.',
+          conceptId: 'interleaving-anomaly'
         }
       ]
     },
@@ -410,6 +433,34 @@ export const sequencesModule: ModulePack = {
           kind: 'warn',
           title: 'History is a feature and a liability',
           text: 'Keeping every operation enables time travel, blame and offline merges from months ago. It also means deleted content may still be recoverable from the stored history. If users delete secrets, make sure your library and storage actually purge content, not just hide it.'
+        },
+        {
+          type: 'check',
+          q: 'Yjs garbage collection is on. A user deletes a long paragraph. What remains in the document?',
+          options: [
+            'Nothing; the items are removed',
+            'The full deleted text, marked deleted',
+            'Compact markers preserving the ids and lengths of the deleted items, without their content',
+            'A copy in a separate undo log'
+          ],
+          answer: 2,
+          explain:
+            'With garbage collection on, Yjs drops deleted content but keeps enough structure (ids and lengths) for concurrent and future ops to be integrated correctly.',
+          conceptId: 'tombstone-collection'
+        },
+        {
+          type: 'check',
+          q: 'Why do Logoot-style algorithms not need tombstones to order characters?',
+          options: [
+            "Every character's position id alone determines its order, so nothing else references deleted characters",
+            'They use vector clocks instead',
+            'They never delete characters',
+            'They rely on a server'
+          ],
+          answer: 0,
+          explain:
+            'Order comes from comparing position ids directly, not from anchors. (They may still need to remember deletes to stay idempotent when an insert and its delete arrive out of order.)',
+          conceptId: 'tombstone-collection'
         }
       ]
     },
@@ -457,63 +508,6 @@ export const sequencesModule: ModulePack = {
         {
           type: 'p',
           text: 'Text is one type. Real apps need maps, lists and text nested inside each other. Module 6 looks at how Automerge, Yjs, Loro and Diamond Types build whole documents.'
-        }
-      ]
-    },
-    {
-      id: 'check-yourself',
-      title: 'Check yourself',
-      blocks: [
-        {
-          type: 'check',
-          q: 'In RGA, why are deleted characters kept as tombstones instead of being removed from the list?',
-          options: [
-            'To support undo',
-            'Concurrent or delayed inserts may reference them as their anchor',
-            'Because the list is append-only on disk',
-            'To keep the document size constant'
-          ],
-          answer: 1,
-          explain:
-            'An insert that arrives later may say "after character 7B". If 7B had been physically removed, the replica could not place the new character consistently with others.',
-          conceptId: 'unique-position-ids'
-        },
-        {
-          type: 'check',
-          q: 'Alice types "cat" and Bob types "dog" at the same position at the same time. The CRDT converges to "cdaotg". What is this?',
-          options: ['A convergence bug', 'An interleaving anomaly', 'A tombstone leak', 'Clock skew'],
-          answer: 1,
-          explain:
-            'Replicas agree, so convergence held. The problem is that concurrent runs were merged character by character, which no user intended.',
-          conceptId: 'interleaving-anomaly'
-        },
-        {
-          type: 'check',
-          q: 'Yjs garbage collection is on. A user deletes a long paragraph. What remains in the document?',
-          options: [
-            'Nothing; the items are removed',
-            'The full deleted text, marked deleted',
-            'Compact markers preserving the ids and lengths of the deleted items, without their content',
-            'A copy in a separate undo log'
-          ],
-          answer: 2,
-          explain:
-            'With garbage collection on, Yjs drops deleted content but keeps enough structure (ids and lengths) for concurrent and future ops to be integrated correctly.',
-          conceptId: 'tombstone-collection'
-        },
-        {
-          type: 'check',
-          q: 'Why do Logoot-style algorithms not need tombstones to order characters?',
-          options: [
-            "Every character's position id alone determines its order, so nothing else references deleted characters",
-            'They use vector clocks instead',
-            'They never delete characters',
-            'They rely on a server'
-          ],
-          answer: 0,
-          explain:
-            'Order comes from comparing position ids directly, not from anchors. (They may still need to remember deletes to stay idempotent when an insert and its delete arrive out of order.)',
-          conceptId: 'tombstone-collection'
         }
       ]
     }

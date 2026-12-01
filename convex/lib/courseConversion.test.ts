@@ -39,18 +39,16 @@ describe('renameRetiredProgress', () => {
 });
 
 describe('readConvertedCheckId', () => {
-  it('maps a hashed quick check id of the written Convex course to its place in the final section', () => {
-    assert.equal(
-      readConvertedCheckId(convexCourse, 'check:mental-model/1ie4k4c'),
-      'check:mental-model/check-yourself/0'
-    );
+  it('maps a hashed quick check id of the written Convex course to the section it checks', () => {
+    assert.equal(readConvertedCheckId(convexCourse, 'check:mental-model/1ie4k4c'), 'check:mental-model/feature-map/2');
+  });
+
+  it('maps a CRDT check id from the old closing section back to the section it checks', () => {
+    assert.equal(readConvertedCheckId(crdtsCourse, 'check:why-sync/check-yourself/0'), 'check:why-sync/models/3');
   });
 
   it('keeps ids that did not change', () => {
-    assert.equal(
-      readConvertedCheckId(crdtsCourse, 'check:why-sync/check-yourself/0'),
-      'check:why-sync/check-yourself/0'
-    );
+    assert.equal(readConvertedCheckId(crdtsCourse, 'check:why-sync/models/3'), 'check:why-sync/models/3');
   });
 
   it('has one mapping for every quick check of the written Convex course', () => {

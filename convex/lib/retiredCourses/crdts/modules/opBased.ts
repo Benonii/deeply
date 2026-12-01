@@ -50,6 +50,20 @@ export const opBasedModule: ModulePack = {
           title: 'op-counter.ts',
           code: 'export type CounterOp = { id: string; delta: number }; // id lets the transport dedupe\n\nexport class OpCounter {\n  value = 0;\n  private applied = new Set<string>();\n\n  /** Prepare phase: runs only at the origin. */\n  prepare(delta: number, id: string): CounterOp {\n    return { id, delta };\n  }\n\n  /** Effect phase: runs everywhere, including the origin. */\n  apply(op: CounterOp) {\n    if (this.applied.has(op.id)) return; // exactly-once, enforced here for safety\n    this.applied.add(op.id);\n    this.value += op.delta;\n  }\n}',
           note: 'Without the dedupe set, a retransmitted op would be counted twice. Real systems keep dedupe cheap with version vectors: "I have applied every op from replica A up to counter 41".'
+        },
+        {
+          type: 'check',
+          q: 'A network library guarantees at-least-once delivery but no ordering. Which of these is safe to use directly as an op-based CRDT on it?',
+          options: [
+            'A counter whose op is "add n"',
+            'An OR-Set whose remove op lists observed tags',
+            'Neither without extra machinery',
+            'Both'
+          ],
+          answer: 2,
+          explain:
+            'At-least-once means duplicates, so "add n" double-counts without deduplication. The OR-Set remove also needs causal order: a remove arriving before the add it observed would find nothing to remove, and the later add would resurrect the element.',
+          conceptId: 'commuting-operations'
         }
       ]
     },
@@ -192,6 +206,19 @@ export const opBasedModule: ModulePack = {
               edges: ['ao', 'bo']
             }
           ]
+        },
+        {
+          type: 'check',
+          q: 'Carol has delivered {A:2, B:0}. A message from B arrives with vector {A:3, B:1}. What does causal delivery do?',
+          options: [
+            'Deliver it now',
+            "Buffer it until A's third op is delivered",
+            'Drop it as a duplicate',
+            "Deliver it and request A's op afterwards"
+          ],
+          answer: 1,
+          explain: "B's op depends on three ops from A, but Carol has only delivered two. It waits in the buffer.",
+          conceptId: 'causal-delivery'
         }
       ]
     },
@@ -238,6 +265,20 @@ export const opBasedModule: ModulePack = {
           kind: 'warn',
           title: 'Stability needs everyone',
           text: "Knowing an op is stable requires hearing from every replica. One laptop that stays offline for a month blocks garbage collection for everyone. Production systems either tolerate the growth, expire replicas they haven't heard from (and reject their late ops), or use a server to decide what is safe to compact."
+        },
+        {
+          type: 'check',
+          q: 'Why can a replica discard tombstones for operations that are causally stable?',
+          options: [
+            'Tombstones are only needed for display',
+            'No future operation can be concurrent with a stable one, so the information needed to resolve concurrency with it is no longer needed',
+            'Stable operations are always deletes',
+            'The server has a backup'
+          ],
+          answer: 1,
+          explain:
+            'Tombstones and tags exist to decide outcomes between concurrent operations. Once every replica has an op, every future op will causally follow it, so there is nothing left to resolve.',
+          conceptId: 'causal-stability'
         }
       ]
     },
@@ -383,6 +424,20 @@ export const opBasedModule: ModulePack = {
               edges: ['e5']
             }
           ]
+        },
+        {
+          type: 'check',
+          q: 'Which statement about op-based CRDTs is true?',
+          options: [
+            'They work over any unreliable network without extra machinery',
+            'All operations, even causally ordered ones, must commute',
+            'Only concurrent operations need to commute, given causal delivery',
+            'They cannot be garbage-collected'
+          ],
+          answer: 2,
+          explain:
+            'Causal delivery orders dependent ops for you, so only concurrent effects must commute. They do need reliable exactly-once causal delivery, and can be compacted once ops are causally stable.',
+          conceptId: 'causal-stability'
         }
       ]
     },
@@ -422,67 +477,6 @@ export const opBasedModule: ModulePack = {
         {
           type: 'p',
           text: 'Counters and sets are the warm-up. Module 5 tackles the hardest everyday case: two people typing into the same paragraph.'
-        }
-      ]
-    },
-    {
-      id: 'check-yourself',
-      title: 'Check yourself',
-      blocks: [
-        {
-          type: 'check',
-          q: 'A network library guarantees at-least-once delivery but no ordering. Which of these is safe to use directly as an op-based CRDT on it?',
-          options: [
-            'A counter whose op is "add n"',
-            'An OR-Set whose remove op lists observed tags',
-            'Neither without extra machinery',
-            'Both'
-          ],
-          answer: 2,
-          explain:
-            'At-least-once means duplicates, so "add n" double-counts without deduplication. The OR-Set remove also needs causal order: a remove arriving before the add it observed would find nothing to remove, and the later add would resurrect the element.',
-          conceptId: 'commuting-operations'
-        },
-        {
-          type: 'check',
-          q: 'Carol has delivered {A:2, B:0}. A message from B arrives with vector {A:3, B:1}. What does causal delivery do?',
-          options: [
-            'Deliver it now',
-            "Buffer it until A's third op is delivered",
-            'Drop it as a duplicate',
-            "Deliver it and request A's op afterwards"
-          ],
-          answer: 1,
-          explain: "B's op depends on three ops from A, but Carol has only delivered two. It waits in the buffer.",
-          conceptId: 'causal-delivery'
-        },
-        {
-          type: 'check',
-          q: 'Why can a replica discard tombstones for operations that are causally stable?',
-          options: [
-            'Tombstones are only needed for display',
-            'No future operation can be concurrent with a stable one, so the information needed to resolve concurrency with it is no longer needed',
-            'Stable operations are always deletes',
-            'The server has a backup'
-          ],
-          answer: 1,
-          explain:
-            'Tombstones and tags exist to decide outcomes between concurrent operations. Once every replica has an op, every future op will causally follow it, so there is nothing left to resolve.',
-          conceptId: 'causal-stability'
-        },
-        {
-          type: 'check',
-          q: 'Which statement about op-based CRDTs is true?',
-          options: [
-            'They work over any unreliable network without extra machinery',
-            'All operations, even causally ordered ones, must commute',
-            'Only concurrent operations need to commute, given causal delivery',
-            'They cannot be garbage-collected'
-          ],
-          answer: 2,
-          explain:
-            'Causal delivery orders dependent ops for you, so only concurrent effects must commute. They do need reliable exactly-once causal delivery, and can be compacted once ops are causally stable.',
-          conceptId: 'causal-stability'
         }
       ]
     }

@@ -227,6 +227,20 @@ export const localFirstModule: ModulePack = {
           kind: 'deep',
           title: 'Why a Bloom filter',
           text: 'Automerge history is a set of hashed changes without a compact per-replica counter like Yjs\'s state vector. Listing every hash would be large. A Bloom filter compresses "here is roughly what I have" into a few bytes per change, at the cost of occasional false positives that the protocol corrects.'
+        },
+        {
+          type: 'check',
+          q: 'A Yjs client reconnects after a week offline. What does it send first?',
+          options: [
+            'Its entire document',
+            'Its state vector (SyncStep1)',
+            'A list of every item id it has',
+            'Nothing; it waits for the server'
+          ],
+          answer: 1,
+          explain:
+            "It sends its state vector. The server replies with SyncStep2 containing exactly the missing updates, and the client does the same for the server's state vector, so the offline edits travel too.",
+          conceptId: 'local-first-ideals'
         }
       ]
     },
@@ -243,6 +257,20 @@ export const localFirstModule: ModulePack = {
           kind: 'rule',
           title: 'Persist edits, broadcast presence',
           text: 'If losing it on reload is fine, it is presence: send it over the ephemeral channel. If the user would be upset to lose it, it belongs in the document.'
+        },
+        {
+          type: 'check',
+          q: 'Why does Yjs awareness use timeouts instead of an explicit "I left" message only?',
+          options: [
+            'Timeouts are cheaper to encode',
+            'Clients often disappear without saying goodbye (closed laptop, lost network)',
+            'CRDTs cannot represent removal',
+            'Awareness is stored on the server'
+          ],
+          answer: 1,
+          explain:
+            'A client that vanishes cannot send a leave message. Periodic renewal plus a timeout lets everyone else drop stale cursors.',
+          conceptId: 'sync-server-role'
         }
       ]
     },
@@ -424,6 +452,20 @@ export const localFirstModule: ModulePack = {
           kind: 'warn',
           title: 'You cannot un-share',
           text: 'Once a replica has received data, it has it. Removing someone from a document stops future updates; it does not erase their local copy or history. Design sharing defaults and document boundaries with that in mind.'
+        },
+        {
+          type: 'check',
+          q: 'Your app has a team document where only admins may edit the "billing" section. What is the most robust local-first design?',
+          options: [
+            'Keep billing in the same CRDT doc and trust clients',
+            'Put billing in a separate document that only admins can write, enforced at the sync server',
+            'Use LWW so admin edits win',
+            'Encrypt the billing section with the team key'
+          ],
+          answer: 1,
+          explain:
+            'Splitting along the permission boundary gives a clean enforcement point: the server rejects non-admin writes to that document entirely. Trusting clients or LWW enforces nothing, and a shared team key lets every member write.',
+          conceptId: 'ephemeral-presence'
         }
       ]
     },
@@ -447,6 +489,20 @@ export const localFirstModule: ModulePack = {
             '**Translate at the edges**: Ink & Switch\'s Cambria project explores bidirectional "lenses" that translate between schema versions so old and new clients can co-edit.',
             '**Gate breaking changes**: if you truly must break, refuse to sync with clients below a minimum version and ask them to update.'
           ]
+        },
+        {
+          type: 'check',
+          q: 'You want to rename `title` to `name` in a shared document. Old clients are still in use. What is the safe approach?',
+          options: [
+            'Rename the key in a migration on the server',
+            'Write both `title` and `name` from new clients, read `name` falling back to `title`, and keep doing so until old clients are gone',
+            'Delete `title` and set `name` on first open',
+            'Use LWW between the two keys'
+          ],
+          answer: 1,
+          explain:
+            'Old clients still read and write `title`. Dual-writing and dual-reading keeps both generations working until you can retire the old field.',
+          conceptId: 'ephemeral-presence'
         }
       ]
     },
@@ -490,68 +546,6 @@ export const localFirstModule: ModulePack = {
         {
           type: 'p',
           text: 'Module 8 asks the uncomfortable question: when should you not use CRDTs at all, and what do hybrid designs look like?'
-        }
-      ]
-    },
-    {
-      id: 'check-yourself',
-      title: 'Check yourself',
-      blocks: [
-        {
-          type: 'check',
-          q: 'A Yjs client reconnects after a week offline. What does it send first?',
-          options: [
-            'Its entire document',
-            'Its state vector (SyncStep1)',
-            'A list of every item id it has',
-            'Nothing; it waits for the server'
-          ],
-          answer: 1,
-          explain:
-            "It sends its state vector. The server replies with SyncStep2 containing exactly the missing updates, and the client does the same for the server's state vector, so the offline edits travel too.",
-          conceptId: 'local-first-ideals'
-        },
-        {
-          type: 'check',
-          q: 'Why does Yjs awareness use timeouts instead of an explicit "I left" message only?',
-          options: [
-            'Timeouts are cheaper to encode',
-            'Clients often disappear without saying goodbye (closed laptop, lost network)',
-            'CRDTs cannot represent removal',
-            'Awareness is stored on the server'
-          ],
-          answer: 1,
-          explain:
-            'A client that vanishes cannot send a leave message. Periodic renewal plus a timeout lets everyone else drop stale cursors.',
-          conceptId: 'sync-server-role'
-        },
-        {
-          type: 'check',
-          q: 'Your app has a team document where only admins may edit the "billing" section. What is the most robust local-first design?',
-          options: [
-            'Keep billing in the same CRDT doc and trust clients',
-            'Put billing in a separate document that only admins can write, enforced at the sync server',
-            'Use LWW so admin edits win',
-            'Encrypt the billing section with the team key'
-          ],
-          answer: 1,
-          explain:
-            'Splitting along the permission boundary gives a clean enforcement point: the server rejects non-admin writes to that document entirely. Trusting clients or LWW enforces nothing, and a shared team key lets every member write.',
-          conceptId: 'ephemeral-presence'
-        },
-        {
-          type: 'check',
-          q: 'You want to rename `title` to `name` in a shared document. Old clients are still in use. What is the safe approach?',
-          options: [
-            'Rename the key in a migration on the server',
-            'Write both `title` and `name` from new clients, read `name` falling back to `title`, and keep doing so until old clients are gone',
-            'Delete `title` and set `name` on first open',
-            'Use LWW between the two keys'
-          ],
-          answer: 1,
-          explain:
-            'Old clients still read and write `title`. Dual-writing and dual-reading keeps both generations working until you can retire the old field.',
-          conceptId: 'ephemeral-presence'
         }
       ]
     }

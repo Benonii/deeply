@@ -187,6 +187,20 @@ export const documentsModule: ModulePack = {
               edges: ['e6']
             }
           ]
+        },
+        {
+          type: 'check',
+          q: 'Alice and Bob concurrently set `doc.title` in Automerge. After merging, what can the app observe?',
+          options: [
+            'Only the later write by wall-clock time',
+            'A deterministic winner as `doc.title`, with both values available through getConflicts',
+            'An exception until someone resolves the conflict',
+            'An array containing both titles'
+          ],
+          answer: 1,
+          explain:
+            'Automerge keeps both assignments. Reads return the op with the highest op id, identical on every replica, and getConflicts exposes the full set so the app can show or resolve them.',
+          conceptId: 'nested-document-merge'
         }
       ]
     },
@@ -337,6 +351,20 @@ export const documentsModule: ModulePack = {
               nodes: ['done']
             }
           ]
+        },
+        {
+          type: 'check',
+          q: 'In Yjs, how is a deletion represented in an update?',
+          options: [
+            'As a special delete Item with its own id',
+            'As a range in the delete set: (client, clock range) marked deleted',
+            'By removing the item from the StructStore and sending the new state',
+            'As a tombstone character in the text'
+          ],
+          answer: 1,
+          explain:
+            'Deletes do not create new items or consume clocks. The delete set records which existing item clocks are deleted, compressed as ranges. That keeps deletes cheap and idempotent.',
+          conceptId: 'change-history'
         }
       ]
     },
@@ -394,6 +422,20 @@ export const documentsModule: ModulePack = {
               'Text editing research and products'
             ]
           ]
+        },
+        {
+          type: 'check',
+          q: 'What does Eg-walker keep permanently that a classic sequence CRDT like RGA does not need, and what does it avoid?',
+          options: [
+            'It keeps per-character ids forever and avoids an event graph',
+            'It keeps the event graph of original ops and avoids keeping per-character CRDT metadata in memory during normal editing',
+            'It keeps a central server log and avoids peers',
+            'It keeps only the latest text and avoids history'
+          ],
+          answer: 1,
+          explain:
+            "Eg-walker's persistent state is the event graph. CRDT state is constructed temporarily only to merge concurrent branches, then discarded.",
+          conceptId: 'state-vector-sync'
         }
       ]
     },
@@ -415,6 +457,20 @@ export const documentsModule: ModulePack = {
           kind: 'rule',
           title: 'Benchmark with your editing pattern',
           text: 'Performance claims in CRDT land depend heavily on the trace: long sequential typing, many small concurrent edits, huge pastes, deep nesting. Load a realistic document with realistic history and measure load time, memory, and update size in your target runtime before committing.'
+        },
+        {
+          type: 'check',
+          q: 'Two users concurrently create `doc.profile = {}` and then each set a different field inside it. What typically happens?',
+          options: [
+            'Both fields appear in one merged profile object',
+            "Two distinct objects were created for one key; one wins and the other's field is hidden",
+            'The document fails to merge',
+            'Both objects are merged field by field automatically'
+          ],
+          answer: 1,
+          explain:
+            "Each assignment creates a new object with a new id. The key's concurrent writes resolve to one object, so fields set on the losing object disappear from view. Create shared containers once, then mutate inside them.",
+          conceptId: 'state-vector-sync'
         }
       ]
     },
@@ -466,68 +522,6 @@ export const documentsModule: ModulePack = {
         {
           type: 'p',
           text: 'A CRDT library is one component. Module 7 assembles a full local-first app: storage, sync servers, presence, permissions and schema changes.'
-        }
-      ]
-    },
-    {
-      id: 'check-yourself',
-      title: 'Check yourself',
-      blocks: [
-        {
-          type: 'check',
-          q: 'Alice and Bob concurrently set `doc.title` in Automerge. After merging, what can the app observe?',
-          options: [
-            'Only the later write by wall-clock time',
-            'A deterministic winner as `doc.title`, with both values available through getConflicts',
-            'An exception until someone resolves the conflict',
-            'An array containing both titles'
-          ],
-          answer: 1,
-          explain:
-            'Automerge keeps both assignments. Reads return the op with the highest op id, identical on every replica, and getConflicts exposes the full set so the app can show or resolve them.',
-          conceptId: 'nested-document-merge'
-        },
-        {
-          type: 'check',
-          q: 'In Yjs, how is a deletion represented in an update?',
-          options: [
-            'As a special delete Item with its own id',
-            'As a range in the delete set: (client, clock range) marked deleted',
-            'By removing the item from the StructStore and sending the new state',
-            'As a tombstone character in the text'
-          ],
-          answer: 1,
-          explain:
-            'Deletes do not create new items or consume clocks. The delete set records which existing item clocks are deleted, compressed as ranges. That keeps deletes cheap and idempotent.',
-          conceptId: 'change-history'
-        },
-        {
-          type: 'check',
-          q: 'What does Eg-walker keep permanently that a classic sequence CRDT like RGA does not need, and what does it avoid?',
-          options: [
-            'It keeps per-character ids forever and avoids an event graph',
-            'It keeps the event graph of original ops and avoids keeping per-character CRDT metadata in memory during normal editing',
-            'It keeps a central server log and avoids peers',
-            'It keeps only the latest text and avoids history'
-          ],
-          answer: 1,
-          explain:
-            "Eg-walker's persistent state is the event graph. CRDT state is constructed temporarily only to merge concurrent branches, then discarded.",
-          conceptId: 'state-vector-sync'
-        },
-        {
-          type: 'check',
-          q: 'Two users concurrently create `doc.profile = {}` and then each set a different field inside it. What typically happens?',
-          options: [
-            'Both fields appear in one merged profile object',
-            "Two distinct objects were created for one key; one wins and the other's field is hidden",
-            'The document fails to merge',
-            'Both objects are merged field by field automatically'
-          ],
-          answer: 1,
-          explain:
-            "Each assignment creates a new object with a new id. The key's concurrent writes resolve to one object, so fields set on the losing object disappear from view. Create shared containers once, then mutate inside them.",
-          conceptId: 'state-vector-sync'
         }
       ]
     }

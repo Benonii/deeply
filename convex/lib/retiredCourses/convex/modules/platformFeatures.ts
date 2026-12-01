@@ -276,6 +276,20 @@ export const platformFeaturesModule: ModulePack = {
           kind: 'rule',
           title: 'Crons should do bounded work',
           text: "A cron mutation is still one transaction with read/write limits. For big jobs (purge a million rows), have the cron process one page and schedule itself (or use the workpool / migrations components) until it's done. If a cron run is still going when the next one is due, Convex skips the overlapping run rather than stacking them (check docs for the exact semantics)."
+        },
+        {
+          type: 'check',
+          q: 'A mutation creates an invoice, schedules a payment reminder for tomorrow, and then throws. What happens to the reminder?',
+          options: [
+            'It runs anyway, because scheduling is fire-and-forget',
+            "It never exists: the job row is rolled back with the mutation's other writes",
+            'It runs once the mutation is retried',
+            'It is queued but marked failed'
+          ],
+          answer: 1,
+          explain:
+            'In a mutation, scheduling writes a row into _scheduled_functions inside the same transaction. A thrown error aborts the transaction, so nothing commits, including the job.',
+          conceptId: 'durable-scheduling'
         }
       ]
     },
@@ -443,6 +457,20 @@ export const platformFeaturesModule: ModulePack = {
           title: 'client — the upload',
           lang: 'tsx',
           code: 'const generateUploadUrl = useMutation(api.files.generateUploadUrl);\nconst sendImage = useMutation(api.files.sendImage);\n\nasync function onUpload(file: File) {\n  const postUrl = await generateUploadUrl();\n  const response = await fetch(postUrl, {\n    method: "POST",\n    headers: { "Content-Type": file.type },\n    body: file,\n  });\n  const { storageId } = await response.json();\n  await sendImage({ storageId, body: file.name });\n}'
+        },
+        {
+          type: 'check',
+          q: 'Which upload strategy streams bytes without passing through a Convex function?',
+          options: [
+            'context.storage.store in a mutation',
+            'An HTTP action calling context.storage.store',
+            'POSTing to a URL from context.storage.generateUploadUrl()',
+            'Passing the file as a v.bytes() mutation arg'
+          ],
+          answer: 2,
+          explain:
+            "Upload URLs go straight to blob storage. Function arg/body limits don't apply, and you then save the returned storageId with a mutation. (Mutations can't call context.storage.store; it's available in actions.)",
+          conceptId: 'verified-identity'
         }
       ]
     },
@@ -488,6 +516,20 @@ export const platformFeaturesModule: ModulePack = {
           kind: 'warn',
           title: 'Authorization is your job, in every public function',
           text: "Convex authenticates (who is this?). Your functions authorize (may they do this?). There's no row-level-security layer by default: every exported `query`/`mutation`/`action` is a public API endpoint. Check identity and ownership in each one, or wrap them with `customQuery`/`customMutation` from convex-helpers."
+        },
+        {
+          type: 'check',
+          q: "Two signed-in people open a page that subscribes to a 'my drafts' query called with no arguments. Can the server reuse one computed result for both?",
+          options: [
+            'Yes, the cache key is (function, args)',
+            'No, identity is part of the cache key',
+            'Only if they are on the same WebSocket',
+            'Only for public queries'
+          ],
+          answer: 1,
+          explain:
+            'context.auth.getUserIdentity() is an input to the query, so the cache key includes identity. Results are never shared across users, and re-authenticating triggers a re-evaluation.',
+          conceptId: 'verified-identity'
         }
       ]
     },
@@ -554,6 +596,20 @@ export const platformFeaturesModule: ModulePack = {
               'semantic search, retrieval-augmented generation'
             ]
           ]
+        },
+        {
+          type: 'check',
+          q: "Why can't you call context.vectorSearch inside a query?",
+          options: [
+            "Vector indexes live in a different database that queries can't reach",
+            "ANN results aren't part of the deterministic, read-set-tracked model that makes queries reactive and cacheable",
+            'Queries are too slow for vectors',
+            "It's a pricing restriction"
+          ],
+          answer: 1,
+          explain:
+            "Queries must be deterministic, and their read sets must be expressible as index ranges so the subscription manager can invalidate them. Approximate nearest neighbour doesn't fit, so it lives in actions. You then fetch documents with a (reactive) query.",
+          conceptId: 'durable-scheduling'
         }
       ]
     },
@@ -773,6 +829,20 @@ export const platformFeaturesModule: ModulePack = {
           kind: 'insight',
           title: 'Why components can be transactional',
           text: "A component is a separate namespace inside the same deployment and the same transaction log. Calling a component mutation from your mutation is a sub-call inside one transaction (like `context.runMutation` inside a mutation). A rate-limit check, an aggregate update and your insert commit atomically. Microservices can't give you that."
+        },
+        {
+          type: 'check',
+          q: 'Your rate-limiter component check and your message insert run in the same mutation. The insert throws. What happens to the consumed rate-limit token?',
+          options: [
+            'It stays consumed: components are separate services',
+            'It is rolled back: component mutations run inside your transaction',
+            'It is refunded asynchronously by a cron',
+            'Undefined behaviour'
+          ],
+          answer: 1,
+          explain:
+            "Components share the deployment's transaction log. A component mutation called from your mutation is part of the same transaction and commits or aborts with it.",
+          conceptId: 'sandboxed-components'
         }
       ]
     },
@@ -846,7 +916,7 @@ export const platformFeaturesModule: ModulePack = {
     },
     {
       id: 'pf-review',
-      title: 'Feature map — terms & checks',
+      title: 'Feature map — key terms',
       blocks: [
         {
           type: 'keyterms',
@@ -900,82 +970,6 @@ export const platformFeaturesModule: ModulePack = {
               def: 'Build pipeline secret that authorizes npx convex deploy to a prod or preview deployment.'
             }
           ]
-        }
-      ]
-    },
-    {
-      id: 'check-yourself',
-      title: 'Check yourself',
-      blocks: [
-        {
-          type: 'check',
-          q: 'A mutation creates an invoice, schedules a payment reminder for tomorrow, and then throws. What happens to the reminder?',
-          options: [
-            'It runs anyway, because scheduling is fire-and-forget',
-            "It never exists: the job row is rolled back with the mutation's other writes",
-            'It runs once the mutation is retried',
-            'It is queued but marked failed'
-          ],
-          answer: 1,
-          explain:
-            'In a mutation, scheduling writes a row into _scheduled_functions inside the same transaction. A thrown error aborts the transaction, so nothing commits, including the job.',
-          conceptId: 'durable-scheduling'
-        },
-        {
-          type: 'check',
-          q: "Why can't you call context.vectorSearch inside a query?",
-          options: [
-            "Vector indexes live in a different database that queries can't reach",
-            "ANN results aren't part of the deterministic, read-set-tracked model that makes queries reactive and cacheable",
-            'Queries are too slow for vectors',
-            "It's a pricing restriction"
-          ],
-          answer: 1,
-          explain:
-            "Queries must be deterministic, and their read sets must be expressible as index ranges so the subscription manager can invalidate them. Approximate nearest neighbour doesn't fit, so it lives in actions. You then fetch documents with a (reactive) query.",
-          conceptId: 'durable-scheduling'
-        },
-        {
-          type: 'check',
-          q: 'Which upload strategy streams bytes without passing through a Convex function?',
-          options: [
-            'context.storage.store in a mutation',
-            'An HTTP action calling context.storage.store',
-            'POSTing to a URL from context.storage.generateUploadUrl()',
-            'Passing the file as a v.bytes() mutation arg'
-          ],
-          answer: 2,
-          explain:
-            "Upload URLs go straight to blob storage. Function arg/body limits don't apply, and you then save the returned storageId with a mutation. (Mutations can't call context.storage.store; it's available in actions.)",
-          conceptId: 'verified-identity'
-        },
-        {
-          type: 'check',
-          q: "Two signed-in people open a page that subscribes to a 'my drafts' query called with no arguments. Can the server reuse one computed result for both?",
-          options: [
-            'Yes, the cache key is (function, args)',
-            'No, identity is part of the cache key',
-            'Only if they are on the same WebSocket',
-            'Only for public queries'
-          ],
-          answer: 1,
-          explain:
-            'context.auth.getUserIdentity() is an input to the query, so the cache key includes identity. Results are never shared across users, and re-authenticating triggers a re-evaluation.',
-          conceptId: 'verified-identity'
-        },
-        {
-          type: 'check',
-          q: 'Your rate-limiter component check and your message insert run in the same mutation. The insert throws. What happens to the consumed rate-limit token?',
-          options: [
-            'It stays consumed: components are separate services',
-            'It is rolled back: component mutations run inside your transaction',
-            'It is refunded asynchronously by a cron',
-            'Undefined behaviour'
-          ],
-          answer: 1,
-          explain:
-            "Components share the deployment's transaction log. A component mutation called from your mutation is part of the same transaction and commits or aborts with it.",
-          conceptId: 'sandboxed-components'
         }
       ]
     }

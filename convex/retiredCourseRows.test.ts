@@ -185,7 +185,7 @@ describe('converting a retired course for one learner', () => {
         table
       );
     const answer = readOnly(listRows('quickCheckAnswers')) as Doc<'quickCheckAnswers'>;
-    assert.equal(answer.checkId, 'check:why-sync/check-yourself/0');
+    assert.equal(answer.checkId, 'check:why-sync/models/3');
     assert.equal(answer.choice, 1);
   });
 
@@ -251,7 +251,7 @@ describe('converting a retired course for one learner', () => {
     assert.deepEqual(progress.challenges, { [`${converted.learnerCourseId}:mm-1`]: true });
   });
 
-  it('moves quick check answers of the written course to the ids of its new final section', async () => {
+  it('moves quick check answers of the written course to the ids where those checks now sit', async () => {
     const { context, listRows } = createMemoryDatabase();
     await insertAnswer(context, 'convex', 'check:mental-model/1ie4k4c', 1);
     await insertAnswer(context, 'convex', 'check:mental-model/mpc3en', 0);
@@ -260,8 +260,8 @@ describe('converting a retired course for one learner', () => {
 
     const answers = listRows('quickCheckAnswers') as Doc<'quickCheckAnswers'>[];
     assert.deepEqual(answers.map((answer) => [answer.checkId, answer.choice]).sort(), [
-      ['check:mental-model/check-yourself/0', 1],
-      ['check:mental-model/check-yourself/1', 0]
+      ['check:mental-model/dev-loop/2', 0],
+      ['check:mental-model/feature-map/2', 1]
     ]);
   });
 
@@ -275,15 +275,11 @@ describe('converting a retired course for one learner', () => {
 
     const activity = listRows('conceptActivity') as Doc<'conceptActivity'>[];
     assert.deepEqual(activity.map((row) => [row.subjectId, row.courseId, row.detail]).sort(), [
+      ['check:mental-model/dev-loop/2', converted.learnerCourseId, { kind: 'quizAnswer', choice: 0, isCorrect: false }],
       [
-        'check:mental-model/check-yourself/0',
+        'check:mental-model/feature-map/2',
         converted.learnerCourseId,
         { kind: 'quizAnswer', choice: 1, isCorrect: true }
-      ],
-      [
-        'check:mental-model/check-yourself/1',
-        converted.learnerCourseId,
-        { kind: 'quizAnswer', choice: 0, isCorrect: false }
       ]
     ]);
     const mastery = readOnly(listRows('mastery')) as Doc<'mastery'>;

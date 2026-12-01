@@ -220,6 +220,20 @@ export const functionsModule: ModulePack = {
           kind: 'warn',
           title: 'The classic bug: Date.now() in a query',
           text: '`.filter(q => q.gt(q.field("expiresAt"), Date.now()))` looks fine but goes stale. The query only re-runs when data in its read set changes, not when time passes. Fixes: pass a coarse` now` argument from the client (rounded to the minute so caching still works), or keep an` isExpired` flag that a scheduled function flips at the right time.'
+        },
+        {
+          type: 'check',
+          q: "A query uses Math.random() to pick a 'featured' item. What do subscribers see?",
+          options: [
+            'A different random item every second',
+            'A stable item that only changes when the query is invalidated by a write (randomness is seeded per execution)',
+            'An error — Math.random is forbidden',
+            'Different items for every client always'
+          ],
+          answer: 1,
+          explain:
+            "Math.random works but is seeded per execution so results are reproducible. A query re-runs only on invalidation, so the 'random' pick stays fixed until relevant data changes. Also, a cached result may be shared between clients.",
+          conceptId: 'function-kinds'
         }
       ]
     },
@@ -412,6 +426,20 @@ export const functionsModule: ModulePack = {
           kind: 'rule',
           title: "Don't call actions from the client for business-critical work",
           text: 'It works, but if the user closes the tab mid-flight you have no record of the attempt. Mutation-first gives you a durable record, retry hooks, and a reactive status for free.'
+        },
+        {
+          type: 'check',
+          q: 'An action calls runMutation(A), then fetch() to Stripe, then runMutation(B). The process crashes during fetch. What is the database state?',
+          options: [
+            'Neither A nor B is applied — actions are atomic',
+            'A is applied, B is not; nothing retries automatically',
+            'Convex retries the whole action so A is applied twice',
+            'A is rolled back automatically'
+          ],
+          answer: 1,
+          explain:
+            'Each runMutation is its own committed transaction and actions are at-most-once. Design for this: make steps idempotent, record progress in the database, and use idempotency keys with external APIs.',
+          conceptId: 'function-kinds'
         }
       ]
     },
@@ -438,6 +466,20 @@ export const functionsModule: ModulePack = {
             ['mutation', '✓ (same txn)', '✓ (same txn, sub-transaction)', '✗ (schedule it)', '✓ atomic with commit'],
             ['action', '✓ own txn', '✓ own txn', '✓ (discouraged; prefer helpers)', '✓']
           ]
+        },
+        {
+          type: 'check',
+          q: "Why can't a mutation call context.runAction directly?",
+          options: [
+            'Actions are too slow',
+            'A mutation may be retried; running a side-effecting action inside it would duplicate side effects and break atomicity. Scheduling defers it until after commit',
+            "It's only a type restriction",
+            'Actions can only be called from the client'
+          ],
+          answer: 1,
+          explain:
+            'The scheduler write commits with the mutation, so the action runs exactly when (and only if) the mutation commits, and once per successful commit.',
+          conceptId: 'deterministic-execution'
         }
       ]
     },
@@ -509,54 +551,6 @@ export const functionsModule: ModulePack = {
             ['Args / return value size', 'a few MiB', 'Paginate results'],
             ['Scheduled functions per mutation', 'on the order of 1000s', 'Fan out in stages']
           ]
-        }
-      ]
-    },
-    {
-      id: 'check-yourself',
-      title: 'Check yourself',
-      blocks: [
-        {
-          type: 'check',
-          q: "A query uses Math.random() to pick a 'featured' item. What do subscribers see?",
-          options: [
-            'A different random item every second',
-            'A stable item that only changes when the query is invalidated by a write (randomness is seeded per execution)',
-            'An error — Math.random is forbidden',
-            'Different items for every client always'
-          ],
-          answer: 1,
-          explain:
-            "Math.random works but is seeded per execution so results are reproducible. A query re-runs only on invalidation, so the 'random' pick stays fixed until relevant data changes. Also, a cached result may be shared between clients.",
-          conceptId: 'function-kinds'
-        },
-        {
-          type: 'check',
-          q: 'An action calls runMutation(A), then fetch() to Stripe, then runMutation(B). The process crashes during fetch. What is the database state?',
-          options: [
-            'Neither A nor B is applied — actions are atomic',
-            'A is applied, B is not; nothing retries automatically',
-            'Convex retries the whole action so A is applied twice',
-            'A is rolled back automatically'
-          ],
-          answer: 1,
-          explain:
-            'Each runMutation is its own committed transaction and actions are at-most-once. Design for this: make steps idempotent, record progress in the database, and use idempotency keys with external APIs.',
-          conceptId: 'function-kinds'
-        },
-        {
-          type: 'check',
-          q: "Why can't a mutation call context.runAction directly?",
-          options: [
-            'Actions are too slow',
-            'A mutation may be retried; running a side-effecting action inside it would duplicate side effects and break atomicity. Scheduling defers it until after commit',
-            "It's only a type restriction",
-            'Actions can only be called from the client'
-          ],
-          answer: 1,
-          explain:
-            'The scheduler write commits with the mutation, so the action runs exactly when (and only if) the mutation commits, and once per successful commit.',
-          conceptId: 'deterministic-execution'
         },
         {
           type: 'check',
