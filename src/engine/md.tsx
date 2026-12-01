@@ -1,6 +1,7 @@
 import { DefinitionMark } from './DefinitionMark';
 import { readInlineTokens } from './inlineTokens';
 import { readProseBlocks } from './proseBlocks';
+import { ScriptText } from './ScriptText';
 import { TermMark } from './TermMark';
 
 import type { InlineToken, MarkdownSegment, ProseBlock } from '../types';
@@ -8,7 +9,11 @@ import type { InlineToken, MarkdownSegment, ProseBlock } from '../types';
 function InlineBit({ token }: { token: InlineToken }) {
   switch (token.kind) {
     case 'code':
-      return <code className="ic">{token.text}</code>;
+      return (
+        <code className="ic">
+          <ScriptText text={token.text} />
+        </code>
+      );
     case 'term':
       return <TermMark termId={token.termId} display={token.text} />;
     case 'definition':
@@ -20,9 +25,17 @@ function InlineBit({ token }: { token: InlineToken }) {
         </sup>
       );
     case 'bold':
-      return <strong>{token.text}</strong>;
+      return (
+        <strong>
+          <ScriptText text={token.text} />
+        </strong>
+      );
     case 'emphasis':
-      return <em>{token.text}</em>;
+      return (
+        <em>
+          <ScriptText text={token.text} />
+        </em>
+      );
     case 'link':
       return (
         <a href={token.href} target="_blank" rel="noreferrer">
@@ -30,7 +43,7 @@ function InlineBit({ token }: { token: InlineToken }) {
         </a>
       );
     default:
-      return <>{token.text}</>;
+      return <ScriptText text={token.text} />;
   }
 }
 

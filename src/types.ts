@@ -289,6 +289,19 @@ export interface TextSelection {
   end: number;
 }
 
+export interface ComposerEnterPress {
+  key: string;
+  hasModifier: boolean;
+  isComposing: boolean;
+  selection: TextSelection;
+}
+
+export interface ScriptRun {
+  kind: 'plain' | 'superscript' | 'subscript';
+  text: string;
+  start: number;
+}
+
 export interface TextEdit {
   start: number;
   end: number;

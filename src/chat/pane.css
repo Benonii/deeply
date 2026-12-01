@@ -47,7 +47,6 @@
   justify-items: center;
   gap: 6px;
   padding-top: 8px;
-  scrollbar-width: none;
 }
 .is-rail .chat-item-trigger {
   place-items: center;
