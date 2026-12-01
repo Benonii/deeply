@@ -2,7 +2,7 @@ import { buildWordRuns, diffSequence, measureSimilarity, toWordPieces } from './
 
 import type { WordPiece, WordRun } from './types';
 
-const SENTENCE_PAIRING_SIMILARITY = 0.5;
+const SENTENCE_PAIRING_SIMILARITY = 0.7;
 
 export function splitSentenceChunks(text: string): string[] {
   return text.split(/(?<=[.!?]\s+|\n)(?=[^\s])/).filter((chunk) => chunk.length > 0);
