@@ -5,6 +5,7 @@ import { ChatHeader } from './ChatHeader';
 import { ChatHome } from './ChatHome';
 import { ChatSidebar } from './ChatSidebar';
 import { CoursePane } from './CoursePane';
+import { DiagramPane } from './DiagramPane';
 import { useChatRows } from './chatHooks';
 import { useSavePaneModule } from './chatSpotHooks';
 import { PHONE_MEDIA_QUERY, TABLET_MEDIA_QUERY } from './layout';
@@ -12,7 +13,7 @@ import { formatPaneModuleParameter, isCourseReady } from './paneParams';
 import { PaneControlContext, useCoursePane } from './paneControl';
 import { usePanePresence } from './paneHooks';
 
-import type { ChatListRow } from '../../convex/lib/types';
+import type { ChatDiagram, ChatListRow } from '../../convex/lib/types';
 import type { PaneSectionRequest, PaneSectionTarget, ShownPane } from '../types';
 
 interface ChatLayoutProps {
@@ -36,7 +37,19 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
   const { rowsByID } = useChatRows();
   const activeRow = routeChatId ? rowsByID.get(routeChatId) : undefined;
   const pane = useCoursePane(routeChatId, activeRow);
-  const presence = usePanePresence(pane.moduleParameter !== null);
+  const [openedDiagram, setOpenedDiagram] = useState<ChatDiagram | null>(null);
+  const [diagramChatId, setDiagramChatId] = useState(routeChatId);
+  if (diagramChatId !== routeChatId) {
+    setDiagramChatId(routeChatId);
+    setOpenedDiagram(null);
+  }
+  const [shownDiagram, setShownDiagram] = useState<ChatDiagram | null>(null);
+  if (openedDiagram && openedDiagram !== shownDiagram) setShownDiagram(openedDiagram);
+  const openKind = openedDiagram ? 'diagram' : pane.moduleParameter !== null ? 'course' : null;
+  const [lastOpenKind, setLastOpenKind] = useState(openKind);
+  if (openKind && openKind !== lastOpenKind) setLastOpenKind(openKind);
+  const shownKind = openKind ?? lastOpenKind;
+  const presence = usePanePresence(pane.moduleParameter !== null || openedDiagram !== null);
   useSavePaneModule(routeChatId, activeRow !== undefined, pane.moduleParameter);
   const [shownPane, setShownPane] = useState<ShownPane | null>(null);
   if (pane.moduleParameter !== null && activeRow && !isSamePane(shownPane, activeRow, pane.moduleParameter)) {
@@ -63,7 +76,11 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
         setSectionTarget({ moduleId, sectionId, blockIndex, requestedAt: Date.now() });
       },
       isChatDocked,
-      toggleChatDock: () => setIsChatDocked((wasDocked) => !wasDocked)
+      toggleChatDock: () => setIsChatDocked((wasDocked) => !wasDocked),
+      openDiagram: (diagram: ChatDiagram) => {
+        setIsChatDocked(true);
+        setOpenedDiagram(diagram);
+      }
     }),
     [activeRow, openPane, isChatDocked]
   );
@@ -86,7 +103,15 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
         {isPhone && isDrawerOpen && (
           <button className="chat-scrim" type="button" aria-label="Close the chat list" onClick={closeDrawer} />
         )}
-        {presence.isShown && shownPane && (
+        {presence.isShown && shownKind === 'diagram' && shownDiagram && (
+          <DiagramPane
+            diagram={shownDiagram}
+            isSheet={isSheet}
+            isClosing={presence.isClosing}
+            onClose={() => setOpenedDiagram(null)}
+          />
+        )}
+        {presence.isShown && shownKind === 'course' && shownPane && (
           <CoursePane
             row={shownPane.row}
             moduleParameter={shownPane.moduleParameter}

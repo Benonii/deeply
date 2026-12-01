@@ -535,3 +535,23 @@
     transition: none;
   }
 }
+.cpane-diagram-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-strong);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cpane-mark-diagram {
+  --course-color: var(--fg2);
+}
+.cpane-diagram-body {
+  overflow-y: auto;
+  padding: 32px clamp(16px, 4vw, 48px);
+}
+.cpane-diagram .cpane-actions {
+  border-left: 0;
+}

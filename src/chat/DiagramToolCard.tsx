@@ -1,6 +1,8 @@
+import { ArrowUpRight, Workflow } from 'lucide-react';
 import { useMemo } from 'react';
 
 import { placeDiagramNodes } from '../../convex/chat/diagramLayout';
+import { usePaneControl } from './paneControl';
 import { useContainerWidth } from './useContainerWidth';
 import { Flow } from '../engine/kit';
 import { layoutFlow } from '../engine/PackModule';
@@ -39,7 +41,7 @@ const DiagramDrawing = () => (
   </div>
 );
 
-function DrawnDiagram({ diagram }: { diagram: ChatDiagram }) {
+export function DrawnDiagram({ diagram }: { diagram: ChatDiagram }) {
   const { containerReference, containerWidth } = useContainerWidth();
   const isCompact = containerWidth !== null && containerWidth < COMPACT_WIDTH;
   const layout = useMemo(() => layoutDiagram(diagram, isCompact), [diagram, isCompact]);
@@ -74,6 +76,21 @@ export const DiagramToolCard = ({
   status
 }: ToolCallMessagePartProps<ChatDiagram, DrawDiagramOutcome>) => {
   if (status.type === 'running') return <DiagramDrawing />;
+  const { openDiagram } = usePaneControl();
   if (result?.kind !== 'drawn') return null;
-  return <DrawnDiagram diagram={args} />;
+  if (!openDiagram) return <DrawnDiagram diagram={args} />;
+  return (
+    <button type="button" className="chat-diagram-row" onClick={() => openDiagram(args)}>
+      <span className="chat-diagram-row-icon" aria-hidden>
+        <Workflow size={16} strokeWidth={1.75} />
+      </span>
+      <span className="chat-diagram-row-text">
+        <span className="chat-diagram-row-title">{args.title}</span>
+        <span className="chat-diagram-row-kind">Diagram</span>
+      </span>
+      <span className="chat-diagram-row-open" aria-hidden>
+        <ArrowUpRight size={16} strokeWidth={1.75} />
+      </span>
+    </button>
+  );
 };

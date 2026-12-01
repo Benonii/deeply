@@ -32,7 +32,8 @@ export const ChatDrawerThread = ({ chatId, quote, onQuoteTaken, onOpenModule }: 
       openPane: (moduleParameter?: string) => onOpenModule(moduleParameter),
       openSection: ({ moduleNumber }: PaneSectionRequest) => onOpenModule(formatPaneModuleParameter(moduleNumber - 1)),
       isChatDocked: true,
-      toggleChatDock: () => {}
+      toggleChatDock: () => {},
+      openDiagram: null
     }),
     [activeRow, onOpenModule]
   );
