@@ -44,7 +44,7 @@ export function readableText(container: HTMLElement | null | undefined) {
   if (!container) return '';
   const clone = container.cloneNode(true) as HTMLElement;
   clone
-    .querySelectorAll('.copy-btn, .simp, .simplified, .copyable-bar, .code-actions')
+    .querySelectorAll('.copy-btn, .simp, .simplified, .copyable-bar, .code-actions, .runner-bar, .term-ref-pop')
     .forEach((node) => node.remove());
   return (clone.innerText || clone.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
 }

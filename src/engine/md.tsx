@@ -1,10 +1,12 @@
+import { readMarkdownSegments } from '../../convex/lib/fencedCode';
+import { CodeRunner } from './CodeRunner';
 import { DefinitionMark } from './DefinitionMark';
 import { readInlineTokens } from './inlineTokens';
 import { readProseBlocks } from './proseBlocks';
 import { ScriptText } from './ScriptText';
 import { TermMark } from './TermMark';
 
-import type { InlineToken, MarkdownSegment, ProseBlock } from '../types';
+import type { CodeSegment, InlineToken, ProseBlock } from '../types';
 
 function InlineBit({ token }: { token: InlineToken }) {
   switch (token.kind) {
@@ -57,28 +59,26 @@ export function Inline({ text }: { text: string }) {
   );
 }
 
-const FENCED_CODE = /```([\w-]*)[ \t]*\n?([\s\S]*?)(?:```|$)/g;
-
-function splitFencedCode(text: string): MarkdownSegment[] {
-  const segments: MarkdownSegment[] = [];
-  let last = 0;
-  for (const match of text.matchAll(FENCED_CODE)) {
-    if (match.index > last) segments.push({ kind: 'prose', text: text.slice(last, match.index) });
-    segments.push({ kind: 'code', text: match[2].replace(/\s+$/, '') });
-    last = match.index + match[0].length;
-  }
-  if (last < text.length) segments.push({ kind: 'prose', text: text.slice(last) });
-  return segments;
+function CodeSegmentView({ segment }: { segment: CodeSegment }) {
+  if (segment.runnable && segment.isClosed)
+    return (
+      <div className="md-runner">
+        <CodeRunner key={segment.text} language={segment.runnable} lang={segment.language} code={segment.text} />
+      </div>
+    );
+  return (
+    <pre className="md-code">
+      <code>{segment.text}</code>
+    </pre>
+  );
 }
 
 export function Markdown({ text }: { text: string }) {
   return (
     <>
-      {splitFencedCode(text).map((segment, segmentIndex) =>
+      {readMarkdownSegments(text).map((segment, segmentIndex) =>
         segment.kind === 'code' ? (
-          <pre key={segmentIndex} className="md-code">
-            <code>{segment.text}</code>
-          </pre>
+          <CodeSegmentView key={segmentIndex} segment={segment} />
         ) : (
           <Prose key={segmentIndex} text={segment.text} />
         )

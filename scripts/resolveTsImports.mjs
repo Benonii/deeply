@@ -15,6 +15,7 @@ const resolveExtensionlessTs = (specifier, context, nextResolve) => {
 };
 
 const loadTsx = (url, context, nextLoad) => {
+  if (url.startsWith('file:') && url.endsWith('.css')) return { format: 'module', source: '', shortCircuit: true };
   if (!url.startsWith('file:') || !url.endsWith('.tsx')) return nextLoad(url, context);
   const source = readFileSync(fileURLToPath(url), 'utf8');
   const compiled = transformSync(source, { loader: 'tsx', jsx: 'automatic', format: 'esm', sourcefile: url });

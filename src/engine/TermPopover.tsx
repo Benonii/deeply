@@ -1,24 +1,13 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type React from 'react';
 
-const VIEWPORT_MARGIN = 12;
+import { placeTermPopover, readVisibleBounds } from './termPopoverPlacement';
 
-interface HorizontalBounds {
-  left: number;
-  right: number;
-}
+import type { TermPopoverPlacement } from '../types';
 
-function readVisibleBounds(anchorElement: HTMLElement): HorizontalBounds {
-  const bounds = { left: 0, right: window.innerWidth };
-  for (let ancestor = anchorElement.parentElement; ancestor; ancestor = ancestor.parentElement) {
-    const style = getComputedStyle(ancestor);
-    if (style.overflowX === 'visible' && style.overflowY === 'visible') continue;
-    const rectangle = ancestor.getBoundingClientRect();
-    bounds.left = Math.max(bounds.left, rectangle.left);
-    bounds.right = Math.min(bounds.right, rectangle.right);
-  }
-  return { left: bounds.left + VIEWPORT_MARGIN, right: bounds.right - VIEWPORT_MARGIN };
-}
+const CLOSE_DELAY_MILLISECONDS = 220;
+
+const supportsTopLayer = () => typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype;
 
 interface TermPopoverProps {
   label: string;
@@ -30,44 +19,106 @@ interface TermPopoverProps {
 export const TermPopover = ({ label, name, definition, children }: TermPopoverProps) => {
   const popoverID = useId();
   const [isOpen, setIsOpen] = useState(false);
-  const [placement, setPlacement] = useState({ shiftLeft: 0, maximumWidth: 0 });
+  const [placement, setPlacement] = useState<TermPopoverPlacement | null>(null);
   const wrapperReference = useRef<HTMLSpanElement>(null);
+  const buttonReference = useRef<HTMLButtonElement>(null);
   const popoverReference = useRef<HTMLSpanElement>(null);
+  const closeTimerReference = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastPointerTypeReference = useRef('');
+
+  const cancelClose = useCallback(() => {
+    if (closeTimerReference.current) clearTimeout(closeTimerReference.current);
+    closeTimerReference.current = null;
+  }, []);
+
+  const open = () => {
+    cancelClose();
+    setIsOpen(true);
+  };
+
+  const close = useCallback(() => {
+    cancelClose();
+    setIsOpen(false);
+    setPlacement(null);
+  }, [cancelClose]);
+
+  const scheduleClose = () => {
+    cancelClose();
+    closeTimerReference.current = setTimeout(close, CLOSE_DELAY_MILLISECONDS);
+  };
+
+  const placePopover = useCallback(() => {
+    const button = buttonReference.current;
+    const popover = popoverReference.current;
+    if (!button || !popover) return;
+    const bounds = readVisibleBounds(button);
+    popover.style.maxWidth = `min(300px, ${Math.max(0, bounds.right - bounds.left)}px)`;
+    const box = button.getBoundingClientRect();
+    const firstLine = button.getClientRects()[0] ?? box;
+    setPlacement(
+      placeTermPopover({
+        anchor: { top: box.top, bottom: box.bottom, left: firstLine.left },
+        popoverSize: { width: popover.offsetWidth, height: popover.offsetHeight },
+        bounds,
+        viewport: { width: window.innerWidth, height: window.innerHeight }
+      })
+    );
+  }, []);
 
   useLayoutEffect(() => {
-    if (!isOpen || !wrapperReference.current || !popoverReference.current) return;
-    const anchor = wrapperReference.current.getBoundingClientRect();
-    const bounds = readVisibleBounds(wrapperReference.current);
-    const maximumWidth = Math.max(0, bounds.right - bounds.left);
-    const popoverWidth = Math.min(popoverReference.current.offsetWidth, maximumWidth);
-    const overflowRight = anchor.left + popoverWidth - bounds.right;
-    const shiftLeft = overflowRight > 0 ? -Math.min(overflowRight, anchor.left - bounds.left) : 0;
-    setPlacement({ shiftLeft, maximumWidth });
-  }, [isOpen]);
+    if (!isOpen) return;
+    const popover = popoverReference.current;
+    if (popover && supportsTopLayer() && !popover.matches(':popover-open')) popover.showPopover();
+    placePopover();
+    window.addEventListener('scroll', placePopover, { capture: true, passive: true });
+    window.addEventListener('resize', placePopover);
+    return () => {
+      window.removeEventListener('scroll', placePopover, { capture: true });
+      window.removeEventListener('resize', placePopover);
+    };
+  }, [isOpen, placePopover]);
 
   useEffect(() => {
     if (!isOpen) return;
-    const closeOnOutside = (event: MouseEvent | TouchEvent) => {
-      if (!wrapperReference.current?.contains(event.target as Node)) setIsOpen(false);
+    const closeOnOutside = (event: PointerEvent) => {
+      if (!wrapperReference.current?.contains(event.target as Node)) close();
     };
     document.addEventListener('pointerdown', closeOnOutside);
     return () => document.removeEventListener('pointerdown', closeOnOutside);
-  }, [isOpen]);
+  }, [isOpen, close]);
 
-  const hover = (next: boolean) => (event: React.PointerEvent) => {
-    if (event.pointerType === 'mouse') setIsOpen(next);
-  };
+  useEffect(() => cancelClose, [cancelClose]);
+
+  const isMouse = (event: React.PointerEvent) => event.pointerType === 'mouse';
 
   return (
-    <span className="term-ref" ref={wrapperReference} onPointerEnter={hover(true)} onPointerLeave={hover(false)}>
+    <span
+      className="term-ref"
+      ref={wrapperReference}
+      onPointerEnter={(event) => isMouse(event) && open()}
+      onPointerLeave={(event) => isMouse(event) && scheduleClose()}
+      onBlur={(event) => {
+        if (!wrapperReference.current?.contains(event.relatedTarget as Node | null)) scheduleClose();
+      }}
+      onFocus={cancelClose}
+    >
       <button
         type="button"
+        ref={buttonReference}
         className="term-ref-word"
         aria-expanded={isOpen}
         aria-controls={isOpen ? popoverID : undefined}
-        onClick={() => setIsOpen(!isOpen)}
+        onPointerDown={(event) => {
+          lastPointerTypeReference.current = event.pointerType;
+        }}
+        onClick={() => {
+          const isMouseClick = lastPointerTypeReference.current === 'mouse';
+          lastPointerTypeReference.current = '';
+          if (isMouseClick || !isOpen) open();
+          else close();
+        }}
         onKeyDown={(event) => {
-          if (event.key === 'Escape') setIsOpen(false);
+          if (event.key === 'Escape') close();
         }}
       >
         {label}
@@ -77,9 +128,17 @@ export const TermPopover = ({ label, name, definition, children }: TermPopoverPr
           className="term-ref-pop"
           id={popoverID}
           ref={popoverReference}
+          popover={supportsTopLayer() ? 'manual' : undefined}
+          data-side={placement?.side ?? 'below'}
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape') return;
+            close();
+            buttonReference.current?.focus();
+          }}
           style={{
-            left: placement.shiftLeft,
-            maxWidth: placement.maximumWidth > 0 ? `min(300px, ${placement.maximumWidth}px)` : undefined
+            top: placement?.top ?? 0,
+            left: placement?.left ?? 0,
+            visibility: placement ? undefined : 'hidden'
           }}
         >
           <span className="term-ref-name">{name}</span>

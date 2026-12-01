@@ -12,6 +12,7 @@ import { useLearningHost } from './learningHost';
 import { useLesson } from './lesson';
 import { ModuleLearningActions } from './ModuleLearningActions';
 import { Inline } from './md';
+import { writeSectionMarkdown } from './sectionMarkdown';
 import { readSubjectID } from './subjects';
 import { VideoCard } from './VideoCard';
 
@@ -22,7 +23,12 @@ export function PackModule({ pack }: { pack: ModulePack }) {
   return (
     <>
       {pack.sections.map((section) => (
-        <Section key={section.id} id={section.id} title={section.title}>
+        <Section
+          key={section.id}
+          id={section.id}
+          title={section.title}
+          readSource={() => writeSectionMarkdown(section.blocks)}
+        >
           {section.blocks.map((block, index) => (
             <PackBlock key={index} block={block} blockPath={`${pack.id}/${section.id}/${index}`} />
           ))}

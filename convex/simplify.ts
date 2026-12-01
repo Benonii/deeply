@@ -4,6 +4,7 @@ import { internal } from './_generated/api';
 import { action, internalMutation, internalQuery } from './_generated/server';
 import { currentUser } from './auth';
 import { isAdminEmail } from './lib/admin';
+import { measureCollapsedLength, normalizePassage, restoreCodeBlocks } from './lib/simplifyPassage';
 import { selectModel } from './lib/model';
 import { rateLimiter } from './rateLimits';
 
@@ -24,17 +25,17 @@ const LEVELS: Record<1 | 2 | 3, string> = {
 
 const SYSTEM = `You rewrite one passage from a technical course so it is easier to understand.
 
+The passage is markdown: paragraphs separated by blank lines, "- " and "1. " list lines, "### " headings, and fenced code blocks.
+
 Rules:
 - Keep every technical fact correct. Do not add claims the passage does not make, and do not drop a fact the reader needs.
 - Keep code identifiers, function names and API names exactly as written, inside backticks.
 - Use short sentences and define jargon inline the first time it appears.
-- Output only the rewritten passage as plain text with this markdown subset: **bold**, *italic*, \`code\`. Use "- " bullet lines only if the original was a list. No headings, no preamble, no closing remarks.
+- Keep the passage's block structure: the same headings, lists and code blocks in the same order, with a blank line between blocks. Output markdown only: **bold**, *italic*, \`code\`, "### " headings, "- " or "1. " list lines and fenced code blocks.
+- Copy every fenced code block exactly as written, including its opening line such as \`\`\`python run=python. Never move code into inline backticks or into a sentence.
+- No preamble and no closing remarks.
 - Aim for the same length as the original or shorter.
 - If the passage is a quiz question with options, rewrite the question and each option in the same order, keeping the same option letters.`;
-
-function normalize(text: string) {
-  return text.replace(/\s+/g, ' ').trim();
-}
 
 async function sha256(text: string) {
   const buffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -66,8 +67,9 @@ export const store = internalMutation({
 export const simplify = action({
   args: { text: v.string(), level, context: v.string() },
   handler: async (actionContext, { text, level, context }): Promise<SimplifyResult> => {
-    const source = normalize(text);
-    if (source.length < 1 || source.length > 6000)
+    const source = normalizePassage(text);
+    const collapsedLength = measureCollapsedLength(source);
+    if (collapsedLength < 1 || collapsedLength > 6000)
       return { status: 'error', message: 'This block is too long to simplify.' };
     if (context.length > 300) return { status: 'error', message: 'Context is too long.' };
 
@@ -133,5 +135,5 @@ async function rewritePassage(source: string, level: 1 | 2 | 3, context: string)
   }
   const text = generated.text.trim();
   if (!text) throw new Error('Empty response');
-  return text;
+  return restoreCodeBlocks(source, text);
 }

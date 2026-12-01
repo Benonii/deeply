@@ -1892,9 +1892,17 @@ li {
   color: var(--code-fg);
   white-space: pre;
 }
+.md-runner {
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--code-bg);
+}
 .simplified-text p:last-child,
 .simplified-text ul:last-child,
-.simplified-text .md-code:last-child {
+.simplified-text .md-code:last-child,
+.simplified-text .md-runner:last-child {
   margin-bottom: 0;
 }
 .simplified-msg {
@@ -2227,12 +2235,15 @@ li {
   text-decoration-color: var(--text-subtle);
 }
 .term-ref-pop {
-  position: absolute;
-  top: calc(100% + 10px);
+  position: fixed;
+  inset: auto;
   z-index: 20;
   display: block;
   width: max-content;
   max-width: min(300px, calc(100vw - 32px));
+  height: auto;
+  margin: 0;
+  overflow: visible;
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -2254,6 +2265,32 @@ li {
     opacity: 1;
     transform: none;
   }
+}
+.term-ref-pop[data-side='above'] {
+  animation-name: termPopAbove;
+}
+@keyframes termPopAbove {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.term-ref-pop::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12px;
+}
+.term-ref-pop[data-side='below']::before {
+  bottom: 100%;
+}
+.term-ref-pop[data-side='above']::before {
+  top: 100%;
 }
 .term-ref-name {
   display: block;

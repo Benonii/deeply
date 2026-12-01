@@ -588,3 +588,18 @@ export interface ExplainBackAnswer {
   text: string;
   imageIds: string[];
 }
+
+export type RunnableCodeLanguage = 'python' | 'javascript';
+
+export type MarkdownSegment =
+  | { kind: 'prose'; text: string }
+  | {
+      kind: 'code';
+      text: string;
+      language: string;
+      runnable?: RunnableCodeLanguage;
+      isClosed: boolean;
+      fence: string;
+    };
+
+export type CodeSegment = Extract<MarkdownSegment, { kind: 'code' }>;
