@@ -1065,6 +1065,26 @@ li {
   stroke: var(--purple-hi);
   filter: drop-shadow(0 0 14px color-mix(in oklab, var(--purple-hi) 33%, transparent));
 }
+:root:not([data-scheme='dark']) .node rect {
+  fill: var(--bg);
+}
+:root:not([data-scheme='dark']) .node.on rect {
+  filter: none;
+  stroke-width: 2;
+}
+:root:not([data-scheme='dark']) .node.on.tone-yellow rect,
+:root:not([data-scheme='dark']) .node.on.tone-plain rect {
+  fill: color-mix(in oklab, var(--accent) 8%, var(--bg));
+}
+:root:not([data-scheme='dark']) .node.on.tone-red rect {
+  fill: color-mix(in oklab, var(--accent2) 8%, var(--bg));
+}
+:root:not([data-scheme='dark']) .node.on.tone-purple rect {
+  fill: color-mix(in oklab, var(--accent3) 8%, var(--bg));
+}
+:root:not([data-scheme='dark']) .packet {
+  filter: none;
+}
 .edge path {
   fill: none;
   stroke: var(--line2);
