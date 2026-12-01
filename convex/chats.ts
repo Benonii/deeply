@@ -4,11 +4,13 @@ import { internal } from './_generated/api';
 import { internalMutation, mutation, query } from './_generated/server';
 import { currentUser } from './auth';
 import { readChatCourseState, readCourseBySlug } from './chatCourses';
-import { attachImages, buildClaimedImageParts, claimImages, showImages } from './chatImageRows';
+import { attachImages, buildClaimedImageParts, claimImages, releaseMessageImages } from './chatImageRows';
+import { showImages } from './chatImageRows';
 import { isBuiltinCourseId, NEW_CHAT_TITLE, readChatTitle } from './lib/chats';
 import { readOwnedChat } from './lib/chats';
 import { toUIMessage } from './lib/chats';
 import { buildQuotePart } from './lib/chatHistory';
+import { readWithdrawnTail } from './lib/chatTurns';
 import { readCourseText } from './lib/courseCards';
 import { UNAVAILABLE_IMAGE_MESSAGE } from './lib/chatImages';
 import { courseChatOpening } from './lib/validators';
@@ -23,6 +25,8 @@ import type { SavedChatMessage } from './lib/types';
 const CHAT_LIST_LIMIT = 50;
 
 const SHOWN_MESSAGE_LIMIT = 200;
+
+const TAIL_SCAN_LIMIT = 8;
 
 export async function loadChatForOwner(
   context: QueryCtx,
@@ -80,6 +84,24 @@ export async function saveMessage(
   });
   await context.db.patch(chatId, { updatedAt: now });
   return messageId;
+}
+
+async function withdrawUnshownTail(
+  context: MutationCtx,
+  chatId: Id<'chats'>,
+  parentMessageId: string | null,
+  keptImageIds: ReadonlySet<string>
+): Promise<void> {
+  const rows = await context.db
+    .query('chatMessages')
+    .withIndex('by_chat', (indexRange) => indexRange.eq('chatId', chatId))
+    .order('desc')
+    .take(TAIL_SCAN_LIMIT);
+  const tail = rows.reverse().map((row) => ({ ...row, id: row._id }));
+  for (const row of readWithdrawnTail(tail, parentMessageId)) {
+    await releaseMessageImages(context, row._id, keptImageIds);
+    await context.db.delete(row._id);
+  }
 }
 
 async function openChatForTurn(context: MutationCtx, ownerId: string, chatId: string | undefined, text: string) {
@@ -197,12 +219,18 @@ export const beginTurn = internalMutation({
   args: {
     ownerId: v.string(),
     chatId: v.optional(v.string()),
+    parentMessageId: v.optional(v.union(v.string(), v.null())),
     text: v.string(),
     quote: v.optional(v.string()),
     imageIds: v.array(v.string()),
     clientMessageId: v.optional(v.string())
   },
-  handler: async (context, { ownerId, chatId, text, quote, imageIds, clientMessageId }): Promise<ChatTurn> => {
+  handler: async (context, turn): Promise<ChatTurn> => {
+    const { ownerId, chatId, parentMessageId, text, quote, imageIds, clientMessageId } = turn;
+    const chat = chatId === undefined ? null : await loadChatForOwner(context, ownerId, chatId);
+    if (chat && parentMessageId !== undefined) {
+      await withdrawUnshownTail(context, chat._id, parentMessageId, new Set(imageIds));
+    }
     const images = await claimImages(context, ownerId, imageIds);
     if (!images) return { kind: 'image rejected', message: UNAVAILABLE_IMAGE_MESSAGE };
     const openChatId = await openChatForTurn(context, ownerId, chatId, text);
@@ -216,7 +244,7 @@ export const beginTurn = internalMutation({
       await attachImages(context, images, { chatId: openChatId, messageId });
       await context.scheduler.runAfter(0, internal.chat.captions.write, { messageId, attempt: 0 });
     }
-    return { kind: 'started', chatId: openChatId };
+    return { kind: 'started', chatId: openChatId, messageId };
   }
 });
 
@@ -225,11 +253,13 @@ export const saveReply = internalMutation({
     ownerId: v.string(),
     chatId: v.id('chats'),
     parts: v.array(v.any()),
-    clientMessageId: v.optional(v.string())
+    clientMessageId: v.optional(v.string()),
+    turnMessageId: v.optional(v.union(v.id('chatMessages'), v.null()))
   },
-  handler: async (context, { ownerId, chatId, parts, clientMessageId }): Promise<void> => {
+  handler: async (context, { ownerId, chatId, parts, clientMessageId, turnMessageId }): Promise<void> => {
     const chat = await loadChatForOwner(context, ownerId, chatId);
     if (!chat || parts.length === 0) return;
+    if (turnMessageId && !(await context.db.get(turnMessageId))) return;
     await saveMessage(context, chat._id, { role: 'assistant', parts, clientMessageId });
   }
 });

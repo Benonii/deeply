@@ -20,6 +20,21 @@ export async function deleteImage(context: MutationCtx, image: Doc<'chatImages'>
   await context.storage.delete(image.storageId);
 }
 
+export async function releaseMessageImages(
+  context: MutationCtx,
+  messageId: Id<'chatMessages'>,
+  keptImageIds: ReadonlySet<string>
+): Promise<void> {
+  const images = await context.db
+    .query('chatImages')
+    .withIndex('by_message', (indexRange) => indexRange.eq('messageId', messageId))
+    .collect();
+  for (const image of images) {
+    if (keptImageIds.has(image._id)) await context.db.patch(image._id, { chatId: undefined, messageId: undefined });
+    else await deleteImage(context, image);
+  }
+}
+
 export async function claimImages(
   context: MutationCtx,
   ownerId: string,

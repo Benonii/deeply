@@ -122,6 +122,7 @@ import type * as lib_chat from "../lib/chat.js";
 import type * as lib_chatHistory from "../lib/chatHistory.js";
 import type * as lib_chatImages from "../lib/chatImages.js";
 import type * as lib_chatParts from "../lib/chatParts.js";
+import type * as lib_chatTurns from "../lib/chatTurns.js";
 import type * as lib_chats from "../lib/chats.js";
 import type * as lib_clientRegistrationLimit from "../lib/clientRegistrationLimit.js";
 import type * as lib_conceptMapLint from "../lib/conceptMapLint.js";
@@ -311,6 +312,7 @@ declare const fullApi: ApiFromModules<{
   "lib/chatHistory": typeof lib_chatHistory;
   "lib/chatImages": typeof lib_chatImages;
   "lib/chatParts": typeof lib_chatParts;
+  "lib/chatTurns": typeof lib_chatTurns;
   "lib/chats": typeof lib_chats;
   "lib/clientRegistrationLimit": typeof lib_clientRegistrationLimit;
   "lib/conceptMapLint": typeof lib_conceptMapLint;

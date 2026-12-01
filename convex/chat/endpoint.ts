@@ -58,12 +58,16 @@ async function readLimitProblem(actionContext: ActionCtx, userId: string, isAsk:
   return textResponse(429, mine.ok ? CHAT_UNAVAILABLE_MESSAGE : readMessageCapMessage(mine.retryAfter));
 }
 
-async function streamReply(
-  actionContext: ActionCtx,
-  userId: string,
-  chatId: Id<'chats'>,
-  pane: PanePosition | undefined
-): Promise<Response> {
+interface ReplyRequest {
+  userId: string;
+  chatId: Id<'chats'>;
+  turnMessageId: Id<'chatMessages'> | null;
+  pane: PanePosition | undefined;
+  abortSignal: AbortSignal;
+}
+
+async function streamReply(actionContext: ActionCtx, replyRequest: ReplyRequest): Promise<Response> {
+  const { userId, chatId, turnMessageId, pane, abortSignal } = replyRequest;
   const turnData = await actionContext.runQuery(internal.chat.turnData.read, { ownerId: userId, chatId, pane });
   if (!turnData) return textResponse(404, CHAT_MISSING_MESSAGE);
   const context = await loadChatContext(actionContext, turnData);
@@ -77,6 +81,7 @@ async function streamReply(
     tools: buildChatTools({ actionContext, userId, chatId, course: turnData.course }),
     stopWhen: stepCountIs(MAX_STEPS),
     maxOutputTokens: MAX_OUTPUT_TOKENS,
+    abortSignal,
     onEnd: ({ totalUsage }) => logChatUsage(chatId, totalUsage)
   });
   return stream.toUIMessageStreamResponse({
@@ -84,7 +89,7 @@ async function streamReply(
     generateMessageId: generateId,
     onEnd: async ({ responseMessage }) => {
       const parts = readSavableParts(responseMessage.parts);
-      const reply = { ownerId: userId, chatId, parts, clientMessageId: responseMessage.id };
+      const reply = { ownerId: userId, chatId, parts, clientMessageId: responseMessage.id, turnMessageId };
       await actionContext.runMutation(internal.chats.saveReply, reply);
       if (context.summaryUntil === null) return;
       await actionContext.scheduler.runAfter(0, internal.chat.memory.refresh, { chatId, until: context.summaryUntil });
@@ -111,6 +116,7 @@ export const handleChatRequest = httpAction(async (actionContext, request) => {
   const turn = await actionContext.runMutation(internal.chats.beginTurn, {
     ownerId: userId,
     chatId: body.data.chatId,
+    parentMessageId: body.data.parentMessageId,
     text,
     imageIds,
     clientMessageId: body.data.message.id,
@@ -123,5 +129,11 @@ export const handleChatRequest = httpAction(async (actionContext, request) => {
     const answer = { chatId: turn.chatId, ...explainBack, deviceId, text, imageIds };
     return respondWithExplainBackGrade(actionContext, userId, answer);
   }
-  return streamReply(actionContext, userId, turn.chatId, body.data.pane ?? undefined);
+  return streamReply(actionContext, {
+    userId,
+    chatId: turn.chatId,
+    turnMessageId: turn.messageId,
+    pane: body.data.pane ?? undefined,
+    abortSignal: request.signal
+  });
 });
