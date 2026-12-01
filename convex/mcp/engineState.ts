@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { internal } from '../_generated/api';
 import { ConceptMap } from '../lib/conceptMapSchema';
 import { ModulePack } from '../lib/courseSchema';
+import { SERVER_BUILT_REFUSAL } from '../lib/serverBuilds';
 
 import type { EngineStateView } from '../lib/types';
 import type { AgentToolContext } from './types';
@@ -27,6 +28,7 @@ export async function readEngineState(
 export async function readMappedState(context: AgentToolContext, requestId: string): Promise<MappedState> {
   const state = await readEngineState(context, requestId);
   if (!state) return { kind: 'failed', message: UNKNOWN_REQUEST };
+  if (state.request.isServerBuilt) return { kind: 'failed', message: SERVER_BUILT_REFUSAL };
   if (state.map === null) return { kind: 'failed', message: NO_MAP };
   const parsed = ConceptMap.safeParse(state.map);
   if (!parsed.success)

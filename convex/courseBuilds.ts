@@ -88,6 +88,7 @@ export const saveResearch = internalMutation({
   handler: async (context, { ownerId, requestId, sources }): Promise<SaveResearchResult> => {
     const request = await loadRequestForOwner(context, ownerId, requestId);
     if (!request) return { status: 'unknownRequest' };
+    if (request.isServerBuilt) return { status: 'serverBuilt' };
     if (request.status !== 'queued' && request.status !== 'researching')
       return { status: 'wrongStage', stage: request.status };
     const build = await readBuild(context, request._id);
@@ -104,6 +105,7 @@ export const saveMap = internalMutation({
   handler: async (context, { ownerId, requestId, map, moduleOutlines }): Promise<SaveMapResult> => {
     const request = await loadRequestForOwner(context, ownerId, requestId);
     if (!request) return { status: 'unknownRequest' };
+    if (request.isServerBuilt) return { status: 'serverBuilt' };
     if (request.status !== 'researching') return { status: 'wrongStage', stage: request.status };
     const build = await readBuild(context, request._id);
     const updatedAt = Date.now();

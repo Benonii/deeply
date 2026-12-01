@@ -106,6 +106,7 @@ import type * as checks_termOrder_thresholds from "../checks/termOrder/threshold
 import type * as checks_termText from "../checks/termText.js";
 import type * as checks_types from "../checks/types.js";
 import type * as checks_validators from "../checks/validators.js";
+import type * as claudeConnection from "../claudeConnection.js";
 import type * as courseBuilds from "../courseBuilds.js";
 import type * as courseCards from "../courseCards.js";
 import type * as courseModuleRuns from "../courseModuleRuns.js";
@@ -171,6 +172,7 @@ import type * as lib_chatQuotes from "../lib/chatQuotes.js";
 import type * as lib_chatTurns from "../lib/chatTurns.js";
 import type * as lib_chats from "../lib/chats.js";
 import type * as lib_checkIdMoves from "../lib/checkIdMoves.js";
+import type * as lib_claudeConnection from "../lib/claudeConnection.js";
 import type * as lib_clientRegistrationLimit from "../lib/clientRegistrationLimit.js";
 import type * as lib_codeSampleRunner from "../lib/codeSampleRunner.js";
 import type * as lib_conceptMapLint from "../lib/conceptMapLint.js";
@@ -232,6 +234,7 @@ import type * as lib_retiredCourses_crdts_modules_timeCausality from "../lib/ret
 import type * as lib_retiredCourses_crdts_modules_whySync from "../lib/retiredCourses/crdts/modules/whySync.js";
 import type * as lib_retiredCourses_index from "../lib/retiredCourses/index.js";
 import type * as lib_runnerOutput from "../lib/runnerOutput.js";
+import type * as lib_serverBuilds from "../lib/serverBuilds.js";
 import type * as lib_simplifyPassage from "../lib/simplifyPassage.js";
 import type * as lib_slug from "../lib/slug.js";
 import type * as lib_subCourseParents from "../lib/subCourseParents.js";
@@ -279,6 +282,7 @@ import type * as quizzes from "../quizzes.js";
 import type * as rateLimits from "../rateLimits.js";
 import type * as retiredCourseRows from "../retiredCourseRows.js";
 import type * as retiredCourses from "../retiredCourses.js";
+import type * as serverBuilds from "../serverBuilds.js";
 import type * as simplify from "../simplify.js";
 import type * as subCourseParents from "../subCourseParents.js";
 import type * as subCourseRows from "../subCourseRows.js";
@@ -390,6 +394,7 @@ declare const fullApi: ApiFromModules<{
   "checks/termText": typeof checks_termText;
   "checks/types": typeof checks_types;
   "checks/validators": typeof checks_validators;
+  claudeConnection: typeof claudeConnection;
   courseBuilds: typeof courseBuilds;
   courseCards: typeof courseCards;
   courseModuleRuns: typeof courseModuleRuns;
@@ -455,6 +460,7 @@ declare const fullApi: ApiFromModules<{
   "lib/chatTurns": typeof lib_chatTurns;
   "lib/chats": typeof lib_chats;
   "lib/checkIdMoves": typeof lib_checkIdMoves;
+  "lib/claudeConnection": typeof lib_claudeConnection;
   "lib/clientRegistrationLimit": typeof lib_clientRegistrationLimit;
   "lib/codeSampleRunner": typeof lib_codeSampleRunner;
   "lib/conceptMapLint": typeof lib_conceptMapLint;
@@ -516,6 +522,7 @@ declare const fullApi: ApiFromModules<{
   "lib/retiredCourses/crdts/modules/whySync": typeof lib_retiredCourses_crdts_modules_whySync;
   "lib/retiredCourses/index": typeof lib_retiredCourses_index;
   "lib/runnerOutput": typeof lib_runnerOutput;
+  "lib/serverBuilds": typeof lib_serverBuilds;
   "lib/simplifyPassage": typeof lib_simplifyPassage;
   "lib/slug": typeof lib_slug;
   "lib/subCourseParents": typeof lib_subCourseParents;
@@ -563,6 +570,7 @@ declare const fullApi: ApiFromModules<{
   rateLimits: typeof rateLimits;
   retiredCourseRows: typeof retiredCourseRows;
   retiredCourses: typeof retiredCourses;
+  serverBuilds: typeof serverBuilds;
   simplify: typeof simplify;
   subCourseParents: typeof subCourseParents;
   subCourseRows: typeof subCourseRows;

@@ -36,7 +36,7 @@ export function ConnectedApps() {
   };
 
   return (
-    <section className="acc-section">
+    <section className="acc-section" id="connect-claude">
       <h2>Connected apps</h2>
       <p className="acc-muted">
         In Claude, add a custom connector with this URL and sign in. No key needed.

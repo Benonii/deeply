@@ -1,0 +1,23 @@
+import type { CoursePickup } from '../../convex/lib/types';
+
+interface CoursePickupNoteProps {
+  pickup: CoursePickup;
+}
+
+function formatTime(at: number): string {
+  return new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+function readWaitingText(serverBuildAt: number | null): string {
+  if (serverBuildAt === null) return 'Waiting for your Claude to pick this up.';
+  if (serverBuildAt <= Date.now()) return 'Waiting for your Claude. Deeply starts building it itself in a moment.';
+  return `Waiting for your Claude. Deeply builds it itself at ${formatTime(serverBuildAt)} if no Claude picks it up.`;
+}
+
+export const CoursePickupNote = ({ pickup }: CoursePickupNoteProps) => (
+  <p className="ccard-pickup">
+    {pickup.kind === 'builtByDeeply'
+      ? 'No Claude picked this up, so Deeply is building it itself.'
+      : readWaitingText(pickup.serverBuildAt)}
+  </p>
+);

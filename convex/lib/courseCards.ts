@@ -4,7 +4,7 @@ import { COURSE_REQUEST_STAGES } from './courseRequests';
 
 import type { Doc, Id } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
-import type { CourseCardFilter, CourseCardStatus } from './types';
+import type { CourseCardFilter, CourseCardStatus, CoursePickup } from './types';
 import type { CourseCardView, CourseModuleProgress, CourseRequestProgress } from './types';
 import type { CourseRequestStage } from './types';
 
@@ -21,8 +21,6 @@ const COURSE_STATUS_STAGES: Record<Doc<'courses'>['status'], CourseRequestStage>
 };
 
 const GENERATED_LEARNER_COURSE_PREFIX = 'g-';
-
-const WAITING_TAGLINE = 'Waiting for your Claude to pick this up.';
 
 const STAGE_IN_PROGRESS: Record<CourseRequestStage, CourseRequestStage> = {
   queued: 'researching',
@@ -97,14 +95,16 @@ export function readRequestCardStatus(request: CourseRequestProgress): CourseCar
   return { kind: 'building', stage, stepsDone: readStepsBefore(stage) };
 }
 
-function readRequestTagline(request: Doc<'courseRequests'>): string {
-  if (request.goal) return request.goal;
-  return isWaitingForPickup(request) ? WAITING_TAGLINE : '';
-}
-
 function readLinkedCourseStatus(request: Doc<'courseRequests'>, course: Doc<'courses'> | null): CourseCardStatus {
   if (course?.status === 'failed') return { kind: 'failed', reason: course.error ?? null };
+  if (course && request.isServerBuilt) return readCourseStatus(course);
   return readRequestCardStatus(request);
+}
+
+export function readCoursePickup(request: Doc<'courseRequests'>): CoursePickup | null {
+  if (request.isServerBuilt) return { kind: 'builtByDeeply' };
+  if (!isWaitingForPickup(request) || request.stepsDone.length > 0) return null;
+  return { kind: 'waitingForClaude', serverBuildAt: request.serverBuildAt ?? null };
 }
 
 export function toRequestCard(
@@ -116,12 +116,13 @@ export function toRequestCard(
   return {
     key: request._id,
     title: courseText?.title ?? request.topic,
-    tagline: courseText?.tagline || readRequestTagline(request),
+    tagline: courseText?.tagline || request.goal || '',
     status: readLinkedCourseStatus(request, course),
     href: course && course.status !== 'failed' ? `/g/${course.slug}` : null,
     origin: request.origin,
     requestId: request._id,
     modules,
+    pickup: readCoursePickup(request),
     createdAt: request._creationTime,
     updatedAt: request.updatedAt
   };
@@ -138,6 +139,7 @@ export function toCourseCard(course: Doc<'courses'>, modules: CourseModuleProgre
     origin: null,
     requestId: null,
     modules,
+    pickup: null,
     createdAt: course._creationTime,
     updatedAt: course._creationTime
   };

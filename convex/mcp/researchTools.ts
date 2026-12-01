@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { internal } from '../_generated/api';
 import { lintConceptMap } from '../lib/conceptMapLint';
 import { ConceptMap } from '../lib/conceptMapSchema';
+import { SERVER_BUILT_REFUSAL } from '../lib/serverBuilds';
 import { UNKNOWN_REQUEST } from './engineState';
 import { CONCEPT_MAP_RULES, describeSourceTiers, numberProblems } from './engineText';
 import { defineAgentTool } from './server';
@@ -55,6 +56,7 @@ const submitResearch = defineAgentTool({
       sources
     });
     if (saved.status === 'unknownRequest') return { status: 'failed', message: UNKNOWN_REQUEST };
+    if (saved.status === 'serverBuilt') return { status: 'failed', message: SERVER_BUILT_REFUSAL };
     if (saved.status === 'wrongStage')
       return {
         status: 'failed',
@@ -108,6 +110,7 @@ const submitConceptMap = defineAgentTool({
       moduleOutlines: [...parsed.data.modules].sort((left, right) => left.order - right.order).map(toModuleOutline)
     });
     if (saved.status === 'unknownRequest') return { status: 'failed', message: UNKNOWN_REQUEST };
+    if (saved.status === 'serverBuilt') return { status: 'failed', message: SERVER_BUILT_REFUSAL };
     if (saved.status === 'wrongStage')
       return {
         status: 'failed',
