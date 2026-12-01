@@ -10,6 +10,10 @@ import { convexCourse } from './lib/retiredCourses/convex/index';
 import { crdtsCourse } from './lib/retiredCourses/crdts/index';
 import { listGlossaryTerms } from './mcp/moduleBrief';
 import { convertRetiredCourses } from './retiredCourseRows';
+import { readCourseEditScope } from './chat/courseEditTools';
+import { readTurnData } from './chat/turnData';
+import { removeChat } from './subCourseRows';
+import { startSubCourse } from './subCourses';
 
 import type { Doc } from './_generated/dataModel';
 import type { MutationCtx } from './_generated/server';
@@ -352,6 +356,64 @@ describe('converting a retired course for one learner', () => {
 
     assert.equal((await context.db.get(subCourseId))?.parentCourseId, converted.slug);
     assert.equal((await context.db.get(subCourseRequestId))?.parent?.courseId, converted.slug);
+  });
+});
+
+describe('a converted course after conversion', () => {
+  it('converts a sub-course started from a built-in chat to point at the new slug', async () => {
+    const { context } = createMemoryDatabase();
+    const parentChatId = await seedCrdtsStudy(context);
+    const started = await startSubCourse(context, learner.ownerId, {
+      parentChatId,
+      topic: 'Fugue text merging',
+      goal: 'see how Fugue avoids interleaving',
+      anchor: { moduleId: 'sequences' }
+    });
+    if (started.kind !== 'started') throw new Error(`Expected a started sub-course, got ${started.kind}`);
+    assert.equal((await context.db.get(started.requestId))?.parent?.courseId, 'crdts');
+
+    const [converted] = await convertRetiredCourses(context, learner, [crdtsCourse]);
+
+    const request = await context.db.get(started.requestId);
+    assert.equal(request?.parent?.courseId, converted.slug);
+    assert.equal(request?.parent?.chatId, parentChatId);
+    assert.equal((await context.db.get(started.chatId))?.parentChatId, parentChatId);
+  });
+
+  it('offers the chat edit tools on a converted module', async () => {
+    const { context } = createMemoryDatabase();
+    const chatId = await seedCrdtsStudy(context);
+    const [converted] = await convertRetiredCourses(context, learner, [crdtsCourse]);
+    const chat = await context.db.get(chatId);
+    if (!chat) throw new Error('Chat missing');
+    const pane = { courseId: converted.learnerCourseId, moduleId: 'why-sync', sectionId: 'replicas' };
+    const turnData = await readTurnData(context, chat, pane);
+    assert.deepEqual(readCourseEditScope(turnData), {
+      learnerCourseId: converted.learnerCourseId,
+      moduleId: 'why-sync',
+      sectionId: 'replicas'
+    });
+  });
+
+  it('is deleted with its chat like any owned course, and sign-in does not bring it back', async () => {
+    const { context, listRows } = createMemoryDatabase();
+    const chatId = await seedCrdtsStudy(context);
+    const [converted] = await convertRetiredCourses(context, learner, [crdtsCourse]);
+    const chat = await context.db.get(chatId);
+    if (!chat) throw new Error('Chat missing');
+
+    const outcome = await removeChat(context, chat, undefined);
+
+    assert.equal(outcome.kind, 'removed');
+    if (outcome.kind === 'removed') assert.deepEqual(outcome.removedCourseIds, [converted.learnerCourseId]);
+    for (const table of ['chats', 'courses', 'courseRequests', 'courseBuilds', 'courseModules'])
+      assert.deepEqual(listRows(table), [], table);
+    for (const table of ['mastery', 'conceptActivity', 'quickCheckAnswers', 'asks'])
+      assert.deepEqual(listRows(table), [], table);
+    const progress = readOnly(listRows('progress')) as Doc<'progress'>;
+    assert.deepEqual(progress.done, { 'g-other-course:m1': true });
+    assert.deepEqual(await convertRetiredCourses(context, learner, RETIRED_COURSES), []);
+    assert.deepEqual(listRows('courses'), []);
   });
 });
 
