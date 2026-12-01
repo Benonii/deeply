@@ -52,6 +52,7 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
     if (chatId && chatId === routeChatId && isCourseReady(activeRow)) pane.openPane();
   };
   const [sectionTarget, setSectionTarget] = useState<PaneSectionTarget | null>(null);
+  const [isChatDocked, setIsChatDocked] = useState(true);
   const openPane = pane.openPane;
   const paneControl = useMemo(
     () => ({
@@ -60,9 +61,11 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
       openSection: ({ moduleNumber, moduleId, sectionId, blockIndex = null }: PaneSectionRequest) => {
         openPane(formatPaneModuleParameter(moduleNumber - 1));
         setSectionTarget({ moduleId, sectionId, blockIndex, requestedAt: Date.now() });
-      }
+      },
+      isChatDocked,
+      toggleChatDock: () => setIsChatDocked((wasDocked) => !wasDocked)
     }),
-    [activeRow, openPane]
+    [activeRow, openPane, isChatDocked]
   );
 
   useEffect(() => {
@@ -77,7 +80,7 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
   return (
     <PaneControlContext.Provider value={paneControl}>
       <div
-        className={`chat-shell ${isSidebarShown ? 'is-sidebar-shown' : 'is-sidebar-hidden'} ${readPaneClass(presence.isShown, isSheet)}`}
+        className={`chat-shell ${isSidebarShown ? 'is-sidebar-shown' : 'is-sidebar-hidden'} ${readPaneClass(presence.isShown, isSheet)} ${isSplit && !isChatDocked ? 'is-dock-hidden' : ''}`}
       >
         <ChatSidebar isHidden={!isSidebarShown} isRail={isSplit} onOpenChat={openChat} />
         {isPhone && isDrawerOpen && (
@@ -95,7 +98,7 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
             onClose={pane.closePane}
           />
         )}
-        <div className="chat-main" inert={presence.isShown && isSheet}>
+        <div className="chat-main" inert={(presence.isShown && isSheet) || (isSplit && !isChatDocked)}>
           <ChatHeader isSidebarShown={isSidebarShown} onToggleSidebar={toggleSidebar} />
           <div className="chat-body">
             <ChatHome />

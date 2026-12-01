@@ -1,9 +1,15 @@
+import { MessageSquare } from 'lucide-react';
+
+import { readCourseIcon } from './courseIcons';
 import { PaneCourseLinks } from './PaneCourseLinks';
 import { PaneIcon } from './PaneIcon';
 import { PaneModuleMenu } from './PaneModuleMenu';
 import { PaneModuleSteps } from './PaneModuleSteps';
+import { PaneResources } from './PaneResources';
+import { usePaneControl } from './paneControl';
 import { readExpandedModulePath } from './paneParams';
 
+import type { CSSProperties } from 'react';
 import type { ShellCourse } from '../platform/model';
 
 interface CoursePaneHeaderProps {
@@ -15,8 +21,17 @@ interface CoursePaneHeaderProps {
 
 export const CoursePaneHeader = ({ course, index, onSelect, onClose }: CoursePaneHeaderProps) => {
   const expandedPath = readExpandedModulePath(course.base, course.modules[index]?.id ?? '');
+  const { isChatDocked, toggleChatDock } = usePaneControl();
+  const CourseIcon = readCourseIcon(course.title);
   return (
     <header className="cpane-head">
+      <span
+        className="cpane-mark"
+        style={{ '--course-color': course.brand.colors.accent } as CSSProperties}
+        aria-hidden
+      >
+        {CourseIcon ? <CourseIcon size={16} strokeWidth={1.75} /> : course.title.slice(0, 1)}
+      </span>
       <PaneModuleMenu
         modules={course.modules}
         index={index}
@@ -35,6 +50,17 @@ export const CoursePaneHeader = ({ course, index, onSelect, onClose }: CoursePan
         onSelect={onSelect}
       />
       <div className="cpane-actions">
+        <PaneResources pack={course.modules[index]?.pack} />
+        <button
+          className="cpane-button"
+          type="button"
+          aria-label={isChatDocked ? 'Hide the chat' : 'Show the chat'}
+          aria-pressed={isChatDocked}
+          title="Chat"
+          onClick={toggleChatDock}
+        >
+          <MessageSquare className="cpane-icon" size={16} strokeWidth={1.75} aria-hidden />
+        </button>
         <PaneCourseLinks expandedPath={expandedPath} />
         <button className="cpane-button" type="button" aria-label="Close the course" title="Close" onClick={onClose}>
           <PaneIcon name="close" />
