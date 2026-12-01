@@ -1,6 +1,8 @@
 .chat-composer-tools {
   display: flex;
-  align-self: end;
+  align-items: center;
+  gap: 2px;
+  margin-left: 2px;
 }
 .chat-voice-button[data-phase='recording'] {
   color: var(--accent2);

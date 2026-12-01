@@ -6,6 +6,10 @@ import type { ChatImageView, ImageSize } from '../types';
 
 export const CHAT_IMAGE_ACCEPT = 'image/*,.heic,.heif';
 
+export const CHAT_CAMERA_ACCEPT = 'image/*';
+
+export const CHAT_CAMERA_CAPTURE = 'environment';
+
 export const ORIGINAL_IMAGE_MAX_BYTES = 20 * 1024 * 1024;
 
 export const CHAT_IMAGE_MAX_PIXELS = 1_150_000;

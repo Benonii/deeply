@@ -556,7 +556,10 @@ export type PaneIconName =
   | 'down'
   | 'microphone'
   | 'stop'
-  | 'deeper';
+  | 'deeper'
+  | 'plus'
+  | 'camera'
+  | 'send';
 
 export type CourseChatState =
   | { kind: 'offline' }
