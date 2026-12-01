@@ -1,10 +1,12 @@
 import type { ModelMessage, SystemModelMessage } from 'ai';
+import type { z } from 'zod';
 
 import type { ActionCtx } from '../_generated/server';
 import type { ChatImageContent, ChatMemory, ContextPart } from '../lib/types';
 import type { QuizAttemptView, StoredChatRow, TurnImage } from '../lib/types';
 import type { CourseSource } from '../player/types';
 import type { CourseEditScope } from '../edits/types';
+import type { startSubCourseInput } from './validators';
 
 export interface ChatToolContext {
   actionContext: ActionCtx;
@@ -12,7 +14,13 @@ export interface ChatToolContext {
   chatId: string;
   course: CourseSource | null;
   editScope: CourseEditScope | null;
+  pane: PaneModulePosition | null;
+  learnerCourseId: string | null;
 }
+
+export type SubCourseSource = Pick<ChatToolContext, 'course' | 'pane' | 'learnerCourseId'>;
+
+export type SubCourseRequest = z.infer<typeof startSubCourseInput>;
 
 export interface ChatCourseRequestBrief {
   topic: string;

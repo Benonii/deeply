@@ -271,6 +271,25 @@ export type StartSubCourseOutcome =
   | { kind: 'rejected'; problem: string }
   | { kind: 'rate limited'; retryAfterMs: number };
 
+export interface SubCourseProposal {
+  topic: string;
+  goal?: string;
+  parentCourseTitle: string;
+  anchor: SubCourseAnchor;
+  moduleNumber: number;
+  moduleTitle: string;
+  sectionTitle?: string;
+}
+
+export type ProposeSubCourseOutcome =
+  | ({ kind: 'proposed' } & SubCourseProposal)
+  | { kind: 'rejected'; problem: string };
+
+export interface SubCourseLineData {
+  chatId: string;
+  topic: string;
+}
+
 export type RemoveChatOutcome =
   | { kind: 'removed'; removedChatIds: Id<'chats'>[]; movedChatIds: Id<'chats'>[]; removedCourseIds: string[] }
   | { kind: 'choice needed'; subCourseCount: number }

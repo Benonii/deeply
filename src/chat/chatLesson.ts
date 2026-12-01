@@ -34,5 +34,5 @@ export function useChatLesson(row: ChatListRow | undefined) {
     },
     [course, openPane]
   );
-  return { lesson, openCourseLink };
+  return { lesson, openCourseLink, course };
 }

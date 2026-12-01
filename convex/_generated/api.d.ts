@@ -29,6 +29,7 @@ import type * as chat_model from "../chat/model.js";
 import type * as chat_prompt from "../chat/prompt.js";
 import type * as chat_realtimeSecret from "../chat/realtimeSecret.js";
 import type * as chat_review from "../chat/review.js";
+import type * as chat_subCourseProposal from "../chat/subCourseProposal.js";
 import type * as chat_tools from "../chat/tools.js";
 import type * as chat_transcribe from "../chat/transcribe.js";
 import type * as chat_transcribeHints from "../chat/transcribeHints.js";
@@ -273,6 +274,7 @@ declare const fullApi: ApiFromModules<{
   "chat/prompt": typeof chat_prompt;
   "chat/realtimeSecret": typeof chat_realtimeSecret;
   "chat/review": typeof chat_review;
+  "chat/subCourseProposal": typeof chat_subCourseProposal;
   "chat/tools": typeof chat_tools;
   "chat/transcribe": typeof chat_transcribe;
   "chat/transcribeHints": typeof chat_transcribeHints;

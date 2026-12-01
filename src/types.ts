@@ -6,6 +6,7 @@ import type { Block, Challenge, ModulePack } from '../convex/lib/courseSchema';
 import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/types';
 import type { ConceptActivityRow, MasteryRow, QuickCheckAnswerRow } from '../convex/lib/types';
 import type { ChatListRow, PanePosition } from '../convex/lib/types';
+import type { SubCourseProposal } from '../convex/lib/types';
 import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
 import type { CodeSegment } from '../convex/lib/types';
 import type { RunnableLanguage } from '../convex/lib/types';
@@ -500,6 +501,7 @@ export interface QuizHost {
 
 export interface LearningHost {
   askInChat: (selection: AskSelection) => void;
+  goDeeper?: (selection: AskSelection) => void;
   postExplainBack: ((subjectId: string) => void) | null;
   quiz: QuizHost | null;
 }
@@ -549,7 +551,8 @@ export type PaneIconName =
   | 'simplify'
   | 'down'
   | 'microphone'
-  | 'stop';
+  | 'stop'
+  | 'deeper';
 
 export type CourseChatState =
   | { kind: 'offline' }
@@ -613,6 +616,20 @@ export interface PaneQuizInput {
   courseId: string;
   pack: ModulePack;
   onSent: () => void;
+}
+
+export interface SubCourseConfirmRequest {
+  chatId: string;
+  proposal: SubCourseProposal;
+}
+
+export type SubCourseDecision = { kind: 'started'; chatId: string } | { kind: 'cancelled' };
+
+export type SubCourseStartState = { kind: 'idle' } | { kind: 'starting' } | { kind: 'problem'; message: string };
+
+export interface SubCourseAnchorPosition {
+  moduleId: string;
+  sectionId: string;
 }
 
 export interface PaneReading {

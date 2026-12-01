@@ -85,7 +85,9 @@ async function streamReply(actionContext: ActionCtx, replyRequest: ReplyRequest)
       userId,
       chatId,
       course: turnData.course,
-      editScope: readCourseEditScope(turnData)
+      editScope: readCourseEditScope(turnData),
+      pane: turnData.pane,
+      learnerCourseId: turnData.learnerCourseId
     }),
     stopWhen: stepCountIs(MAX_STEPS),
     maxOutputTokens: MAX_OUTPUT_TOKENS,

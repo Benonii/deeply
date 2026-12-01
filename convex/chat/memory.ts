@@ -32,9 +32,10 @@ export const readOlderTurns = internalQuery({
       .take(OLDER_ROW_LIMIT);
     const storedRows = rows.map((row) => ({ ...row, id: row._id }));
     const captions = readCaptions(await listHistoryImages(context, storedRows));
-    const lines = storedRows.map(
-      (row) => `${row.role === 'user' ? 'Person' : 'Assistant'}: ${renderStoredMessage(row, captions)}`
-    );
+    const lines = storedRows.flatMap((row) => {
+      const text = renderStoredMessage(row, captions);
+      return text ? [`${row.role === 'user' ? 'Person' : 'Assistant'}: ${text}`] : [];
+    });
     return { previousSummary: chat.memory?.text ?? '', text: lines.join('\n') };
   }
 });

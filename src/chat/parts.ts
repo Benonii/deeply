@@ -8,6 +8,8 @@ import { DiagramToolCard } from './DiagramToolCard';
 import { ExplainBackGradeCard } from './ExplainBackGradeCard';
 import { ExplainBackPromptCard } from './ExplainBackPromptCard';
 import { QuizReviewCard } from './QuizReviewCard';
+import { SubCourseLine } from './SubCourseLine';
+import { SubCourseToolCard } from './SubCourseToolCard';
 
 export const ASSISTANT_PARTS = {
   Text: ChatText,
@@ -26,7 +28,9 @@ export const ASSISTANT_PARTS = {
       add_example: CourseEditToolCard,
       fix_code_sample: CourseEditToolCard,
       fix_quiz_question: CourseEditToolCard,
-      add_term: CourseEditToolCard
+      add_term: CourseEditToolCard,
+      start_sub_course: SubCourseToolCard
     }
-  }
+  },
+  data: { by_name: { 'sub-course': SubCourseLine } }
 };
