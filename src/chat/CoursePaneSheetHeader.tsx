@@ -1,4 +1,4 @@
-import { MessageSquare } from 'lucide-react';
+import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 
 import { PaneCourseLinks } from './PaneCourseLinks';
 import { PaneIcon } from './PaneIcon';
@@ -47,10 +47,14 @@ export const CoursePaneSheetHeader = ({ course, index, onSelect, onClose }: Cour
           type="button"
           aria-label={isChatDocked ? 'Hide the chat' : 'Show the chat'}
           aria-pressed={isChatDocked}
-          title="Chat"
+          title={isChatDocked ? 'Hide the chat' : 'Show the chat'}
           onClick={toggleChatDock}
         >
-          <MessageSquare className="cpane-icon" size={16} strokeWidth={1.75} aria-hidden />
+          {isChatDocked ? (
+            <PanelRightClose className="cpane-icon" size={16} strokeWidth={1.75} aria-hidden />
+          ) : (
+            <PanelRightOpen className="cpane-icon" size={16} strokeWidth={1.75} aria-hidden />
+          )}
         </button>
         <PaneCourseLinks expandedPath={expandedPath} />
       </div>

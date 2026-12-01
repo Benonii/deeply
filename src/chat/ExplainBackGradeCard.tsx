@@ -1,4 +1,5 @@
 import { Check, X } from 'lucide-react';
+import { GlassLayer } from '../engine/GlassLayer';
 import type { ToolCallMessagePartProps } from '@assistant-ui/react';
 import type { ExplainBackGradeView } from '../../convex/lib/types';
 
@@ -7,7 +8,11 @@ export const ExplainBackGradeCard = ({ result, status }: ToolCallMessagePartProp
   if (result.status === 'problem') return <p className="chat-note">{result.message}</p>;
   const metCount = result.points.filter((point) => point.isMet).length;
   return (
-    <article className={`lcard ${result.isPass ? 'is-pass' : 'is-fail'}`} aria-label="Explain-back marked">
+    <article
+      className={`lcard glass-surface ${result.isPass ? 'is-pass' : 'is-fail'}`}
+      aria-label="Explain-back marked"
+    >
+      <GlassLayer />
       <span className="lcard-kicker">
         Explain-back marked · {metCount} of {result.points.length} points
       </span>

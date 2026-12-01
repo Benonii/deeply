@@ -7,18 +7,21 @@ import { ChatLayout } from './ChatLayout';
 import { useChatListRuntime } from './chatRuntime';
 import { CHAT_SUGGESTIONS } from './layout';
 
+import type { ChatPage } from '../types';
+
 interface ChatWorkspaceProps {
   routeChatId: string | undefined;
+  page?: ChatPage;
 }
 
-export const ChatWorkspace = ({ routeChatId }: ChatWorkspaceProps) => {
+export const ChatWorkspace = ({ routeChatId, page }: ChatWorkspaceProps) => {
   const runtime = useChatListRuntime(routeChatId, (chatId) => {
     navigateTo(chatId ? readChatPath(chatId) : '/', { replace: routeChatId === undefined });
   });
   const config = useMemo(() => AuiConfig({ suggestions: Suggestions(CHAT_SUGGESTIONS) }), []);
   return (
     <AssistantRuntimeProvider runtime={runtime} config={config}>
-      <ChatLayout routeChatId={routeChatId} />
+      <ChatLayout routeChatId={routeChatId} page={page} />
     </AssistantRuntimeProvider>
   );
 };

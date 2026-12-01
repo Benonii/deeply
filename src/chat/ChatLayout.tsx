@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { navigateTo } from '@farm.js/core/client';
 
 import { useMediaQuery } from '../lib/hooks';
 import { ChatHeader } from './ChatHeader';
@@ -9,15 +10,16 @@ import { DiagramPane } from './DiagramPane';
 import { useChatRows } from './chatHooks';
 import { useSavePaneModule } from './chatSpotHooks';
 import { PHONE_MEDIA_QUERY, TABLET_MEDIA_QUERY } from './layout';
-import { formatPaneModuleParameter, isCourseReady } from './paneParams';
+import { formatPaneModuleParameter } from './paneParams';
 import { PaneControlContext, useCoursePane } from './paneControl';
 import { usePanePresence } from './paneHooks';
 
 import type { ChatDiagram, ChatListRow } from '../../convex/lib/types';
-import type { PaneSectionRequest, PaneSectionTarget, ShownPane } from '../types';
+import type { ChatPage, PaneSectionRequest, PaneSectionTarget, ShownPane } from '../types';
 
 interface ChatLayoutProps {
   routeChatId: string | undefined;
+  page?: ChatPage;
 }
 
 function isSamePane(shownPane: ShownPane | null, row: ChatListRow, moduleParameter: string): boolean {
@@ -29,7 +31,7 @@ function readPaneClass(isShown: boolean, isSheet: boolean): string {
   return isSheet ? 'has-pane-sheet' : 'has-pane-split';
 }
 
-export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
+export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
   const isPhone = useMediaQuery(PHONE_MEDIA_QUERY);
   const isTablet = useMediaQuery(TABLET_MEDIA_QUERY);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -57,12 +59,12 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
   }
   const isSheet = isPhone || isTablet;
   const isSplit = presence.isShown && !isSheet;
-  const isSidebarShown = isSplit || (isPhone ? isDrawerOpen : !(isTablet && isCollapsed));
+  const isSidebarShown = isSplit || (isPhone ? isDrawerOpen : !isCollapsed);
   const closeDrawer = () => setIsDrawerOpen(false);
   const toggleSidebar = () => (isPhone ? setIsDrawerOpen(!isDrawerOpen) : setIsCollapsed(!isCollapsed));
   const openChat = (chatId: string | undefined) => {
     closeDrawer();
-    if (chatId && chatId === routeChatId && isCourseReady(activeRow)) pane.openPane();
+    if (page && chatId === undefined) navigateTo('/');
   };
   const [sectionTarget, setSectionTarget] = useState<PaneSectionTarget | null>(null);
   const [isChatDocked, setIsChatDocked] = useState(true);
@@ -70,6 +72,8 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
   if (!presence.isShown && isChatOverlayOpen) setIsChatOverlayOpen(false);
   const isChatOver = presence.isShown && isSheet && isChatOverlayOpen;
   const openPane = pane.openPane;
+  const isPaneOpen = pane.moduleParameter !== null;
+  const closePane = pane.closePane;
   const paneControl = useMemo(
     () => ({
       activeRow,
@@ -78,6 +82,9 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
         openPane(formatPaneModuleParameter(moduleNumber - 1));
         setSectionTarget({ moduleId, sectionId, blockIndex, requestedAt: Date.now() });
       },
+      isPaneOpen,
+      isPaneSplit: isSplit,
+      closePane,
       isChatDocked: isSheet ? isChatOverlayOpen : isChatDocked,
       toggleChatDock: () =>
         isSheet ? setIsChatOverlayOpen((wasOpen) => !wasOpen) : setIsChatDocked((wasDocked) => !wasDocked),
@@ -87,7 +94,7 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
         setOpenedDiagram(diagram);
       }
     }),
-    [activeRow, openPane, isChatDocked, isChatOverlayOpen, isSheet]
+    [activeRow, openPane, closePane, isSplit, isPaneOpen, isChatDocked, isChatOverlayOpen, isSheet]
   );
 
   useEffect(() => {
@@ -104,7 +111,7 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
       <div
         className={`chat-shell ${isSidebarShown ? 'is-sidebar-shown' : 'is-sidebar-hidden'} ${readPaneClass(presence.isShown, isSheet)} ${isSplit && !isChatDocked ? 'is-dock-hidden' : ''} ${isChatOver ? 'is-chat-over' : ''}`}
       >
-        <ChatSidebar isHidden={!isSidebarShown} isRail={isSplit} onOpenChat={openChat} />
+        <ChatSidebar isHidden={!isSidebarShown} isRail={isSplit} onOpenChat={openChat} onCollapse={toggleSidebar} />
         {isPhone && isDrawerOpen && (
           <button className="chat-scrim" type="button" aria-label="Close the chat list" onClick={closeDrawer} />
         )}
@@ -137,10 +144,8 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
           />
         )}
         <div className="chat-main" inert={(presence.isShown && isSheet && !isChatOver) || (isSplit && !isChatDocked)}>
-          <ChatHeader isSidebarShown={isSidebarShown} onToggleSidebar={toggleSidebar} />
-          <div className="chat-body">
-            <ChatHome />
-          </div>
+          <ChatHeader isSidebarShown={isSidebarShown} onToggleSidebar={toggleSidebar} pageTitle={page?.title} />
+          <div className="chat-body">{page ? <div className="chat-page">{page.content}</div> : <ChatHome />}</div>
         </div>
       </div>
     </PaneControlContext.Provider>

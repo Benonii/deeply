@@ -5,8 +5,14 @@ interface CourseProgressRingProps {
   percent: number;
 }
 
+function readProgressColor(percent: number): string {
+  if (percent >= 67) return 'var(--progress-high)';
+  if (percent >= 34) return 'var(--progress-middle)';
+  return 'var(--progress-low)';
+}
+
 export const CourseProgressRing = ({ percent }: CourseProgressRingProps) => (
-  <span className="chat-item-ring" title={`${percent}% learned`}>
+  <span className="chat-item-ring" title={`${percent}% learned`} style={{ color: readProgressColor(percent) }}>
     <svg viewBox="0 0 16 16" aria-hidden>
       <circle className="chat-item-ring-track" cx="8" cy="8" r={RING_RADIUS} />
       <circle

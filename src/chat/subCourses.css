@@ -11,9 +11,15 @@
   top: 3px;
 }
 .chat-side:not(.is-rail) .chat-item.is-sub-course .chat-item-trigger {
-  padding-block: 5px;
+  padding-block: 4px;
   color: var(--text-subtle);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-xs);
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course[data-active] .chat-item-trigger {
+  color: var(--text-strong);
+}
+.chat-side:not(.is-rail) .chat-item-mark {
+  border: 0;
 }
 .chat-item.is-sub-course::before {
   content: '';
@@ -184,10 +190,56 @@
     transition: none;
   }
 }
-.is-rail .chat-item.is-sub-course .chat-item-trigger {
-  width: 32px;
-  height: 32px;
-  font-size: var(--font-size-xs);
+.is-rail .chat-items {
+  gap: 0;
+}
+.is-rail .chat-item + .chat-item:not(.is-sub-course) {
+  margin-top: 6px;
+}
+.is-rail .chat-item.has-sub-courses {
+  display: grid;
+  justify-items: center;
+  padding: 3px 3px 0;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+}
+.is-rail .chat-item.has-sub-courses.is-folded {
+  padding-bottom: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 12px;
+}
+.is-rail .chat-item.has-sub-courses .chat-item-tools {
+  position: static;
+  display: flex;
+}
+.is-rail .chat-item.has-sub-courses .chat-item-delete {
+  display: none;
+}
+.is-rail .chat-item-fold {
+  width: 40px;
+  height: 18px;
+  border-radius: 6px;
+}
+.is-rail .chat-item.is-sub-course {
+  display: grid;
+  justify-items: center;
+  padding: 0 3px;
+  border-inline: 1px solid var(--line);
+}
+.is-rail .chat-item.is-sub-course:not(:has(+ .chat-item.is-sub-course)) {
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 0 12px 12px;
+}
+.is-rail .is-sub-course .chat-item-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+.is-rail .is-sub-course .chat-item-mark-icon {
+  width: 16px;
+  height: 16px;
 }
 
 .subcourse-dock {
@@ -342,8 +394,8 @@
   border-radius: 6px;
 }
 .is-sub-course .chat-item-mark-icon {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
 }
 .chat-item-mark .chat-item-dot {
   display: none;
@@ -364,7 +416,7 @@
 .chat-item-ring svg {
   width: 16px;
   height: 16px;
-  transform: rotate(-90deg);
+  transform: rotate(-90deg) scaleY(-1);
 }
 .chat-item-ring circle {
   fill: none;
@@ -394,8 +446,187 @@
   opacity: 1;
 }
 .chat-item[data-active] .chat-item-ring-percent {
-  background: var(--panel);
+  background: var(--bg);
 }
 .is-rail .chat-item-ring {
   display: none;
+}
+
+.chat-side:not(.is-rail) .chat-new,
+.chat-side:not(.is-rail) .chat-side-heading {
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  font-size: var(--font-size-md);
+}
+.chat-side:not(.is-rail) .chat-side-heading {
+  margin-top: 2px;
+}
+.chat-side:not(.is-rail) .chat-items {
+  gap: 1px;
+}
+.chat-side:not(.is-rail) .chat-item-trigger {
+  column-gap: 10px;
+  min-height: 34px;
+  padding: 0 34px 0 10px;
+  font-size: var(--font-size-md);
+}
+.chat-side:not(.is-rail) .chat-item.has-sub-courses .chat-item-trigger {
+  padding-right: 34px;
+}
+.chat-side:not(.is-rail) .chat-item-mark,
+.chat-side:not(.is-rail) .is-sub-course .chat-item-mark {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 0;
+}
+.chat-side:not(.is-rail) .chat-item-mark-icon {
+  width: 18px;
+  height: 18px;
+}
+.chat-side:not(.is-rail) .chat-item-ring {
+  width: 18px;
+}
+.chat-side:not(.is-rail) .chat-item-tools {
+  top: 4px;
+}
+.chat-side:not(.is-rail) .chat-item.has-sub-courses .chat-item-delete {
+  position: absolute;
+  right: 28px;
+  background: var(--panel);
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course {
+  margin-left: 28px;
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course::before {
+  top: 2px;
+  bottom: 2px;
+  left: -9px;
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course .chat-item-trigger {
+  min-height: 28px;
+  padding-block: 0;
+  column-gap: 8px;
+  font-size: var(--font-size-sm);
+}
+.chat-side:not(.is-rail) .is-sub-course .chat-item-mark {
+  width: 14px;
+  height: 14px;
+}
+.chat-side:not(.is-rail) .is-sub-course .chat-item-mark-icon {
+  width: 14px;
+  height: 14px;
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course .chat-item-tools {
+  top: 1px;
+}
+.chat-side:not(.is-rail) .chat-item-meta {
+  padding-bottom: 6px;
+}
+
+.chat-side-divider {
+  height: 1px;
+  margin: 10px 10px 4px;
+  border: 0;
+  background: var(--line);
+}
+.chat-side-label {
+  margin: 0;
+  padding: 8px 10px 4px;
+  color: var(--text-faint);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+}
+.is-rail .chat-side-label {
+  display: none;
+}
+.is-rail .chat-side-divider {
+  width: 28px;
+  margin: 8px auto 2px;
+}
+
+.chat-side-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chat-side-top .brand {
+  min-width: 0;
+}
+.chat-side-collapse {
+  outline-offset: -2px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text-faint);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.chat-side-collapse:hover {
+  background: var(--panel);
+  color: var(--text-strong);
+}
+.is-rail .chat-side-collapse {
+  display: none;
+}
+.is-sidebar-hidden .chat-menu {
+  display: grid;
+}
+.chat-menu {
+  border: 0;
+  background: none;
+  color: var(--text-subtle);
+}
+.chat-item-spinner {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin-inline: 2px;
+  border: 2px solid var(--line);
+  border-top-color: var(--progress-low);
+  border-radius: 50%;
+  animation: chat-item-spin 1.1s linear infinite;
+}
+.is-rail .chat-item-spinner {
+  display: none;
+}
+@keyframes chat-item-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-item-spinner {
+    animation: none;
+  }
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course::before {
+  top: -6px;
+  bottom: 0;
+  left: -10px;
+  width: 1px;
+  background: var(--line2);
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course:not(:has(+ .chat-item.is-sub-course))::before {
+  bottom: 50%;
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -10px;
+  width: 9px;
+  height: 1px;
+  background: var(--line2);
 }

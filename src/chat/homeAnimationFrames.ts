@@ -11,7 +11,7 @@ interface AnimationStep {
 const DOT_COLORS = ['#2f6fed', '#0f9f8f', '#d9772b', '#7a5af5', '#e0567a'];
 const PARTICLE_COUNT = 420;
 const ORBIT_DOT_COUNT = 7;
-const MOVE_SECONDS = 0.55;
+const MOVE_SECONDS = 1.2;
 const GOLDEN_ANGLE = 2.399;
 
 const straightLine = (fromX: number, fromY: number, toX: number, toY: number): Segment => [
@@ -52,7 +52,7 @@ const dnaHelix: ShapeBuilder = (seconds) => {
   const rungs: Segment[] = [];
   for (let step = 0; step <= 60; step++) {
     const y = -0.9 + (step / 60) * 1.8;
-    const phase = y * 4.2 + seconds * 3;
+    const phase = y * 4.2 + seconds * 1.4;
     strands[0].push([Math.sin(phase) * 0.42, y]);
     strands[1].push([Math.sin(phase + Math.PI) * 0.42, y]);
     if (step % 6 === 3) rungs.push(straightLine(Math.sin(phase) * 0.42, y, Math.sin(phase + Math.PI) * 0.42, y));
@@ -85,11 +85,11 @@ const ruler: ShapeBuilder = (seconds) => {
     const tickLength = tick % 4 === 0 ? 0.26 : tick % 2 === 0 ? 0.17 : 0.1;
     segments.push(straightLine(x, -0.22, x, -0.22 + tickLength));
   }
-  return segments.map((segment) => rotateSegment(segment, -0.35 + Math.sin(seconds * 2) * 0.06));
+  return segments.map((segment) => rotateSegment(segment, -0.35 + Math.sin(seconds * 1.2) * 0.06));
 };
 
 const bubblingFlask: ShapeBuilder = (seconds) => {
-  const tilt = Math.sin(seconds * 2.4) * 0.08;
+  const tilt = Math.sin(seconds * 1.4) * 0.08;
   const bubbles = [0, 1, 2].map((bubbleIndex) => {
     const rise = (seconds * 0.6 + bubbleIndex / 3) % 1;
     return ellipseArc(-0.2 + bubbleIndex * 0.2, 0.74 - rise * 0.3, 0.05, 10);
@@ -131,9 +131,9 @@ function buildLoopLayers(curve: (angle: number) => Point): ShapeBuilder {
   return (seconds) =>
     [0, 1, 2].map((layer) =>
       Array.from({ length: 241 }, (_, step): Point => {
-        const angle = (step / 240) * Math.PI * 2 + seconds * 0.9 + layer * 0.5;
+        const angle = (step / 240) * Math.PI * 2 + seconds * 0.5 + layer * 0.5;
         const [x, y] = curve(angle);
-        const wobble = (1 - layer * 0.19) * (1 + 0.04 * Math.sin(angle * 6 + seconds * 3 + layer));
+        const wobble = (1 - layer * 0.19) * (1 + 0.04 * Math.sin(angle * 6 + seconds * 1.6 + layer));
         return [x * wobble * 0.95, y * wobble * 0.95];
       })
     );
@@ -150,10 +150,10 @@ const SEQUENCE: AnimationStep[] = DOT_SHAPES.flatMap((shape, shapeIndex) => [
   }
 ]);
 
-const holdSeconds = (step: AnimationStep) => (step.kind === 'dots' ? 1.2 : 1.0);
+const holdSeconds = (step: AnimationStep) => (step.kind === 'dots' ? 1.6 : 1.3);
 const CYCLE_SECONDS = SEQUENCE.reduce((sum, step) => sum + holdSeconds(step) + MOVE_SECONDS, 0);
 
-const easeInOut = (progress: number) => (progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2);
+const easeInOut = (progress: number) => (1 - Math.cos(progress * Math.PI)) / 2;
 
 function sampleAlong(segments: Segment[]): Point[] {
   const pieces: { from: Point; to: Point; start: number; length: number }[] = [];
@@ -220,19 +220,19 @@ export function drawHomeAnimationFrame(context: CanvasRenderingContext2D, canvas
   for (let particle = 0; particle < PARTICLE_COUNT; particle++) {
     const [fromX, fromY] = fromPoints[particle];
     const [toX, toY] = toPoints[particle];
-    const swirl = Math.sin(blend * Math.PI) * 0.35;
+    const swirl = Math.sin(blend * Math.PI) * 0.18;
     const angle = particle * GOLDEN_ANGLE;
-    const jitter = 0.012 * Math.sin(seconds * 6 + particle);
+    const jitter = 0.006 * Math.sin(seconds * 2.5 + particle);
     const x = fromX + (toX - fromX) * blend + Math.cos(angle) * swirl + jitter;
     const y = fromY + (toY - fromY) * blend + Math.sin(angle) * swirl - jitter;
     context.beginPath();
     context.arc(center + x * scale, center + y * scale, (particle % 7 === 0 ? 5.6 : 4) * dotScale, 0, Math.PI * 2);
-    context.fillStyle = DOT_COLORS[(particle + stepIndex * 3) % DOT_COLORS.length];
+    context.fillStyle = DOT_COLORS[particle % DOT_COLORS.length];
     context.globalAlpha = 0.95 * (1 - 0.85 * lineStrength);
     context.fill();
   }
   for (let orbitDot = 0; orbitDot < ORBIT_DOT_COUNT; orbitDot++) {
-    const orbitAngle = seconds * (1.1 + orbitDot * 0.12) + orbitDot * 0.9;
+    const orbitAngle = seconds * (0.55 + orbitDot * 0.06) + orbitDot * 0.9;
     const orbitRadius = (0.98 + 0.06 * Math.sin(seconds * 2 + orbitDot)) * scale;
     context.beginPath();
     context.arc(
