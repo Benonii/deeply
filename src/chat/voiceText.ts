@@ -1,5 +1,6 @@
 import { VOICE_MAX_SECONDS } from '../../convex/lib/voice';
 
+import type { LiveTextPlacement, LiveTextRange, LiveTranscriptParts } from '../types';
 import type { TextSelection, TranscriptInsertion } from '../types';
 
 export const RECORDING_MIME_TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'];
@@ -56,6 +57,38 @@ export function insertTranscript(selection: TextSelection, transcript: string): 
   const after = selection.text.slice(selection.end);
   const leading = needsSpaceAfter(before.at(-1)) ? ' ' : '';
   const trailing = needsSpaceBefore(after.at(0)) ? ' ' : '';
-  const inserted = `${leading}${transcript.trim()}${trailing}`;
-  return { text: `${before}${inserted}${after}`, caret: before.length + inserted.length };
+  const trimmed = transcript.trim();
+  const inserted = `${leading}${trimmed}${trailing}`;
+  const transcriptEnd = before.length + leading.length + trimmed.length;
+  return { text: `${before}${inserted}${after}`, caret: before.length + inserted.length, transcriptEnd };
+}
+
+export function placeLiveText(text: string, range: LiveTextRange, parts: LiveTranscriptParts): LiveTextPlacement {
+  const before = text.slice(0, range.start);
+  const after = text.slice(range.end);
+  const start = before.length;
+  if (parts.text.length === 0) {
+    const emptyRange = { start, end: start };
+    return { text: `${before}${after}`, range: emptyRange, pendingRange: emptyRange };
+  }
+  const insertion = insertTranscript({ text: `${before}${after}`, start, end: start }, parts.text);
+  return {
+    text: insertion.text,
+    range: { start, end: insertion.caret },
+    pendingRange: { start: insertion.transcriptEnd - parts.pendingLength, end: insertion.transcriptEnd }
+  };
+}
+
+export function relocateLiveRange(text: string, range: LiveTextRange, placedSegment: string): LiveTextRange {
+  if (text.slice(range.start, range.end) === placedSegment) return range;
+  const foundAt = placedSegment.length > 0 ? text.lastIndexOf(placedSegment) : -1;
+  if (foundAt === -1) return { start: text.length, end: text.length };
+  return { start: foundAt, end: foundAt + placedSegment.length };
+}
+
+export function followCaret(caret: number, previousRange: LiveTextRange, placement: LiveTextPlacement): number {
+  const isBeforeWords = caret < previousRange.start || (caret === previousRange.start && previousRange.end > caret);
+  if (isBeforeWords) return caret;
+  if (caret > previousRange.end) return caret + placement.range.end - previousRange.end;
+  return placement.pendingRange.end;
 }

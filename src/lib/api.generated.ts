@@ -11,6 +11,7 @@ import type { POST as POST_desktop_sign_in } from "../app/api/desktop/sign-in/ro
 import type { POST as POST_mcp } from "../app/api/mcp/route";
 import type { GET as GET_skill } from "../app/api/skill/route";
 import type { POST as POST_transcribe } from "../app/api/transcribe/route";
+import type { POST as POST_transcribe_live } from "../app/api/transcribe/live/route";
 
 // Type-only representation of your API routes
 export type APIRouter = {
@@ -33,6 +34,9 @@ export type APIRouter = {
   };
   transcribe: {
     post: typeof POST_transcribe;
+    live: {
+      post: typeof POST_transcribe_live;
+    };
   };
 };
 
@@ -60,6 +64,10 @@ export const apiRoutes = [
   },
   {
     path: "/api/transcribe",
+    methods: ["POST"],
+  },
+  {
+    path: "/api/transcribe/live",
     methods: ["POST"],
   },
 ] as const;

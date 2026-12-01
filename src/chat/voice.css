@@ -10,6 +10,7 @@
   color: var(--accent2);
 }
 .chat-voice-button[data-phase='starting'],
+.chat-voice-button[data-phase='connecting'],
 .chat-voice-button[data-phase='transcribing'] {
   opacity: 0.55;
 }
@@ -42,6 +43,7 @@
 .chat-voice-label {
   color: var(--fg2);
 }
+.chat-voice-status[data-phase='connecting'] .chat-voice-label,
 .chat-voice-status[data-phase='transcribing'] .chat-voice-label {
   animation: shimmer 2.2s ease-in-out infinite;
 }
@@ -73,6 +75,30 @@
 .chat-voice-retry:hover {
   color: var(--fg);
 }
+.chat-input-field {
+  display: grid;
+  min-width: 0;
+}
+.chat-input-field > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.chat-input-live {
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  pointer-events: none;
+  color: var(--fg);
+}
+.chat-input-pending {
+  color: var(--text-subtle);
+  transition: color 0.4s var(--ease-out);
+}
+.chat-input[data-live] {
+  color: transparent;
+  caret-color: var(--fg);
+  scrollbar-width: none;
+}
 @keyframes chat-voice-breathe {
   0%,
   100% {
@@ -91,6 +117,7 @@
 @media (prefers-reduced-motion: reduce) {
   .chat-voice-button[data-phase='recording'],
   .chat-voice-status,
+  .chat-voice-status[data-phase='connecting'] .chat-voice-label,
   .chat-voice-status[data-phase='transcribing'] .chat-voice-label {
     animation: none;
   }

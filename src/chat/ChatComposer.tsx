@@ -7,6 +7,7 @@ import { ChatComposerContext } from './ChatComposerContext';
 import { ComposerImageButton } from './ComposerImageButton';
 import { ComposerImageChip } from './ComposerImageChip';
 import { ComposerImageNote } from './ComposerImageNote';
+import { ComposerLiveText } from './ComposerLiveText';
 import { ComposerQuotes } from './ComposerQuotes';
 import { isImageAttachment } from './chatQuotes';
 import { ComposerVoiceButton } from './ComposerVoiceButton';
@@ -67,7 +68,7 @@ export const ChatComposer = () => {
             <ComposerPrimitive.Attachments>{renderChip}</ComposerPrimitive.Attachments>
           </div>
         </AuiIf>
-        {(voice.phase === 'recording' || voice.phase === 'transcribing') && (
+        {voice.phase !== 'idle' && voice.phase !== 'starting' && (
           <ComposerVoiceStatus
             phase={voice.phase}
             startedAt={voice.startedAt}
@@ -79,17 +80,21 @@ export const ChatComposer = () => {
           <ComposerImageButton />
           <ComposerVoiceButton phase={voice.phase} onToggle={voice.toggle} />
         </div>
-        <ComposerPrimitive.Input
-          ref={inputReference}
-          className="chat-input"
-          rows={1}
-          maxRows={8}
-          autoFocus
-          addAttachmentOnPaste
-          submitMode="ctrlEnter"
-          onKeyDown={sendOnSecondEnter}
-          placeholder={placeholder}
-        />
+        <div className="chat-input-field">
+          {voice.pendingRange && <ComposerLiveText pendingRange={voice.pendingRange} inputReference={inputReference} />}
+          <ComposerPrimitive.Input
+            ref={inputReference}
+            className="chat-input"
+            data-live={voice.pendingRange ? '' : undefined}
+            rows={1}
+            maxRows={8}
+            autoFocus
+            addAttachmentOnPaste
+            submitMode="ctrlEnter"
+            onKeyDown={sendOnSecondEnter}
+            placeholder={placeholder}
+          />
+        </div>
         <AuiIf condition={(state) => !state.thread.isRunning}>
           <ComposerPrimitive.Send className="btn primary chat-send" disabled={hasFailedImage}>
             Send

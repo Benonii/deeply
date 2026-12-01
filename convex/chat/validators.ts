@@ -142,3 +142,5 @@ export const drawChartInput = z.object({
     .min(1)
     .max(CHART_SERIES_LIMIT)
 });
+
+export const realtimeClientSecretSchema = z.object({ value: z.string().min(1), expires_at: z.number() });

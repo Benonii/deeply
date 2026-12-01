@@ -9,13 +9,13 @@ interface ComposerVoiceButtonProps {
 
 export const ComposerVoiceButton = ({ phase, onToggle }: ComposerVoiceButtonProps) => {
   const isRecording = phase === 'recording';
-  const label = isRecording ? 'Stop and transcribe' : 'Dictate with your voice';
+  const label = isRecording ? 'Stop dictating' : 'Dictate with your voice';
   return (
     <button
       type="button"
       className="chat-image-add chat-voice-button"
       data-phase={phase}
-      disabled={phase === 'starting' || phase === 'transcribing'}
+      disabled={phase !== 'idle' && phase !== 'recording'}
       aria-pressed={isRecording}
       aria-label={label}
       title={label}

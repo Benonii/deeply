@@ -668,6 +668,22 @@ export interface TranscriptionHints {
   keywords: string[];
 }
 
+export interface RealtimeTranscriptionSession {
+  type: 'transcription';
+  audio: {
+    input: {
+      noise_reduction: { type: 'near_field' | 'far_field' };
+      turn_detection: null;
+      transcription: { model: string; prompt?: string; keywords?: string[] };
+    };
+  };
+}
+
+export interface RealtimeClientSecretRequest {
+  expires_after: { anchor: 'created_at'; seconds: number };
+  session: RealtimeTranscriptionSession;
+}
+
 export interface TranscriptionCourse {
   title: string;
   terms: string[];
