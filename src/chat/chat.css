@@ -290,7 +290,7 @@
   padding: 6px 6px 6px 10px;
   border: 1px solid var(--line);
   border-radius: var(--chat-radius);
-  background: var(--bg2);
+  background: var(--bg);
   transition: border-color 0.35s var(--ease-out);
 }
 .chat-composer-box:focus-within {
@@ -350,7 +350,7 @@
   padding: 10px 16px;
   border: 1px solid var(--line);
   border-radius: var(--chat-radius);
-  background: var(--panel);
+  background: none;
 }
 .chat-said p {
   margin: 0;

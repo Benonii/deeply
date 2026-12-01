@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useMemo, useRef, useState 
 import { readableText, SimplifiedView, SimplifyMenu, useSimplify } from './simplify';
 import { writeCodeFence } from '../../convex/lib/fencedCode';
 import { CodeRunner } from './CodeRunner';
+import { GlassLayer } from './GlassLayer';
 import { highlight } from './highlight';
 import { FlowEdgeLabel } from './FlowEdgeLabel';
 import { FLOW_NODE_WIDTH, measureNode } from './flowGeometry';
@@ -188,6 +189,7 @@ export function Callout({
 }) {
   return (
     <Copyable label={title ?? calloutLabel[kind]} className={`callout callout-${kind}`}>
+      {kind === 'insight' && <GlassLayer />}
       <div className="callout-kicker">{calloutLabel[kind]}</div>
       {title && <div className="callout-title">{title}</div>}
       <div className="callout-text">{children}</div>
