@@ -94,7 +94,7 @@
   background: var(--panel);
   color: var(--text-strong);
 }
-.cpane-resources-list {
+.cpane-menu-list.cpane-resources-list {
   right: 0;
   left: auto;
   width: min(360px, calc(100vw - 24px));

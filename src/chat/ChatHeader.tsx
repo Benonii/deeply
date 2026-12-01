@@ -1,6 +1,7 @@
 import { Menu } from 'lucide-react';
 import { NEW_CHAT_TITLE } from '../../convex/lib/chats';
 import { ChatBackToParent } from './ChatBackToParent';
+import { ChatHeaderCourseActions } from './ChatHeaderCourseActions';
 import { useActiveChatId, useChatRows } from './chatHooks';
 import { readListedParent } from './chatTree';
 
@@ -29,6 +30,7 @@ export const ChatHeader = ({ isSidebarShown, onToggleSidebar }: ChatHeaderProps)
       </button>
       {parentRow && <ChatBackToParent parentRow={parentRow} />}
       <p className="chat-head-title">{title}</p>
+      {chatId && row && <ChatHeaderCourseActions chatId={chatId} row={row} />}
     </header>
   );
 };

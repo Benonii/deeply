@@ -11,9 +11,15 @@
   top: 3px;
 }
 .chat-side:not(.is-rail) .chat-item.is-sub-course .chat-item-trigger {
-  padding-block: 5px;
+  padding-block: 4px;
   color: var(--text-subtle);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-xs);
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course[data-active] .chat-item-trigger {
+  color: var(--text-strong);
+}
+.chat-side:not(.is-rail) .chat-item-mark {
+  border: 0;
 }
 .chat-item.is-sub-course::before {
   content: '';
@@ -184,10 +190,56 @@
     transition: none;
   }
 }
-.is-rail .chat-item.is-sub-course .chat-item-trigger {
-  width: 32px;
-  height: 32px;
-  font-size: var(--font-size-xs);
+.is-rail .chat-items {
+  gap: 0;
+}
+.is-rail .chat-item + .chat-item:not(.is-sub-course) {
+  margin-top: 6px;
+}
+.is-rail .chat-item.has-sub-courses {
+  display: grid;
+  justify-items: center;
+  padding: 3px 3px 0;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+}
+.is-rail .chat-item.has-sub-courses.is-folded {
+  padding-bottom: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 12px;
+}
+.is-rail .chat-item.has-sub-courses .chat-item-tools {
+  position: static;
+  display: flex;
+}
+.is-rail .chat-item.has-sub-courses .chat-item-delete {
+  display: none;
+}
+.is-rail .chat-item-fold {
+  width: 40px;
+  height: 18px;
+  border-radius: 6px;
+}
+.is-rail .chat-item.is-sub-course {
+  display: grid;
+  justify-items: center;
+  padding: 0 3px;
+  border-inline: 1px solid var(--line);
+}
+.is-rail .chat-item.is-sub-course:not(:has(+ .chat-item.is-sub-course)) {
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 0 12px 12px;
+}
+.is-rail .is-sub-course .chat-item-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+.is-rail .is-sub-course .chat-item-mark-icon {
+  width: 16px;
+  height: 16px;
 }
 
 .subcourse-dock {
@@ -342,8 +394,8 @@
   border-radius: 6px;
 }
 .is-sub-course .chat-item-mark-icon {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
 }
 .chat-item-mark .chat-item-dot {
   display: none;
@@ -394,8 +446,81 @@
   opacity: 1;
 }
 .chat-item[data-active] .chat-item-ring-percent {
-  background: var(--panel);
+  background: var(--bg);
 }
 .is-rail .chat-item-ring {
   display: none;
+}
+
+.chat-side:not(.is-rail) .chat-new,
+.chat-side:not(.is-rail) .chat-side-heading {
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  font-size: var(--font-size-md);
+}
+.chat-side:not(.is-rail) .chat-side-heading {
+  margin-top: 2px;
+}
+.chat-side:not(.is-rail) .chat-items {
+  gap: 1px;
+}
+.chat-side:not(.is-rail) .chat-item-trigger {
+  column-gap: 10px;
+  min-height: 34px;
+  padding: 0 34px 0 10px;
+  font-size: var(--font-size-md);
+}
+.chat-side:not(.is-rail) .chat-item.has-sub-courses .chat-item-trigger {
+  padding-right: 34px;
+}
+.chat-side:not(.is-rail) .chat-item-mark,
+.chat-side:not(.is-rail) .is-sub-course .chat-item-mark {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 0;
+}
+.chat-side:not(.is-rail) .chat-item-mark-icon {
+  width: 18px;
+  height: 18px;
+}
+.chat-side:not(.is-rail) .chat-item-ring {
+  width: 18px;
+}
+.chat-side:not(.is-rail) .chat-item-tools {
+  top: 4px;
+}
+.chat-side:not(.is-rail) .chat-item.has-sub-courses .chat-item-delete {
+  position: absolute;
+  right: 28px;
+  background: var(--panel);
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course {
+  margin-left: 28px;
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course::before {
+  top: 2px;
+  bottom: 2px;
+  left: -9px;
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course .chat-item-trigger {
+  min-height: 28px;
+  padding-block: 0;
+  column-gap: 8px;
+  font-size: var(--font-size-sm);
+}
+.chat-side:not(.is-rail) .is-sub-course .chat-item-mark {
+  width: 14px;
+  height: 14px;
+}
+.chat-side:not(.is-rail) .is-sub-course .chat-item-mark-icon {
+  width: 14px;
+  height: 14px;
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course .chat-item-tools {
+  top: 1px;
+}
+.chat-side:not(.is-rail) .chat-item-meta {
+  padding-bottom: 6px;
 }

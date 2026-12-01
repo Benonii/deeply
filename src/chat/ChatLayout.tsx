@@ -70,6 +70,7 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
   if (!presence.isShown && isChatOverlayOpen) setIsChatOverlayOpen(false);
   const isChatOver = presence.isShown && isSheet && isChatOverlayOpen;
   const openPane = pane.openPane;
+  const isPaneOpen = pane.moduleParameter !== null;
   const paneControl = useMemo(
     () => ({
       activeRow,
@@ -78,6 +79,7 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
         openPane(formatPaneModuleParameter(moduleNumber - 1));
         setSectionTarget({ moduleId, sectionId, blockIndex, requestedAt: Date.now() });
       },
+      isPaneOpen,
       isChatDocked: isSheet ? isChatOverlayOpen : isChatDocked,
       toggleChatDock: () =>
         isSheet ? setIsChatOverlayOpen((wasOpen) => !wasOpen) : setIsChatDocked((wasDocked) => !wasDocked),
@@ -87,7 +89,7 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
         setOpenedDiagram(diagram);
       }
     }),
-    [activeRow, openPane, isChatDocked, isChatOverlayOpen, isSheet]
+    [activeRow, openPane, isPaneOpen, isChatDocked, isChatOverlayOpen, isSheet]
   );
 
   useEffect(() => {

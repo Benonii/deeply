@@ -28,7 +28,7 @@ export const ChatListItem = ({ onOpenChat }: ChatListItemProps) => {
   const readyPercent = course?.status.kind === 'ready' ? readChatRowProgress(course).percent : null;
   return (
     <ThreadListItemPrimitive.Root
-      className={`chat-item ${parentRow ? 'is-sub-course' : ''} ${subCourseCount > 0 ? 'has-sub-courses' : ''}`}
+      className={`chat-item ${parentRow ? 'is-sub-course' : ''} ${subCourseCount > 0 ? 'has-sub-courses' : ''} ${subCourseCount > 0 && isFolded ? 'is-folded' : ''}`}
       hidden={parentRow ? foldedChatIds.has(String(parentRow.id)) : false}
       style={readCourseColorStyle(course)}
     >

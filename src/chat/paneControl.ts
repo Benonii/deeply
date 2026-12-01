@@ -16,10 +16,15 @@ export const PaneControlContext = createContext<PaneControl>({
   activeRow: undefined,
   openPane: () => {},
   openSection: () => {},
+  isPaneOpen: false,
   isChatDocked: true,
   toggleChatDock: () => {},
   openDiagram: null
 });
+
+export function readLastPaneModule(chatId: string): string {
+  return lastModuleByChat.get(chatId) ?? FIRST_MODULE_PARAMETER;
+}
 
 export function usePaneControl(): PaneControl {
   return useContext(PaneControlContext);
