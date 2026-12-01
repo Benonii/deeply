@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useAuiEvent, useAuiState } from '@assistant-ui/react';
 
 import { CHAT_IMAGE_LIMIT } from '../../convex/lib/chatImages';
+import { isImageAttachment } from './chatQuotes';
 import { IMAGE_KIND_MESSAGE, IMAGE_LIMIT_MESSAGE, readAttachmentImage, UPLOAD_FAILED_MESSAGE } from './chatImages';
 
 import type { PointerEvent } from 'react';
@@ -27,7 +28,7 @@ function readFailureMessage(attachments: readonly Attachment[]): string | null {
 }
 
 export function useIsImageLimitReached(): boolean {
-  return useAuiState((state) => state.composer.attachments.length >= CHAT_IMAGE_LIMIT);
+  return useAuiState((state) => state.composer.attachments.filter(isImageAttachment).length >= CHAT_IMAGE_LIMIT);
 }
 
 export function useComposerImageNote(): ComposerImageNote | null {
@@ -62,7 +63,7 @@ export function useMessageImages(): { attachmentIDs: string[]; images: ChatImage
 export function useHasMessageBubble(): boolean {
   return useAuiState((state) => {
     const hasText = state.message.parts.some((part) => part.type === 'text' && part.text.trim() !== '');
-    return hasText || state.message.metadata.custom.quote !== undefined;
+    return hasText || state.message.parts.some((part) => part.type === 'data' && part.name === 'quote');
   });
 }
 

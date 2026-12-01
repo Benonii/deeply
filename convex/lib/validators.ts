@@ -117,3 +117,11 @@ export const courseChatOpening = v.object({ kind: chatCourseKind, courseId: v.st
 export const quizChoice = v.object({ questionId: v.string(), choice: v.number() });
 
 export const chatMemory = v.object({ text: v.string(), coveredUntil: v.number() });
+
+export const chatQuote = v.object({
+  text: v.string(),
+  note: v.string(),
+  origin: v.union(v.literal('reply'), v.literal('course'), v.literal('code')),
+  messageId: v.optional(v.string()),
+  label: v.optional(v.string())
+});

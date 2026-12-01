@@ -7,11 +7,14 @@ import { ChatComposerContext } from './ChatComposerContext';
 import { ComposerImageButton } from './ComposerImageButton';
 import { ComposerImageChip } from './ComposerImageChip';
 import { ComposerImageNote } from './ComposerImageNote';
+import { ComposerQuotes } from './ComposerQuotes';
+import { isImageAttachment } from './chatQuotes';
 import { useActiveChatId, useSendOnSecondEnter } from './chatHooks';
 import { useExplainBackAnswer } from './explainBackAnswer';
 import { useHasFailedImage } from './imageHooks';
 import { usePaneReading } from './turnStore';
 
+import type { Attachment } from '@assistant-ui/react';
 import type { ChatMessageAllowance } from '../../convex/lib/types';
 
 const PLACEHOLDER = 'Ask for a course on anything…';
@@ -20,7 +23,8 @@ const COURSE_PLACEHOLDER = 'Ask about the course…';
 
 const ANSWER_PLACEHOLDER = 'Explain it in your own words…';
 
-const renderChip = () => <ComposerImageChip />;
+const renderChip = ({ attachment }: { attachment: Attachment }) =>
+  isImageAttachment(attachment) ? <ComposerImageChip /> : null;
 
 export const ChatComposer = () => {
   const allowance = useQuery(anyApi.chat.allowance.mine, {}) as ChatMessageAllowance | undefined;
@@ -41,13 +45,8 @@ export const ChatComposer = () => {
         <p className="chat-drop-label" aria-hidden>
           Drop images to add them
         </p>
-        <ComposerPrimitive.Quote className="chat-composer-quote">
-          <ComposerPrimitive.QuoteText className="chat-composer-quote-text" />
-          <ComposerPrimitive.QuoteDismiss className="chat-composer-quote-dismiss" aria-label="Remove the quote">
-            ×
-          </ComposerPrimitive.QuoteDismiss>
-        </ComposerPrimitive.Quote>
-        <AuiIf condition={(state) => state.composer.attachments.length > 0}>
+        <ComposerQuotes />
+        <AuiIf condition={(state) => state.composer.attachments.some(isImageAttachment)}>
           <div className="chat-attachments">
             <ComposerPrimitive.Attachments>{renderChip}</ComposerPrimitive.Attachments>
           </div>

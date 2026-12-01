@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import { useAui, useAuiState } from '@assistant-ui/react';
 
+import { addQuoteToComposer } from '../chat/chatQuotes';
 import { focusChatComposer } from '../chat/paneDom';
 
-import type { ChatQuote } from '../types';
+import type { ChatQuoteData } from '../../convex/lib/types';
 
 interface DrawerQuoteProps {
-  quote: ChatQuote | null;
+  quote: ChatQuoteData | null;
   onTaken: () => void;
 }
 
@@ -15,7 +16,7 @@ export const DrawerQuote = ({ quote, onTaken }: DrawerQuoteProps) => {
   const isThreadReady = useAuiState((state) => !state.thread.isLoading);
   useEffect(() => {
     if (!quote || !isThreadReady) return;
-    aui.thread().composer().setQuote(quote);
+    void addQuoteToComposer(aui.thread().composer(), quote);
     onTaken();
     requestAnimationFrame(focusChatComposer);
   }, [aui, quote, isThreadReady, onTaken]);

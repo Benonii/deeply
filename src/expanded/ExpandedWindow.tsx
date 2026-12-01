@@ -26,7 +26,8 @@ import '../chat/pane.css';
 import './expanded.css';
 
 import type { ShellCourse } from '../platform/model';
-import type { ChatQuote, CourseSection, ExpandedChatLink } from '../types';
+import type { ChatQuoteData } from '../../convex/lib/types';
+import type { CourseSection, ExpandedChatLink } from '../types';
 
 interface ExpandedWindowProps {
   course: ShellCourse;
@@ -69,7 +70,7 @@ export const ExpandedWindow = ({ course, routeSection, chatLink }: ExpandedWindo
   const backLink = useBackToChatLink(chat, moduleIndex);
   const closeChat = useCallback(() => drawer.setIsOpen(false), [drawer.setIsOpen]);
   const openChat = useCallback(() => drawer.setIsOpen(true), [drawer.setIsOpen]);
-  const [pendingQuote, setPendingQuote] = useState<ChatQuote | null>(null);
+  const [pendingQuote, setPendingQuote] = useState<ChatQuoteData | null>(null);
   const clearPendingQuote = useCallback(() => setPendingQuote(null), []);
   const host = useExpandedLearningHost({
     course,

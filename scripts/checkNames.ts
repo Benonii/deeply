@@ -69,7 +69,8 @@ const AI_SDK_MESSAGE_PARTS: Record<string, string[]> = {
   'convex/chat/explainBackTurn.ts': ['output'],
   'convex/explainBacks.ts': ['output'],
   'convex/lib/chatHistory.ts': ['data', 'output'],
-  'convex/lib/chats.test.ts': ['output'],
+  'convex/lib/chats.test.ts': ['data', 'output'],
+  'src/chat/UserMessage.tsx': ['data'],
   'convex/lib/quizReview.ts': ['output'],
   'src/types.ts': ['output', 'result']
 };

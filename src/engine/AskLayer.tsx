@@ -3,14 +3,17 @@ import { AskChip } from './AskChip';
 import { useLearningHost } from './learningHost';
 
 import type { RefObject } from 'react';
+import type { AskSelection } from '../types';
 
 interface AskLayerProps {
   proseReference: RefObject<HTMLElement | null>;
+  onAsk?: ((selection: AskSelection) => void) | null;
 }
 
-export const AskLayer = ({ proseReference }: AskLayerProps) => {
+export const AskLayer = ({ proseReference, onAsk }: AskLayerProps) => {
   const host = useLearningHost();
   const selection = useProseSelection(proseReference);
-  if (!host || !selection) return null;
-  return <AskChip selection={selection} onOpen={() => host.askInChat(selection)} />;
+  const askInChat = onAsk ?? host?.askInChat;
+  if (!askInChat || !selection) return null;
+  return <AskChip selection={selection} onOpen={() => askInChat(selection)} />;
 };

@@ -6,14 +6,16 @@ import { currentUser } from './auth';
 import { readChatCourseState, readCourseBySlug } from './chatCourses';
 import { attachImages, buildClaimedImageParts, claimImages, releaseMessageImages } from './chatImageRows';
 import { showImages } from './chatImageRows';
+import { resolveQuotedReplies } from './chatQuoteRows';
 import { isBuiltinCourseId, NEW_CHAT_TITLE, readChatTitle } from './lib/chats';
+import { readTurnTitleText } from './lib/chatQuotes';
 import { readOwnedChat } from './lib/chats';
 import { toUIMessage } from './lib/chats';
 import { buildQuotePart } from './lib/chatHistory';
 import { readWithdrawnTail } from './lib/chatTurns';
 import { readCourseText } from './lib/courseCards';
 import { UNAVAILABLE_IMAGE_MESSAGE } from './lib/chatImages';
-import { courseChatOpening } from './lib/validators';
+import { chatQuote, courseChatOpening } from './lib/validators';
 
 import type { UIMessage } from 'ai';
 import type { Doc, Id } from './_generated/dataModel';
@@ -221,22 +223,23 @@ export const beginTurn = internalMutation({
     chatId: v.optional(v.string()),
     parentMessageId: v.optional(v.union(v.string(), v.null())),
     text: v.string(),
-    quote: v.optional(v.string()),
+    quotes: v.array(chatQuote),
     imageIds: v.array(v.string()),
     clientMessageId: v.optional(v.string())
   },
   handler: async (context, turn): Promise<ChatTurn> => {
-    const { ownerId, chatId, parentMessageId, text, quote, imageIds, clientMessageId } = turn;
+    const { ownerId, chatId, parentMessageId, text, quotes, imageIds, clientMessageId } = turn;
     const chat = chatId === undefined ? null : await loadChatForOwner(context, ownerId, chatId);
     if (chat && parentMessageId !== undefined) {
       await withdrawUnshownTail(context, chat._id, parentMessageId, new Set(imageIds));
     }
     const images = await claimImages(context, ownerId, imageIds);
     if (!images) return { kind: 'image rejected', message: UNAVAILABLE_IMAGE_MESSAGE };
-    const openChatId = await openChatForTurn(context, ownerId, chatId, text);
+    const openChatId = await openChatForTurn(context, ownerId, chatId, readTurnTitleText(text, quotes));
     if (!openChatId) return { kind: 'chat missing' };
     const textParts = text ? [{ type: 'text' as const, text }] : [];
-    const quoteParts = quote ? [buildQuotePart(quote)] : [];
+    const resolvedQuotes = await resolveQuotedReplies(context, openChatId, quotes);
+    const quoteParts = resolvedQuotes.map(buildQuotePart);
     const parts = [...quoteParts, ...buildClaimedImageParts(images), ...textParts];
     const message = { role: 'user' as const, parts: parts as UIMessage['parts'], clientMessageId };
     const messageId = await saveMessage(context, openChatId, message);

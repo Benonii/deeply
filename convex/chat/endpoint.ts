@@ -5,7 +5,8 @@ import { httpAction } from '../_generated/server';
 import { currentUser } from '../auth';
 import { CHAT_ID_HEADER, CHAT_MISSING_MESSAGE, CHAT_SIGNED_OUT_MESSAGE } from '../lib/chat';
 import { CHAT_UNAVAILABLE_MESSAGE, readAskCapMessage, readMessageCapMessage } from '../lib/chat';
-import { readQuoteFromMetadata, readSavableParts, readTurnInput } from '../lib/chats';
+import { isCourseQuote } from '../lib/chatQuotes';
+import { readSavableParts, readTurnInput } from '../lib/chats';
 import { rateLimiter } from '../rateLimits';
 import { respondWithExplainBackGrade } from './explainBackTurn';
 import { loadChatContext } from './images';
@@ -106,11 +107,10 @@ export const handleChatRequest = httpAction(async (actionContext, request) => {
   if (!body.success) return textResponse(400, BAD_REQUEST_MESSAGE);
   const input = readTurnInput(body.data.message.parts);
   if (input.kind === 'rejected') return textResponse(input.status, input.message);
-  const { text, imageIds } = input;
-  const quote = readQuoteFromMetadata(body.data.message.metadata);
-  const explainBack = quote ? null : body.data.explainBack;
+  const { text, imageIds, quotes } = input;
+  const explainBack = quotes.length > 0 ? null : body.data.explainBack;
 
-  const limitProblem = await readLimitProblem(actionContext, userId, quote !== null);
+  const limitProblem = await readLimitProblem(actionContext, userId, quotes.some(isCourseQuote));
   if (limitProblem) return limitProblem;
 
   const turn = await actionContext.runMutation(internal.chats.beginTurn, {
@@ -120,7 +120,7 @@ export const handleChatRequest = httpAction(async (actionContext, request) => {
     text,
     imageIds,
     clientMessageId: body.data.message.id,
-    ...(quote ? { quote } : {})
+    quotes
   });
   if (turn.kind === 'chat missing') return textResponse(404, CHAT_MISSING_MESSAGE);
   if (turn.kind === 'image rejected') return textResponse(400, turn.message);

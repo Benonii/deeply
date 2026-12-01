@@ -32,13 +32,14 @@ describe('readTurnInput', () => {
     assert.deepEqual(readTurnInput([buildFilePart('image-1')]), {
       kind: 'accepted',
       text: '',
-      imageIds: ['image-1']
+      imageIds: ['image-1'],
+      quotes: []
     });
   });
 
   it('accepts text and images together, keeping image order', () => {
     const input = readTurnInput([buildFilePart('image-2'), buildFilePart('image-1'), textPart]);
-    assert.deepEqual(input, { kind: 'accepted', text: textPart.text, imageIds: ['image-2', 'image-1'] });
+    assert.deepEqual(input, { kind: 'accepted', text: textPart.text, imageIds: ['image-2', 'image-1'], quotes: [] });
   });
 
   it('rejects a message with no text and no image', () => {

@@ -1,12 +1,15 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AskLayer } from './AskLayer';
 import { buildPrompt, CopyButton, registerCodeOpener } from './kit';
 import { highlight } from './highlight';
 import { allRefs, lineMap } from './codeRegistry';
 import { codeReferenceUrl, type CodeReference } from './codeTypes';
+import type { AskSelection, CodeRequest } from '../types';
 
 export function CodeDrawer() {
-  const [request, setRequest] = useState<{ ids: string[]; context: string } | null>(null);
+  const [request, setRequest] = useState<CodeRequest | null>(null);
   const [tab, setTab] = useState(0);
+  const bodyReference = useRef<HTMLDivElement>(null);
   useEffect(() => {
     registerCodeOpener((nextRequest) => {
       setRequest(nextRequest);
@@ -30,6 +33,13 @@ export function CodeDrawer() {
   const refs = (request?.ids ?? []).map((id) => allRefs[id]).filter(Boolean) as CodeReference[];
   const activeReference = refs[tab];
   const open = !!request;
+  const askInChat = request?.askInChat;
+  const askAboutCode = askInChat
+    ? (selection: AskSelection) => {
+        setRequest(null);
+        askInChat(selection);
+      }
+    : null;
   return (
     <>
       <div className={`cd-scrim ${open ? 'open' : ''}`} onClick={() => setRequest(null)} />
@@ -53,13 +63,14 @@ export function CodeDrawer() {
                 </div>
               )}
             </div>
-            <div className="cd-body">
+            <div className="cd-body" ref={bodyReference}>
               {activeReference ? (
                 <CodeReferenceView codeReference={activeReference} context={request.context} />
               ) : (
                 <p className="cd-missing">No source excerpt mapped here yet.</p>
               )}
             </div>
+            <AskLayer proseReference={bodyReference} onAsk={askAboutCode} />
           </>
         )}
       </aside>

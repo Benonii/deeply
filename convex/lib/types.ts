@@ -274,9 +274,22 @@ export type ChatTurn =
 
 export type ChatImageMediaType = Infer<typeof chatImageMediaType>;
 
+export type ChatQuoteOrigin = 'reply' | 'course' | 'code';
+
+export interface ChatQuoteData {
+  text: string;
+  note: string;
+  origin: ChatQuoteOrigin;
+  messageId?: string;
+  label?: string;
+  replyStart?: string;
+}
+
 export type TurnInput =
-  | { kind: 'accepted'; text: string; imageIds: string[] }
+  | { kind: 'accepted'; text: string; imageIds: string[]; quotes: ChatQuoteData[] }
   | { kind: 'rejected'; status: 400 | 413; message: string };
+
+export type QuoteReading = { kind: 'read'; quotes: ChatQuoteData[] } | { kind: 'rejected'; message: string };
 
 export type ImageIdReading = { kind: 'read'; imageIds: string[] } | { kind: 'rejected'; message: string };
 

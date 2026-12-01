@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { openCode } from '../../engine/kit';
+import { useLearningHost } from '../../engine/learningHost';
 import { allRefs } from './code/index';
 import type { CodeReference } from '../../engine/codeTypes';
 
@@ -49,6 +50,7 @@ const GROUPS: { prefix: string[]; title: string; blurb: string }[] = [
 
 export function SourceMap() {
   const [query, setQuery] = useState('');
+  const learningHost = useLearningHost();
   const refs = useMemo(() => Object.values(allRefs), []);
   const match = (codeReference: CodeReference) =>
     !query ||
@@ -90,7 +92,7 @@ export function SourceMap() {
                   <button
                     key={codeReference.id}
                     className="srcmap-item"
-                    onClick={() => openCode([codeReference.id], group.title)}
+                    onClick={() => openCode([codeReference.id], group.title, learningHost)}
                   >
                     <span className="srcmap-sym">{codeReference.symbol}</span>
                     <span className="srcmap-title">{codeReference.title}</span>

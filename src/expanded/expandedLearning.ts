@@ -8,7 +8,8 @@ import { showToast } from '../engine/toast';
 import { CHAT_SIGN_IN_REASON } from './expandedParams';
 
 import type { ShellCourse } from '../platform/model';
-import type { AskSelection, ChatQuote, CourseChatState, LearningHost } from '../types';
+import type { ChatQuoteData } from '../../convex/lib/types';
+import type { AskSelection, CourseChatState, LearningHost } from '../types';
 
 const CHAT_LOADING_MESSAGE = 'The chat is still loading. Try again in a moment.';
 
@@ -17,7 +18,7 @@ interface ExpandedLearningInput {
   chat: CourseChatState;
   moduleId: string;
   onOpenChat: () => void;
-  onQuote: (quote: ChatQuote) => void;
+  onQuote: (quote: ChatQuoteData) => void;
 }
 
 function signInToChat() {

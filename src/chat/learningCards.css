@@ -103,45 +103,7 @@
   color: var(--text-faint);
 }
 
-/* ---------------- chat: quotes and composer context ---------------- */
-.chat-quote {
-  margin: 2px 0 8px;
-  padding: 2px 0 2px 10px;
-  border-left: 2px solid var(--accent);
-  color: var(--text-subtle);
-  font-size: var(--font-size-md);
-  line-height: 1.5;
-}
-.chat-composer-quote {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 4px 0 2px 10px;
-  border-left: 2px solid var(--accent);
-}
-.chat-composer-quote-text {
-  flex: 1;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  color: var(--text-subtle);
-  font-size: var(--font-size-md);
-  line-height: 1.5;
-}
-.chat-composer-quote-dismiss {
-  flex: none;
-  padding: 0 6px;
-  border: 0;
-  background: none;
-  color: var(--text-faint);
-  font-size: var(--font-size-lg);
-  cursor: pointer;
-}
-.chat-composer-quote-dismiss:hover {
-  color: var(--fg);
-}
+/* ---------------- chat: composer context ---------------- */
 .chat-context {
   display: flex;
   flex-wrap: wrap;

@@ -1,14 +1,19 @@
+import { useRef } from 'react';
 import { AuiIf, ComposerPrimitive, ThreadPrimitive } from '@assistant-ui/react';
 
 import { LessonContext } from '../engine/lesson';
 import { AssistantMessage } from './AssistantMessage';
 import { ChatComposer } from './ChatComposer';
 import { ChatLiveSync } from './ChatLiveSync';
+import { ChatReplyingBar } from './ChatReplyingBar';
 import { ChatReviewStatus } from './ChatReviewStatus';
+import { ChatSelection } from './ChatSelection';
 import { ChatThreadStart } from './ChatThreadStart';
 import { useChatLesson } from './chatLesson';
+import { useDockHeight } from './selectionHooks';
 import { UserMessage } from './UserMessage';
 import './images.css';
+import './quotes.css';
 
 import type { MessageState } from '@assistant-ui/react';
 import type { ChatListRow } from '../../convex/lib/types';
@@ -22,11 +27,13 @@ interface ChatThreadProps {
 
 export const ChatThread = ({ row }: ChatThreadProps) => {
   const { lesson, openCourseLink } = useChatLesson(row);
+  const dockReference = useRef<HTMLDivElement>(null);
+  useDockHeight(dockReference);
   return (
     <LessonContext.Provider value={lesson}>
       <ComposerPrimitive.AttachmentDropzone asChild>
         <ThreadPrimitive.Root className="chat" onClickCapture={openCourseLink}>
-          <ThreadPrimitive.Viewport className="chat-viewport" autoScroll>
+          <ThreadPrimitive.Viewport className="chat-viewport" autoScroll scrollToBottomOnRunStart={false}>
             <div className="chat-column">
               <AuiIf condition={(state) => state.thread.isEmpty}>
                 <ChatThreadStart row={row} />
@@ -37,9 +44,11 @@ export const ChatThread = ({ row }: ChatThreadProps) => {
               </AuiIf>
               <ChatReviewStatus />
               <ChatLiveSync />
+              <ChatReplyingBar />
             </div>
           </ThreadPrimitive.Viewport>
-          <div className="chat-dock">
+          <ChatSelection />
+          <div className="chat-dock" ref={dockReference}>
             <div className="chat-column">
               <ChatComposer />
             </div>
