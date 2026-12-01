@@ -20,7 +20,7 @@ const readyRow = {
   courseId: 'python-list-comprehensions',
   requestId: 'request-1',
   updatedAt: 1,
-  course: { kind: 'generated', status: { kind: 'ready' }, modules: null, conceptsPassed: 0 }
+  course: { kind: 'generated', status: { kind: 'ready' }, modules: null, conceptsPassed: 0, accent: null }
 } as unknown as ChatListRow;
 
 describe('readPaneModuleValue', () => {

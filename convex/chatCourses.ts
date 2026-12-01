@@ -23,6 +23,13 @@ async function readConceptsPassed(context: QueryCtx, ownerId: string, course: Do
   return countPassedConcepts(rows);
 }
 
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+
+function readCourseAccent(course: Doc<'courses'>): string | null {
+  const accent = course.meta?.brand?.colors?.accent;
+  return typeof accent === 'string' && HEX_COLOR.test(accent) ? accent : null;
+}
+
 async function readRequestState(
   context: QueryCtx,
   ownerId: string,
@@ -34,7 +41,8 @@ async function readRequestState(
     kind: 'generated',
     status: toRequestCard(request, course, modules).status,
     modules,
-    conceptsPassed: course ? await readConceptsPassed(context, ownerId, course) : 0
+    conceptsPassed: course ? await readConceptsPassed(context, ownerId, course) : 0,
+    accent: course ? readCourseAccent(course) : null
   };
 }
 
@@ -43,7 +51,8 @@ async function readCourseState(context: QueryCtx, ownerId: string, course: Doc<'
     kind: 'generated',
     status: readCourseStatus(course),
     modules: await readCourseModuleProgress(context, course._id),
-    conceptsPassed: await readConceptsPassed(context, ownerId, course)
+    conceptsPassed: await readConceptsPassed(context, ownerId, course),
+    accent: readCourseAccent(course)
   };
 }
 

@@ -1,25 +1,25 @@
-import { SuggestionPrimitive, ThreadPrimitive } from '@assistant-ui/react';
+import { useQuery } from 'convex/react';
+import { anyApi } from 'convex/server';
 
-import { CourseCardList } from './CourseCardList';
+import { HomeAnimation } from './HomeAnimation';
 
-export const ChatWelcome = () => (
-  <div className="chat-welcome">
-    <h1 className="chat-welcome-head">What do you want to learn?</h1>
-    <p className="chat-welcome-lede">
-      Ask in plain words. Your own Claude researches and writes the course; the card here follows every step.
-    </p>
-    <div className="chat-chips">
-      <ThreadPrimitive.Suggestions>
-        {() => (
-          <SuggestionPrimitive.Trigger className="chat-chip" send>
-            <SuggestionPrimitive.Title />
-          </SuggestionPrimitive.Trigger>
-        )}
-      </ThreadPrimitive.Suggestions>
+import type { AccountProfile } from '../types';
+
+function readFirstName(profile: AccountProfile | null | undefined): string | null {
+  const firstName = profile?.name?.trim().split(/\s+/)[0];
+  return firstName ? firstName : null;
+}
+
+export const ChatWelcome = () => {
+  const profile = useQuery(anyApi.wallet.me) as AccountProfile | null | undefined;
+  const firstName = readFirstName(profile);
+  return (
+    <div className="chat-welcome">
+      <HomeAnimation />
+      <h1 className="chat-welcome-head">The unstoppable urge to learn everything</h1>
+      <p className="chat-welcome-lede">
+        {firstName ? `Hey ${firstName}, what are we learning today?` : 'What are we learning today?'}
+      </p>
     </div>
-    <section className="chat-yours">
-      <h2 className="chat-section-head">Your courses and builds</h2>
-      <CourseCardList filter="all" />
-    </section>
-  </div>
-);
+  );
+};

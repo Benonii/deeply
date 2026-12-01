@@ -9,14 +9,16 @@ const writingCourse: ChatCourseState = {
   kind: 'generated',
   status: { kind: 'building', stage: 'writing', stepsDone: ['queued', 'researching', 'mapping'] },
   modules: { total: 5, ready: 2, conceptCount: 9 },
-  conceptsPassed: 0
+  conceptsPassed: 0,
+  accent: null
 };
 
 const readyCourse: ChatCourseState = {
   kind: 'generated',
   status: { kind: 'ready' },
   modules: { total: 5, ready: 5, conceptCount: 8 },
-  conceptsPassed: 3
+  conceptsPassed: 3,
+  accent: null
 };
 
 describe('readChatRowProgress', () => {

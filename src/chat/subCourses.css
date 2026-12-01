@@ -5,7 +5,15 @@
   display: none;
 }
 .chat-item.is-sub-course {
-  margin-left: 14px;
+  margin-left: 18px;
+}
+.chat-item.is-sub-course .chat-item-tools {
+  top: 3px;
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course .chat-item-trigger {
+  padding-block: 5px;
+  color: var(--text-subtle);
+  font-size: var(--font-size-md);
 }
 .chat-item.is-sub-course::before {
   content: '';
@@ -16,15 +24,15 @@
   width: 1px;
   background: var(--line);
 }
-.chat-item-title {
-  padding-right: 26px;
+.chat-side:not(.is-rail) .chat-item-trigger {
+  padding-right: 34px;
 }
-.chat-item.has-sub-courses .chat-item-title {
-  padding-right: 54px;
+.chat-side:not(.is-rail) .chat-item.has-sub-courses .chat-item-trigger {
+  padding-right: 62px;
 }
 .chat-item-tools {
   position: absolute;
-  top: 5px;
+  top: 8px;
   right: 4px;
   display: flex;
   gap: 2px;
@@ -295,5 +303,99 @@
   }
 }
 .chat-row-assistant:has(.subcourse-line) .chat-actions {
+  display: none;
+}
+
+.chat-item {
+  --course-ink: color-mix(in oklab, var(--course-color, var(--fg2)) 62%, #000);
+}
+:root[data-scheme='dark'] .chat-item {
+  --course-ink: var(--course-color, var(--fg2));
+}
+.chat-item-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid color-mix(in oklab, var(--course-ink) 35%, transparent);
+  border-radius: 8px;
+  color: var(--course-ink);
+}
+.chat-item-mark.is-chat {
+  border-color: transparent;
+  color: var(--text-faint);
+}
+.chat-item-mark-icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+}
+.chat-item-mark-letter {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+}
+.is-sub-course .chat-item-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+.is-sub-course .chat-item-mark-icon {
+  width: 13px;
+  height: 13px;
+}
+.chat-item-mark .chat-item-dot {
+  display: none;
+}
+.is-rail .chat-item-mark .chat-item-dot {
+  display: block;
+  right: -3px;
+  bottom: -3px;
+}
+.chat-item-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 18px;
+  color: var(--course-ink);
+}
+.chat-item-ring svg {
+  width: 16px;
+  height: 16px;
+  transform: rotate(-90deg);
+}
+.chat-item-ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+.chat-item-ring-track {
+  stroke: var(--line);
+}
+.chat-item-ring-fill {
+  stroke: currentColor;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s var(--ease-out);
+}
+.chat-item-ring-percent {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  background: var(--bg);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.chat-item:hover .chat-item-ring-percent {
+  opacity: 1;
+}
+.chat-item[data-active] .chat-item-ring-percent {
+  background: var(--panel);
+}
+.is-rail .chat-item-ring {
   display: none;
 }
