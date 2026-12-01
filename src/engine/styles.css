@@ -203,7 +203,9 @@ li {
   padding: 0.05em 0.35em;
   border-radius: 5px;
   color: var(--fg);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 .md-script {
   font-size: 0.78em;
@@ -782,7 +784,7 @@ li {
 .callout {
   border-radius: 12px;
   padding: 18px 20px;
-  background: var(--panel);
+  background: none;
   border: 1px solid var(--line);
 }
 .callout-kicker {
@@ -807,10 +809,63 @@ li {
   margin-bottom: 0;
 }
 .callout-insight {
-  border-color: color-mix(in oklab, var(--yellow) 40%, var(--line));
+  isolation: isolate;
+  border-color: transparent;
+  background:
+    radial-gradient(60% 90% at 92% 115%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 70%),
+    color-mix(in oklab, var(--bg) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.1),
+    inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 1),
+    inset -1.5px -1.5px 1px -0.5px rgb(255 255 255 / 0.85),
+    inset 0 0 18px -2px rgb(0 0 0 / 0.05),
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 16px 36px -20px var(--shadow-color);
+}
+.callout-insight::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 12px;
+  right: 12px;
+  height: 10px;
+  border-radius: 10px 10px 50% 50% / 8px 8px 5px 5px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0));
+  pointer-events: none;
+}
+:root[data-scheme='dark'] .callout-insight {
+  box-shadow:
+    0 0 0 0.5px rgb(255 255 255 / 0.14),
+    inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 0.3),
+    inset -1.5px -1.5px 1px -0.5px rgb(255 255 255 / 0.14),
+    inset 0 0 18px -2px rgb(255 255 255 / 0.04),
+    0 16px 36px -20px var(--shadow-color);
+}
+:root[data-scheme='dark'] .callout-insight::after {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0));
 }
 .callout-insight .callout-kicker {
-  color: var(--yellow);
+  color: var(--fg);
+}
+.callout-insight .copyable-body {
+  position: relative;
+}
+.glass-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.glass-layer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.glass-filter {
+  position: absolute;
 }
 .callout-warn {
   border-color: color-mix(in oklab, var(--red) 40%, var(--line));
@@ -847,7 +902,7 @@ li {
   overflow: hidden;
 }
 .term {
-  background: var(--bg2);
+  background: var(--bg);
   padding: 14px 16px;
 }
 .term dt {
@@ -1222,7 +1277,8 @@ li {
   padding: 18px 20px;
   border-radius: 14px;
   border: 1px dashed var(--line2);
-  background: var(--bg2);
+  background: none;
+  overflow-wrap: anywhere;
 }
 .check-head {
   display: flex;
@@ -1255,8 +1311,9 @@ li {
   align-items: baseline;
   padding: 11px 14px;
   border-radius: 10px;
+  min-width: 0;
   border: 1px solid var(--line);
-  background: var(--panel);
+  background: none;
   font-size: var(--font-size-base);
   color: var(--fg2);
   transition:
@@ -2350,8 +2407,9 @@ li {
   color: var(--fg);
   text-align: inherit;
   text-decoration: underline;
-  text-decoration-style: dotted;
+  text-decoration-style: solid;
   text-decoration-thickness: 1px;
+  font-weight: var(--font-weight-semibold);
   text-decoration-color: var(--line2);
   text-underline-offset: 4px;
   transition: text-decoration-color 0.25s var(--ease-out);
