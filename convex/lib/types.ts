@@ -272,7 +272,7 @@ export type StartSubCourseOutcome =
   | { kind: 'rate limited'; retryAfterMs: number };
 
 export type RemoveChatOutcome =
-  | { kind: 'removed'; removedChatIds: Id<'chats'>[]; movedChatIds: Id<'chats'>[] }
+  | { kind: 'removed'; removedChatIds: Id<'chats'>[]; movedChatIds: Id<'chats'>[]; removedCourseIds: string[] }
   | { kind: 'choice needed'; subCourseCount: number }
   | { kind: 'missing' };
 

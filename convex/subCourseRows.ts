@@ -1,4 +1,5 @@
 import { deleteImage, releaseMessageImages } from './chatImageRows';
+import { removeChatCourse } from './courseRemoval';
 
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
@@ -41,24 +42,26 @@ async function deleteQuizAttempts(context: MutationCtx, chatId: Id<'chats'>): Pr
   for (const attempt of attempts) await context.db.delete(attempt._id);
 }
 
-async function unlinkCourseRequest(context: MutationCtx, chat: Doc<'chats'>): Promise<void> {
-  const request = chat.requestId ? await context.db.get(chat.requestId) : null;
-  if (request?.chatId === chat._id) await context.db.patch(request._id, { chatId: undefined });
-}
-
-async function deleteChatRows(context: MutationCtx, chat: Doc<'chats'>): Promise<void> {
+async function deleteChatRows(context: MutationCtx, chat: Doc<'chats'>): Promise<string | null> {
   await deleteChatMessages(context, chat._id);
   await deleteChatImages(context, chat._id);
   await deleteQuizAttempts(context, chat._id);
-  await unlinkCourseRequest(context, chat);
+  const removedCourseId = await removeChatCourse(context, chat);
   await context.db.delete(chat._id);
+  return removedCourseId;
 }
 
-async function settleSubCourses(context: MutationCtx, subCourses: Doc<'chats'>[], choice: SubCourseChoice) {
+async function settleSubCourses(
+  context: MutationCtx,
+  subCourses: Doc<'chats'>[],
+  choice: SubCourseChoice
+): Promise<(string | null)[]> {
+  const removedCourseIds: (string | null)[] = [];
   for (const subCourse of subCourses) {
-    if (choice === 'delete') await deleteChatRows(context, subCourse);
+    if (choice === 'delete') removedCourseIds.push(await deleteChatRows(context, subCourse));
     else await context.db.patch(subCourse._id, { parentChatId: undefined });
   }
+  return removedCourseIds;
 }
 
 export async function removeChat(
@@ -68,12 +71,13 @@ export async function removeChat(
 ): Promise<RemoveChatOutcome> {
   const subCourses = await listSubCourseChats(context, chat._id);
   if (subCourses.length > 0 && !choice) return { kind: 'choice needed', subCourseCount: subCourses.length };
-  if (choice) await settleSubCourses(context, subCourses, choice);
-  await deleteChatRows(context, chat);
+  const subCourseCourseIds = choice ? await settleSubCourses(context, subCourses, choice) : [];
+  const removedCourseIds = [await deleteChatRows(context, chat), ...subCourseCourseIds];
   const subCourseIds = subCourses.map((subCourse) => subCourse._id);
   return {
     kind: 'removed',
     removedChatIds: [chat._id, ...(choice === 'delete' ? subCourseIds : [])],
-    movedChatIds: choice === 'moveToTop' ? subCourseIds : []
+    movedChatIds: choice === 'moveToTop' ? subCourseIds : [],
+    removedCourseIds: removedCourseIds.filter((courseId) => courseId !== null)
   };
 }

@@ -3,13 +3,16 @@ import { useState } from 'react';
 import { ChatDeleteDialog } from './ChatDeleteDialog';
 import { PaneIcon } from './PaneIcon';
 
+import type { ChatCourseKind } from '../../convex/lib/types';
+
 interface ChatItemDeleteProps {
   chatId: string;
   title: string;
   subCourseCount: number;
+  courseKind: ChatCourseKind | null;
 }
 
-export const ChatItemDelete = ({ chatId, title, subCourseCount }: ChatItemDeleteProps) => {
+export const ChatItemDelete = ({ chatId, title, subCourseCount, courseKind }: ChatItemDeleteProps) => {
   const [isAsking, setIsAsking] = useState(false);
   return (
     <>
@@ -27,6 +30,7 @@ export const ChatItemDelete = ({ chatId, title, subCourseCount }: ChatItemDelete
           chatId={chatId}
           title={title}
           subCourseCount={subCourseCount}
+          courseKind={courseKind}
           onClose={() => setIsAsking(false)}
         />
       )}

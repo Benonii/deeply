@@ -32,6 +32,13 @@ export function setProgress(next: Progress) {
   } catch {}
   listeners.forEach((listener) => listener(state));
 }
+export function forgetCourseProgress(courseIds: string[]) {
+  if (courseIds.length === 0) return;
+  const isKept = (key: string) => !courseIds.some((courseId) => key.startsWith(`${courseId}:`));
+  const keep = (record: Record<string, boolean>) =>
+    Object.fromEntries(Object.entries(record).filter(([key]) => isKept(key)));
+  setProgress({ done: keep(state.done), challenges: keep(state.challenges) });
+}
 export function getProgress() {
   return state;
 }

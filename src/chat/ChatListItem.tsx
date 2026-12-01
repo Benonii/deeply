@@ -46,7 +46,12 @@ export const ChatListItem = ({ onOpenChat }: ChatListItemProps) => {
       {chatId && (
         <span className="chat-item-tools">
           {subCourseCount > 0 && <ChatFoldToggle chatId={chatId} title={title} isFolded={isFolded} />}
-          <ChatItemDelete chatId={chatId} title={title} subCourseCount={subCourseCount} />
+          <ChatItemDelete
+            chatId={chatId}
+            title={title}
+            subCourseCount={subCourseCount}
+            courseKind={course?.kind ?? null}
+          />
         </span>
       )}
     </ThreadListItemPrimitive.Root>

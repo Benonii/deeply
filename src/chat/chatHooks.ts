@@ -5,7 +5,7 @@ import { anyApi } from 'convex/server';
 import { navigateTo } from '@farm.js/core/client';
 
 import { builtinCourses } from '../courses';
-import { useProgress } from '../engine/progress';
+import { forgetCourseProgress, useProgress } from '../engine/progress';
 import { readBuiltinModuleIds } from '../platform/model';
 import { readFirstDeleteStep } from './chatDelete';
 import { setChatFolded } from './chatFolds';
@@ -97,6 +97,7 @@ export function useRemoveChat(chatId: string, subCourseCount: number, onRemoved:
     try {
       const outcome: RemoveChatOutcome = await removeChat({ chatId, subCourses });
       if (outcome.kind === 'choice needed') return setStep(readFirstDeleteStep(outcome.subCourseCount));
+      if (outcome.kind === 'removed') forgetCourseProgress(outcome.removedCourseIds);
       if (hasRemovedChat(outcome, activeChatId)) navigateTo('/', { replace: true });
       onRemoved();
     } catch (caughtError) {

@@ -1,18 +1,20 @@
 import { useEffect, useId, useRef } from 'react';
 
-import { readSubCourseChoiceLabels } from './chatDelete';
+import { readDeleteWarning, readSubCourseChoiceLabels } from './chatDelete';
 import { useRemoveChat } from './chatHooks';
 
 import type { KeyboardEvent } from 'react';
+import type { ChatCourseKind } from '../../convex/lib/types';
 
 interface ChatDeleteDialogProps {
   chatId: string;
   title: string;
   subCourseCount: number;
+  courseKind: ChatCourseKind | null;
   onClose: () => void;
 }
 
-export const ChatDeleteDialog = ({ chatId, title, subCourseCount, onClose }: ChatDeleteDialogProps) => {
+export const ChatDeleteDialog = ({ chatId, title, subCourseCount, courseKind, onClose }: ChatDeleteDialogProps) => {
   const dialogReference = useRef<HTMLDialogElement>(null);
   const titleID = useId();
   const cancelReference = useRef<HTMLButtonElement>(null);
@@ -40,7 +42,8 @@ export const ChatDeleteDialog = ({ chatId, title, subCourseCount, onClose }: Cha
       <h2 className="chat-delete-title" id={titleID}>
         Delete “{title}”?
       </h2>
-      <p className="chat-delete-text">{choiceLabels?.question ?? 'Its messages go with it. This cannot be undone.'}</p>
+      <p className="chat-delete-text">{readDeleteWarning(courseKind)}</p>
+      {choiceLabels && <p className="chat-delete-text">{choiceLabels.question}</p>}
       {problem && (
         <p className="chat-delete-problem" role="alert">
           {problem}

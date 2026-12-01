@@ -206,11 +206,8 @@ describe('deleting a chat with sub-courses', () => {
     assert.deepEqual(listRows('chatImages'), []);
     assert.deepEqual(listRows('quizAttempts'), []);
     assert.equal(deletedStorageIds.length, 3);
-    for (const requestId of [first.requestId, second.requestId]) {
-      const request = await context.db.get(requestId);
-      assert.equal(request?.chatId, undefined);
-      assert.equal(request?.parent?.chatId, parent._id);
-    }
+    for (const requestId of [first.requestId, second.requestId]) assert.equal(await context.db.get(requestId), null);
+    assert.deepEqual(listRows('courseRequests'), []);
   });
 
   it('moves the sub-courses to the top level when asked to', async () => {
@@ -221,7 +218,8 @@ describe('deleting a chat with sub-courses', () => {
     assert.deepEqual(outcome, {
       kind: 'removed',
       removedChatIds: [parent._id],
-      movedChatIds: [second.chatId, first.chatId]
+      movedChatIds: [second.chatId, first.chatId],
+      removedCourseIds: []
     });
     assert.equal(await readChat(context, parent._id), null);
     for (const started of [first, second]) {
@@ -241,7 +239,8 @@ describe('deleting a chat with sub-courses', () => {
     assert.deepEqual(await removeChat(context, chat, undefined), {
       kind: 'removed',
       removedChatIds: [chatId],
-      movedChatIds: []
+      movedChatIds: [],
+      removedCourseIds: []
     });
     assert.deepEqual(listRows('chats'), []);
   });
