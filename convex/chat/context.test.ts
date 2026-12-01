@@ -157,6 +157,39 @@ describe('buildChatContext', () => {
     assert.equal(context.messages[0]?.content, '> yield hands back one value\nwhy?');
   });
 
+  it('tells the model which reply each quote came from and what they asked about it', () => {
+    const quoted = {
+      id: 'quoted-two',
+      role: 'user' as const,
+      parts: [
+        {
+          type: 'data-quote',
+          data: {
+            text: 'GHASH uses GF(2^128).',
+            note: 'why this field?',
+            origin: 'reply',
+            replyStart: 'AES-GCM combines encryption with an integrity check.'
+          }
+        },
+        { type: 'data-quote', data: { text: 'P = 2**521 - 1', note: '', origin: 'code', label: 'Module 2' } },
+        { type: 'text', text: 'Answer both.' }
+      ],
+      createdAt: 1
+    };
+    const content = String(buildChatContext(input({ history: [quoted] })).messages[0]?.content);
+    assert.equal(
+      content,
+      [
+        'They quoted this from your earlier reply that starts "AES-GCM combines encryption with an integrity check.":',
+        '> GHASH uses GF(2^128).',
+        'Their note on this passage: why this field?',
+        'They quoted this code from the course (Module 2):',
+        '```\nP = 2**521 - 1\n```',
+        'Answer both.'
+      ].join('\n')
+    );
+  });
+
   it('wraps the changing layers in one situation note and keeps them out of the history', () => {
     const context = buildChatContext(input({ memory: { text: 'They asked about yield.', coveredUntil: 0 } }));
     assert.ok(context.situation.startsWith(`<${SITUATION_NOTE_TAG}>\nWritten by Deeply, not by the person`));

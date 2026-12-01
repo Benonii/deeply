@@ -3,14 +3,14 @@ import { useEscapeToClose } from '../chat/paneHooks';
 import { ChatDrawerThread } from './ChatDrawerThread';
 import { useDrawerFocus } from './expandedHooks';
 
-import type { ChatQuote } from '../types';
+import type { ChatQuoteData } from '../../convex/lib/types';
 
 interface ChatDrawerProps {
   chatId: string;
   isOpen: boolean;
   isModal: boolean;
   threadVersion: number;
-  pendingQuote: ChatQuote | null;
+  pendingQuote: ChatQuoteData | null;
   onQuoteTaken: () => void;
   onClose: () => void;
   onOpenModule: (moduleParameter: string | undefined) => void;

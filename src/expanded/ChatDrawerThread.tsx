@@ -9,11 +9,12 @@ import { PaneControlContext } from '../chat/paneControl';
 import { formatPaneModuleParameter } from '../chat/paneParams';
 import { DrawerQuote } from './DrawerQuote';
 
-import type { ChatQuote, PaneSectionRequest } from '../types';
+import type { ChatQuoteData } from '../../convex/lib/types';
+import type { PaneSectionRequest } from '../types';
 
 interface ChatDrawerThreadProps {
   chatId: string;
-  quote: ChatQuote | null;
+  quote: ChatQuoteData | null;
   onQuoteTaken: () => void;
   onOpenModule: (moduleParameter: string | undefined) => void;
 }

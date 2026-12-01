@@ -2,6 +2,7 @@ import { describeChart, describeDiagram } from '../chat/diagram';
 import { shorten } from '../checks/moduleText';
 import { describeImagePart, isStoredImagePart, listStoredImageParts } from './chatImages';
 import { toImageFilePart } from './chatImages';
+import { formatQuoteForModel } from './chatQuotes';
 import { DRAW_CHART_PART_TYPE, DRAW_DIAGRAM_PART_TYPE } from './chatParts';
 import { EXPLAIN_BACK_GRADE_PART_TYPE, EXPLAIN_BACK_PART_TYPE } from './chatParts';
 import { QUIZ_REVIEW_PART_TYPE, QUOTE_PART_TYPE } from './chatParts';
@@ -9,7 +10,7 @@ import { formatQuizReviewForModel } from './quizReview';
 
 import type { FilePart, ModelMessage, TextPart } from 'ai';
 import type { ChatChart, ChatDiagram, DrawDiagramOutcome, ExplainBackGradeView, ExplainBackPrompt } from './types';
-import type { ChatImageContent, QuizReview, StoredChatRow } from './types';
+import type { ChatImageContent, ChatQuoteData, QuizReview, StoredChatRow } from './types';
 
 const TOOL_RESULT_PREVIEW_LENGTH = 200;
 
@@ -32,18 +33,8 @@ export function findPartOutput<Output>(parts: unknown[], type: string): Output |
   return part?.output ? (part.output as Output) : null;
 }
 
-export function isQuotePart(part: unknown): boolean {
-  return readPartType(part) === QUOTE_PART_TYPE;
-}
-
-export function readQuoteText(parts: unknown[]): string | null {
-  const part = parts.find((candidate) => readPartType(candidate) === QUOTE_PART_TYPE) as LoosePart | undefined;
-  const quotePayload = part?.data as { text?: unknown } | undefined;
-  return typeof quotePayload?.text === 'string' ? quotePayload.text : null;
-}
-
-export function buildQuotePart(text: string) {
-  return { type: QUOTE_PART_TYPE, data: { text } };
+export function buildQuotePart(quote: ChatQuoteData) {
+  return { type: QUOTE_PART_TYPE, data: quote };
 }
 
 function formatExplainBackPrompt(prompt: ExplainBackPrompt): string {
@@ -81,7 +72,7 @@ function formatPart(part: unknown, captions: ReadonlyMap<string, string>): strin
   const type = readPartType(part);
   const loose = part as LoosePart;
   if (type === 'text' && typeof loose.text === 'string') return loose.text;
-  if (type === QUOTE_PART_TYPE) return `> ${readQuoteText([part]) ?? ''}`;
+  if (type === QUOTE_PART_TYPE) return formatQuoteForModel((loose.data ?? {}) as Partial<ChatQuoteData>);
   if (isStoredImagePart(part)) return describeImagePart(part, captions.get(part.imageId));
   if (type.startsWith('tool-')) return formatToolPart(type, loose);
   return '';

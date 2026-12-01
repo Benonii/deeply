@@ -8,9 +8,11 @@ import { FLOW_NODE_WIDTH, measureNode } from './flowGeometry';
 import { routeFlowEdges } from './flowRouting';
 import { Inline } from './md';
 import { useQuickCheckAnswer } from './quickCheckHooks';
+import { useLearningHost } from './learningHost';
 import { registerToast, showToast } from './toast';
 
 import type { FlowEdge, FlowNode, FlowStep, RunnableLanguage } from '../types';
+import type { CodeRequest, LearningHost } from '../types';
 
 export const ModuleContext = createContext<{ title: string; course?: string; subject: string }>({
   title: 'Deeply',
@@ -26,13 +28,12 @@ export function buildPrompt(subject: string, path: string[], body: string) {
   return `I'm studying ${subject}. Explain this part in more depth, check my understanding, and give me an example:\n\n[${path.join(' › ')}]\n\n${body.trim()}\n`;
 }
 
-type CodeRequest = { ids: string[]; context: string };
 let codeOpener: ((request: CodeRequest) => void) | null = null;
 export function registerCodeOpener(opener: ((request: CodeRequest) => void) | null) {
   codeOpener = opener;
 }
-export function openCode(ids: string[], context: string) {
-  codeOpener?.({ ids, context });
+export function openCode(ids: string[], context: string, learningHost: LearningHost | null = null) {
+  codeOpener?.({ ids, context, askInChat: learningHost?.askInChat ?? null });
 }
 
 export function Toaster() {
@@ -321,6 +322,7 @@ export function Flow({
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const courseModule = useContext(ModuleContext);
+  const learningHost = useLearningHost();
   const step = steps[stepIndex];
   useEffect(() => {
     if (!playing) return;
@@ -347,7 +349,7 @@ export function Flow({
   }, [stepIndex, nodes, steps, width]);
 
   const openEdgeCode = (edge: FlowEdge) =>
-    openCode(edge.code ?? [], `${title}: ${edge.label ?? `${edge.from} → ${edge.to}`}`);
+    openCode(edge.code ?? [], `${title}: ${edge.label ?? `${edge.from} → ${edge.to}`}`, learningHost);
   const paths = useMemo(() => routeFlowEdges(nodes, edges, { width, height }), [nodes, edges, width, height]);
 
   const simp = useBlockSimplify(title, () => describe());
@@ -437,7 +439,7 @@ export function Flow({
               ? steps.findIndex((candidate) => candidate.nodes?.includes(node.id))
               : -1;
             const activateNode = hasCode
-              ? () => openCode(node.code!, `${title}: ${node.label}`)
+              ? () => openCode(node.code!, `${title}: ${node.label}`, learningHost)
               : nodeStepIndex >= 0
                 ? () => {
                     setPlaying(false);

@@ -1,3 +1,11 @@
+export const QUOTE_MAX_LENGTH = 1200;
+
+export const QUOTE_NOTE_MAX_LENGTH = 1000;
+
+export const CHAT_QUOTE_LIMIT = 6;
+
+export const TOO_MANY_QUOTES_MESSAGE = `Quote up to ${CHAT_QUOTE_LIMIT} passages per message.`;
+
 export const QUOTE_PART_TYPE = 'data-quote';
 
 export const QUIZ_REVIEW_PART_TYPE = 'tool-quiz_review';

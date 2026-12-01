@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { countPassedConcepts, hasCourse, isBuiltinCourseId } from './chats';
 import { readChatTitle, readOwnedChat } from './chats';
-import { readQuoteFromMetadata, readSavableParts, readUserText } from './chats';
+import { readSavableParts, readTurnInput, readUserText } from './chats';
 import { toUIMessage } from './chats';
 import { buildQuotePart } from './chatHistory';
 
@@ -127,24 +127,35 @@ describe('countPassedConcepts', () => {
 });
 
 describe('quoted passages', () => {
-  it('turns a stored quote part back into the message quote the composer sent', () => {
-    const message = toUIMessage({
-      _id: 'message-2',
-      role: 'user',
-      parts: [buildQuotePart('yield hands back a value'), { type: 'text', text: 'why?' }]
-    });
-    assert.deepEqual(message.parts, [{ type: 'text', text: 'why?' }]);
-    assert.deepEqual(message.metadata, {
-      custom: { quote: { text: 'yield hands back a value', messageId: 'message-2' } }
-    });
+  const replyQuote = {
+    text: 'GHASH uses GF(2^128).',
+    note: 'why this field?',
+    origin: 'reply' as const,
+    messageId: 'm1'
+  };
+
+  it('loads a stored quote part back as a part the message renders', () => {
+    const quotePart = buildQuotePart(replyQuote);
+    const message = toUIMessage({ _id: 'message-2', role: 'user', parts: [quotePart, { type: 'text', text: 'and?' }] });
+    assert.deepEqual(message.parts, [quotePart, { type: 'text', text: 'and?' }]);
   });
 
-  it('reads the quote from the outgoing message metadata, flattened and capped', () => {
-    const metadata = { custom: { quote: { text: `  one\n two ${'x'.repeat(2000)}`, messageId: 'pane' } } };
-    const quote = readQuoteFromMetadata(metadata);
-    assert.ok(quote?.startsWith('one two x'));
-    assert.equal(quote?.length, 1200);
-    assert.equal(readQuoteFromMetadata(undefined), null);
-    assert.equal(readQuoteFromMetadata({ custom: {} }), null);
+  it('accepts a message made only of quoted passages', () => {
+    const input = readTurnInput([
+      { type: 'data-quote', data: replyQuote },
+      { type: 'data-quote', data: { ...replyQuote, text: 'Counter mode XORs.', note: '' } }
+    ]);
+    assert.equal(input.kind, 'accepted');
+    assert.equal(input.kind === 'accepted' ? input.quotes.length : 0, 2);
+  });
+
+  it('turns away a quote it cannot read and more quotes than the limit', () => {
+    const unreadable = readTurnInput([
+      { type: 'data-quote', data: { text: '' } },
+      { type: 'text', text: 'hi' }
+    ]);
+    assert.equal(unreadable.kind, 'rejected');
+    const tooMany = readTurnInput(Array.from({ length: 7 }, () => ({ type: 'data-quote', data: replyQuote })));
+    assert.equal(tooMany.kind, 'rejected');
   });
 });

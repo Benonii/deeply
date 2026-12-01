@@ -1,6 +1,7 @@
 import { v } from 'convex/values';
 import { z } from 'zod';
 
+import { QUOTE_MAX_LENGTH, QUOTE_NOTE_MAX_LENGTH } from '../lib/chatParts';
 import { GOAL_MAX_LENGTH, TOPIC_MAX_LENGTH } from '../lib/courseRequests';
 
 export const createCourseRequestInput = z.object({
@@ -29,6 +30,17 @@ const shortID = z.string().max(200);
 export const chatImageFilePart = z.object({
   type: z.literal('file'),
   providerMetadata: z.object({ deeply: z.object({ imageId: shortID }) })
+});
+
+export const chatQuotePart = z.object({
+  type: z.literal('data-quote'),
+  data: z.object({
+    text: z.string().trim().min(1).max(QUOTE_MAX_LENGTH),
+    note: z.string().trim().max(QUOTE_NOTE_MAX_LENGTH).default(''),
+    origin: z.enum(['reply', 'course', 'code']),
+    messageId: shortID.optional(),
+    label: z.string().max(200).optional()
+  })
 });
 
 export const chatRequestBody = z.object({

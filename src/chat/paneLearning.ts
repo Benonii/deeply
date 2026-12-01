@@ -4,6 +4,7 @@ import { useMutation } from 'convex/react';
 import { anyApi } from 'convex/server';
 
 import { countQuestions, isGeneratedCourse, postExplainBackToChat, readSelectionQuote } from './chatLearning';
+import { addQuoteToComposer } from './chatQuotes';
 import { focusChatComposer } from './paneDom';
 
 import type { AskSelection, LearningHost, PaneLearningInput } from '../types';
@@ -28,10 +29,7 @@ export function usePaneLearningHost({ chatId, course, moduleId, isSheet, onOpenQ
           }
         : null,
       askInChat: (selection: AskSelection) => {
-        aui
-          .thread()
-          .composer()
-          .setQuote(readSelectionQuote(chatId, course, moduleId, selection));
+        void addQuoteToComposer(aui.thread().composer(), readSelectionQuote(chatId, course, moduleId, selection));
         landInChat();
       }
     };

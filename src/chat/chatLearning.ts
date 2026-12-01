@@ -5,7 +5,8 @@ import { setPaneReading } from './turnStore';
 
 import type { ExplainBackPostResult } from '../../convex/lib/types';
 import type { ShellCourse } from '../platform/model';
-import type { AskSelection, ChatQuote } from '../types';
+import type { ChatQuoteData } from '../../convex/lib/types';
+import type { AskSelection } from '../types';
 
 const GENERATED_COURSE_PREFIX = 'g-';
 
@@ -38,14 +39,13 @@ export function readSelectionQuote(
   course: ShellCourse,
   moduleId: string,
   selection: AskSelection
-) {
-  if (chatId)
-    setPaneReading({
-      chatId,
-      position: { courseId: course.id, moduleId, sectionId: selection.sectionId },
-      label: readReadingLabel(course, moduleId, selection.sectionId)
-    });
+): ChatQuoteData {
+  const label = readReadingLabel(course, moduleId, selection.sectionId);
+  const isModule = course.modules.some((courseModule) => courseModule.id === moduleId);
+  if (chatId && isModule)
+    setPaneReading({ chatId, position: { courseId: course.id, moduleId, sectionId: selection.sectionId }, label });
   window.getSelection()?.removeAllRanges();
-  const quote: ChatQuote = { text: selection.quote, messageId: `pane:${moduleId}:${selection.sectionId}` };
-  return quote;
+  const origin = selection.isCode ? 'code' : 'course';
+  const quoteLabel = [isModule ? label : '', selection.label].filter((part) => part.length > 0).join(', ');
+  return { text: selection.quote, note: '', origin, label: quoteLabel };
 }

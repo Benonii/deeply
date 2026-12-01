@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react';
-import type { RemoteThreadListAdapter } from '@assistant-ui/react';
+import type { Attachment, CreateAttachment, RemoteThreadListAdapter } from '@assistant-ui/react';
 import type { convexBetterAuth } from '@farm.js/convex/better-auth';
 import type { Block, Challenge, ModulePack } from '../convex/lib/courseSchema';
 import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/types';
@@ -346,6 +346,8 @@ export interface ContinueInClaudeInput {
 
 export interface AskSelection {
   quote: string;
+  isCode: boolean;
+  label: string;
   sectionId: string;
   top: number;
   left: number;
@@ -459,9 +461,34 @@ export interface PaneSectionTarget {
   requestedAt: number;
 }
 
-export interface ChatQuote {
+export interface QuoteComposer {
+  addAttachment: (attachment: CreateAttachment) => Promise<void>;
+  getState: () => { attachments: readonly Attachment[] };
+}
+
+export interface ReplySelection {
   text: string;
   messageId: string;
+  range: Range;
+}
+
+export interface CardPlacement {
+  top: number;
+  left: number;
+  width?: number;
+}
+
+export type SelectionCardMode = 'reply' | 'simplify';
+
+export interface SelectionCard {
+  selection: ReplySelection;
+  mode: SelectionCardMode;
+}
+
+export interface CodeRequest {
+  ids: string[];
+  context: string;
+  askInChat: ((selection: AskSelection) => void) | null;
 }
 
 export interface QuizHost {
@@ -507,7 +534,17 @@ export interface ShownPane {
   moduleParameter: string;
 }
 
-export type PaneIconName = 'previous' | 'next' | 'expand' | 'close' | 'menu' | 'image';
+export type PaneIconName =
+  | 'previous'
+  | 'next'
+  | 'expand'
+  | 'close'
+  | 'menu'
+  | 'image'
+  | 'quote'
+  | 'reply'
+  | 'simplify'
+  | 'down';
 
 export type CourseChatState =
   | { kind: 'offline' }

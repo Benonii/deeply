@@ -3,6 +3,7 @@ import { useAui, useRemoteThreadListRuntime } from '@assistant-ui/react';
 import { useChatRuntime } from '@assistant-ui/react-ai-sdk';
 import { useConvex } from 'convex/react';
 
+import { acceptQuotes } from './chatQuotes';
 import { createChatHistoryAdapter, createChatThreadListAdapter } from './chatThreadList';
 import { createImageAttachmentAdapter } from './imageAttachmentAdapter';
 import { createChatTransport } from './transport';
@@ -17,7 +18,7 @@ function useChatAdapters(): RuntimeAdapters {
       history: createChatHistoryAdapter(client, () =>
         aui.threadListItem.source ? aui.threadListItem.getState().remoteId : undefined
       ),
-      attachments: createImageAttachmentAdapter(client)
+      attachments: acceptQuotes(createImageAttachmentAdapter(client))
     }),
     [aui, client]
   );
