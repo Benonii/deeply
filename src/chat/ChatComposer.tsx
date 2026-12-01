@@ -16,6 +16,7 @@ import { ComposerVoiceStatus } from './ComposerVoiceStatus';
 import { useActiveChatId, useSendOnSecondEnter } from './chatHooks';
 import { useExplainBackAnswer } from './explainBackAnswer';
 import { useHasFailedImage } from './imageHooks';
+import { PaneIcon } from './PaneIcon';
 import { usePaneReading } from './turnStore';
 import { useContainerWidth } from './useContainerWidth';
 import { useVoiceDictation } from './voiceHooks';
@@ -59,50 +60,61 @@ export const ChatComposer = () => {
     <>
       <ChatComposerContext reading={reading} explainBack={explainBack.prompt} onSkipExplainBack={explainBack.dismiss} />
       <ComposerPrimitive.Root className="chat-composer">
-        <p className="chat-drop-label" aria-hidden>
-          Drop images to add them
-        </p>
-        <ComposerQuotes />
-        <AuiIf condition={(state) => state.composer.attachments.some(isImageAttachment)}>
-          <div className="chat-attachments">
-            <ComposerPrimitive.Attachments>{renderChip}</ComposerPrimitive.Attachments>
+        <div className="chat-composer-box">
+          <p className="chat-drop-label" aria-hidden>
+            Drop images to add them
+          </p>
+          <ComposerQuotes />
+          <AuiIf condition={(state) => state.composer.attachments.some(isImageAttachment)}>
+            <div className="chat-attachments">
+              <ComposerPrimitive.Attachments>{renderChip}</ComposerPrimitive.Attachments>
+            </div>
+          </AuiIf>
+          {voice.phase !== 'idle' && voice.phase !== 'starting' && (
+            <ComposerVoiceStatus
+              phase={voice.phase}
+              startedAt={voice.startedAt}
+              levelReference={voice.levelReference}
+              onCancel={voice.cancel}
+            />
+          )}
+          <div className="chat-input-field">
+            {voice.pendingRange && (
+              <ComposerLiveText pendingRange={voice.pendingRange} inputReference={inputReference} />
+            )}
+            <ComposerPrimitive.Input
+              ref={inputReference}
+              className="chat-input"
+              data-live={voice.pendingRange ? '' : undefined}
+              rows={1}
+              maxRows={8}
+              autoFocus
+              addAttachmentOnPaste
+              submitMode="ctrlEnter"
+              onKeyDown={sendOnSecondEnter}
+              placeholder={placeholder}
+            />
           </div>
-        </AuiIf>
-        {voice.phase !== 'idle' && voice.phase !== 'starting' && (
-          <ComposerVoiceStatus
-            phase={voice.phase}
-            startedAt={voice.startedAt}
-            levelReference={voice.levelReference}
-            onCancel={voice.cancel}
-          />
-        )}
+          <AuiIf condition={(state) => !state.thread.isRunning}>
+            <ComposerPrimitive.Send
+              className="btn primary chat-send"
+              disabled={hasFailedImage}
+              aria-label="Send"
+              title="Send"
+            >
+              <PaneIcon name="send" />
+            </ComposerPrimitive.Send>
+          </AuiIf>
+          <AuiIf condition={(state) => state.thread.isRunning}>
+            <ComposerPrimitive.Cancel className="btn ghost chat-send" aria-label="Stop" title="Stop">
+              <PaneIcon name="stop" />
+            </ComposerPrimitive.Cancel>
+          </AuiIf>
+        </div>
         <div className="chat-composer-tools">
           <ComposerImageButton />
           <ComposerVoiceButton phase={voice.phase} onToggle={voice.toggle} />
         </div>
-        <div className="chat-input-field">
-          {voice.pendingRange && <ComposerLiveText pendingRange={voice.pendingRange} inputReference={inputReference} />}
-          <ComposerPrimitive.Input
-            ref={inputReference}
-            className="chat-input"
-            data-live={voice.pendingRange ? '' : undefined}
-            rows={1}
-            maxRows={8}
-            autoFocus
-            addAttachmentOnPaste
-            submitMode="ctrlEnter"
-            onKeyDown={sendOnSecondEnter}
-            placeholder={placeholder}
-          />
-        </div>
-        <AuiIf condition={(state) => !state.thread.isRunning}>
-          <ComposerPrimitive.Send className="btn primary chat-send" disabled={hasFailedImage}>
-            Send
-          </ComposerPrimitive.Send>
-        </AuiIf>
-        <AuiIf condition={(state) => state.thread.isRunning}>
-          <ComposerPrimitive.Cancel className="btn ghost chat-send">Stop</ComposerPrimitive.Cancel>
-        </AuiIf>
       </ComposerPrimitive.Root>
       <ComposerImageNote />
       <ComposerVoiceNote note={voice.note} onRetry={voice.retry} />

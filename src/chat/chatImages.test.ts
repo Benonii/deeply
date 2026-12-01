@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  CHAT_CAMERA_ACCEPT,
+  CHAT_CAMERA_CAPTURE,
   CHAT_IMAGE_ACCEPT,
   readAttachmentImage,
   readShrunkSize,
@@ -87,7 +89,7 @@ describe('readWrappedIndex', () => {
 describe('CHAT_IMAGE_ACCEPT', () => {
   const acceptedTypes = CHAT_IMAGE_ACCEPT.split(',');
 
-  it('accepts any image type so phone pickers offer the camera next to the gallery', () => {
+  it('accepts any image type', () => {
     assert.ok(acceptedTypes.includes('image/*'));
     assert.ok(acceptedTypes.every((acceptedType) => acceptedType === 'image/*' || acceptedType.startsWith('.')));
   });
@@ -95,5 +97,20 @@ describe('CHAT_IMAGE_ACCEPT', () => {
   it('still accepts HEIC photos whose file type the browser leaves empty', () => {
     assert.ok(acceptedTypes.includes('.heic'));
     assert.ok(acceptedTypes.includes('.heif'));
+  });
+});
+
+describe('CHAT_CAMERA_ACCEPT', () => {
+  it('names only the image MIME wildcard, because Android drops the camera when extensions are mixed in', () => {
+    assert.equal(CHAT_CAMERA_ACCEPT, 'image/*');
+    assert.ok(CHAT_CAMERA_ACCEPT.split(',').every((acceptedType) => !acceptedType.trim().startsWith('.')));
+  });
+
+  it('opens the rear camera', () => {
+    assert.equal(CHAT_CAMERA_CAPTURE, 'environment');
+  });
+
+  it('lets every camera photo through the composer image filter', () => {
+    assert.ok(CHAT_IMAGE_ACCEPT.split(',').includes(CHAT_CAMERA_ACCEPT));
   });
 });

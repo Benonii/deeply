@@ -263,16 +263,20 @@
 /* ---------------- composer ---------------- */
 .chat-composer {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  gap: 4px;
+}
+.chat-composer-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  gap: 2px;
-  padding: 4px;
+  gap: 6px;
+  padding: 6px 6px 6px 10px;
   border: 1px solid var(--line);
   border-radius: var(--chat-radius);
   background: var(--bg2);
   transition: border-color 0.35s var(--ease-out);
 }
-.chat-composer:focus-within {
+.chat-composer-box:focus-within {
   border-color: var(--line2);
 }
 .chat-input {
@@ -280,18 +284,29 @@
   border: 0;
   outline: none;
   resize: none;
-  padding: 7px 6px;
+  padding: 7px 2px;
   line-height: 1.5;
   font-size: var(--font-size-base);
   font-family: var(--font-sans);
+  scrollbar-width: none;
 }
 .chat-input::placeholder {
   color: var(--text-faint);
 }
 .chat-send {
+  display: grid;
+  place-items: center;
+  width: 36px;
   height: 36px;
-  padding: 0 14px;
-  font-size: var(--font-size-sm);
+  padding: 0;
+}
+.chat-send:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.chat-send .cpane-icon {
+  width: 16px;
+  height: 16px;
 }
 .chat-capped {
   margin: 0;
