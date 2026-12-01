@@ -241,7 +241,9 @@ describe('the scope of the course edit tools', () => {
       actionContext: createEditActionContextStub(),
       userId: COURSE_OWNER,
       chatId: 'chat',
-      course: null
+      course: null,
+      pane: null,
+      learnerCourseId: null
     };
     assert.equal('rewrite_section' in buildChatTools({ ...chatOnly, editScope: null }), false);
     const editable = buildChatTools({ ...chatOnly, editScope: openRunningOut });
