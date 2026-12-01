@@ -103,13 +103,6 @@ export function fakeModule(
               { title: 'Persist', text: 'The server writes to the store.', nodes: ['b', 'c'], edges: ['bc'] },
               { title: 'Reply', text: 'The server replies.', nodes: ['a', 'b'], edges: ['ba'] }
             ]
-          },
-          {
-            type: 'check',
-            q: 'What does the server do after handling the request?',
-            options: ['Writes to the store', 'Deletes the client', 'Nothing'],
-            answer: 0,
-            explain: 'Step 3 persists the write.'
           }
         ]
       },
@@ -126,7 +119,14 @@ export function fakeModule(
               ['B', 'Safe']
             ]
           },
-          { type: 'code', lang: 'ts', title: 'example.ts', code: 'export const answer = 42;' }
+          { type: 'code', lang: 'ts', title: 'example.ts', code: 'export const answer = 42;' },
+          {
+            type: 'check',
+            q: 'What does the server do after handling the request?',
+            options: ['Writes to the store', 'Deletes the client', 'Nothing'],
+            answer: 0,
+            explain: 'Step 3 persists the write.'
+          }
         ]
       }
     ],

@@ -6,7 +6,8 @@ import { CheckSubmission } from '../checks/submissionSchema';
 import { loadThresholds } from '../checks/load/thresholds';
 import { readableNamesRule } from '../checks/readableNames/prompt';
 import { ModulePack } from '../lib/courseSchema';
-import { JARGON_RULE, PLAIN_PROSE_RULE } from '../lib/writingRules';
+import { JARGON_RULE, PLAIN_PROSE_RULE, TAUGHT_BEFORE_USE_RULE } from '../lib/writingRules';
+import { QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE } from '../lib/writingRules';
 import { MARK_SYNTAX } from './engineText';
 
 import type { Concept, ConceptMap, ModulePlan, Source } from '../lib/conceptMapSchema';
@@ -62,6 +63,12 @@ function listConceptNames(map: ConceptMap, conceptIds: string[]): string {
     .join(', ');
 }
 
+function listServerCheckIds(): string {
+  return CHECK_REGISTRY.filter((registration) => registration.check.stage !== 'agent')
+    .map((registration) => registration.check.checkId)
+    .join(', ');
+}
+
 function listAgentChecks(): string[] {
   return CHECK_REGISTRY.filter(
     (registration) => registration.check.stage === 'agent' && registration.check.prompt !== undefined
@@ -107,6 +114,11 @@ export function buildModuleBrief({ map, plan, earlierModules }: BriefInput): str
     '## Writing',
     `- ${PLAIN_PROSE_RULE}`,
     `- ${JARGON_RULE}`,
+    `- ${TAUGHT_BEFORE_USE_RULE}`,
+    '',
+    '## Quizzes',
+    `- ${QUIZ_PLACEMENT_RULE}`,
+    `- ${QUIZ_TRANSFER_RULE}`,
     '',
     '## Marks',
     MARK_SYNTAX,
@@ -119,6 +131,9 @@ export function buildModuleBrief({ map, plan, earlierModules }: BriefInput): str
     `- pack.schemaVersion must be 2.`,
     `- At most ${loadThresholds.maxNewConcepts} new concepts per module, at most ${loadThresholds.maxWordsPerSection} words per section.`,
     '- Every check block needs a conceptId from this module or an earlier one.',
+    '- Every check block sits after all teaching, and asks only about what the module taught before it.',
+    '- A quiz question that shares the lesson’s numbers, code names or phrases with its examples fails as a copied scenario.',
+    '- A glossary term used before its first mark, an abbreviation used with no definition, and a popover that leans on an untaught term all fail.',
     '- Every video block needs endSec greater than startSec, and every link must load.',
     `- ${readableNamesRule}`,
     `- ${MAX_RETRIES} rewrites are allowed. After that the module publishes with an unverified mark.`,
@@ -129,7 +144,7 @@ export function buildModuleBrief({ map, plan, earlierModules }: BriefInput): str
     PACK_SCHEMA,
     '',
     '## The checks',
-    'Run every check below before you call submit_module, and send the results together as `submission` in the same call. The order, load, readable-names and links-and-videos checks run on the server; you do not answer those. A check you leave out fails, so answer all of them.',
+    `Run every check below before you call submit_module, and send the results together as \`submission\` in the same call. These checks run on the server and need no answer from you: ${listServerCheckIds()}. A check you leave out fails, so answer all of them.`,
     '',
     'submission must match this JSON Schema:',
     '',

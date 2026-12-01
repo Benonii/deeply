@@ -1,18 +1,40 @@
-import type { ModulePack } from './courseSchema';
+import type { Block, ModulePack, Section } from './courseSchema';
 import type { ConceptScore, QuizAttemptAnswer, QuizChoice } from './types';
 import type { QuizQuestion, QuizScoring } from './types';
 
 const OPTION_LETTERS = 'ABCDE';
 
+const BLOCKS_AFTER_TEACHING = new Set<Block['type']>(['check', 'explainback']);
+
+export function isTeachingBlock(block: Block): boolean {
+  return !BLOCKS_AFTER_TEACHING.has(block.type);
+}
+
+export function findQuizPromptPath(pack: ModulePack): string | null {
+  const placed = pack.sections.flatMap((section) =>
+    section.blocks.map((block, index) => ({ path: `${pack.id}/${section.id}/${index}`, block }))
+  );
+  const first = placed.findIndex((entry) => entry.block.type === 'check');
+  if (first === -1) return null;
+  const hasTeachingAfter = placed.slice(first + 1).some((entry) => isTeachingBlock(entry.block));
+  return hasTeachingAfter ? null : placed[first].path;
+}
+
+function findTeachingSection(pack: ModulePack, holder: Section, conceptId: string | undefined): Section {
+  if (conceptId === undefined) return holder;
+  return pack.sections.find((section) => section.conceptIds?.includes(conceptId)) ?? holder;
+}
+
 export function listModuleQuestions(pack: ModulePack): QuizQuestion[] {
   return pack.sections.flatMap((section) =>
     section.blocks.flatMap((block, index) => {
       if (block.type !== 'check') return [];
+      const teachingSection = findTeachingSection(pack, section, block.conceptId);
       return [
         {
           id: `${pack.id}/${section.id}/${index}`,
-          sectionId: section.id,
-          sectionTitle: section.title,
+          sectionId: teachingSection.id,
+          sectionTitle: teachingSection.title,
           conceptId: block.conceptId ?? '',
           question: block.q,
           options: block.options,

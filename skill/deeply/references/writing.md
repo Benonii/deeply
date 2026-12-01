@@ -18,7 +18,8 @@ In this order, because it is the order that teaches:
    named steps, and reuse those step names in later examples so the reader sees the shape repeat.
 5. **The mistake.** Name the mistake people actually make here, say it is wrong, show the right
    model, and say why the wrong idea is tempting. A generic warning teaches nothing.
-6. **Practice.** A quiz, a prediction, or an explain-back the reader has to produce.
+6. **Practice.** A prediction or an explain-back the reader has to produce. The module's quiz
+   questions go at the very end, after every section.
 7. **Where it is used.** One or two sentences on when to reach for this and when not to.
 
 Write in direct second person. State why before what: the problem this solves, then the thing.
@@ -62,8 +63,12 @@ Give every section a stable kebab-case `id`; the checks report problems by secti
 Any word that is not common English is jargon, however obvious it looks from inside the topic.
 
 - Mark it `[[term-id]]` at its first appearance, or `[[term-id|as the sentence needs it]]` when the
-  sentence needs another form.
+  sentence needs another form. Teach a term before you use it, never after: a term or abbreviation
+  that appears bare before its first mark fails the term-order check.
 - Give every id you mark a glossary entry: the canonical industry term and one plain sentence.
+- A definition is the popover the reader opens at that mark, so it uses only words they know by then.
+  When it needs a term not yet taught, explain that term in a few words inside the same definition:
+  "built on HMAC (a keyed hash that proves who wrote a message)".
 - A term an earlier module taught still gets marked. Repeat its glossary entry with `taughtIn` set
   to that module, and the reader gets a link back for a refresher.
 - Define a term once, then use exactly that term for the rest of the course. Never drift to a
@@ -82,6 +87,12 @@ support fails the facts check just as hard as no source.
 
 ## Quizzes
 
+- The quiz comes after everything it tests. Put every `check` block together at the end of the
+  module's last section, after all teaching; only an `explainback` may follow. The reader sees one
+  quiz prompt, where the first check block sits.
+- Every question brings its own scenario: new names, numbers, code and setting, testing the same
+  idea as the lesson. Never reuse the lesson's function, values, snippet or story. The quiz-transfer
+  check fails a question that shares them.
 - One concept per question, tagged with `conceptId`, and that concept is taught here or earlier.
 - 3 or 4 options. Prefer "predict the output", "which line has the bug" and "which step is wrong"
   over definition recall.

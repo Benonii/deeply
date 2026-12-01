@@ -11,7 +11,11 @@ export const iteratorProtocolModule: ModulePack = {
   schemaVersion: 2,
   conceptIds: ['iterable', 'iterator'],
   glossary: [
-    { id: 'iterable', term: 'iterable', definition: 'An object you can hand to iter() to get an iterator over it.' },
+    {
+      id: 'iterable',
+      term: 'iterable',
+      definition: 'An object you can hand to iter() to get a cursor that walks through it.'
+    },
     {
       id: 'iterator',
       term: 'iterator',
@@ -103,12 +107,13 @@ export const writingGeneratorsModule: ModulePack = {
     {
       id: 'generator-function',
       term: 'generator function',
-      definition: 'A function containing yield, which returns a generator object when called.'
+      definition: 'A function containing yield, which hands back an iterator instead of running its body when called.'
     },
     {
       id: 'generator-object',
       term: 'generator object',
-      definition: 'The iterator a generator function returns, which runs the function body one yield at a time.'
+      definition:
+        'The iterator you get by calling a function with yield in it, which runs the body one yield at a time.'
     }
   ],
   sections: [
@@ -119,7 +124,7 @@ export const writingGeneratorsModule: ModulePack = {
       blocks: [
         {
           type: 'p',
-          text: 'Put [[yield]] anywhere in a function body and the function changes kind. Calling it now runs none of the body. It builds a [[generator-object|generator object]], which is an [[iterator]], and hands that back. The body only moves when something calls next() on it.'
+          text: 'Put [[yield]] anywhere in a function body and it becomes a [[generator-function|generator function]]. Calling it now runs none of the body. It builds a [[generator-object|generator object]], which is an [[iterator]], and hands that back. The body only moves when something calls next() on it.'
         },
         {
           type: 'code',
@@ -138,19 +143,6 @@ export const writingGeneratorsModule: ModulePack = {
           code: 'function* countdown(start) {\n  for (let remaining = start; remaining > 0; remaining -= 1) yield remaining;\n}\nconst counter = countdown(3);\nconsole.log(counter.next().value);\nconsole.log(counter.next().value);\nconsole.log(counter.next().done);',
           expectedOutput: '3\n2\nfalse\n',
           note: 'done stays false until a next() call runs off the end of the body.'
-        },
-        {
-          type: 'check',
-          q: 'What does calling countdown(3) print, before any next() call?',
-          options: [
-            'Nothing, because no line of the body has run yet',
-            '3, because the first yield runs eagerly',
-            'Nothing, because yield writes to stderr'
-          ],
-          answer: 0,
-          explain:
-            'Calling a [[generator-function|generator function]] only constructs the generator object. The body is frozen at the top until the first next().',
-          conceptId: 'generator-function'
         }
       ]
     },
@@ -179,6 +171,19 @@ export const writingGeneratorsModule: ModulePack = {
           site: 'docs.python.org',
           conceptId: 'lazy-evaluation',
           minutes: 25
+        },
+        {
+          type: 'check',
+          q: "read_rows(path) prints 'opening' and then yields each line of the file. What does rows = read_rows('big.csv') print before any next(rows) call?",
+          options: [
+            'Nothing, because no line of the body has run yet',
+            "'opening', because the body runs up to the first yield",
+            "'opening' and then the first line of the file"
+          ],
+          answer: 0,
+          explain:
+            'Calling a [[generator-function|generator function]] only constructs the generator object, so even the print at the top waits. The body is frozen there until the first next().',
+          conceptId: 'generator-function'
         },
         {
           type: 'check',

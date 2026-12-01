@@ -244,3 +244,17 @@ export const readableNamesExamples = {
   repoExcerpts,
   repoPack: repoModule satisfies ModulePack
 };
+
+export const sealedBoxOriginal = `import hashlib, secrets
+P = 2**521 - 1
+G = 3
+def keypair():
+    sk = secrets.randbelow(P - 2) + 1
+    return sk, pow(G, sk, P)
+store_sk, store_pk = keypair()
+eph_sk, eph_pk = keypair()
+k = hashlib.sha256(pow(store_pk, eph_sk, P).to_bytes(66, "big")).digest()
+del eph_sk, k
+eph_pk, ct = (eph_pk, b"sealed")`;
+
+export const sealedBoxFlagged = ['P', 'G', 'sk', 'store_sk', 'store_pk', 'eph_sk', 'eph_pk', 'k', 'ct'];
