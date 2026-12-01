@@ -456,6 +456,8 @@ export interface PaneControl {
   activeRow: ChatListRow | undefined;
   openPane: (moduleParameter?: string) => void;
   openSection: (target: PaneSectionRequest) => void;
+  isChatDocked: boolean;
+  toggleChatDock: () => void;
 }
 
 export interface PaneSectionRequest {

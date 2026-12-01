@@ -15,7 +15,9 @@ const checkedChats = new Set<string>();
 export const PaneControlContext = createContext<PaneControl>({
   activeRow: undefined,
   openPane: () => {},
-  openSection: () => {}
+  openSection: () => {},
+  isChatDocked: true,
+  toggleChatDock: () => {}
 });
 
 export function usePaneControl(): PaneControl {
