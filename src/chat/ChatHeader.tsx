@@ -1,5 +1,7 @@
 import { NEW_CHAT_TITLE } from '../../convex/lib/chats';
+import { ChatBackToParent } from './ChatBackToParent';
 import { useActiveChatId, useChatRows } from './chatHooks';
+import { readListedParent } from './chatTree';
 
 interface ChatHeaderProps {
   isSidebarShown: boolean;
@@ -9,7 +11,9 @@ interface ChatHeaderProps {
 export const ChatHeader = ({ isSidebarShown, onToggleSidebar }: ChatHeaderProps) => {
   const chatId = useActiveChatId();
   const { rowsByID } = useChatRows();
-  const title = (chatId ? rowsByID.get(chatId)?.title : undefined) ?? NEW_CHAT_TITLE;
+  const row = chatId ? rowsByID.get(chatId) : undefined;
+  const parentRow = readListedParent(row, rowsByID);
+  const title = row?.title ?? NEW_CHAT_TITLE;
   return (
     <header className="chat-head">
       <button
@@ -22,6 +26,7 @@ export const ChatHeader = ({ isSidebarShown, onToggleSidebar }: ChatHeaderProps)
       >
         <span aria-hidden>☰</span>
       </button>
+      {parentRow && <ChatBackToParent parentRow={parentRow} />}
       <p className="chat-head-title">{title}</p>
     </header>
   );

@@ -1,12 +1,16 @@
 import { anyApi } from 'convex/server';
 
+import { arrangeChatTree } from './chatTree';
+
 import type { GenericThreadHistoryAdapter, MessageFormatAdapter } from '@assistant-ui/react';
 import type { RemoteThreadListAdapter, ThreadHistoryAdapter } from '@assistant-ui/react';
 import type { ConvexReactClient } from 'convex/react';
-import type { ChatListRow, ChatWithMessages } from '../../convex/lib/types';
+import type { ChatListRow, ChatWithMessages, RemoveChatOutcome } from '../../convex/lib/types';
 import type { ChatThreadMetadata, ChatTitleStream } from '../types';
 
-const UNSUPPORTED_MESSAGE = 'Chats cannot be archived or deleted yet.';
+const UNSUPPORTED_MESSAGE = 'Chats cannot be archived yet.';
+
+const SUB_COURSE_CHOICE_MESSAGE = 'This chat has sub-courses. Choose whether to delete them or keep them first.';
 
 function toThreadMetadata(chat: ChatListRow | ChatWithMessages['chat']): ChatThreadMetadata {
   return { status: 'regular', remoteId: chat.id, title: chat.title, lastMessageAt: new Date(chat.updatedAt) };
@@ -14,6 +18,11 @@ function toThreadMetadata(chat: ChatListRow | ChatWithMessages['chat']): ChatThr
 
 function readChat(client: ConvexReactClient, chatId: string): Promise<ChatWithMessages | null> {
   return client.query(anyApi.chats.get, { chatId });
+}
+
+async function removeChat(client: ConvexReactClient, chatId: string): Promise<void> {
+  const outcome: RemoveChatOutcome = await client.mutation(anyApi.chats.remove, { chatId });
+  if (outcome.kind === 'choice needed') throw new Error(SUB_COURSE_CHOICE_MESSAGE);
 }
 
 function createEmptyTitleStream(): ChatTitleStream {
@@ -68,7 +77,7 @@ export function createChatThreadListAdapter(
   return {
     list: async () => {
       const rows: ChatListRow[] = await client.query(anyApi.chats.mine, {});
-      return { threads: rows.map(toThreadMetadata) };
+      return { threads: arrangeChatTree(rows).map(toThreadMetadata) };
     },
     fetch: async (chatId) => {
       const saved = await readChat(client, chatId);
@@ -82,7 +91,7 @@ export function createChatThreadListAdapter(
     },
     rename: (chatId, title) => client.mutation(anyApi.chats.rename, { chatId, title }),
     archive: rejectUnsupported,
-    delete: rejectUnsupported,
+    delete: (chatId) => removeChat(client, chatId),
     generateTitle: async () => createEmptyTitleStream(),
     unstable_useAdapters: useAdapters
   };

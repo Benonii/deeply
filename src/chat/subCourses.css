@@ -1,0 +1,183 @@
+.chat-item {
+  position: relative;
+}
+.chat-item[hidden] {
+  display: none;
+}
+.chat-item.is-sub-course {
+  margin-left: 14px;
+}
+.chat-item.is-sub-course::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: -7px;
+  width: 1px;
+  background: var(--line);
+}
+.chat-item-title {
+  padding-right: 26px;
+}
+.chat-item.has-sub-courses .chat-item-title {
+  padding-right: 54px;
+}
+.chat-item-tools {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  display: flex;
+  gap: 2px;
+}
+.chat-item-tool {
+  outline-offset: -2px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text-faint);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    opacity 0.15s;
+}
+.chat-item-tool:hover {
+  background: var(--panel2);
+  color: var(--text-strong);
+}
+.chat-item-fold .cpane-icon {
+  transition: transform 0.2s var(--ease-out);
+}
+.chat-item-fold.is-folded .cpane-icon {
+  transform: rotate(-90deg);
+}
+@media (hover: hover) {
+  .chat-item-delete {
+    opacity: 0;
+  }
+  .chat-item:hover .chat-item-delete,
+  .chat-item:focus-within .chat-item-delete {
+    opacity: 1;
+  }
+}
+.is-rail .chat-item-tools,
+.is-rail .chat-item.is-sub-course::before {
+  display: none;
+}
+.is-rail .chat-item.is-sub-course {
+  margin-left: 0;
+}
+
+.chat-head-back {
+  outline-offset: -2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 45%;
+  padding: 5px 8px 5px 4px;
+  border-radius: 9px;
+  color: var(--text-faint);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.chat-head-back:hover {
+  background: var(--panel);
+  color: var(--text-strong);
+}
+.chat-head-back-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-delete {
+  width: min(420px, calc(100vw - 32px));
+  padding: 22px;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  background: var(--bg2);
+  color: var(--fg);
+}
+.chat-delete[open] {
+  animation: chat-rise 240ms var(--ease-out) both;
+}
+.chat-delete::backdrop {
+  background: #000a;
+}
+.chat-delete-title {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-strong);
+}
+.chat-delete-text {
+  margin: 0 0 18px;
+  font-size: var(--font-size-md);
+  color: var(--text-body);
+}
+.chat-delete-problem {
+  margin: 0 0 12px;
+  font-size: var(--font-size-sm);
+  color: var(--accent2);
+}
+.chat-delete-actions {
+  display: grid;
+  gap: 8px;
+}
+.chat-delete-button {
+  padding: 10px 14px;
+  border: 1px solid var(--line2);
+  border-radius: 9px;
+  background: none;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: var(--font-size-md);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.chat-delete-button:hover {
+  background: var(--panel);
+}
+.chat-delete-button.is-danger {
+  border-color: color-mix(in oklab, var(--accent2) 45%, var(--line2));
+  color: var(--accent2);
+}
+.chat-delete-button.is-danger:hover {
+  background: color-mix(in oklab, var(--accent2) 10%, transparent);
+}
+.chat-delete-button.is-quiet {
+  border-color: transparent;
+  color: var(--text-faint);
+}
+.chat-delete-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-delete[open] {
+    animation: none;
+  }
+  .chat-item-tool,
+  .chat-item-fold .cpane-icon {
+    transition: none;
+  }
+}
+.is-rail .chat-item.is-sub-course .chat-item-trigger {
+  width: 32px;
+  height: 32px;
+  font-size: var(--font-size-xs);
+}

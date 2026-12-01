@@ -6,6 +6,7 @@ const PANE_ICON_PATHS: Record<PaneIconName, string> = {
   expand: 'M9 2h5v5M14 2 8.5 7.5M7 14H2V9M2 14l5.5-5.5',
   close: 'm3.5 3.5 9 9m0-9-9 9',
   menu: 'm4 6 4 4 4-4',
+  delete: 'M2.75 4.5h10.5M6.25 4.5V3h3.5v1.5M4.25 4.5l.6 8.1a1 1 0 0 0 1 .9h4.3a1 1 0 0 0 1-.9l.6-8.1',
   quote: 'M3 9.5V7.25A3.25 3.25 0 0 1 6.25 4M3 9.5h3v3H3zM9 9.5V7.25A3.25 3.25 0 0 1 12.25 4M9 9.5h3v3H9z',
   reply: 'M6.5 4 2.5 8l4 4M2.5 8H10a3.5 3.5 0 0 1 3.5 3.5V13',
   simplify: 'M2.75 4.5h10.5M4.75 8h6.5M6.75 11.5h2.5',
