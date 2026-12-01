@@ -17,3 +17,5 @@ export const chatImageMetadataSchema = z.object({
     caption: z.string().optional()
   })
 });
+
+export const transcriptResponseSchema = z.object({ text: z.string() });

@@ -27,11 +27,11 @@ const FALLBACK_DEVICE_ID = 'chat';
 
 const BAD_REQUEST_MESSAGE = 'That message could not be read. Reload the page and try again.';
 
-function textResponse(status: number, message: string): Response {
+export function textResponse(status: number, message: string): Response {
   return new Response(message, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 }
 
-async function readUserId(actionContext: ActionCtx): Promise<string | null> {
+export async function readUserId(actionContext: ActionCtx): Promise<string | null> {
   try {
     const user = await currentUser(actionContext);
     return user ? String(user._id) : null;

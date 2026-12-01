@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
-export function useContainerWidth() {
-  const containerReference = useRef<HTMLDivElement>(null);
+export function useContainerWidth<Container extends HTMLElement = HTMLDivElement>() {
+  const containerReference = useRef<Container>(null);
   const [containerWidth, setContainerWidth] = useState<number | null>(null);
   useLayoutEffect(() => {
     const container = containerReference.current;

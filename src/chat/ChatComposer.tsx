@@ -9,10 +9,15 @@ import { ComposerImageChip } from './ComposerImageChip';
 import { ComposerImageNote } from './ComposerImageNote';
 import { ComposerQuotes } from './ComposerQuotes';
 import { isImageAttachment } from './chatQuotes';
+import { ComposerVoiceButton } from './ComposerVoiceButton';
+import { ComposerVoiceNote } from './ComposerVoiceNote';
+import { ComposerVoiceStatus } from './ComposerVoiceStatus';
 import { useActiveChatId, useSendOnSecondEnter } from './chatHooks';
 import { useExplainBackAnswer } from './explainBackAnswer';
 import { useHasFailedImage } from './imageHooks';
 import { usePaneReading } from './turnStore';
+import { useContainerWidth } from './useContainerWidth';
+import { useVoiceDictation } from './voiceHooks';
 
 import type { Attachment } from '@assistant-ui/react';
 import type { ChatMessageAllowance } from '../../convex/lib/types';
@@ -23,6 +28,12 @@ const COURSE_PLACEHOLDER = 'Ask about the course…';
 
 const ANSWER_PLACEHOLDER = 'Explain it in your own words…';
 
+const SHORT_PLACEHOLDER = 'Ask for a course…';
+
+const SHORT_ANSWER_PLACEHOLDER = 'Explain it back…';
+
+const NARROW_INPUT_WIDTH = 240;
+
 const renderChip = ({ attachment }: { attachment: Attachment }) =>
   isImageAttachment(attachment) ? <ComposerImageChip /> : null;
 
@@ -32,12 +43,17 @@ export const ChatComposer = () => {
   const explainBack = useExplainBackAnswer();
   const hasFailedImage = useHasFailedImage();
   const sendOnSecondEnter = useSendOnSecondEnter();
+  const { containerReference: inputReference, containerWidth: inputWidth } = useContainerWidth<HTMLTextAreaElement>();
+  const voice = useVoiceDictation(inputReference);
 
   if (allowance && !allowance.isAllowed) {
     return <p className="chat-capped">{readMessageCapMessage(allowance.retryAfterMs)}</p>;
   }
 
-  const placeholder = explainBack.prompt ? ANSWER_PLACEHOLDER : reading ? COURSE_PLACEHOLDER : PLACEHOLDER;
+  const isNarrow = inputWidth !== null && inputWidth < NARROW_INPUT_WIDTH;
+  const answerPlaceholder = isNarrow ? SHORT_ANSWER_PLACEHOLDER : ANSWER_PLACEHOLDER;
+  const askPlaceholder = isNarrow ? SHORT_PLACEHOLDER : PLACEHOLDER;
+  const placeholder = explainBack.prompt ? answerPlaceholder : reading ? COURSE_PLACEHOLDER : askPlaceholder;
   return (
     <>
       <ChatComposerContext reading={reading} explainBack={explainBack.prompt} onSkipExplainBack={explainBack.dismiss} />
@@ -51,8 +67,20 @@ export const ChatComposer = () => {
             <ComposerPrimitive.Attachments>{renderChip}</ComposerPrimitive.Attachments>
           </div>
         </AuiIf>
-        <ComposerImageButton />
+        {(voice.phase === 'recording' || voice.phase === 'transcribing') && (
+          <ComposerVoiceStatus
+            phase={voice.phase}
+            startedAt={voice.startedAt}
+            levelReference={voice.levelReference}
+            onCancel={voice.cancel}
+          />
+        )}
+        <div className="chat-composer-tools">
+          <ComposerImageButton />
+          <ComposerVoiceButton phase={voice.phase} onToggle={voice.toggle} />
+        </div>
         <ComposerPrimitive.Input
+          ref={inputReference}
           className="chat-input"
           rows={1}
           maxRows={8}
@@ -72,6 +100,7 @@ export const ChatComposer = () => {
         </AuiIf>
       </ComposerPrimitive.Root>
       <ComposerImageNote />
+      <ComposerVoiceNote note={voice.note} onRetry={voice.retry} />
     </>
   );
 };

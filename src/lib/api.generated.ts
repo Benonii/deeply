@@ -10,6 +10,7 @@ import type { POST as POST_desktop_session } from "../app/api/desktop/session/ro
 import type { POST as POST_desktop_sign_in } from "../app/api/desktop/sign-in/route";
 import type { POST as POST_mcp } from "../app/api/mcp/route";
 import type { GET as GET_skill } from "../app/api/skill/route";
+import type { POST as POST_transcribe } from "../app/api/transcribe/route";
 
 // Type-only representation of your API routes
 export type APIRouter = {
@@ -29,6 +30,9 @@ export type APIRouter = {
   };
   skill: {
     get: typeof GET_skill;
+  };
+  transcribe: {
+    post: typeof POST_transcribe;
   };
 };
 
@@ -53,5 +57,9 @@ export const apiRoutes = [
   {
     path: "/api/skill",
     methods: ["GET"],
+  },
+  {
+    path: "/api/transcribe",
+    methods: ["POST"],
   },
 ] as const;

@@ -6,7 +6,7 @@ import { buildChatRequestBody } from './chatRequest';
 
 const CHAT_API_PATH = '/api/chat';
 
-async function readAuthHeaders(): Promise<Record<string, string>> {
+export async function readAuthHeaders(): Promise<Record<string, string>> {
   const token = await fetchConvexAuthToken();
   return token ? { authorization: `Bearer ${token}` } : {};
 }

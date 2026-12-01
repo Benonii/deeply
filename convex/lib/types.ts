@@ -662,3 +662,13 @@ export interface PythonFailure {
   traceback: string;
   errorLine: string;
 }
+
+export interface TranscriptionHints {
+  prompt: string;
+  keywords: string[];
+}
+
+export interface TranscriptionCourse {
+  title: string;
+  terms: string[];
+}

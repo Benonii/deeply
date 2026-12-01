@@ -1,6 +1,7 @@
+import { CHAT_ID_HEADER } from '../../convex/lib/chat';
 import { deriveConvexSiteURL, readConvexURL } from './deployment';
 
-const FORWARDED_REQUEST_HEADERS = ['authorization', 'content-type', 'accept', 'mcp-protocol-version'];
+const FORWARDED_REQUEST_HEADERS = ['authorization', 'content-type', 'accept', 'mcp-protocol-version', CHAT_ID_HEADER];
 const DROPPED_RESPONSE_HEADERS = ['content-encoding', 'content-length', 'transfer-encoding'];
 
 export function readConvexSiteURL(): string {
@@ -24,7 +25,7 @@ export async function forwardToConvexSite(request: Request, path: string): Promi
   const response = await fetch(`${readConvexSiteURL()}${path}`, {
     method: request.method,
     headers,
-    body: hasBody ? await request.text() : undefined
+    body: hasBody ? await request.arrayBuffer() : undefined
   });
   return copyResponse(response);
 }

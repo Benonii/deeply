@@ -5,6 +5,7 @@ import { authComponent, createAuth } from './auth';
 import { creditsForOrder, polar } from './billing';
 import { resignPolarWebhook } from './lib/polarWebhook';
 import { handleChatRequest } from './chat/endpoint';
+import { handleTranscribeRequest } from './chat/transcribe';
 import { handleAgentRequest, rejectAgentStream } from './mcp/endpoint';
 import { serveAuthorizationServerMetadata, serveProtectedResourceMetadata } from './mcp/oauthDiscovery';
 import {
@@ -56,6 +57,7 @@ http.route({
 });
 
 http.route({ path: '/chat', method: 'POST', handler: handleChatRequest });
+http.route({ path: '/transcribe', method: 'POST', handler: handleTranscribeRequest });
 
 http.route({ path: '/mcp', method: 'POST', handler: handleAgentRequest });
 http.route({ path: '/mcp', method: 'GET', handler: rejectAgentStream });
