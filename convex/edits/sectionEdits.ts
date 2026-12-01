@@ -1,6 +1,7 @@
 import { isTeachingBlock } from '../lib/quiz';
 import { describeMissingSection, describeSectionOutline, findSection } from './editText';
-import { renderBlocksForCard, replaceSection } from './editText';
+import { describePreviousBlock, replaceSection, toCardBlock } from './editText';
+import { findFirstChangedIndex } from './blockDiff';
 
 import type { Block, Section } from '../lib/courseSchema';
 import type { AddExampleInput, OpenModule, PackEditBuild, RewriteSectionInput } from './types';
@@ -55,13 +56,19 @@ export function rewriteSection(open: OpenModule, input: RewriteSectionInput): Pa
       section
     );
   const rewritten = { ...section, title: input.title ?? section.title, blocks: resolved.blocks };
+  const before = section.blocks.map(toCardBlock);
+  const after = rewritten.blocks.map(toCardBlock);
   return {
     kind: 'built',
     pack: replaceSection(open.pack, rewritten),
     change: {
+      kind: 'section',
       where: `${open.pack.title} · ${rewritten.title}`,
-      before: renderBlocksForCard(section.blocks),
-      after: renderBlocksForCard(rewritten.blocks)
+      location: { moduleId: open.pack.id, sectionId: section.id, blockIndex: findFirstChangedIndex(before, after) },
+      titleBefore: section.title,
+      titleAfter: rewritten.title,
+      before,
+      after
     }
   };
 }
@@ -85,9 +92,12 @@ export function addExample(open: OpenModule, input: AddExampleInput): PackEditBu
     kind: 'built',
     pack: replaceSection(open.pack, { ...section, blocks }),
     change: {
+      kind: 'example',
       where: `${open.pack.title} · ${section.title}`,
-      before: '',
-      after: renderBlocksForCard(input.blocks)
+      location: { moduleId: open.pack.id, sectionId: section.id, blockIndex: insertIndex },
+      sectionTitle: section.title,
+      previousText: describePreviousBlock(section.blocks, insertIndex),
+      blocks: input.blocks.map(toCardBlock)
     }
   };
 }

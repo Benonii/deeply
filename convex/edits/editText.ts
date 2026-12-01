@@ -2,21 +2,29 @@ import { shorten, stripMarks } from '../checks/moduleText';
 import { renderBlock } from '../player/askContext';
 
 import type { Block, ModulePack, Section } from '../lib/courseSchema';
+import type { CardBlock } from './types';
 
-const CHANGE_TEXT_LIMIT = 1600;
+const CARD_TEXT_LIMIT = 4000;
 
 const OUTLINE_TEXT_LIMIT = 70;
 
-function renderBlockForCard(block: Block): string {
+const PREVIOUS_TEXT_LIMIT = 90;
+
+function renderBlockText(block: Block): string {
   if (block.type === 'h3') return stripMarks(block.text);
   if (block.type !== 'code') return stripMarks(renderBlock(block));
-  const printedOutput = block.expectedOutput ? `\nPrints:\n${block.expectedOutput}` : '';
+  const printedOutput = block.expectedOutput ? `\nPrints:\n${block.expectedOutput.replace(/\n$/, '')}` : '';
   return `${block.code}${printedOutput}`;
 }
 
-export function renderBlocksForCard(blocks: Block[]): string {
-  const text = blocks.map(renderBlockForCard).join('\n\n');
-  return text.length <= CHANGE_TEXT_LIMIT ? text : `${text.slice(0, CHANGE_TEXT_LIMIT - 1)}…`;
+export function toCardBlock(block: Block): CardBlock {
+  const text = renderBlockText(block);
+  return { type: block.type, text: text.length <= CARD_TEXT_LIMIT ? text : `${text.slice(0, CARD_TEXT_LIMIT - 1)}…` };
+}
+
+export function describePreviousBlock(blocks: Block[], insertIndex: number): string | null {
+  const previous = blocks[insertIndex - 1];
+  return previous ? shorten(renderBlockText(previous), PREVIOUS_TEXT_LIMIT) : null;
 }
 
 export function describeBlock(block: Block, index: number): string {

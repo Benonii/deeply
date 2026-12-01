@@ -57,9 +57,9 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
     () => ({
       activeRow,
       openPane,
-      openSection: ({ moduleNumber, moduleId, sectionId }: PaneSectionRequest) => {
+      openSection: ({ moduleNumber, moduleId, sectionId, blockIndex = null }: PaneSectionRequest) => {
         openPane(formatPaneModuleParameter(moduleNumber - 1));
-        setSectionTarget({ moduleId, sectionId, requestedAt: Date.now() });
+        setSectionTarget({ moduleId, sectionId, blockIndex, requestedAt: Date.now() });
       }
     }),
     [activeRow, openPane]

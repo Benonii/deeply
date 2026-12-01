@@ -1,4 +1,4 @@
-import type { ModelMessage, SystemModelMessage } from 'ai';
+import type { ModelMessage, SystemModelMessage, Tool } from 'ai';
 import type { z } from 'zod';
 
 import type { ActionCtx } from '../_generated/server';
@@ -124,3 +124,5 @@ export interface OlderTurns {
   previousSummary: string;
   text: string;
 }
+
+export type ToolResultOutput = Awaited<ReturnType<NonNullable<Tool['toModelOutput']>>>;

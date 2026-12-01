@@ -1,8 +1,9 @@
 import { shorten, stripMarks } from '../checks/moduleText';
-import { renderBlocksForCard, replaceSection } from './editText';
+import { replaceSection } from './editText';
 
 import type { Block, ModulePack } from '../lib/courseSchema';
-import type { FixCodeSampleInput, FixQuizQuestionInput, OpenModule, PackEditBuild } from './types';
+import type { CodeSampleFields, EditLocation, FixCodeSampleInput, FixQuizQuestionInput } from './types';
+import type { OpenModule, PackEditBuild, QuizQuestionFields } from './types';
 
 type CodeBlock = Extract<Block, { type: 'code' }>;
 
@@ -27,6 +28,23 @@ function replaceBlock(pack: ModulePack, placed: PlacedBlock<Block>, block: Block
   if (!section) return pack;
   const blocks = section.blocks.map((candidate, index) => (index === placed.index ? block : candidate));
   return replaceSection(pack, { ...section, blocks });
+}
+
+function locateBlock(pack: ModulePack, placed: PlacedBlock<Block>): EditLocation {
+  return { moduleId: pack.id, sectionId: placed.sectionId, blockIndex: placed.index };
+}
+
+function readCodeSampleFields(block: CodeBlock): CodeSampleFields {
+  return { lang: block.lang, code: block.code, expectedOutput: block.expectedOutput ?? null, note: block.note ?? null };
+}
+
+function readQuizQuestionFields(block: QuestionBlock): QuizQuestionFields {
+  return {
+    question: stripMarks(block.q),
+    options: block.options.map(stripMarks),
+    answer: block.answer,
+    explanation: stripMarks(block.explain)
+  };
 }
 
 function describeCodeSamples(samples: PlacedBlock<CodeBlock>[]): string {
@@ -57,9 +75,11 @@ export function fixCodeSample(open: OpenModule, input: FixCodeSampleInput): Pack
     kind: 'built',
     pack: replaceBlock(open.pack, placed, fixed),
     change: {
+      kind: 'code',
       where: `${open.pack.title} · code sample ${samples.indexOf(placed) + 1}`,
-      before: renderBlocksForCard([placed.block]),
-      after: renderBlocksForCard([fixed])
+      location: locateBlock(open.pack, placed),
+      before: readCodeSampleFields(placed.block),
+      after: readCodeSampleFields(fixed)
     }
   };
 }
@@ -103,9 +123,11 @@ export function fixQuizQuestion(open: OpenModule, input: FixQuizQuestionInput): 
     kind: 'built',
     pack: replaceBlock(open.pack, placed, fixed),
     change: {
+      kind: 'quiz',
       where: `${open.pack.title} · quiz question ${input.question}`,
-      before: renderBlocksForCard([placed.block]),
-      after: renderBlocksForCard([fixed])
+      location: locateBlock(open.pack, placed),
+      before: readQuizQuestionFields(placed.block),
+      after: readQuizQuestionFields(fixed)
     }
   };
 }

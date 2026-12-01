@@ -8,6 +8,8 @@ import type { PaneSectionTarget } from '../types';
 
 const READING_LINE_OFFSET = 140;
 
+const TARGET_BLOCK_CLASS = 'is-edit-target';
+
 function readOpenSectionId(container: HTMLElement): string {
   const top = container.getBoundingClientRect().top + READING_LINE_OFFSET;
   const sections = [...container.querySelectorAll<HTMLElement>('section.section[id]')];
@@ -53,6 +55,17 @@ export function useReadingPosition(
   }, [scrollReference, chatId, course, moduleId]);
 }
 
+function findTargetBlock(section: HTMLElement, blockIndex: number | null): HTMLElement | null {
+  if (blockIndex === null) return null;
+  const wrapper = section.querySelector(`:scope > [data-block-index="${blockIndex}"]`);
+  return wrapper?.firstElementChild instanceof HTMLElement ? wrapper.firstElementChild : null;
+}
+
+function flashBlock(block: HTMLElement) {
+  block.classList.add(TARGET_BLOCK_CLASS);
+  block.addEventListener('animationend', () => block.classList.remove(TARGET_BLOCK_CLASS), { once: true });
+}
+
 export function useSectionTarget(
   scrollReference: RefObject<HTMLElement | null>,
   moduleId: string,
@@ -64,7 +77,10 @@ export function useSectionTarget(
   useEffect(() => {
     if (!target || target.moduleId !== moduleId) return;
     const frame = requestAnimationFrame(() => {
-      scrollReference.current?.querySelector(`#${CSS.escape(target.sectionId)}`)?.scrollIntoView({ block: 'start' });
+      const section = scrollReference.current?.querySelector<HTMLElement>(`#${CSS.escape(target.sectionId)}`);
+      const block = section ? findTargetBlock(section, target.blockIndex) : null;
+      (block ?? section)?.scrollIntoView({ block: block ? 'center' : 'start' });
+      if (block) flashBlock(block);
       shownReference.current();
     });
     return () => cancelAnimationFrame(frame);

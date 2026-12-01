@@ -60,8 +60,14 @@ describe('rewrite_section', () => {
       blocks.map((block) => block.type),
       ['p', 'check', 'explainback']
     );
-    assert.match(build.change.before, /has no length and no way to peek ahead/);
-    assert.match(build.change.after, /reports the end of its stream/);
+    const change = build.change;
+    assert.equal(change.kind, 'section');
+    assert.match(
+      change.kind === 'section' ? (change.before[0]?.text ?? '') : '',
+      /has no length and no way to peek ahead/
+    );
+    assert.match(change.kind === 'section' ? (change.after[0]?.text ?? '') : '', /reports the end of its stream/);
+    assert.deepEqual(change.location, { moduleId: 'iterator-protocol', sectionId: 'running-out', blockIndex: 0 });
     assert.deepEqual(
       findSectionBlocks(build.pack, 'two-calls'),
       findSectionBlocks(iteratorProtocolModule, 'two-calls')
@@ -96,8 +102,14 @@ describe('add_example', () => {
       findSectionBlocks(build.pack, 'running-out').map((block) => block.type),
       ['p', 'p', 'check', 'explainback']
     );
-    assert.equal(build.change.before, '');
-    assert.match(build.change.after, /a file object stops/);
+    const change = build.change;
+    assert.equal(change.kind, 'example');
+    if (change.kind !== 'example') return;
+    assert.deepEqual(change.blocks, [
+      { type: 'p', text: 'For example, a file object stops at its last line and stays stopped.' }
+    ]);
+    assert.match(change.previousText ?? '', /^An iterator has no length/);
+    assert.equal(change.location.blockIndex, 1);
   });
 
   it('adds the example where it is told to and refuses a block that is not there', () => {
@@ -126,7 +138,10 @@ describe('fix_code_sample', () => {
     const [code] = findSectionBlocks(build.pack, 'yield-suspends').filter((block) => block.type === 'code');
     assert.equal(code?.type === 'code' && code.code, 'print(1)');
     assert.equal(code?.type === 'code' && code.runnable, 'python');
-    assert.match(build.change.after, /print\(1\)\nPrints:\n1/);
+    const change = build.change;
+    assert.equal(change.kind === 'code' && change.after.code, 'print(1)');
+    assert.equal(change.kind === 'code' && change.after.expectedOutput, '1\n');
+    assert.notEqual(change.kind === 'code' && change.before.code, 'print(1)');
   });
 
   it('asks for a number when the module has several samples', () => {
@@ -152,6 +167,13 @@ describe('fix_quiz_question', () => {
     );
     const check = findSectionBlocks(build.pack, 'running-out')[1];
     assert.equal(check?.type === 'check' && check.answer, 0);
+    assert.deepEqual(build.change.kind === 'quiz' && build.change.after, {
+      question: 'What does list(walker) return once walker is exhausted?',
+      options: ['[]', '[10, 20, 30]'],
+      answer: 0,
+      explanation: 'An exhausted cursor raises StopIteration at once, so list() returns what it has: nothing.'
+    });
+    assert.deepEqual(build.change.location, { moduleId: 'iterator-protocol', sectionId: 'running-out', blockIndex: 1 });
     assert.equal(check?.type === 'check' && check.conceptId, 'iterator');
   });
 
@@ -199,6 +221,13 @@ describe('add_term', () => {
     });
     const [first] = findSectionBlocks(build.pack, 'two-calls');
     assert.match(first?.type === 'p' ? first.text : '', /separate \[\[cursor\|cursor\]\] object/);
+    const change = build.change;
+    assert.equal(change.kind, 'term');
+    if (change.kind !== 'term') return;
+    assert.equal(change.firstUse.termText, 'cursor');
+    assert.match(change.firstUse.textBefore, /separate $/);
+    assert.match(change.firstUse.textAfter, /^ object/);
+    assert.deepEqual(change.location, { moduleId: 'iterator-protocol', sectionId: 'two-calls', blockIndex: 0 });
   });
 
   it('refuses a word already in the glossary or one the course never uses', () => {
