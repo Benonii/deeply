@@ -1892,9 +1892,17 @@ li {
   color: var(--code-fg);
   white-space: pre;
 }
+.md-runner {
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--code-bg);
+}
 .simplified-text p:last-child,
 .simplified-text ul:last-child,
-.simplified-text .md-code:last-child {
+.simplified-text .md-code:last-child,
+.simplified-text .md-runner:last-child {
   margin-bottom: 0;
 }
 .simplified-msg {

@@ -6,6 +6,7 @@ import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/
 import type { ConceptActivityRow, MasteryRow, QuickCheckAnswerRow } from '../convex/lib/types';
 import type { ChatListRow, PanePosition } from '../convex/lib/types';
 import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
+import type { CodeSegment } from '../convex/lib/types';
 import type { GradeResult } from '../convex/player/types';
 import type { ShellCourse } from './platform/model';
 
@@ -192,10 +193,7 @@ export interface RoutedFlowEdge {
   label: FlowLabelPlacement | null;
 }
 
-export interface MarkdownSegment {
-  kind: 'prose' | 'code';
-  text: string;
-}
+export type { CodeSegment };
 
 export type ProseBlock =
   | { kind: 'heading'; text: string }

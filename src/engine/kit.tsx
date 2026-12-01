@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { readableText, SimplifiedView, SimplifyMenu, useSimplify } from './simplify';
+import { writeCodeFence } from '../../convex/lib/fencedCode';
 import { CodeRunner } from './CodeRunner';
 import { highlight } from './highlight';
 import { FlowEdgeLabel } from './FlowEdgeLabel';
@@ -130,10 +131,20 @@ export function Copyable({
   );
 }
 
-export function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+export function Section({
+  id,
+  title,
+  children,
+  readSource
+}: {
+  id: string;
+  title: string;
+  children: React.ReactNode;
+  readSource?: () => string;
+}) {
   const sectionReference = useRef<HTMLElement>(null);
   const courseModule = useContext(ModuleContext);
-  const text = () => readableText(sectionReference.current);
+  const text = () => readSource?.() ?? readableText(sectionReference.current);
   const simp = useBlockSimplify(title, text);
   return (
     <section className="section reveal" id={id} ref={sectionReference}>
@@ -244,7 +255,7 @@ export function Code({
   const simp = useBlockSimplify(
     title ?? 'code',
     () =>
-      `Explain what this code does.\n\n${title ? `${title}\n` : ''}${body}\n\n${readableText(noteReference.current)}`
+      `Explain what this code does.\n\n${title ? `${title}\n\n` : ''}${writeCodeFence(lang, body, runnable)}\n\n${readableText(noteReference.current)}`
   );
   return (
     <figure className="code">

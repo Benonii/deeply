@@ -105,3 +105,19 @@ describe('partial markdown while streaming', () => {
     assert.equal(trimPartialMarkdown('```js\nlet a = *b'), '```js\nlet a = *b');
   });
 });
+
+describe('simplified markdown with runnable code', () => {
+  it('renders a fenced block marked runnable as an editor with a Run button and keeps lines apart', () => {
+    const html = render('Seal it:\n\n```python run=python\nkey = 1\nprint(key)\n```\n\n- one\n- two');
+    assert.match(html, /class="runner"/);
+    assert.match(html, />Run</);
+    assert.match(html, /key = 1\nprint\(key\)/);
+    assert.match(html, /<ul><li>one<\/li><li>two<\/li><\/ul>/);
+    assert.doesNotMatch(html, /run=python/);
+  });
+
+  it('keeps a plain fenced block as a code block', () => {
+    const html = render('```js\nlet total = 1;\nlet more = 2;\n```');
+    assert.match(html, /<pre class="md-code"><code>let total = 1;\nlet more = 2;<\/code><\/pre>/);
+  });
+});
