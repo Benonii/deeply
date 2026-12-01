@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { renameRetiredProgress } from '../../convex/lib/courseConversion';
+
 export type Progress = {
   done: Record<string, boolean>;
   challenges: Record<string, boolean>;
@@ -7,13 +9,19 @@ export type Progress = {
 
 const KEY = 'convex-academy-progress-v1';
 const listeners = new Set<(progress: Progress) => void>();
+const courseRenames = new Map<string, string>();
 
 function migrate(progress: Progress): Progress {
   const addNamespace = (record: Record<string, boolean>) =>
     Object.fromEntries(
       Object.entries(record).map(([key, progressEntry]) => [key.includes(':') ? key : `convex:${key}`, progressEntry])
     );
-  return { done: addNamespace(progress.done ?? {}), challenges: addNamespace(progress.challenges ?? {}) };
+  const rename = (record: Record<string, boolean>) =>
+    [...courseRenames].reduce(
+      (renamed, [retiredCourseId, learnerCourseId]) => renameRetiredProgress(renamed, retiredCourseId, learnerCourseId),
+      addNamespace(record)
+    );
+  return { done: rename(progress.done ?? {}), challenges: rename(progress.challenges ?? {}) };
 }
 
 function load(): Progress {
@@ -39,6 +47,12 @@ export function forgetCourseProgress(courseIds: string[]) {
     Object.fromEntries(Object.entries(record).filter(([key]) => isKept(key)));
   setProgress({ done: keep(state.done), challenges: keep(state.challenges) });
 }
+
+export function renameProgressCourse(retiredCourseId: string, learnerCourseId: string) {
+  courseRenames.set(retiredCourseId, learnerCourseId);
+  setProgress(state);
+}
+
 export function getProgress() {
   return state;
 }

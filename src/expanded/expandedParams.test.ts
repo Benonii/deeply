@@ -37,7 +37,10 @@ describe('chat drawer param', () => {
 describe('readSectionFromPath', () => {
   it('reads the module or practice page from the address, so switching needs no new page load', () => {
     assert.deepEqual(readSectionFromPath('/g/vaults', '/g/vaults/m/internals'), { kind: 'm', id: 'internals' });
-    assert.deepEqual(readSectionFromPath('/c/crdts', '/c/crdts/p/challenges'), { kind: 'p', id: 'challenges' });
+    assert.deepEqual(
+      readSectionFromPath('/g/crdts-and-local-first-sync', '/g/crdts-and-local-first-sync/p/challenges'),
+      { kind: 'p', id: 'challenges' }
+    );
     assert.deepEqual(readSectionFromPath('/g/vaults', '/g/vaults/m/key%20derivation/'), {
       kind: 'm',
       id: 'key derivation'

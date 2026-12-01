@@ -19,16 +19,9 @@ const readyCourse: ChatCourseState = {
   conceptsPassed: 3
 };
 
-const builtinCourse: ChatCourseState = {
-  kind: 'builtin',
-  status: { kind: 'ready' },
-  modules: null,
-  conceptsPassed: 0
-};
-
 describe('readChatRowProgress', () => {
   it('shows a course being written as building, with modules written and the build share', () => {
-    assert.deepEqual(readChatRowProgress(writingCourse, null), { label: 'Building', detail: '2 of 5', percent: 57 });
+    assert.deepEqual(readChatRowProgress(writingCourse), { label: 'Building', detail: '2 of 5', percent: 57 });
   });
 
   it('names the stage while a course is still being researched', () => {
@@ -37,37 +30,25 @@ describe('readChatRowProgress', () => {
       status: { kind: 'building', stage: 'researching', stepsDone: ['queued'] },
       modules: null
     };
-    assert.deepEqual(readChatRowProgress(researching, null), { label: 'Building', detail: 'Researching', percent: 17 });
+    assert.deepEqual(readChatRowProgress(researching), { label: 'Building', detail: 'Researching', percent: 17 });
   });
 
   it('measures a ready course by the concepts passed', () => {
-    assert.deepEqual(readChatRowProgress(readyCourse, null), { label: 'Ready', detail: '38%', percent: 38 });
+    assert.deepEqual(readChatRowProgress(readyCourse), { label: 'Ready', detail: '38%', percent: 38 });
   });
 
   it('never goes past full when old mastery rows outnumber the concepts', () => {
-    assert.equal(readChatRowProgress({ ...readyCourse, conceptsPassed: 12 }, null).percent, 100);
+    assert.equal(readChatRowProgress({ ...readyCourse, conceptsPassed: 12 }).percent, 100);
   });
 
   it('leaves out the bar for a ready course without concepts', () => {
     const noConcepts = { ...readyCourse, modules: { total: 3, ready: 3, conceptCount: 0 } };
-    assert.deepEqual(readChatRowProgress(noConcepts, null), { label: 'Ready', detail: '', percent: null });
-  });
-
-  it('measures a built-in course by the modules done on this device', () => {
-    assert.deepEqual(readChatRowProgress(builtinCourse, { done: 3, total: 12 }), {
-      label: 'Ready',
-      detail: '25%',
-      percent: 25
-    });
-  });
-
-  it('leaves out the bar for a built-in course this copy of the app does not have', () => {
-    assert.equal(readChatRowProgress(builtinCourse, null).percent, null);
+    assert.deepEqual(readChatRowProgress(noConcepts), { label: 'Ready', detail: '', percent: null });
   });
 
   it('shows a failed build without a bar', () => {
     const failed: ChatCourseState = { ...writingCourse, status: { kind: 'failed', reason: 'No sources found' } };
-    assert.deepEqual(readChatRowProgress(failed, null), { label: 'Failed', detail: '', percent: null });
+    assert.deepEqual(readChatRowProgress(failed), { label: 'Failed', detail: '', percent: null });
   });
 });
 

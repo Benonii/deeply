@@ -1,22 +1,24 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { crdtsPack } from '../../src/courses/crdts/pack';
 import { fakeChallenges, fakeModule, fakePlan } from '../generate/fake';
 import { ChallengesOutput, ModuleOutput, PlanOutput } from '../generate/shapes';
 import { Block, CoursePack, ModulePack } from './courseSchema';
 import { pythonGeneratorsPack } from './fixtures/pythonGenerators';
+import { RETIRED_COURSES } from './retiredCourses/index';
 
 const issuesOf = (parsed: { error?: { issues: unknown[] } }) => parsed.error?.issues ?? [];
 
 describe('courseSchema version 1 compatibility', () => {
-  it('still parses the built-in CRDTs course', () => {
-    assert.deepEqual(issuesOf(CoursePack.safeParse(crdtsPack)), []);
+  it('parses every retired course kept for conversion', () => {
+    for (const retiredCourse of RETIRED_COURSES)
+      assert.deepEqual(issuesOf(CoursePack.safeParse(retiredCourse.pack)), [], `course ${retiredCourse.id}`);
   });
 
-  it('still parses every module of the built-in CRDTs course', () => {
-    for (const courseModule of crdtsPack.modules)
-      assert.deepEqual(issuesOf(ModulePack.safeParse(courseModule)), [], `module ${courseModule.id}`);
+  it('parses every module of the retired courses', () => {
+    for (const retiredCourse of RETIRED_COURSES)
+      for (const courseModule of retiredCourse.pack.modules)
+        assert.deepEqual(issuesOf(ModulePack.safeParse(courseModule)), [], `module ${courseModule.id}`);
   });
 
   it('leaves schemaVersion undefined on a version 1 module', () => {

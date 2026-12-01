@@ -57,10 +57,6 @@ export interface UntrustedBrand {
   source?: unknown;
 }
 
-export interface WireTappedWebSocket {
-  isTapped?: boolean;
-}
-
 export type TraceStepState = 'done' | 'active' | 'todo' | 'failed';
 
 export interface TraceStep {
@@ -73,11 +69,6 @@ export interface CourseSection {
   id: string;
 }
 
-export interface BuiltinCourseLink {
-  id: string;
-  title: string;
-}
-
 export interface ChatRouteParameters {
   id?: string;
 }
@@ -86,11 +77,6 @@ export interface ChatRowProgress {
   label: string;
   detail: string;
   percent: number | null;
-}
-
-export interface ModulesDone {
-  done: number;
-  total: number;
 }
 
 export type ChatThreadMetadata = Awaited<ReturnType<RemoteThreadListAdapter['fetch']>>;

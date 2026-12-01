@@ -2,7 +2,7 @@ import type { UIMessage } from 'ai';
 import type { z } from 'zod';
 import type { Infer, ObjectType } from 'convex/values';
 
-import type { Id } from '../_generated/dataModel';
+import type { Doc, Id } from '../_generated/dataModel';
 import type { drawChartInput, drawDiagramInput } from '../chat/validators';
 import type { courseCardFilter } from './courseCards';
 import type { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './courseRequests';
@@ -15,7 +15,8 @@ import type { chatCourseKind, courseChatOpening } from './validators';
 import type { chatImageMediaType, chatMemory, conceptScore } from './validators';
 import type { quizAttemptAnswer } from './validators';
 import type { quickCheckAnswerRow, quizChoice } from './validators';
-import type { Block } from './courseSchema';
+import type { ConceptMap } from './conceptMapSchema';
+import type { Block, CoursePack } from './courseSchema';
 
 export type ModelProvider = 'openai' | 'anthropic';
 
@@ -784,3 +785,34 @@ export type PackReplacement =
   | { status: 'moduleNotReady' }
   | { status: 'invalidPack'; problems: string[] }
   | { status: 'differentModule'; storedId: string; givenId: string };
+
+export interface RetiredCourse {
+  id: string;
+  topic: string;
+  pack: CoursePack;
+  map: ConceptMap;
+  checkIdRenames: Record<string, string>;
+}
+
+export interface CourseLearner {
+  ownerId: string;
+  deviceId: string;
+}
+
+export interface ConvertedCourse {
+  retiredCourseId: string;
+  learnerCourseId: string;
+  slug: string;
+  chatId: Id<'chats'>;
+}
+
+export interface RetiredCourseUse {
+  chats: Doc<'chats'>[];
+  progressRows: Doc<'progress'>[];
+  masteryRows: Doc<'mastery'>[];
+  activityRows: Doc<'conceptActivity'>[];
+  answerRows: Doc<'quickCheckAnswers'>[];
+  askRows: Doc<'asks'>[];
+  subCourseRequests: Doc<'courseRequests'>[];
+  subCourses: Doc<'courses'>[];
+}

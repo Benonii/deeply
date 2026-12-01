@@ -3,7 +3,7 @@ import { useAui } from '@assistant-ui/react';
 import { useMutation } from 'convex/react';
 import { anyApi } from 'convex/server';
 
-import { countQuestions, isGeneratedCourse, postExplainBackToChat, readSelectionQuote } from './chatLearning';
+import { countQuestions, postExplainBackToChat, readSelectionQuote } from './chatLearning';
 import { addQuoteToComposer } from './chatQuotes';
 import { focusChatComposer } from './paneDom';
 import { buildSelectionProposal } from './subCourseProposal';
@@ -19,17 +19,12 @@ export function usePaneLearningHost({ chatId, course, moduleId, isSheet, onOpenQ
       if (isSheet) onClose();
       requestAnimationFrame(focusChatComposer);
     };
-    const isGenerated = isGeneratedCourse(course);
     return {
-      quiz: isGenerated
-        ? { questionCount: (questionModuleId) => countQuestions(course, questionModuleId), openQuiz: onOpenQuiz }
-        : null,
-      postExplainBack: isGenerated
-        ? (subjectId) => {
-            landInChat();
-            postExplainBackToChat(postExplainBack, chatId, course.id, subjectId);
-          }
-        : null,
+      quiz: { questionCount: (questionModuleId) => countQuestions(course, questionModuleId), openQuiz: onOpenQuiz },
+      postExplainBack: (subjectId) => {
+        landInChat();
+        postExplainBackToChat(postExplainBack, chatId, course.id, subjectId);
+      },
       askInChat: (selection: AskSelection) => {
         void addQuoteToComposer(aui.thread().composer(), readSelectionQuote(chatId, course, moduleId, selection));
         landInChat();

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { countPassedConcepts, hasCourse, isBuiltinCourseId } from './chats';
+import { countPassedConcepts, hasCourse } from './chats';
 import { readChatTitle, readOwnedChat } from './chats';
 import { readSavableParts, readTurnInput, readUserText } from './chats';
 import { toUIMessage } from './chats';
@@ -103,19 +103,6 @@ describe('toUIMessage', () => {
     const row = { _id: 'message-3', role: 'user' as const, parts: [{ type: 'text', text: 'hi' }] };
     const message = toUIMessage({ ...row, clientMessageId: 'sent-on-phone' });
     assert.equal(message.id, 'sent-on-phone');
-  });
-});
-
-describe('isBuiltinCourseId', () => {
-  it('accepts the ids the hand-written courses use', () => {
-    assert.equal(isBuiltinCourseId('convex'), true);
-    assert.equal(isBuiltinCourseId('python-generators'), true);
-  });
-
-  it('turns away ids that could not name a course', () => {
-    assert.equal(isBuiltinCourseId(''), false);
-    assert.equal(isBuiltinCourseId('../account'), false);
-    assert.equal(isBuiltinCourseId('a'.repeat(65)), false);
   });
 });
 

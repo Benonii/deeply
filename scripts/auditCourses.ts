@@ -10,7 +10,7 @@ import { ConceptMap } from '../convex/lib/conceptMapSchema.ts';
 import { ModulePack } from '../convex/lib/courseSchema.ts';
 import { pythonGeneratorsCourse } from '../convex/lib/fixtures/pythonGenerators.ts';
 import { listGlossaryTerms } from '../convex/mcp/moduleBrief.ts';
-import { crdtsPack } from '../src/courses/crdts/pack.ts';
+import { RETIRED_COURSES } from '../convex/lib/retiredCourses/index.ts';
 import { isModulePack, readSource, readTable } from './courseTables.ts';
 
 import type { CheckID } from '../convex/checks/types.ts';
@@ -99,7 +99,7 @@ const toBuiltinCourse = (pack: CoursePack, map: ConceptMap | null): CourseToAudi
 });
 
 const listBuiltinCourses = (): CourseToAudit[] => [
-  toBuiltinCourse(crdtsPack, null),
+  ...RETIRED_COURSES.map((retiredCourse) => toBuiltinCourse(retiredCourse.pack, retiredCourse.map)),
   toBuiltinCourse(pythonGeneratorsCourse.pack, pythonGeneratorsCourse.map)
 ];
 

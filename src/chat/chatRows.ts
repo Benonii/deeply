@@ -1,7 +1,7 @@
 import { readModulesWritingProgress, readStageProgress, readStatusLabel, readStatusName } from './labels';
 
 import type { ChatCourseState, CourseCardStatus } from '../../convex/lib/types';
-import type { ChatRowProgress, ModulesDone } from '../types';
+import type { ChatRowProgress } from '../types';
 
 type BuildingStatus = Extract<CourseCardStatus, { kind: 'building' }>;
 
@@ -19,16 +19,11 @@ function readBuildingProgress(course: ChatCourseState, status: BuildingStatus): 
   };
 }
 
-function readReadyPercent(course: ChatCourseState, builtinModules: ModulesDone | null): number | null {
-  if (course.kind === 'builtin') return builtinModules ? toPercent(builtinModules.done, builtinModules.total) : null;
-  return toPercent(course.conceptsPassed, course.modules?.conceptCount ?? 0);
-}
-
-export function readChatRowProgress(course: ChatCourseState, builtinModules: ModulesDone | null): ChatRowProgress {
+export function readChatRowProgress(course: ChatCourseState): ChatRowProgress {
   const { status } = course;
   if (status.kind === 'building') return readBuildingProgress(course, status);
   if (status.kind === 'failed') return { label: readStatusName(status), detail: '', percent: null };
-  const percent = readReadyPercent(course, builtinModules);
+  const percent = toPercent(course.conceptsPassed, course.modules?.conceptCount ?? 0);
   return { label: readStatusName(status), detail: percent === null ? '' : `${percent}%`, percent };
 }
 

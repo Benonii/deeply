@@ -110,7 +110,7 @@ export const quizAttemptAnswer = v.object({
 
 export const conceptScore = v.object({ correct: v.number(), total: v.number() });
 
-export const chatCourseKind = v.union(v.literal('builtin'), v.literal('generated'));
+export const chatCourseKind = v.literal('generated');
 
 export const courseChatOpening = v.object({ kind: chatCourseKind, courseId: v.string(), title: v.string() });
 

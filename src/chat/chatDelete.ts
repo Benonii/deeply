@@ -3,7 +3,6 @@ import type { ChatDeleteStep, SubCourseChoiceLabels } from '../types';
 
 const DELETE_WARNINGS: Record<ChatCourseKind | 'none', string> = {
   generated: 'Its course and your progress in it are deleted too. This cannot be undone.',
-  builtin: 'Its messages are deleted. The course itself stays, with your progress.',
   none: 'Its messages are deleted. This cannot be undone.'
 };
 

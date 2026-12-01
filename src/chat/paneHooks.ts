@@ -4,11 +4,10 @@ import { anyApi } from 'convex/server';
 import { usePathname, useSearchParams } from '@farm.js/core/navigation';
 import { asString, useQueryState } from '@farm.js/core/query/client';
 
-import { builtinCourses } from '../courses';
 import { useMediaQuery } from '../lib/hooks';
 import { readChatPath } from '../lib/routes';
 import { DEEPLY_BRAND } from '../engine/theme';
-import { fromBuiltin, fromGenerated, listBuiltinModuleLinks, listGeneratedModuleLinks } from '../platform/model';
+import { fromGenerated, listGeneratedModuleLinks } from '../platform/model';
 import { PANE_CLOSE_MILLISECONDS, REDUCED_MOTION_QUERY, SHEET_CLOSE_DISTANCE } from './layout';
 import { isOtherLayerOpen, isTypingInPane } from './paneDom';
 import { PANE_MODULE_PARAMETER, readPaneModuleValue } from './paneParams';
@@ -28,13 +27,6 @@ export function usePaneModuleParameter(routeChatId: string | undefined) {
   return { moduleParameter, isSettled, pushModuleParameter, replaceModuleParameter };
 }
 
-function useBuiltinPaneCourse(courseId: string | null): ShellCourse | null {
-  return useMemo(() => {
-    const course = builtinCourses.find((candidate) => candidate.id === courseId);
-    return course ? fromBuiltin(course) : null;
-  }, [courseId]);
-}
-
 export function usePaneCourse(row: ChatListRow | undefined): ShellCourse | null | undefined {
   const isGenerated = row?.course?.kind === 'generated';
   const slug = isGenerated ? row?.courseId : null;
@@ -46,22 +38,18 @@ export function usePaneCourse(row: ChatListRow | undefined): ShellCourse | null 
     () => (generatedCourse ? fromGenerated(generatedCourse, DEEPLY_BRAND) : generatedCourse),
     [generatedCourse]
   );
-  const builtin = useBuiltinPaneCourse(isGenerated ? null : (row?.courseId ?? null));
-  return isGenerated ? generated : builtin;
+  return isGenerated ? generated : null;
 }
 
 export function useParentCourseLinks(parentCourseId: string | null | undefined): ParentCourseLinks | null {
-  const builtin = parentCourseId ? builtinCourses.find((course) => course.id === parentCourseId) : undefined;
-  const slug = parentCourseId && !builtin ? parentCourseId : null;
-  const generated = useQuery(anyApi.courses.getBySlug, slug ? { slug } : 'skip') as
+  const generated = useQuery(anyApi.courses.getBySlug, parentCourseId ? { slug: parentCourseId } : 'skip') as
     | GeneratedCourseDocument
     | null
     | undefined;
   return useMemo(() => {
-    if (builtin) return { base: `/c/${builtin.id}`, modules: listBuiltinModuleLinks(builtin) };
     if (!generated) return null;
     return { base: `/g/${generated.course.slug}`, modules: listGeneratedModuleLinks(generated) };
-  }, [builtin, generated]);
+  }, [generated]);
 }
 
 export function usePanePresence(isOpen: boolean) {

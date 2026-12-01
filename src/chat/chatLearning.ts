@@ -8,15 +8,9 @@ import type { ShellCourse } from '../platform/model';
 import type { ChatQuoteData } from '../../convex/lib/types';
 import type { AskSelection } from '../types';
 
-const GENERATED_COURSE_PREFIX = 'g-';
-
 const POST_FAILED_MESSAGE = "Couldn't post that to the chat. Try again.";
 
 type PostExplainBack = (input: { chatId: string; courseId: string; subjectId: string }) => Promise<unknown>;
-
-export function isGeneratedCourse(course: ShellCourse): boolean {
-  return course.id.startsWith(GENERATED_COURSE_PREFIX);
-}
 
 export function countQuestions(course: ShellCourse, moduleId: string): number {
   const pack = course.modules.find((courseModule) => courseModule.id === moduleId)?.pack;

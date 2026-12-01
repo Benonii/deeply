@@ -1,6 +1,5 @@
 import { SuggestionPrimitive, ThreadPrimitive } from '@assistant-ui/react';
 
-import { BuiltinCourseLinks } from './BuiltinCourseLinks';
 import { CourseCardList } from './CourseCardList';
 
 export const ChatWelcome = () => (
@@ -22,6 +21,5 @@ export const ChatWelcome = () => (
       <h2 className="chat-section-head">Your courses and builds</h2>
       <CourseCardList filter="all" />
     </section>
-    <BuiltinCourseLinks />
   </div>
 );

@@ -1,20 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAui, useAuiState } from '@assistant-ui/react';
 import { useConvexAuth, useMutation, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 import { navigateTo } from '@farm.js/core/client';
 
-import { builtinCourses } from '../courses';
-import { forgetCourseProgress, useProgress } from '../engine/progress';
-import { readBuiltinModuleIds } from '../platform/model';
+import { forgetCourseProgress, renameProgressCourse } from '../engine/progress';
+import { deviceId } from '../platform/convexClient';
 import { readFirstDeleteStep } from './chatDelete';
 import { setChatFolded } from './chatFolds';
 import { groupSubCourses, readListedParent } from './chatTree';
 import { isImeKeyPress, isSecondEnterOnBlankLine } from './composerEnter';
 
 import type { KeyboardEvent } from 'react';
-import type { ChatListRow, RemoveChatOutcome, SubCourseChoice } from '../../convex/lib/types';
-import type { ChatDeleteStep, ModulesDone } from '../types';
+import type { ChatListRow, ConvertedCourse, RemoveChatOutcome, SubCourseChoice } from '../../convex/lib/types';
+import type { ChatDeleteStep } from '../types';
 
 function readListSignature(rows: ChatListRow[]): string {
   return rows.map((row) => `${row.id}:${row.title}:${row.updatedAt}:${row.parentChatId}`).join('|');
@@ -45,23 +44,26 @@ export function useChatListReload(rows: ChatListRow[] | undefined) {
   }, [aui, signature]);
 }
 
-export function useBuiltinModulesDone(courseId: string): ModulesDone | null {
-  const { progress } = useProgress(courseId);
-  const course = builtinCourses.find((candidate) => candidate.id === courseId);
-  if (!course) return null;
-  const moduleIds = readBuiltinModuleIds(course);
-  return { done: moduleIds.filter((moduleId) => progress.done[moduleId]).length, total: moduleIds.length };
+export function useConvertRetiredCourses() {
+  const convert = useMutation(anyApi.retiredCourses.convert);
+  return useCallback(async (): Promise<ConvertedCourse[]> => {
+    const converted = (await convert({ deviceId: deviceId() })) as ConvertedCourse[];
+    for (const course of converted) renameProgressCourse(course.retiredCourseId, course.learnerCourseId);
+    return converted;
+  }, [convert]);
 }
 
 export function useAdoptCourseChats() {
   const { isAuthenticated } = useConvexAuth();
   const adoptCourses = useMutation(anyApi.chats.adoptCourses);
+  const convertRetiredCourses = useConvertRetiredCourses();
   useEffect(() => {
     if (!isAuthenticated) return;
-    adoptCourses({}).catch((caughtError: unknown) => {
+    const reportError = (caughtError: unknown) =>
       console.error(caughtError instanceof Error ? caughtError.message : String(caughtError));
-    });
-  }, [isAuthenticated, adoptCourses]);
+    convertRetiredCourses().catch(reportError);
+    adoptCourses({}).catch(reportError);
+  }, [isAuthenticated, adoptCourses, convertRetiredCourses]);
 }
 
 export function useSendOnSecondEnter() {

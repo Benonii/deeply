@@ -1,5 +1,4 @@
 import { openSignIn } from '../account';
-import { BuiltinCourseLinks } from './BuiltinCourseLinks';
 
 const SIGN_IN_REASON = 'Sign in to ask for a course.';
 
@@ -20,6 +19,5 @@ export const SignedOutChat = () => (
         </button>
       </div>
     </article>
-    <BuiltinCourseLinks />
   </div>
 );

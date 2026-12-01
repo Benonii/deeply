@@ -74,14 +74,14 @@ describe('readAdjacentModuleIndex', () => {
 describe('readExpandedModulePath', () => {
   it('points at the module in the expanded course view', () => {
     assert.equal(readExpandedModulePath('/g/python', 'beyond-lists'), '/g/python/m/beyond-lists');
-    assert.equal(readExpandedModulePath('/c/convex', 'a b'), '/c/convex/m/a%20b');
+    assert.equal(readExpandedModulePath('/g/how-convex-works', 'a b'), '/g/how-convex-works/m/a%20b');
   });
 });
 
 describe('readCourseLinkTarget', () => {
   it('turns a module link of this course into a module to open in the pane', () => {
     assert.deepEqual(readCourseLinkTarget('/g/python', '/g/python/m/beyond-lists'), { moduleId: 'beyond-lists' });
-    assert.deepEqual(readCourseLinkTarget('/c/convex', '/c/convex/m/m2/'), { moduleId: 'm2' });
+    assert.deepEqual(readCourseLinkTarget('/g/how-convex-works', '/g/how-convex-works/m/m2/'), { moduleId: 'm2' });
   });
 
   it('marks other pages of the course and leaves other links alone', () => {
