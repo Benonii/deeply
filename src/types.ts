@@ -658,3 +658,23 @@ export interface ImageAttachmentQueue {
   activeAttachmentIDs: Set<string>;
   lastPreparation: Promise<unknown>;
 }
+
+export interface HorizontalBounds {
+  left: number;
+  right: number;
+}
+
+export type TermPopoverSide = 'below' | 'above';
+
+export interface TermPopoverPlacementInput {
+  anchor: { top: number; bottom: number; left: number };
+  popoverSize: { width: number; height: number };
+  bounds: HorizontalBounds;
+  viewport: { width: number; height: number };
+}
+
+export interface TermPopoverPlacement {
+  top: number;
+  left: number;
+  side: TermPopoverSide;
+}
