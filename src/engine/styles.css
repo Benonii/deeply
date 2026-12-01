@@ -2774,6 +2774,10 @@ li {
   transform: translate(-50%, -100%);
   animation: ask-chip-in 180ms var(--ease-out) both;
 }
+.ask-chips.is-below {
+  transform: translateX(-50%);
+  animation-name: ask-chip-below-in;
+}
 .ask-chip {
   display: inline-flex;
   align-items: center;
@@ -2800,6 +2804,12 @@ li {
 }
 .ask-chip.is-secondary:hover {
   background: var(--panel2);
+}
+@keyframes ask-chip-below-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.96);
+  }
 }
 @keyframes ask-chip-in {
   from {
@@ -2888,4 +2898,13 @@ li {
   50% {
     opacity: 1;
   }
+}
+
+:root[data-selecting] body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+:root[data-selecting] [data-selecting-scope] {
+  -webkit-user-select: text;
+  user-select: text;
 }

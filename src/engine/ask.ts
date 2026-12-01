@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useSelectionHold } from '../lib/selectionHoldHooks';
 
 import type { RefObject } from 'react';
 import type { AskSelection } from '../types';
@@ -20,7 +20,7 @@ function readSelectedText(selectedText: string, isCode: boolean): string {
 function buildAskSelection(
   selectedElement: Element,
   selectedText: string,
-  box: { top: number; left: number }
+  box: { top: number; bottom: number; left: number }
 ): AskSelection {
   const isCode = selectedElement.closest(CODE_SELECTION_INSIDE) !== null;
   return {
@@ -29,6 +29,7 @@ function buildAskSelection(
     label: isCode ? readCodeLabel(selectedElement) : '',
     sectionId: selectedElement.closest('section.section')?.id ?? '',
     top: box.top,
+    bottom: box.bottom,
     left: box.left
   };
 }
@@ -47,7 +48,9 @@ function readEditorSelection(prose: HTMLElement): AskSelection | null {
   const selectedText = editor.value.slice(editor.selectionStart, editor.selectionEnd);
   if (selectedText.trim().length === 0) return null;
   const box = editor.getBoundingClientRect();
-  return buildAskSelection(editor, selectedText, { top: readEditorCaretTop(editor), left: box.left + box.width / 2 });
+  const top = readEditorCaretTop(editor);
+  const lineHeight = Number.parseFloat(getComputedStyle(editor).lineHeight);
+  return buildAskSelection(editor, selectedText, { top, bottom: top + lineHeight, left: box.left + box.width / 2 });
 }
 
 function readProseSelection(prose: HTMLElement | null): AskSelection | null {
@@ -65,25 +68,18 @@ function readProseSelection(prose: HTMLElement | null): AskSelection | null {
     return null;
   const box = range.getBoundingClientRect();
   if (box.width === 0 && box.height === 0) return null;
-  return buildAskSelection(selectedElement, selectedText, { top: box.top, left: box.left + box.width / 2 });
+  return buildAskSelection(selectedElement, selectedText, {
+    top: box.top,
+    bottom: box.bottom,
+    left: box.left + box.width / 2
+  });
 }
 
-export function useProseSelection(proseReference: RefObject<HTMLElement | null>): AskSelection | null {
-  const [selection, setSelection] = useState<AskSelection | null>(null);
-  useEffect(() => {
-    const read = () => setSelection(readProseSelection(proseReference.current));
-    document.addEventListener('selectionchange', read);
-    document.addEventListener('select', read, true);
-    window.addEventListener('scroll', read, { passive: true });
-    window.addEventListener('resize', read);
-    return () => {
-      document.removeEventListener('selectionchange', read);
-      document.removeEventListener('select', read, true);
-      window.removeEventListener('scroll', read);
-      window.removeEventListener('resize', read);
-    };
-  }, [proseReference]);
-  return selection;
+export function useProseSelection(
+  proseReference: RefObject<HTMLElement | null>,
+  chipReference: RefObject<HTMLElement | null>
+) {
+  return useSelectionHold(() => readProseSelection(proseReference.current), chipReference);
 }
 
 export function formatWait(milliseconds: number): string {

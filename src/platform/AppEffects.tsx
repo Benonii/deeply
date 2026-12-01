@@ -4,6 +4,7 @@ import { usePathname } from '@farm.js/core/navigation';
 import { requestSignIn } from '../account/host';
 import { registerSimplifier, type SimplifyResult } from '../engine/simplify';
 import { trackPageView } from '../lib/analytics';
+import { installSelectionScope } from '../lib/selectionScope';
 import { redirectLegacyHashURL } from './legacyRedirect';
 import { useConvexClient } from './convexClient';
 
@@ -42,6 +43,7 @@ export function AppEffects() {
   const client = useConvexClient();
   useReveal(route);
   useEffect(() => redirectLegacyHashURL(), []);
+  useEffect(() => installSelectionScope(), []);
   useEffect(() => trackPageView(route), [route]);
   useEffect(() => {
     registerSimplifier(

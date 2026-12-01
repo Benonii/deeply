@@ -358,6 +358,7 @@ export interface AskSelection {
   label: string;
   sectionId: string;
   top: number;
+  bottom: number;
   left: number;
 }
 
@@ -481,6 +482,35 @@ export interface ReplySelection {
   messageId: string;
   range: Range;
 }
+
+export interface ScreenPoint {
+  x: number;
+  y: number;
+}
+
+export interface ScreenBox {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+export interface CaretPosition {
+  node: Node;
+  offset: number;
+}
+
+export interface SelectionHold<Selection> {
+  selection: Selection | null;
+  isTouch: boolean;
+  isPressingActions: boolean;
+  hasLostNativeSelection: boolean;
+}
+
+export type SelectionHoldEvent<Selection> =
+  | { kind: 'read'; selection: Selection | null; isCollapsed: boolean }
+  | { kind: 'press'; isTouch: boolean; isOnActions: boolean }
+  | { kind: 'clear' };
 
 export interface CardPlacement {
   top: number;

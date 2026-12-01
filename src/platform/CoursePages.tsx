@@ -207,7 +207,7 @@ export function ModulePage({ course, moduleId }: { course: ShellCourse; moduleId
             <p className="lede">{courseModule.summary}</p>
           </div>
         </header>
-        <div className="module-body" key={courseModule.id} ref={proseReference}>
+        <div className="module-body" key={courseModule.id} ref={proseReference} data-selection-scope>
           <ModuleBody courseModule={courseModule} />
         </div>
         <AskLayer key={`ask-${courseModule.id}`} proseReference={proseReference} />

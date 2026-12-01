@@ -9,7 +9,11 @@ const DOCK_HEIGHT_PROPERTY = '--chat-dock-height';
 
 const DOCK_CENTER_PROPERTY = '--chat-dock-center';
 
-export function useCardPlacement(range: Range, cardReference: RefObject<HTMLElement | null>) {
+export function useCardPlacement(
+  range: Range,
+  cardReference: RefObject<HTMLElement | null>,
+  placeElement: typeof placeCard = placeCard
+) {
   const [placement, setPlacement] = useState<CardPlacement | null>(null);
   const [isDocked, setIsDocked] = useState(isCardDocked);
   useLayoutEffect(() => {
@@ -19,7 +23,7 @@ export function useCardPlacement(range: Range, cardReference: RefObject<HTMLElem
       const card = cardReference.current;
       const isDockedNow = isCardDocked();
       setIsDocked(isDockedNow);
-      if (card) setPlacement(placeCard(range, card, isDockedNow));
+      if (card) setPlacement(placeElement(range, card, isDockedNow));
     };
     const schedule = () => {
       if (frame === 0) frame = requestAnimationFrame(place);
@@ -35,7 +39,7 @@ export function useCardPlacement(range: Range, cardReference: RefObject<HTMLElem
       document.removeEventListener('scroll', schedule, { capture: true });
       window.removeEventListener('resize', schedule);
     };
-  }, [range, cardReference]);
+  }, [range, cardReference, placeElement]);
   return { placement, isDocked };
 }
 
