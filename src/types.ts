@@ -822,3 +822,15 @@ export interface ChatSpot {
   paneModule: string | null;
   scrollTops: Record<string, number>;
 }
+
+export interface ReplyErrorView {
+  code?: unknown;
+  message?: unknown;
+  statusCode?: unknown;
+}
+
+export interface StoredReplyMetadata {
+  isCutOff?: unknown;
+}
+
+export type ReplyProblem = { kind: 'cut off'; message: string } | { kind: 'server'; message: string };

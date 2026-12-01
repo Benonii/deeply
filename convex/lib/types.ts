@@ -337,12 +337,14 @@ export interface StoredChatMessage {
   role: 'user' | 'assistant';
   parts: unknown[];
   clientMessageId?: string;
+  isCutOff?: boolean;
 }
 
 export interface SavedChatMessage {
   role: UIMessage['role'];
   parts: UIMessage['parts'];
   clientMessageId?: string;
+  isCutOff?: boolean;
 }
 
 export interface ChatTailRow {

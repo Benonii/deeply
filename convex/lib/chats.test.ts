@@ -104,6 +104,12 @@ describe('toUIMessage', () => {
     const message = toUIMessage({ ...row, clientMessageId: 'sent-on-phone' });
     assert.equal(message.id, 'sent-on-phone');
   });
+
+  it('marks a reply that was saved after its stream was cut, so a device can tell it from a finished one', () => {
+    const row = { _id: 'message-4', role: 'assistant' as const, parts: [{ type: 'text', text: 'First, the cl' }] };
+    assert.deepEqual(toUIMessage({ ...row, isCutOff: true }).metadata, { isCutOff: true });
+    assert.equal(toUIMessage(row).metadata, undefined);
+  });
 });
 
 describe('countPassedConcepts', () => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { recordWithdrawnIds, syncShownMessages } from './liveSync';
+import { readRecoveredMessages, recordWithdrawnIds, syncShownMessages } from './liveSync';
 
 import type { UIMessage } from 'ai';
 
@@ -61,5 +61,30 @@ describe('syncShownMessages', () => {
     const shown = [question, answer];
     const synced = syncShownMessages({ shown, latest: shown, previousLatestIds: [], withdrawnIds: new Set() });
     assert.equal(synced, shown);
+  });
+});
+
+describe('readRecoveredMessages', () => {
+  const cutReply = message('reply', 'assistant', 'First, the client sends a SY');
+  const finishedReply = message('reply', 'assistant', 'First, the client sends a SYN. Then the server answers.');
+  const storedCutReply = { ...cutReply, metadata: { isCutOff: true } };
+  const gradeCard = message('grade', 'assistant', 'Passed');
+
+  it('swaps in the reply the server finished after this device lost the stream', () => {
+    const recovered = readRecoveredMessages([question, cutReply], [question, finishedReply]);
+    assert.deepEqual(recovered, [question, finishedReply]);
+  });
+
+  it('shows a reply the server stored when the stream was cut before any of it arrived', () => {
+    assert.deepEqual(readRecoveredMessages([question], [question, gradeCard]), [question, gradeCard]);
+  });
+
+  it('recovers nothing when the server cut the reply short too', () => {
+    assert.equal(readRecoveredMessages([question, cutReply], [question, storedCutReply]), null);
+  });
+
+  it('recovers nothing while the server has not stored a reply yet', () => {
+    assert.equal(readRecoveredMessages([question, cutReply], [question]), null);
+    assert.equal(readRecoveredMessages([question], []), null);
   });
 });

@@ -5,7 +5,7 @@ import { useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 
 import { useActiveChatId } from './chatHooks';
-import { recordWithdrawnIds, syncShownMessages } from './liveSync';
+import { readRecoveredMessages, recordWithdrawnIds, syncShownMessages } from './liveSync';
 
 import type { UIMessage } from 'ai';
 
@@ -29,6 +29,7 @@ export const ChatLiveSync = () => {
   const latest = useQuery(anyApi.chatLive.listLatest, chatId ? { chatId } : 'skip') as UIMessage[] | undefined;
   const memory = useRef(createMemory(chatId));
   const isBusy = !chat || isLoading || BUSY_STATUSES.has(chat.status);
+  const hasFailed = chat?.status === 'error';
   const shownIds = chat?.messages.map((message) => message.id).join(' ') ?? '';
   useEffect(() => {
     if (memory.current.chatId !== chatId) memory.current = createMemory(chatId);
@@ -42,5 +43,12 @@ export const ChatLiveSync = () => {
     const sync = (shown: UIMessage[]) => syncShownMessages({ shown, latest, previousLatestIds, withdrawnIds });
     if (sync(chat.messages) !== chat.messages) chat.setMessages(sync);
   }, [chat, chatId, latest, isBusy]);
+  useEffect(() => {
+    if (!chat || !latest || !hasFailed || memory.current.chatId !== chatId) return;
+    const recovered = readRecoveredMessages(chat.messages, latest);
+    if (!recovered) return;
+    chat.setMessages(recovered);
+    chat.clearError();
+  }, [chat, chatId, latest, hasFailed]);
   return null;
 };

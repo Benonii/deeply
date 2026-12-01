@@ -60,7 +60,8 @@ export function readSavableParts(parts: UIMessage['parts']): UIMessage['parts'] 
 }
 
 export function toUIMessage(row: StoredChatMessage): UIMessage {
-  return { id: row.clientMessageId ?? row._id, role: row.role, parts: row.parts as UIMessage['parts'] };
+  const message = { id: row.clientMessageId ?? row._id, role: row.role, parts: row.parts as UIMessage['parts'] };
+  return row.isCutOff ? { ...message, metadata: { isCutOff: true } } : message;
 }
 
 function isTextPart(part: unknown): part is { type: 'text'; text: string } {
