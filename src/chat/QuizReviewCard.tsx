@@ -1,5 +1,6 @@
 import { usePaneControl } from './paneControl';
 import { QuizReviewItemRow } from './QuizReviewItemRow';
+import { GlassLayer } from '../engine/GlassLayer';
 
 import type { ToolCallMessagePartProps } from '@assistant-ui/react';
 import type { QuizReview } from '../../convex/lib/types';
@@ -10,7 +11,8 @@ export const QuizReviewCard = ({ result }: ToolCallMessagePartProps<unknown, Qui
   const openReread = (sectionId: string) =>
     openSection({ moduleNumber: result.moduleNumber, moduleId: result.moduleId, sectionId });
   return (
-    <article className="lcard" aria-label={`Quiz review, module ${result.moduleNumber}`}>
+    <article className="lcard glass-surface" aria-label={`Quiz review, module ${result.moduleNumber}`}>
+      <GlassLayer />
       <span className="lcard-kicker">
         Quiz done · Module {result.moduleNumber} · {result.correct} of {result.total}
       </span>

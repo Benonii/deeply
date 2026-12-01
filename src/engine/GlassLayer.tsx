@@ -2,20 +2,20 @@ import { useEffect, useId, useRef, useState } from 'react';
 
 import { useColorScheme } from './colorScheme';
 
-const CORNER_RADIUS = 12;
+const DEFAULT_CORNER_RADIUS = 12;
 const RIM_DEPTH = 18;
 
 type GlassMap = { width: number; height: number; mapUrl: string };
 
-function signedDistanceToCard(x: number, y: number, width: number, height: number) {
+function signedDistanceToCard(x: number, y: number, width: number, height: number, cornerRadius: number) {
   const halfWidth = width / 2;
   const halfHeight = height / 2;
-  const insetX = Math.abs(x - halfWidth) - (halfWidth - CORNER_RADIUS);
-  const insetY = Math.abs(y - halfHeight) - (halfHeight - CORNER_RADIUS);
-  return Math.min(Math.max(insetX, insetY), 0) + Math.hypot(Math.max(insetX, 0), Math.max(insetY, 0)) - CORNER_RADIUS;
+  const insetX = Math.abs(x - halfWidth) - (halfWidth - cornerRadius);
+  const insetY = Math.abs(y - halfHeight) - (halfHeight - cornerRadius);
+  return Math.min(Math.max(insetX, insetY), 0) + Math.hypot(Math.max(insetX, 0), Math.max(insetY, 0)) - cornerRadius;
 }
 
-function buildDisplacementMap(width: number, height: number) {
+function buildDisplacementMap(width: number, height: number, cornerRadius: number) {
   const mapCanvas = document.createElement('canvas');
   mapCanvas.width = width;
   mapCanvas.height = height;
@@ -24,14 +24,16 @@ function buildDisplacementMap(width: number, height: number) {
   const image = mapContext.createImageData(width, height);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const depthInside = -signedDistanceToCard(x + 0.5, y + 0.5, width, height);
+      const depthInside = -signedDistanceToCard(x + 0.5, y + 0.5, width, height, cornerRadius);
       let displaceX = 0;
       let displaceY = 0;
       if (depthInside > 0 && depthInside < RIM_DEPTH) {
         const normalX =
-          signedDistanceToCard(x + 1.5, y + 0.5, width, height) - signedDistanceToCard(x - 0.5, y + 0.5, width, height);
+          signedDistanceToCard(x + 1.5, y + 0.5, width, height, cornerRadius) -
+          signedDistanceToCard(x - 0.5, y + 0.5, width, height, cornerRadius);
         const normalY =
-          signedDistanceToCard(x + 0.5, y + 1.5, width, height) - signedDistanceToCard(x + 0.5, y - 0.5, width, height);
+          signedDistanceToCard(x + 0.5, y + 1.5, width, height, cornerRadius) -
+          signedDistanceToCard(x + 0.5, y - 0.5, width, height, cornerRadius);
         const normalLength = Math.hypot(normalX, normalY) || 1;
         const strength = (1 - depthInside / RIM_DEPTH) ** 2;
         displaceX = -(normalX / normalLength) * strength;
@@ -48,7 +50,7 @@ function buildDisplacementMap(width: number, height: number) {
   return mapCanvas.toDataURL();
 }
 
-function drawRim(canvas: HTMLCanvasElement, width: number, height: number, isDark: boolean) {
+function drawRim(canvas: HTMLCanvasElement, width: number, height: number, cornerRadius: number, isDark: boolean) {
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext('2d');
@@ -57,7 +59,7 @@ function drawRim(canvas: HTMLCanvasElement, width: number, height: number, isDar
   context.strokeStyle = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.95)';
   context.lineWidth = 5;
   context.beginPath();
-  context.roundRect(2.5, 2.5, width - 5, height - 5, CORNER_RADIUS - 2);
+  context.roundRect(2.5, 2.5, width - 5, height - 5, cornerRadius - 2);
   context.stroke();
 }
 
@@ -76,11 +78,12 @@ export function GlassLayer() {
       const width = Math.round(layer.clientWidth);
       const height = Math.round(layer.clientHeight);
       if (width < 2 * RIM_DEPTH || height < 2 * RIM_DEPTH) return;
-      drawRim(canvas, width, height, isDark);
+      const cornerRadius = Number.parseFloat(getComputedStyle(layer).borderTopLeftRadius) || DEFAULT_CORNER_RADIUS;
+      drawRim(canvas, width, height, cornerRadius, isDark);
       setGlassMap((current) =>
         current && current.width === width && current.height === height
           ? current
-          : { width, height, mapUrl: buildDisplacementMap(width, height) }
+          : { width, height, mapUrl: buildDisplacementMap(width, height, cornerRadius) }
       );
     };
     const observer = new ResizeObserver(() => {

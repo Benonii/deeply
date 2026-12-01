@@ -1,10 +1,13 @@
+import { GlassLayer } from '../engine/GlassLayer';
+
 import type { ToolCallMessagePartProps } from '@assistant-ui/react';
 import type { ExplainBackPrompt } from '../../convex/lib/types';
 
 export const ExplainBackPromptCard = ({ result }: ToolCallMessagePartProps<unknown, ExplainBackPrompt>) => {
   if (!result) return null;
   return (
-    <article className="lcard" aria-label="Explain it back">
+    <article className="lcard glass-surface" aria-label="Explain it back">
+      <GlassLayer />
       <span className="lcard-kicker">Explain it back · Module {result.moduleNumber}</span>
       <p className="lcard-lede">{result.prompt}</p>
       <div className="lcard-rubric">
