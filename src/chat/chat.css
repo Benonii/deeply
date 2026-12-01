@@ -1162,3 +1162,9 @@
   border-radius: 8px;
   color: var(--text-subtle);
 }
+
+.chat-page {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}

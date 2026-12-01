@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import type { z } from 'zod';
 import type { Attachment, CreateAttachment, RemoteThreadListAdapter } from '@assistant-ui/react';
 import type { convexBetterAuth } from '@farm.js/convex/better-auth';
@@ -879,3 +879,8 @@ export interface StoredReplyMetadata {
 }
 
 export type ReplyProblem = { kind: 'cut off'; message: string } | { kind: 'server'; message: string };
+
+export interface ChatPage {
+  title: string;
+  content: ReactNode;
+}

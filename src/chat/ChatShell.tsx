@@ -5,6 +5,7 @@ import { Toaster } from '../engine/kit';
 import { DEEPLY_BRAND } from '../engine/theme';
 import { useConvexClient } from '../platform/convexClient';
 import { PlatformScreen, Themed } from '../platform/Shell';
+import type { ChatPage } from '../types';
 import './chat.css';
 import './pane.css';
 import './learning.css';
@@ -13,9 +14,10 @@ import './subCourses.css';
 
 interface ChatShellProps {
   routeChatId: string | undefined;
+  page?: ChatPage;
 }
 
-export const ChatShell = ({ routeChatId }: ChatShellProps) => {
+export const ChatShell = ({ routeChatId, page }: ChatShellProps) => {
   const client = useConvexClient();
   if (!client) {
     return (
@@ -26,7 +28,7 @@ export const ChatShell = ({ routeChatId }: ChatShellProps) => {
   }
   return (
     <Themed brand={DEEPLY_BRAND}>
-      <ChatWorkspace routeChatId={routeChatId} />
+      <ChatWorkspace routeChatId={routeChatId} page={page} />
       <CodeDrawer />
       <Toaster />
     </Themed>

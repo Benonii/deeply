@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { navigateTo } from '@farm.js/core/client';
 
 import { useMediaQuery } from '../lib/hooks';
 import { ChatHeader } from './ChatHeader';
@@ -14,10 +15,11 @@ import { PaneControlContext, useCoursePane } from './paneControl';
 import { usePanePresence } from './paneHooks';
 
 import type { ChatDiagram, ChatListRow } from '../../convex/lib/types';
-import type { PaneSectionRequest, PaneSectionTarget, ShownPane } from '../types';
+import type { ChatPage, PaneSectionRequest, PaneSectionTarget, ShownPane } from '../types';
 
 interface ChatLayoutProps {
   routeChatId: string | undefined;
+  page?: ChatPage;
 }
 
 function isSamePane(shownPane: ShownPane | null, row: ChatListRow, moduleParameter: string): boolean {
@@ -29,7 +31,7 @@ function readPaneClass(isShown: boolean, isSheet: boolean): string {
   return isSheet ? 'has-pane-sheet' : 'has-pane-split';
 }
 
-export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
+export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
   const isPhone = useMediaQuery(PHONE_MEDIA_QUERY);
   const isTablet = useMediaQuery(TABLET_MEDIA_QUERY);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -60,7 +62,10 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
   const isSidebarShown = isSplit || (isPhone ? isDrawerOpen : !isCollapsed);
   const closeDrawer = () => setIsDrawerOpen(false);
   const toggleSidebar = () => (isPhone ? setIsDrawerOpen(!isDrawerOpen) : setIsCollapsed(!isCollapsed));
-  const openChat = () => closeDrawer();
+  const openChat = (chatId: string | undefined) => {
+    closeDrawer();
+    if (page && chatId === undefined) navigateTo('/');
+  };
   const [sectionTarget, setSectionTarget] = useState<PaneSectionTarget | null>(null);
   const [isChatDocked, setIsChatDocked] = useState(true);
   const [isChatOverlayOpen, setIsChatOverlayOpen] = useState(false);
@@ -139,10 +144,8 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
           />
         )}
         <div className="chat-main" inert={(presence.isShown && isSheet && !isChatOver) || (isSplit && !isChatDocked)}>
-          <ChatHeader isSidebarShown={isSidebarShown} onToggleSidebar={toggleSidebar} />
-          <div className="chat-body">
-            <ChatHome />
-          </div>
+          <ChatHeader isSidebarShown={isSidebarShown} onToggleSidebar={toggleSidebar} pageTitle={page?.title} />
+          <div className="chat-body">{page ? <div className="chat-page">{page.content}</div> : <ChatHome />}</div>
         </div>
       </div>
     </PaneControlContext.Provider>
