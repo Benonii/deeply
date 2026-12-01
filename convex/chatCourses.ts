@@ -63,8 +63,11 @@ export async function readChatCourseState(context: QueryCtx, chat: Doc<'chats'>)
   return readCourseState(context, chat.ownerId, course);
 }
 
+export async function readLearnerCourseId(context: QueryCtx, courseId: string): Promise<string> {
+  const course = await readCourseBySlug(context, courseId);
+  return course ? readGeneratedLearnerCourseId(course.slug) : courseId;
+}
+
 export async function readLearnerCourseIdForChat(context: QueryCtx, chat: Doc<'chats'>): Promise<string | null> {
-  if (!chat.courseId) return null;
-  const course = await readCourseBySlug(context, chat.courseId);
-  return course ? readGeneratedLearnerCourseId(course.slug) : chat.courseId;
+  return chat.courseId ? readLearnerCourseId(context, chat.courseId) : null;
 }

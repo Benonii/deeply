@@ -323,6 +323,24 @@ export interface LessonTerm {
   moduleId: string;
   moduleNumber: number;
   moduleTitle: string;
+  parentLink?: ParentTermLink | null;
+}
+
+export interface ParentModuleOutline {
+  id: string;
+  moduleNumber: number;
+  title: string;
+}
+
+export interface ParentCourseLinks {
+  base: string;
+  modules: ParentModuleOutline[];
+}
+
+export interface ParentTermLink {
+  href: string | null;
+  moduleNumber: number | null;
+  moduleTitle: string;
 }
 
 export interface CourseConcept {

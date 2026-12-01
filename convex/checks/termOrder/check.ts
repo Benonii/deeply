@@ -1,6 +1,6 @@
 import { TERM_MARK, parseTermReferences } from '../../lib/lessonMarks';
 import { listReadingFields } from '../moduleText';
-import { isBefore, listFormWords, listTermForms } from '../termText';
+import { isBefore, isTaughtInModule, listFormWords, listTermForms } from '../termText';
 import { readPlainText, splitDefinitionMark } from '../termText';
 import { findUndefinedAcronyms } from './acronyms';
 import { findDefinitionProblems } from './definitions';
@@ -12,9 +12,7 @@ import type { ReadingField, TermForms, TermUse, TextPlace } from '../types';
 
 function listNewTerms({ pack, termsTaughtEarlier }: CheckInput): GlossaryTerm[] {
   const earlierIds = new Set((termsTaughtEarlier ?? []).map((term) => term.id));
-  return (pack.glossary ?? []).filter(
-    (term) => (term.taughtIn === undefined || term.taughtIn === pack.id) && !earlierIds.has(term.id)
-  );
+  return (pack.glossary ?? []).filter((term) => isTaughtInModule(term, pack.id) && !earlierIds.has(term.id));
 }
 
 function listKnownTerms(input: CheckInput, newTerms: GlossaryTerm[]): GlossaryTerm[] {

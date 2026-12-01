@@ -2,6 +2,7 @@ import { parseTermReferences } from '../../lib/lessonMarks';
 import { isTeachingBlock } from '../../lib/quiz';
 import { collectBlockProse, listPlacedBlocks } from '../moduleText';
 import { mentionsPhrase, shorten } from '../moduleText';
+import { isTaughtInModule } from '../termText';
 import { quizPlacementThresholds } from './thresholds';
 import type { GlossaryTerm, ModulePack } from '../../lib/courseSchema';
 import type { CheckInput, CheckModule, CheckOutcome } from '../types';
@@ -60,9 +61,7 @@ function findCoverageProblems(input: CheckInput, placed: PlacedBlock[], prompt: 
   const proseBefore = placed
     .filter((candidate) => candidate.position < prompt.position && isTeachingBlock(candidate.block))
     .flatMap((candidate) => collectBlockProse(candidate.block));
-  const newTerms = (input.pack.glossary ?? []).filter(
-    (term) => term.taughtIn === undefined || term.taughtIn === input.pack.id
-  );
+  const newTerms = (input.pack.glossary ?? []).filter((term) => isTaughtInModule(term, input.pack.id));
   const problems: CheckProblem[] = [];
   placed.forEach((candidate) => {
     if (candidate.block.type !== 'check') return;

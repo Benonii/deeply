@@ -3,12 +3,14 @@ import { listStoredImageParts } from '../lib/chatImages';
 import { readTokenBudget } from '../lib/textBudget';
 import { renderCourseBrief, renderLearnerState, renderMemory } from './contextLayers';
 import { renderPaneLayer, renderRequestBrief, renderSituationNote } from './contextLayers';
+import { listSubCourseLines, renderAnchor, renderParentBrief } from './subCourseLayers';
 
 import type { ModelMessage } from 'ai';
 import type { ChatImageContent, ContextPart, MeasuredChatRow, StoredChatRow } from '../lib/types';
 import type { ChatContext, ChatContextInput } from './types';
 
 export const CONTEXT_BUDGETS = {
+  parent: readTokenBudget(2000),
   brief: readTokenBudget(4000),
   module: readTokenBudget(8000),
   state: readTokenBudget(1000),
@@ -75,15 +77,29 @@ function buildBrief(input: ChatContextInput) {
   return { text, part: { name: input.request ? 'request' : 'brief', characters: text.length, isTrimmed: false } };
 }
 
+function buildSubCourseLayers(input: ChatContextInput) {
+  if (!input.parent) return { text: '', parts: [] };
+  const parentBrief = renderParentBrief(input.parent.course, CONTEXT_BUDGETS.parent);
+  const anchor = renderAnchor(input.parent);
+  const parts: ContextPart[] = [
+    { name: 'parent', characters: parentBrief.text.length, isTrimmed: parentBrief.isTrimmed },
+    { name: 'anchor', characters: anchor.length, isTrimmed: false }
+  ];
+  return { text: `${parentBrief.text}\n\n${anchor}`, parts };
+}
+
 export function buildChatContext(input: ChatContextInput): ChatContext {
+  const subCourse = buildSubCourseLayers(input);
   const brief = buildBrief(input);
   const pane = renderPaneLayer(input.course, input.pane, CONTEXT_BUDGETS.module);
-  const state = input.course
-    ? renderLearnerState({ ...input, source: input.course }, CONTEXT_BUDGETS.state)
-    : { text: '', isTrimmed: false };
+  const state =
+    input.course || input.parent
+      ? renderLearnerState({ ...input, source: input.course }, CONTEXT_BUDGETS.state)
+      : { text: '', isTrimmed: false };
   const memory = renderMemory(input.memory, CONTEXT_BUDGETS.summary);
   const recent = selectRecentTurns(input.history, CONTEXT_BUDGETS.recentTurns);
   const parts: ContextPart[] = [
+    ...subCourse.parts,
     brief.part,
     pane.module
       ? { name: `module:${pane.module.id}`, characters: pane.module.characters, isTrimmed: pane.module.isTrimmed }
@@ -93,8 +109,8 @@ export function buildChatContext(input: ChatContextInput): ChatContext {
     { name: 'recentTurns', characters: recent.characters, isTrimmed: recent.olderCount > 0, images: recent.images }
   ];
   return {
-    brief: brief.text,
-    situation: renderSituationNote([pane.text, state.text, memory.text]),
+    brief: [subCourse.text, brief.text].filter((text) => text.length > 0).join('\n\n'),
+    situation: renderSituationNote([pane.text, state.text, memory.text], listSubCourseLines(input.subCourseTopics)),
     messages: startWithUserTurn(toModelMessages(recent.rows, input.images)),
     parts,
     summaryUntil: readSummaryUntil(input, recent.oldestKept, recent.olderCount)

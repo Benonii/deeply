@@ -5,6 +5,7 @@ import { CheckSubmission } from '../checks/submissionSchema';
 import { MAX_RETRIES } from '../checks/runner';
 import { ModulePack } from '../lib/courseSchema';
 import { lintLessonV2 } from '../lib/lessonLint';
+import { toKnownGlossaryTerms } from '../lib/subCourseParents';
 import { describeResults, describeVerdict, listProblems } from './checkReport';
 import { listEarlierModules, readMappedState } from './engineState';
 import { numberProblems } from './engineText';
@@ -59,7 +60,8 @@ const getModuleBrief = defineAgentTool({
     const plan = findPlan(loaded.map, moduleId);
     if (!plan) return { status: 'failed', message: describeUnknownModule(loaded.map, moduleId) };
     const earlierModules = await listEarlierModules(context, requestId, loaded.map, plan.order);
-    return { status: 'ok', text: buildModuleBrief({ map: loaded.map, plan, earlierModules }) };
+    const parent = loaded.state.request.parent;
+    return { status: 'ok', text: buildModuleBrief({ map: loaded.map, plan, earlierModules, parent }) };
   }
 });
 
@@ -95,9 +97,12 @@ const submitModule = defineAgentTool({
       };
 
     const earlierModules = await listEarlierModules(context, requestId, map, plan.order);
-    const termsTaughtEarlier = listGlossaryTerms(earlierModules);
+    const earlierTerms = listGlossaryTerms(earlierModules);
+    const parent = loaded.state.request.parent;
+    const termsTaughtEarlier = [...toKnownGlossaryTerms(parent), ...earlierTerms];
     const lintProblems = lintLessonV2(parsedPack.data, map, {
-      termIdsTaughtEarlier: new Set(termsTaughtEarlier.map((term) => term.id))
+      termIdsTaughtEarlier: new Set(earlierTerms.map((term) => term.id)),
+      parentTerms: parent?.knownTerms ?? []
     });
     if (lintProblems.length > 0)
       return {

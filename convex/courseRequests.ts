@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 
 import { internalMutation, internalQuery } from './_generated/server';
 import { insertChat, loadChatForOwner } from './chats';
+import { readRequestParent } from './subCourseParents';
 import { hasCourse } from './lib/chats';
 import { courseRequestFields } from './lib/courseRequests';
 
@@ -23,7 +24,10 @@ export async function loadRequestForOwner(
   return request && request.ownerId === ownerId ? request : null;
 }
 
-export function toCourseRequestView(request: Doc<'courseRequests'>): CourseRequestView {
+export async function toCourseRequestView(
+  context: QueryCtx,
+  request: Doc<'courseRequests'>
+): Promise<CourseRequestView> {
   return {
     id: request._id,
     topic: request.topic,
@@ -34,7 +38,8 @@ export function toCourseRequestView(request: Doc<'courseRequests'>): CourseReque
     courseId: request.courseId ?? null,
     error: request.error ?? null,
     createdAt: request._creationTime,
-    updatedAt: request.updatedAt
+    updatedAt: request.updatedAt,
+    parent: await readRequestParent(context, request)
   };
 }
 
@@ -46,7 +51,7 @@ export const listForOwner = internalQuery({
       .withIndex('by_owner', (indexRange) => indexRange.eq('ownerId', ownerId))
       .order('desc')
       .take(LIST_LIMIT);
-    return rows.map(toCourseRequestView);
+    return Promise.all(rows.map((row) => toCourseRequestView(context, row)));
   }
 });
 
@@ -54,7 +59,7 @@ export const getForOwner = internalQuery({
   args: { ownerId: v.string(), requestId: v.string() },
   handler: async (context, { ownerId, requestId }): Promise<CourseRequestView | null> => {
     const request = await loadRequestForOwner(context, ownerId, requestId);
-    return request ? toCourseRequestView(request) : null;
+    return request ? toCourseRequestView(context, request) : null;
   }
 });
 

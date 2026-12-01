@@ -50,6 +50,7 @@ const STORED_COURSE_FIELDS: Record<string, string[]> = {
   'src/create/index.tsx': ['n'],
   'src/engine/kit.tsx': ['n'],
   'src/engine/lesson.ts': ['n'],
+  'src/engine/lessonIndex.test.ts': ['n'],
   'src/engine/lessonIndex.ts': ['n'],
   'src/engine/PackModule.tsx': ['col'],
   'src/platform/model.ts': ['n'],

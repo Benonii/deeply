@@ -57,7 +57,7 @@ export const readState = internalQuery({
     const build = await readBuild(context, request._id);
     const course = request.courseId ? await context.db.get(request.courseId) : null;
     return {
-      request: toCourseRequestView(request),
+      request: await toCourseRequestView(context, request),
       sourceCount: build?.sources?.length ?? 0,
       map: build?.map ?? null,
       course: course

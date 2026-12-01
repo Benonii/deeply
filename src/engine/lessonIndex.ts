@@ -1,5 +1,6 @@
 import type { ModulePack } from '../../convex/lib/courseSchema';
 import type { CourseConcept, ConceptStatus, LessonTerm } from '../types';
+import type { ParentCourseLinks, ParentTermLink } from '../types';
 import type { MasteryRow } from '../../convex/lib/types';
 
 interface IndexedModule {
@@ -13,7 +14,18 @@ export function readConceptName(conceptId: string) {
   return conceptId.replace(/-/g, ' ');
 }
 
-export function buildTermIndex(modules: IndexedModule[]): Map<string, LessonTerm> {
+function readParentLink(parent: ParentCourseLinks | null, moduleId: string | undefined): ParentTermLink | null {
+  if (moduleId === undefined) return null;
+  const parentModule = parent?.modules.find((candidate) => candidate.id === moduleId);
+  if (!parent || !parentModule) return { href: null, moduleNumber: null, moduleTitle: '' };
+  const href = `${parent.base}/m/${parentModule.id}`;
+  return { href, moduleNumber: parentModule.moduleNumber, moduleTitle: parentModule.title };
+}
+
+export function buildTermIndex(
+  modules: IndexedModule[],
+  parent: ParentCourseLinks | null = null
+): Map<string, LessonTerm> {
   const terms = new Map<string, LessonTerm>();
   const byModuleId = new Map(modules.map((courseModule) => [courseModule.id, courseModule]));
   for (const courseModule of modules)
@@ -26,7 +38,8 @@ export function buildTermIndex(modules: IndexedModule[]): Map<string, LessonTerm
         definition: term.definition,
         moduleId: owner.id,
         moduleNumber: owner.n,
-        moduleTitle: owner.title
+        moduleTitle: owner.title,
+        parentLink: readParentLink(parent, term.taughtInParent)
       });
     }
   return terms;

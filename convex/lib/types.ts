@@ -38,6 +38,7 @@ export interface Citation {
 export interface LessonLintOptions {
   termIdsTaughtEarlier?: Set<string>;
   codeReferenceIds?: Set<string>;
+  parentTerms?: ParentTaughtTerm[];
 }
 
 export type MasteryCard = Infer<typeof masteryCard>;
@@ -80,6 +81,7 @@ export interface CourseRequestView {
   error: string | null;
   createdAt: number;
   updatedAt: number;
+  parent: ParentCourseView | null;
 }
 
 export type CourseModuleStatus = 'pending' | 'writing' | 'ready' | 'failed';
@@ -261,6 +263,40 @@ export type CourseRequestParent = Infer<typeof courseRequestParent>;
 export type SubCourseStart = ObjectType<typeof subCourseStart>;
 
 export type SubCourseChoice = Infer<typeof subCourseChoice>;
+
+export interface ParentTaughtTerm {
+  id: string;
+  term: string;
+  definition: string;
+  moduleId: string;
+  moduleNumber: number;
+}
+
+export interface ParentTaughtConcept {
+  id: string;
+  name: string;
+  moduleNumber: number;
+}
+
+export interface SubCourseAnchorView {
+  moduleId: string;
+  moduleNumber: number | null;
+  moduleTitle: string | null;
+  sectionId: string | null;
+  sectionTitle: string | null;
+  quote: string | null;
+}
+
+export interface ParentCourseView {
+  courseId: string;
+  learnerCourseId: string;
+  chatId: Id<'chats'> | null;
+  title: string;
+  anchor: SubCourseAnchorView;
+  taughtUntilModule: number | null;
+  knownTerms: ParentTaughtTerm[];
+  taughtConcepts: ParentTaughtConcept[];
+}
 
 export type CheckedSubCourseStart =
   | { kind: 'accepted'; topic: string; goal?: string; anchor: SubCourseAnchor }

@@ -10,9 +10,12 @@ import { ModulePack } from '../lib/courseSchema';
 import { JARGON_RULE, PLAIN_PROSE_RULE, TAUGHT_BEFORE_USE_RULE } from '../lib/writingRules';
 import { QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE } from '../lib/writingRules';
 import { MARK_SYNTAX } from './engineText';
+import { describeAnchorPlace } from '../lib/subCourseParents';
+import { listParentTermLines, PARENT_TERMS_RULE } from './parentText';
 
 import type { Concept, ConceptMap, ModulePlan, Source } from '../lib/conceptMapSchema';
 import type { GlossaryTerm, ModulePack as ModulePackType } from '../lib/courseSchema';
+import type { ParentCourseView } from '../lib/types';
 
 const PACK_SCHEMA = JSON.stringify(z.toJSONSchema(ModulePack, { io: 'input', unrepresentable: 'any' }));
 
@@ -29,6 +32,7 @@ interface BriefInput {
   map: ConceptMap;
   plan: ModulePlan;
   earlierModules: EarlierModule[];
+  parent?: ParentCourseView | null;
 }
 
 function describeSourceOfConcept(source: Source, conceptId: string): string[] {
@@ -79,7 +83,18 @@ function listAgentChecks(): string[] {
   );
 }
 
-export function buildModuleBrief({ map, plan, earlierModules }: BriefInput): string {
+function listParentSection(parent: ParentCourseView | null | undefined): string[] {
+  if (!parent) return [];
+  const terms = listParentTermLines(parent);
+  return [
+    '## The parent course',
+    `This is a sub-course of "${parent.title}". The learner started it from ${describeAnchorPlace(parent.anchor)} of the parent, so they know what the parent taught up to there.`,
+    ...(terms.length > 0 ? [PARENT_TERMS_RULE, ...terms] : ['The parent taught no glossary terms.']),
+    ''
+  ];
+}
+
+export function buildModuleBrief({ map, plan, earlierModules, parent }: BriefInput): string {
   const taughtHere = plan.conceptIds
     .map((conceptId) => map.concepts.find((concept) => concept.id === conceptId))
     .filter((concept): concept is Concept => concept !== undefined);
@@ -112,6 +127,7 @@ export function buildModuleBrief({ map, plan, earlierModules }: BriefInput): str
         ]
       : ['None yet. Every term you mark must be in this module’s glossary.']),
     '',
+    ...listParentSection(parent),
     '## Writing',
     `- ${PLAIN_PROSE_RULE}`,
     `- ${JARGON_RULE}`,
@@ -159,6 +175,8 @@ export function buildModuleBrief({ map, plan, earlierModules }: BriefInput): str
 
 export function listGlossaryTerms(earlierModules: EarlierModule[]): GlossaryTerm[] {
   return earlierModules.flatMap((earlier) =>
-    (earlier.pack.glossary ?? []).map((term) => ({ ...term, taughtIn: term.taughtIn ?? earlier.plan.id }))
+    (earlier.pack.glossary ?? []).map((term) =>
+      term.taughtInParent ? term : { ...term, taughtIn: term.taughtIn ?? earlier.plan.id }
+    )
   );
 }

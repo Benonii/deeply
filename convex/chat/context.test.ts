@@ -273,6 +273,13 @@ describe('budgets', () => {
   });
 
   it('sizes each layer from the token budget at four characters a token', () => {
-    assert.deepEqual(CONTEXT_BUDGETS, { brief: 16000, module: 32000, state: 4000, summary: 8000, recentTurns: 96000 });
+    assert.deepEqual(CONTEXT_BUDGETS, {
+      parent: 8000,
+      brief: 16000,
+      module: 32000,
+      state: 4000,
+      summary: 8000,
+      recentTurns: 96000
+    });
   });
 });

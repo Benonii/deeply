@@ -82,3 +82,8 @@ export function splitDefinitionMark(id: string): string | null {
   const separator = id.indexOf('::');
   return separator === -1 ? null : id.slice(0, separator).trim();
 }
+
+export function isTaughtInModule(term: GlossaryTerm, moduleId: string): boolean {
+  if (term.taughtInParent !== undefined) return false;
+  return term.taughtIn === undefined || term.taughtIn === moduleId;
+}

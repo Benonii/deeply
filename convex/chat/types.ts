@@ -2,7 +2,7 @@ import type { ModelMessage, SystemModelMessage } from 'ai';
 import type { z } from 'zod';
 
 import type { ActionCtx } from '../_generated/server';
-import type { ChatImageContent, ChatMemory, ContextPart } from '../lib/types';
+import type { ChatImageContent, ChatMemory, ContextPart, ParentCourseView } from '../lib/types';
 import type { QuizAttemptView, StoredChatRow, TurnImage } from '../lib/types';
 import type { CourseSource } from '../player/types';
 import type { CourseEditScope } from '../edits/types';
@@ -45,7 +45,15 @@ export interface PaneModulePosition {
   sectionId: string;
 }
 
+export interface SubCourseParentContext {
+  course: ParentCourseView;
+  goal: string;
+  mastery: LearnerConceptState[];
+}
+
 export interface ChatContextInput {
+  parent?: SubCourseParentContext | null;
+  subCourseTopics?: string[];
   course: CourseSource | null;
   request: ChatCourseRequestBrief | null;
   pane: PaneModulePosition | null;
@@ -89,7 +97,8 @@ export interface TextSegment {
 }
 
 export interface LearnerStateInput {
-  source: CourseSource;
+  source: CourseSource | null;
+  parent?: SubCourseParentContext | null;
   mastery: LearnerConceptState[];
   attempts: QuizAttemptView[];
   explainBacks: ExplainBackGradeLine[];
