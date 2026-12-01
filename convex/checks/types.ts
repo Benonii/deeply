@@ -1,4 +1,4 @@
-import type { Challenge, GlossaryTerm, ModulePack } from '../lib/courseSchema';
+import type { Block, Challenge, GlossaryTerm, ModulePack } from '../lib/courseSchema';
 import type { ConceptMap } from '../lib/conceptMapSchema';
 import type { CheckSubmission } from './submissionSchema';
 
@@ -12,7 +12,10 @@ export type CheckID =
   | 'readable-names'
   | 'quiz-quality'
   | 'links-and-videos'
-  | 'teaching-quality';
+  | 'teaching-quality'
+  | 'quiz-placement'
+  | 'quiz-transfer'
+  | 'term-order';
 
 export type CheckStage = 'code' | 'network' | 'agent';
 
@@ -111,4 +114,45 @@ export interface VideoTarget {
   youtubeId: string;
   startSec: number;
   endSec: number;
+}
+
+export interface PlacedBlock {
+  position: number;
+  sectionId: string;
+  where: string;
+  block: Block;
+}
+
+export interface TextPlace {
+  field: number;
+  offset: number;
+  where: string;
+}
+
+export interface ReadingField {
+  where: string;
+  text: string;
+  isKeyTerm: boolean;
+}
+
+export interface TermForms {
+  id: string;
+  term: string;
+  forms: string[];
+}
+
+export interface TermMention {
+  start: number;
+  end: number;
+  text: string;
+}
+
+export interface TermUse extends TextPlace {
+  text: string;
+}
+
+export interface DefinitionContext {
+  newForms: TermForms[];
+  knownWords: Set<string>;
+  taughtAt: Map<string, TextPlace>;
 }

@@ -6,6 +6,7 @@ import { pythonGeneratorsMap } from '../lib/fixtures/pythonGeneratorsMap';
 import { iteratorProtocolModule, writingGeneratorsModule } from '../lib/fixtures/pythonGeneratorsModules';
 import { readableNamesRule } from '../checks/readableNames/prompt';
 import { MODULE_RULES } from '../generate/prompts';
+import { QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE, TAUGHT_BEFORE_USE_RULE } from '../lib/writingRules';
 import { buildModuleBrief, listGlossaryTerms } from './moduleBrief';
 
 const firstPlan = pythonGeneratorsMap.modules[0];
@@ -57,6 +58,22 @@ describe('the readable names rule', () => {
     assert.ok(brief.includes(readableNamesRule));
     assert.ok(MODULE_RULES.includes(readableNamesRule));
     assert.match(readableNamesRule, /not ct, enc_key, out and err/);
+  });
+});
+
+describe('the quiz and term rules', () => {
+  it('tell the writer to quiz at the end, on new scenarios, with every term taught before use', () => {
+    const brief = buildModuleBrief({ map: pythonGeneratorsMap, plan: firstPlan, earlierModules: [] });
+    for (const rule of [QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE, TAUGHT_BEFORE_USE_RULE])
+      assert.ok(brief.includes(rule));
+    assert.ok(MODULE_RULES.includes(QUIZ_PLACEMENT_RULE));
+    assert.ok(MODULE_RULES.includes(QUIZ_TRANSFER_RULE));
+    assert.doesNotMatch(MODULE_RULES, /spread through the module/);
+  });
+
+  it('names every server-side check the writer does not answer', () => {
+    const brief = buildModuleBrief({ map: pythonGeneratorsMap, plan: firstPlan, earlierModules: [] });
+    assert.match(brief, /need no answer from you: [^\n]*term-order[^\n]*quiz-placement, quiz-transfer/);
   });
 });
 

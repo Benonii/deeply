@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { pythonGeneratorsMap } from '../../lib/fixtures/pythonGeneratorsMap';
+import { passwordsToKeysModule } from '../../lib/fixtures/secretStorageModules';
 import { jargonCheck } from './check';
 import { jargonExamples } from './examples';
 import type { ColdReaderWord } from '../submissionSchema';
@@ -69,5 +70,25 @@ describe('check 5, jargon', () => {
     const checkResult = await check(jargonExamples.pack, undefined);
     assert.equal(checkResult.pass, false);
     assert.match(checkResult.fixNote, /list every word a newcomer would not know/);
+  });
+
+  it('passes a word inside a popover that the definition explains in place', async () => {
+    const checkResult = await check(passwordsToKeysModule, [{ word: 'HMAC', where: 'glossary:hkdf' }]);
+    assert.deepEqual(checkResult.problems, []);
+  });
+
+  it('fails a word inside a popover that the definition leaves unexplained', async () => {
+    const pack: ModulePack = {
+      ...passwordsToKeysModule,
+      glossary: (passwordsToKeysModule.glossary ?? []).map((term) =>
+        term.id === 'hkdf' ? { ...term, definition: 'A fast key derivation function built on HMAC.' } : term
+      )
+    };
+    const checkResult = await check(pack, [{ word: 'HMAC', where: 'glossary:hkdf' }]);
+    assert.equal(checkResult.pass, false);
+    assert.deepEqual(checkResult.problems, [
+      { where: 'passwords-to-keys/glossary hkdf', message: 'the popover for "HKDF" uses "HMAC" without explaining it' }
+    ]);
+    assert.match(checkResult.fixNote, /explain it in a few plain words inside that definition/);
   });
 });

@@ -1,4 +1,5 @@
 import type { Block, ModulePack } from '../../convex/lib/courseSchema';
+import { findQuizPromptPath } from '../../convex/lib/quiz';
 import { ArticleCard } from './ArticleCard';
 import { CheckYourselfRow } from './CheckYourselfRow';
 import { ExplainBack } from './ExplainBack';
@@ -20,6 +21,7 @@ import type { FlowEdge, FlowNode } from '../types';
 
 export function PackModule({ pack }: { pack: ModulePack }) {
   const host = useLearningHost();
+  const quizPromptPath = host?.quiz ? findQuizPromptPath(pack) : null;
   return (
     <>
       {pack.sections.map((section) => (
@@ -29,9 +31,17 @@ export function PackModule({ pack }: { pack: ModulePack }) {
           title={section.title}
           readSource={() => writeSectionMarkdown(section.blocks)}
         >
-          {section.blocks.map((block, index) => (
-            <PackBlock key={index} block={block} blockPath={`${pack.id}/${section.id}/${index}`} />
-          ))}
+          {section.blocks.map((block, index) => {
+            const blockPath = `${pack.id}/${section.id}/${index}`;
+            return (
+              <PackBlock
+                key={index}
+                block={block}
+                blockPath={blockPath}
+                showsQuizPrompt={blockPath === quizPromptPath}
+              />
+            );
+          })}
         </Section>
       ))}
       {host && <ModuleLearningActions host={host} pack={pack} />}
@@ -79,7 +89,13 @@ export function layoutFlow(
   return { nodes: placed, width: canvasWidth, height: Math.max(240, bottom + 36) };
 }
 
-export function PackBlock({ block, blockPath = '' }: { block: Block; blockPath?: string }) {
+interface PackBlockProps {
+  block: Block;
+  blockPath?: string;
+  showsQuizPrompt?: boolean;
+}
+
+export function PackBlock({ block, blockPath = '', showsQuizPrompt = false }: PackBlockProps) {
   const { recordActivity } = useLesson();
   const host = useLearningHost();
   const subjectID = readSubjectID(block, blockPath);
@@ -148,7 +164,8 @@ export function PackBlock({ block, blockPath = '' }: { block: Block; blockPath?:
       );
     }
     case 'check': {
-      if (host?.quiz) return <CheckYourselfRow quiz={host.quiz} moduleId={blockPath.split('/')[0] ?? ''} />;
+      if (host?.quiz)
+        return showsQuizPrompt ? <CheckYourselfRow quiz={host.quiz} moduleId={blockPath.split('/')[0] ?? ''} /> : null;
       const conceptId = block.conceptId;
       return (
         <Check

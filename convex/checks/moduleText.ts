@@ -1,6 +1,9 @@
 import { TERM_MARK } from '../lib/lessonMarks';
-import type { ModulePack, Section } from '../lib/courseSchema';
-import type { AuthoredCodeBlock, LinkTarget, QuizQuestion, RunnableCodeBlock, TextField, VideoTarget } from './types';
+import { isTeachingBlock } from '../lib/quiz';
+import type { Block, ModulePack, Section } from '../lib/courseSchema';
+import type { AuthoredCodeBlock, LinkTarget, PlacedBlock, QuizQuestion } from './types';
+import type { ReadingField } from './types';
+import type { RunnableCodeBlock, TextField, VideoTarget } from './types';
 
 export { normalizeOutput } from '../lib/outputText';
 
@@ -18,18 +21,59 @@ const KEYS_OUTSIDE_PROSE = new Set([
   'id'
 ]);
 
+const BLOCKS_OUTSIDE_READING = new Set<Block['type']>(['h3', 'video', 'article']);
+
 const MARKDOWN_LINK = /\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g;
 
 const INLINE_CODE = /`[^`\n]*`/g;
 
-const collectProseStrings = (node: unknown): string[] => {
+const KEYS_OUTSIDE_READING = new Set([...KEYS_OUTSIDE_PROSE, 'title', 'rubric']);
+
+const collectStringsOutside = (node: unknown, skippedKeys: Set<string>): string[] => {
   if (typeof node === 'string') return [node];
-  if (Array.isArray(node)) return node.flatMap(collectProseStrings);
+  if (Array.isArray(node)) return node.flatMap((entry) => collectStringsOutside(entry, skippedKeys));
   if (node === null || typeof node !== 'object') return [];
   return Object.entries(node)
-    .filter(([key]) => !KEYS_OUTSIDE_PROSE.has(key))
-    .flatMap(([, entry]) => collectProseStrings(entry));
+    .filter(([key]) => !skippedKeys.has(key))
+    .flatMap(([, entry]) => collectStringsOutside(entry, skippedKeys));
 };
+
+const collectProseStrings = (node: unknown): string[] => collectStringsOutside(node, KEYS_OUTSIDE_PROSE);
+
+export function collectBlockProse(block: Block): string[] {
+  return collectProseStrings(block);
+}
+
+export function listPlacedBlocks(pack: ModulePack): PlacedBlock[] {
+  const placed: PlacedBlock[] = [];
+  for (const section of pack.sections)
+    for (const [index, block] of section.blocks.entries())
+      placed.push({ position: placed.length, sectionId: section.id, where: `${section.id}/block ${index + 1}`, block });
+  return placed;
+}
+
+export function listTeachingFields(pack: ModulePack): TextField[] {
+  return listPlacedBlocks(pack)
+    .filter((placed) => isTeachingBlock(placed.block))
+    .flatMap((placed) => [
+      ...collectProseStrings(placed.block).map((text) => ({ where: placed.where, text })),
+      ...(placed.block.type === 'code' ? [{ where: placed.where, text: placed.block.code }] : [])
+    ]);
+}
+
+export function listReadingFields(pack: ModulePack): ReadingField[] {
+  return listPlacedBlocks(pack)
+    .filter((placed) => !BLOCKS_OUTSIDE_READING.has(placed.block.type))
+    .flatMap((placed) => {
+      const { block, where } = placed;
+      if (block.type === 'keyterms')
+        return block.terms.flatMap((entry) => [
+          { where, text: entry.term, isKeyTerm: true },
+          { where, text: entry.def, isKeyTerm: false }
+        ]);
+      return collectStringsOutside(block, KEYS_OUTSIDE_READING).map((text) => ({ where, text, isKeyTerm: false }));
+    });
+}
 
 export function listSectionTextFields(section: Section): TextField[] {
   const fields: TextField[] = [{ where: `${section.id}/title`, text: section.title }];

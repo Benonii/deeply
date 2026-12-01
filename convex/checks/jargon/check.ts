@@ -1,9 +1,13 @@
 import { parseTermReferences } from '../../lib/lessonMarks';
 import { listTextFields, shorten } from '../moduleText';
+import { findMentions, isExplainedAt, readPlainText } from '../termText';
 import { jargonPrompt } from './prompt';
 import { jargonThresholds } from './thresholds';
 import type { GlossaryTerm } from '../../lib/courseSchema';
+import type { ColdReaderWord } from '../submissionSchema';
 import type { CheckInput, CheckModule, CheckOutcome, CheckProblem } from '../types';
+
+const GLOSSARY_PLACE = 'glossary:';
 
 function normalizeWord(word: string): string {
   const bare = word.toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -41,6 +45,38 @@ function listCoveredPhrases({ pack }: CheckInput, terms: GlossaryTerm[]) {
   return { defined, marked };
 }
 
+function isExplainedInDefinition(definition: string, word: string): boolean {
+  const plainText = readPlainText(definition);
+  return findMentions(plainText, word).some((mention) => isExplainedAt(plainText, mention));
+}
+
+function checkDefinitionWord(input: CheckInput, entry: ColdReaderWord): CheckProblem | null {
+  const termId = entry.where.slice(GLOSSARY_PLACE.length).trim();
+  const term = (input.pack.glossary ?? []).find((candidate) => candidate.id === termId);
+  if (term === undefined) return null;
+  const earlier = (input.termsTaughtEarlier ?? []).flatMap((taught) => [
+    splitWords(taught.term),
+    splitWords(taught.id)
+  ]);
+  if (isCoveredBy(entry.word, earlier) || isExplainedInDefinition(term.definition, entry.word)) return null;
+  return {
+    where: `${input.pack.id}/glossary ${term.id}`,
+    message: `the popover for "${term.term}" uses "${shorten(entry.word, jargonThresholds.wordCharsInFixNote)}" without explaining it`
+  };
+}
+
+function checkDefinitionWords(input: CheckInput, words: ColdReaderWord[]) {
+  const problems = words
+    .filter((entry) => entry.where.startsWith(GLOSSARY_PLACE))
+    .map((entry) => checkDefinitionWord(input, entry))
+    .filter((problem): problem is CheckProblem => problem !== null);
+  const notes = problems.map(
+    (problem) =>
+      `${problem.message}; explain it in a few plain words inside that definition, for example "HMAC (a keyed hash that proves who wrote a message)", or reword the definition without it`
+  );
+  return { problems, notes };
+}
+
 function checkJargon(input: CheckInput): CheckOutcome {
   const words = input.submission?.coldReaderWords;
   if (words === undefined)
@@ -54,10 +90,12 @@ function checkJargon(input: CheckInput): CheckOutcome {
     ...(input.termsTaughtEarlier ?? [])
   ]);
   const skipped = new Set(jargonThresholds.wordsNeedingNoMark.map(normalizeWord));
-  const problems: CheckProblem[] = [];
-  const notes: string[] = [];
+  const definitionCheck = checkDefinitionWords(input, words);
+  const problems: CheckProblem[] = [...definitionCheck.problems];
+  const notes: string[] = [...definitionCheck.notes];
   const seen = new Set<string>();
   for (const entry of words) {
+    if (entry.where.startsWith(GLOSSARY_PLACE)) continue;
     const word = normalizeWord(entry.word);
     if (word.length === 0 || skipped.has(word) || seen.has(word)) continue;
     seen.add(word);
@@ -76,7 +114,7 @@ function checkJargon(input: CheckInput): CheckOutcome {
 
 export const jargonCheck: CheckModule = {
   checkId: 'jargon',
-  version: '1.1.0',
+  version: '1.2.0',
   stage: 'agent',
   prompt: jargonPrompt,
   run: checkJargon

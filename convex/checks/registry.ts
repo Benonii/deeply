@@ -5,9 +5,12 @@ import { jargonCheck } from './jargon/check';
 import { linksAndVideosCheck } from './linksAndVideos/check';
 import { loadCheck } from './load/check';
 import { orderCheck } from './order/check';
+import { quizPlacementCheck } from './quizPlacement/check';
 import { quizQualityCheck } from './quizQuality/check';
+import { quizTransferCheck } from './quizTransfer/check';
 import { readableNamesCheck } from './readableNames/check';
 import { teachingQualityCheck } from './teachingQuality/check';
+import { termOrderCheck } from './termOrder/check';
 import type { CheckRegistration } from './types';
 
 export const CHECK_REGISTRY: CheckRegistration[] = [
@@ -15,10 +18,13 @@ export const CHECK_REGISTRY: CheckRegistration[] = [
   { check: answerKeysCheck, mode: 'on' },
   { check: factsCitedCheck, mode: 'shadow' },
   { check: orderCheck, mode: 'on' },
+  { check: termOrderCheck, mode: 'on' },
   { check: jargonCheck, mode: 'shadow' },
   { check: loadCheck, mode: 'on' },
   { check: readableNamesCheck, mode: 'on' },
   { check: quizQualityCheck, mode: 'shadow' },
+  { check: quizPlacementCheck, mode: 'on' },
+  { check: quizTransferCheck, mode: 'on' },
   { check: linksAndVideosCheck, mode: 'on' },
   { check: teachingQualityCheck, mode: 'on' }
 ];

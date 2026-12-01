@@ -3,8 +3,24 @@ import { describe, it } from 'node:test';
 
 import { iteratorProtocolModule, writingGeneratorsModule } from './fixtures/pythonGeneratorsModules';
 import { listModuleQuestions, readOptionLetter, readQuizSubjectId, scoreQuizAnswers } from './quiz';
+import { findQuizPromptPath } from './quiz';
+import { quizPlacementExamples } from '../checks/quizPlacement/examples';
 
 const questions = listModuleQuestions(writingGeneratorsModule);
+
+describe('findQuizPromptPath', () => {
+  it('places the one quiz prompt at the first check block when only checks and explain-backs follow it', () => {
+    assert.equal(findQuizPromptPath(quizPlacementExamples.passing), 'passwords-to-keys/check-yourself/0');
+  });
+
+  it('shows no inline prompt when teaching follows a check block, leaving the end-of-module button', () => {
+    assert.equal(findQuizPromptPath(quizPlacementExamples.quizBeforeContent), null);
+  });
+
+  it('shows no prompt for a module without checks', () => {
+    assert.equal(findQuizPromptPath(quizPlacementExamples.withoutChecks), null);
+  });
+});
 
 describe('listModuleQuestions', () => {
   it('lists every check block of a module in reading order', () => {
@@ -15,9 +31,9 @@ describe('listModuleQuestions', () => {
     );
   });
 
-  it('names each question by its module, section and block, with its concept and section title', () => {
+  it('points each question at the section that teaches its concept, even when the quiz sits at the end', () => {
     const [first] = questions;
-    assert.match(first?.id ?? '', /^writing-generators\/yield-suspends\/\d+$/);
+    assert.match(first?.id ?? '', /^writing-generators\/why-memory-stays-flat\/\d+$/);
     assert.equal(first?.conceptId, 'generator-function');
     assert.equal(first?.sectionTitle, 'yield suspends, return ends');
     assert.equal(first?.answer, 0);

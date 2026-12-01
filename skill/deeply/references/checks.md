@@ -1,7 +1,8 @@
 # Running the checks
 
-Nine checks run on every module. Three need no answer from you: order and load are pure code, and
-links-and-videos probes the network from the server. The other six are yours, and `submit_module`
+Thirteen checks run on every module. Seven need no answer from you: order, term-order, load,
+readable-names, quiz-placement and quiz-transfer are pure code, and links-and-videos probes the
+network from the server. The other six are yours, and `submit_module`
 takes the pack and all six answers in one call. So run them before you submit, not after.
 
 The brief carries each check's own prompt and the exact JSON shape of the submission. What follows
@@ -66,6 +67,9 @@ abbreviations at first use, and library or protocol names used as if the reader 
 
 List a word even when you can see it is already marked. Code decides; you only report. Over-listing
 is free, and a missed word is a reader who gets stuck.
+
+Then read each glossary definition as the popover the reader opens at that term's first mark, and
+list any word in it they have not been taught by then, with `where` set to `glossary:<term-id>`.
 
 ## 5. quiz-quality
 
