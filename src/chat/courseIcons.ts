@@ -78,8 +78,14 @@ const COURSE_ICON_KEYWORDS: [LucideIcon, string[]][] = [
   [Puzzle, ['algorithm', 'puzzle', 'graph', 'tree', 'sort']]
 ];
 
-export function readCourseIcon(title: string): LucideIcon | null {
+function listCourseIcons(title: string): LucideIcon[] {
   const searchText = ` ${title.toLowerCase()} `;
-  const match = COURSE_ICON_KEYWORDS.find(([, keywords]) => keywords.some((keyword) => searchText.includes(keyword)));
-  return match ? match[0] : null;
+  return COURSE_ICON_KEYWORDS.filter(([, keywords]) => keywords.some((keyword) => searchText.includes(keyword))).map(
+    ([icon]) => icon
+  );
+}
+
+export function readCourseIcon(title: string, parentTitle?: string | null): LucideIcon | null {
+  const parentIcon = parentTitle ? readCourseIcon(parentTitle) : null;
+  return listCourseIcons(title).find((icon) => icon !== parentIcon) ?? null;
 }

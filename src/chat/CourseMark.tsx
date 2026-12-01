@@ -9,9 +9,10 @@ import type { ChatCourseState } from '../../convex/lib/types';
 interface CourseMarkProps {
   title: string;
   course: ChatCourseState | null;
+  parentTitle?: string | null;
 }
 
-export const CourseMark = ({ title, course }: CourseMarkProps) => {
+export const CourseMark = ({ title, course, parentTitle = null }: CourseMarkProps) => {
   if (!course) {
     return (
       <span className="chat-item-mark is-chat" aria-hidden>
@@ -19,7 +20,7 @@ export const CourseMark = ({ title, course }: CourseMarkProps) => {
       </span>
     );
   }
-  const CourseIcon = readCourseIcon(title);
+  const CourseIcon = readCourseIcon(title, parentTitle);
   return (
     <span className="chat-item-mark" aria-hidden>
       {CourseIcon ? (

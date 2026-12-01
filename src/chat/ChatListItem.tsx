@@ -38,7 +38,7 @@ export const ChatListItem = ({ onOpenChat }: ChatListItemProps) => {
         aria-label={readChatItemLabel(title, course)}
         onClick={() => onOpenChat(chatId)}
       >
-        <CourseMark title={title} course={course} />
+        <CourseMark title={title} course={course} parentTitle={parentRow?.title} />
         <span className="chat-item-title">
           <ThreadListItemPrimitive.Title fallback={NEW_CHAT_TITLE} />
         </span>
