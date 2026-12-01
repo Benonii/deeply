@@ -97,9 +97,10 @@ async function streamReply(actionContext: ActionCtx, replyRequest: ReplyRequest)
   return stream.toUIMessageStreamResponse({
     headers: { [CHAT_ID_HEADER]: chatId },
     generateMessageId: generateId,
-    onEnd: async ({ responseMessage }) => {
+    onEnd: async ({ responseMessage, outcome }) => {
       const parts = readSavableParts(responseMessage.parts);
-      const reply = { ownerId: userId, chatId, parts, clientMessageId: responseMessage.id, turnMessageId };
+      const isCutOff = outcome.status !== 'completed';
+      const reply = { ownerId: userId, chatId, parts, clientMessageId: responseMessage.id, turnMessageId, isCutOff };
       await actionContext.runMutation(internal.chats.saveReply, reply);
       if (context.summaryUntil === null) return;
       await actionContext.scheduler.runAfter(0, internal.chat.memory.refresh, { chatId, until: context.summaryUntil });

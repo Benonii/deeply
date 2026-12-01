@@ -85,6 +85,7 @@ export async function saveMessage(
     role: message.role,
     parts: message.parts,
     ...(message.clientMessageId ? { clientMessageId: message.clientMessageId } : {}),
+    ...(message.isCutOff ? { isCutOff: true } : {}),
     createdAt: now
   });
   await context.db.patch(chatId, { updatedAt: now });
@@ -268,13 +269,15 @@ export const saveReply = internalMutation({
     chatId: v.id('chats'),
     parts: v.array(v.any()),
     clientMessageId: v.optional(v.string()),
-    turnMessageId: v.optional(v.union(v.id('chatMessages'), v.null()))
+    turnMessageId: v.optional(v.union(v.id('chatMessages'), v.null())),
+    isCutOff: v.optional(v.boolean())
   },
-  handler: async (context, { ownerId, chatId, parts, clientMessageId, turnMessageId }): Promise<void> => {
+  handler: async (context, reply): Promise<void> => {
+    const { ownerId, chatId, parts, clientMessageId, turnMessageId, isCutOff } = reply;
     const chat = await loadChatForOwner(context, ownerId, chatId);
     if (!chat || parts.length === 0) return;
     if (turnMessageId && !(await context.db.get(turnMessageId))) return;
-    await saveMessage(context, chat._id, { role: 'assistant', parts, clientMessageId });
+    await saveMessage(context, chat._id, { role: 'assistant', parts, clientMessageId, isCutOff });
   }
 });
 

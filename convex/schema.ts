@@ -124,6 +124,7 @@ export default defineSchema({
     role: chatMessageRole,
     parts: v.array(v.any()),
     clientMessageId: v.optional(v.string()),
+    isCutOff: v.optional(v.boolean()),
     createdAt: v.number()
   }).index('by_chat', ['chatId', 'createdAt']),
 

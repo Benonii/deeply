@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { CHAT_UNAVAILABLE_MESSAGE, readMessageCapMessage } from '../../convex/lib/chat';
+import { readReplyProblem } from './replyProblem';
+
+const CUT_OFF = { kind: 'cut off', message: 'The reply was cut off.' };
+
+describe('readReplyProblem', () => {
+  it('reads a stream the browser lost as a cut-off reply, whatever the browser called it', () => {
+    for (const message of [
+      'network error',
+      'Load failed',
+      'Failed to fetch',
+      'NetworkError when attempting to fetch resource.'
+    ]) {
+      assert.deepEqual(readReplyProblem({ code: 'TypeError', message }), CUT_OFF);
+    }
+  });
+
+  it('reads a gateway timeout or a reply it could not parse as a cut-off reply', () => {
+    const timeout = { code: 'AI_APICallError', message: 'An error occurred with your deployment', statusCode: 504 };
+    assert.deepEqual(readReplyProblem(timeout), CUT_OFF);
+    assert.deepEqual(readReplyProblem({ code: 'AI_TypeValidationError', message: 'Type validation failed' }), CUT_OFF);
+    assert.deepEqual(readReplyProblem('network error'), CUT_OFF);
+  });
+
+  it('keeps the messages the chat server writes for people', () => {
+    const capMessage = readMessageCapMessage(3_600_000);
+    const capped = { code: 'AI_APICallError', message: capMessage, statusCode: 429 };
+    assert.deepEqual(readReplyProblem(capped), { kind: 'server', message: capMessage });
+    const unavailable = { code: 'unknown', message: CHAT_UNAVAILABLE_MESSAGE };
+    assert.deepEqual(readReplyProblem(unavailable), { kind: 'server', message: CHAT_UNAVAILABLE_MESSAGE });
+  });
+});

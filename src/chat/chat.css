@@ -386,12 +386,20 @@
   animation: shimmer 2.2s ease-in-out infinite;
 }
 .chat-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
   padding: 11px 15px;
   border: 1px dashed var(--line2);
   border-radius: var(--chat-radius);
   background: var(--bg2);
   color: var(--text-body);
   font-size: var(--font-size-md);
+}
+.chat-error-retry {
+  color: var(--fg2);
 }
 .chat-note {
   margin: 0;

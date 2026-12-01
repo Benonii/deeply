@@ -1,4 +1,5 @@
 import type { UIMessage } from 'ai';
+import type { StoredReplyMetadata } from '../types';
 
 export interface LiveSyncInput {
   shown: UIMessage[];
@@ -37,4 +38,26 @@ export function recordWithdrawnIds(everShownIds: Set<string>, withdrawnIds: Set<
     if (!shown.has(id)) withdrawnIds.add(id);
   }
   for (const id of shownIds) everShownIds.add(id);
+}
+
+function isCutOffReply(message: UIMessage): boolean {
+  const metadata = message.metadata as StoredReplyMetadata | undefined;
+  return metadata?.isCutOff === true;
+}
+
+function readStoredReplies(latest: UIMessage[], questionId: string): UIMessage[] {
+  const questionIndex = latest.findIndex((message) => message.id === questionId);
+  if (questionIndex === -1) return [];
+  const following = latest.slice(questionIndex + 1);
+  const nextQuestionIndex = following.findIndex((message) => message.role === 'user');
+  return nextQuestionIndex === -1 ? following : following.slice(0, nextQuestionIndex);
+}
+
+export function readRecoveredMessages(shown: UIMessage[], latest: UIMessage[]): UIMessage[] | null {
+  const questionIndex = shown.map((message) => message.role).lastIndexOf('user');
+  const question = shown[questionIndex];
+  if (!question) return null;
+  const replies = readStoredReplies(latest, question.id);
+  if (replies.length === 0 || replies.some(isCutOffReply)) return null;
+  return [...shown.slice(0, questionIndex + 1), ...replies];
 }
