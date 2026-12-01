@@ -20,6 +20,13 @@ describe('readable names', () => {
     assert.equal(readableNamesCheck.checkId, 'readable-names');
   });
 
+  it('fails the sealed-box snippet on its secret-key, public-key and ephemeral abbreviations', () => {
+    assert.deepEqual(
+      [...new Set(flaggedNames(examples.sealedBoxOriginal, 'python'))].sort(),
+      [...examples.sealedBoxFlagged].sort()
+    );
+  });
+
   it('fails the original key-storage snippet on every abbreviated name', async () => {
     assert.deepEqual(
       [...flaggedNames(examples.keyStorageOriginal, 'python')].sort(),

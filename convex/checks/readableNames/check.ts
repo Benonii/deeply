@@ -54,7 +54,7 @@ function checkReadableNames({ pack }: CheckInput): CheckOutcome {
 
 export const readableNamesCheck: CheckModule = {
   checkId: 'readable-names',
-  version: '1.0.0',
+  version: '1.1.0',
   stage: 'code',
   prompt: readableNamesRule,
   run: checkReadableNames
