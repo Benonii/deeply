@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { COURSE_OWNER, LEARNER_COURSE_ID } from '../edits/courseEdits.fixture';
 import { createEditActionContext, seedEditableCourse } from '../edits/courseEdits.fixture';
 import { pythonGeneratorsCourse } from '../lib/fixtures/pythonGenerators';
-import { buildCourseEditTools, readCourseEditScope } from './courseEditTools';
+import { buildCourseEditTools, describeOutcomeForModel, readCourseEditScope } from './courseEditTools';
 import { buildChatTools } from './tools';
 
 import type { CourseEditOutcome, CourseEditScope } from '../edits/types';
@@ -76,7 +76,9 @@ describe('the course edit tools', () => {
     );
     assert.equal(saved.moduleId, 'iterator-protocol');
     assert.equal(saved.reason, reason);
-    assert.match(saved.change.after, /cannot tell you how much is left/);
+    assert.equal(saved.summary, 'Changed 2 sentences, removed 1 sentence');
+    assert.equal(saved.moduleNumber, 1);
+    assert.equal(saved.change.kind, 'section');
     assert.equal(seeded.listRows('courseEdits')[0]?.tool, 'rewrite_section');
   });
 
@@ -97,7 +99,7 @@ describe('the course edit tools', () => {
         reason
       })
     );
-    assert.equal(saved.change.before, '');
+    assert.equal(saved.summary, 'Added 1 paragraph and 1 code sample');
     const blocks = readStoredModule(seeded, 'iterator-protocol').sections[1]?.blocks ?? [];
     assert.deepEqual(
       blocks.map((block) => block.type),
@@ -115,8 +117,8 @@ describe('the course edit tools', () => {
         reason
       })
     );
-    assert.match(saved.change.before, /\[10, 20, 30\]/);
-    assert.match(saved.change.after, /\[10, 20\]/);
+    assert.equal(saved.change.kind === 'code' && saved.change.before.expectedOutput, '10\n20\n30\nexhausted\n');
+    assert.match(saved.summary, /^Changed 4 lines of the code sample, updated the printed output$/);
   });
 
   it('fix_quiz_question saves a corrected question', async () => {
@@ -147,7 +149,30 @@ describe('the course edit tools', () => {
       })
     );
     assert.equal(saved.moduleId, 'iterator-protocol');
+    assert.equal(saved.summary, 'Added “comprehension” to the glossary and marked its first use');
     assert.equal(readStoredModule(seeded, 'iterator-protocol').glossary?.at(-1)?.id, 'comprehension');
+  });
+});
+
+describe('what the model reads back from a saved edit', () => {
+  it('gets the place, the summary and the reason, not the whole before and after', async () => {
+    const seeded = await seedEditableCourse();
+    const saved = expectSaved(
+      await callTool(buildTools(seeded), 'fix_code_sample', {
+        sample: 1,
+        code: unrolledLoop('10, 20'),
+        expectedOutput: '10\n20\nexhausted\n',
+        reason
+      })
+    );
+    const described = describeOutcomeForModel(saved);
+    assert.equal(described.type, 'json');
+    assert.deepEqual(described.type === 'json' && described.value, {
+      kind: 'saved',
+      where: saved.change.where,
+      summary: saved.summary,
+      reason
+    });
   });
 });
 

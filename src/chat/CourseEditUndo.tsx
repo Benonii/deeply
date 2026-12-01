@@ -32,7 +32,7 @@ export const CourseEditUndo = ({ editId }: CourseEditUndoProps) => {
     }
   };
   return (
-    <div className="cedit-actions">
+    <>
       <button
         type="button"
         className="btn ghost cedit-undo"
@@ -42,6 +42,6 @@ export const CourseEditUndo = ({ editId }: CourseEditUndoProps) => {
         {isUndoing ? 'Undoing…' : 'Undo'}
       </button>
       {(problem ?? blockedNote) && <span className="cedit-status">{problem ?? blockedNote}</span>}
-    </div>
+    </>
   );
 };

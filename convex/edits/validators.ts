@@ -13,8 +13,6 @@ export const courseEditTool = v.union(...COURSE_EDIT_TOOLS.map((tool) => v.liter
 
 export const courseEditStatus = v.union(v.literal('saved'), v.literal('undone'));
 
-export const editChange = v.object({ where: v.string(), before: v.string(), after: v.string() });
-
 const PROSE_LIMIT = 3000;
 
 const CODE_LIMIT = 4000;

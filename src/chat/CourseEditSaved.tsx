@@ -1,17 +1,35 @@
-import { CourseEditChange } from './CourseEditChange';
-import { CourseEditUndo } from './CourseEditUndo';
+import { useMemo } from 'react';
 
-import type { CourseEditOutcome } from '../../convex/edits/types';
+import { CourseEditDiff } from './CourseEditDiff';
+import { CourseEditUndo } from './CourseEditUndo';
+import { readEditChange, readEditPlace, readEditSummary } from './courseEdits';
+import { usePaneControl } from './paneControl';
+
+import type { LegacySavedEditOutcome, SavedEditOutcome } from '../../convex/edits/types';
 
 interface CourseEditSavedProps {
-  outcome: Extract<CourseEditOutcome, { kind: 'saved' }>;
+  outcome: SavedEditOutcome | LegacySavedEditOutcome;
 }
 
-export const CourseEditSaved = ({ outcome }: CourseEditSavedProps) => (
-  <article className="lcard cedit" aria-label="Course edit saved">
-    <span className="lcard-kicker">Course edited · {outcome.change.where}</span>
-    <p className="cedit-reason">{outcome.reason}</p>
-    <CourseEditChange change={outcome.change} />
-    <CourseEditUndo editId={outcome.editId} />
-  </article>
-);
+export const CourseEditSaved = ({ outcome }: CourseEditSavedProps) => {
+  const { openSection } = usePaneControl();
+  const change = useMemo(() => readEditChange(outcome), [outcome]);
+  const summary = useMemo(() => readEditSummary(outcome), [outcome]);
+  const place = readEditPlace(outcome);
+  return (
+    <article className="lcard cedit" aria-label="Course edit saved">
+      <span className="lcard-kicker">Course edited · {change.where}</span>
+      <p className="cedit-reason">{outcome.reason}</p>
+      <p className="cedit-summary">{summary}</p>
+      <CourseEditDiff change={change} />
+      <div className="cedit-actions">
+        {place && (
+          <button type="button" className="btn ghost cedit-view" onClick={() => openSection(place)}>
+            View in course
+          </button>
+        )}
+        <CourseEditUndo editId={outcome.editId} />
+      </div>
+    </article>
+  );
+};

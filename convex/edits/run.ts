@@ -89,5 +89,11 @@ export async function runCourseEdit(runContext: EditRunContext, edit: CourseEdit
     reason: edit.input.reason
   });
   if (saved.kind === 'refused') return { kind: 'refused', notes: [saved.problem] };
-  return { kind: 'saved', editId: saved.editId, pack: build.pack, change: build.change };
+  return {
+    kind: 'saved',
+    editId: saved.editId,
+    moduleNumber: base.moduleNumber,
+    pack: build.pack,
+    change: build.change
+  };
 }

@@ -29,7 +29,9 @@ export function PackModule({ pack }: { pack: ModulePack }) {
           readSource={() => writeSectionMarkdown(section.blocks)}
         >
           {section.blocks.map((block, index) => (
-            <PackBlock key={index} block={block} blockPath={`${pack.id}/${section.id}/${index}`} />
+            <div key={index} className="pack-block" data-block-index={index}>
+              <PackBlock block={block} blockPath={`${pack.id}/${section.id}/${index}`} />
+            </div>
           ))}
         </Section>
       ))}

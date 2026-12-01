@@ -461,11 +461,13 @@ export interface PaneSectionRequest {
   moduleNumber: number;
   moduleId: string;
   sectionId: string;
+  blockIndex?: number | null;
 }
 
 export interface PaneSectionTarget {
   moduleId: string;
   sectionId: string;
+  blockIndex: number | null;
   requestedAt: number;
 }
 

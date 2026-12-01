@@ -645,6 +645,28 @@ li {
 .section li {
   max-width: 72ch;
 }
+.pack-block {
+  display: contents;
+}
+.is-edit-target {
+  border-radius: 10px;
+  animation: edit-target-fade 2200ms var(--ease-out) both;
+}
+@keyframes edit-target-fade {
+  from {
+    background-color: color-mix(in oklab, var(--ok) 16%, transparent);
+    box-shadow: 0 0 0 8px color-mix(in oklab, var(--ok) 16%, transparent);
+  }
+  to {
+    background-color: transparent;
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-edit-target {
+    animation-duration: 1ms;
+  }
+}
 
 /* copyable blocks */
 .copyable {

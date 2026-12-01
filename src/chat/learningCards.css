@@ -133,47 +133,185 @@
   font-size: var(--font-size-base);
   line-height: 1.55;
 }
-.cedit-change {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 8px;
+.cedit > .lcard-kicker {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.cedit-side {
+.cedit-summary {
+  margin: -4px 0 0;
+  color: var(--text-subtle);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+}
+.cedit-diff {
   display: grid;
-  align-content: start;
   gap: 6px;
   min-width: 0;
-  padding: 10px 12px;
+}
+.cedit-block {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
+  background: var(--bg);
 }
-.cedit-side.is-new {
-  border-color: color-mix(in oklab, var(--ok) 40%, var(--line));
+.cedit-block.is-added {
+  border-color: color-mix(in oklab, var(--ok) 32%, var(--line));
+}
+.cedit-block.is-removed {
+  border-style: dashed;
 }
 .cedit-label {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   color: var(--text-faint);
 }
-.cedit-text {
+.cedit-prose {
   margin: 0;
   color: var(--text-body);
   font-size: var(--font-size-md);
-  line-height: 1.55;
+  line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.cedit-side.is-old .cedit-text {
-  color: var(--text-subtle);
-}
-.cedit-text.is-clamped {
+.cedit-block.is-removed .cedit-prose {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 7;
+  -webkit-line-clamp: 3;
   overflow: hidden;
+  color: var(--text-faint);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, var(--accent2) 50%, transparent);
+}
+.cedit ins,
+.cedit del {
+  border-radius: 3px;
+  text-decoration: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.cedit ins {
+  background: color-mix(in oklab, var(--ok) 20%, transparent);
+  color: var(--fg);
+}
+.cedit del {
+  background: color-mix(in oklab, var(--accent2) 10%, transparent);
+  color: var(--text-faint);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, var(--accent2) 55%, transparent);
+}
+.cedit del + ins {
+  margin-left: 0.3em;
+}
+.cedit-skip,
+.cedit-placement,
+.cedit-unchanged {
+  color: var(--text-faint);
+}
+.cedit-placement,
+.cedit-answer {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.cedit-answer {
+  color: var(--text-subtle);
+}
+.cedit-unchanged {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--font-size-xs);
+}
+.cedit-unchanged::before,
+.cedit-unchanged::after {
+  content: '';
+  flex: 1;
+  border-top: 1px dashed var(--line2);
+}
+.cedit-code-wrap {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.cedit-code {
+  display: grid;
+  margin: 0 -12px;
+  padding: 2px 0;
+  font: var(--font-size-sm) / 1.6 var(--font-mono);
+  color: var(--code-fg);
+}
+.cedit-line {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  padding-right: 12px;
+}
+.cedit-line-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cedit-sign {
+  color: var(--text-faint);
+  text-align: center;
+  user-select: none;
+}
+.cedit-line.is-added {
+  background: color-mix(in oklab, var(--ok) 13%, transparent);
+}
+.cedit-line.is-added .cedit-sign {
+  color: var(--ok);
+}
+.cedit-line.is-removed {
+  background: color-mix(in oklab, var(--accent2) 8%, transparent);
+  color: var(--text-faint);
+}
+.cedit-line.is-removed .cedit-line-text {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, var(--accent2) 45%, transparent);
+}
+.cedit-line.is-skip {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-xs);
+  color: var(--text-faint);
+}
+.cedit-block.is-added .cedit-line.is-added {
+  background: none;
+}
+.cedit-block.is-added .cedit-line.is-added .cedit-sign {
+  color: color-mix(in oklab, var(--ok) 60%, transparent);
 }
 .cedit-more {
   justify-self: start;
   font-size: var(--font-size-sm);
+}
+.cedit-options {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cedit-option {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: baseline;
+}
+.cedit-option-letter {
+  font-size: var(--font-size-sm);
+  color: var(--text-faint);
+}
+.cedit-option-mark {
+  font-size: var(--font-size-xs);
+  color: var(--ok);
+}
+.cedit-term {
+  color: var(--fg);
+  font-weight: var(--font-weight-semibold);
 }
 .cedit-actions {
   display: flex;
@@ -181,7 +319,8 @@
   align-items: center;
   gap: 8px 12px;
 }
-.cedit-undo {
+.cedit-undo,
+.cedit-view {
   padding: 7px 16px;
 }
 .cedit-undo:disabled {

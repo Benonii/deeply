@@ -1,24 +1,14 @@
-import { shorten, stripMarks } from '../checks/moduleText';
+import { stripMarks } from '../checks/moduleText';
 import { findMentions, listTermForms, readPlainText } from '../checks/termText';
 import { KEBAB_ID } from '../lib/conceptMapSchema';
 import { replaceSection } from './editText';
 
 import type { TermMention } from '../checks/types';
 import type { Block, GlossaryTerm, ModulePack } from '../lib/courseSchema';
-import type { AddTermInput, PackEditBuild } from './types';
+import type { AddTermInput, MarkedBlock, MarkedPack, MarkedText, PackEditBuild } from './types';
+import type { TermFirstUse } from './types';
 
-const SNIPPET_LIMIT = 220;
-
-interface MarkedText {
-  text: string;
-  marked: string;
-}
-
-interface MarkedPack {
-  pack: ModulePack;
-  sectionTitle: string;
-  marked: string;
-}
+const SNIPPET_CONTEXT_LIMIT = 110;
 
 export function toTermId(term: string): string {
   return term
@@ -39,21 +29,25 @@ function markText(text: string, termId: string, forms: string[]): MarkedText | n
   const mention = findFirstMention(text, forms);
   if (!mention) return null;
   const shown = text.slice(mention.start, mention.end);
-  const marked = `${text.slice(0, mention.start)}[[${termId}|${shown}]]${text.slice(mention.end)}`;
-  return { text: marked, marked };
+  return {
+    text: `${text.slice(0, mention.start)}[[${termId}|${shown}]]${text.slice(mention.end)}`,
+    textBefore: text.slice(0, mention.start),
+    termText: shown,
+    textAfter: text.slice(mention.end)
+  };
 }
 
-function markBlock(block: Block, termId: string, forms: string[]): { block: Block; marked: string } | null {
+function markBlock(block: Block, termId: string, forms: string[]): MarkedBlock | null {
   if (block.type === 'p' || block.type === 'callout') {
     const marked = markText(block.text, termId, forms);
-    return marked ? { block: { ...block, text: marked.text }, marked: marked.marked } : null;
+    return marked ? { block: { ...block, text: marked.text }, marked } : null;
   }
   if (block.type !== 'list') return null;
   for (const [index, listEntry] of block.items.entries()) {
     const marked = markText(listEntry, termId, forms);
     if (!marked) continue;
     const markedEntries = block.items.map((candidate, itemIndex) => (itemIndex === index ? marked.text : candidate));
-    return { block: { ...block, items: markedEntries }, marked: marked.marked };
+    return { block: { ...block, items: markedEntries }, marked };
   }
   return null;
 }
@@ -64,9 +58,28 @@ function markFirstUse(pack: ModulePack, termId: string, forms: string[]): Marked
       const marked = markBlock(block, termId, forms);
       if (!marked) continue;
       const blocks = section.blocks.map((candidate, blockIndex) => (blockIndex === index ? marked.block : candidate));
-      return { pack: replaceSection(pack, { ...section, blocks }), sectionTitle: section.title, marked: marked.marked };
+      return { pack: replaceSection(pack, { ...section, blocks }), section, blockIndex: index, marked: marked.marked };
     }
   return null;
+}
+
+function keepStart(text: string): string {
+  const flat = stripMarks(text).replace(/\s+/g, ' ');
+  return flat.length <= SNIPPET_CONTEXT_LIMIT ? flat : `${flat.slice(0, SNIPPET_CONTEXT_LIMIT - 1).trimEnd()}…`;
+}
+
+function keepEnd(text: string): string {
+  const flat = stripMarks(text).replace(/\s+/g, ' ');
+  return flat.length <= SNIPPET_CONTEXT_LIMIT ? flat : `…${flat.slice(-(SNIPPET_CONTEXT_LIMIT - 1)).trimStart()}`;
+}
+
+function describeFirstUse(marked: MarkedPack): TermFirstUse {
+  return {
+    sectionTitle: marked.section.title,
+    textBefore: keepEnd(marked.marked.textBefore),
+    termText: marked.marked.termText,
+    textAfter: keepStart(marked.marked.textAfter)
+  };
 }
 
 function findGlossaryClash(modules: ModulePack[], termId: string, term: string): GlossaryTerm | null {
@@ -89,9 +102,12 @@ export function addTerm(modules: ModulePack[], input: AddTermInput): PackEditBui
       kind: 'built',
       pack: { ...marked.pack, glossary: [...(pack.glossary ?? []), entry] },
       change: {
+        kind: 'term',
         where: `Glossary · ${pack.title}`,
-        before: '',
-        after: `${input.term}: ${input.definition}\n\nFirst marked in "${marked.sectionTitle}": ${shorten(stripMarks(marked.marked), SNIPPET_LIMIT)}`
+        location: { moduleId: pack.id, sectionId: marked.section.id, blockIndex: marked.blockIndex },
+        term: input.term,
+        definition: input.definition,
+        firstUse: describeFirstUse(marked)
       }
     };
   }
