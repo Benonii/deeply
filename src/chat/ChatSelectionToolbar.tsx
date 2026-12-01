@@ -1,47 +1,58 @@
-import { SelectionToolbarPrimitive } from '@assistant-ui/react';
-
 import { PaneIcon } from './PaneIcon';
-import { readReplySelection } from './replySelection';
+import { placeToolbar } from './replySelection';
+import { useCardPlacement } from './selectionHooks';
 
-import type { PointerEvent } from 'react';
-import type { ReplySelection, SelectionCard, SelectionCardMode } from '../types';
+import type { MouseEvent, RefObject } from 'react';
+import type { ReplySelection, SelectionCard } from '../types';
 
 interface ChatSelectionToolbarProps {
+  selection: ReplySelection;
+  toolbarReference: RefObject<HTMLDivElement | null>;
   onOpen: (card: SelectionCard) => void;
   onGoDeeper: ((selection: ReplySelection) => void) | null;
 }
 
-export const ChatSelectionToolbar = ({ onOpen, onGoDeeper }: ChatSelectionToolbarProps) => {
-  const open = (mode: SelectionCardMode) => (event: PointerEvent) => {
-    event.preventDefault();
-    const selection = readReplySelection();
-    if (selection) onOpen({ selection, mode });
-  };
-  const goDeeper = (event: PointerEvent) => {
-    event.preventDefault();
-    const selection = readReplySelection();
-    if (selection) onGoDeeper?.(selection);
-  };
+const keepSelection = (event: MouseEvent) => event.preventDefault();
+
+function readToolbarClass(isDocked: boolean, isPlaced: boolean): string {
+  return `chat-selection-toolbar${isDocked ? ' is-docked' : ''}${isPlaced ? ' is-placed' : ''}`;
+}
+
+export const ChatSelectionToolbar = ({
+  selection,
+  toolbarReference,
+  onOpen,
+  onGoDeeper
+}: ChatSelectionToolbarProps) => {
+  const { placement, isDocked } = useCardPlacement(selection.range, toolbarReference, placeToolbar);
+  const style = placement && !isDocked ? { top: `${placement.top}px`, left: `${placement.left}px` } : undefined;
   return (
-    <SelectionToolbarPrimitive.Root className="chat-selection-toolbar" role="toolbar" aria-label="Selected text">
-      <button type="button" className="chat-selection-action" onPointerDown={open('reply')}>
+    <div
+      ref={toolbarReference}
+      className={readToolbarClass(isDocked, placement !== null)}
+      style={style}
+      role="toolbar"
+      aria-label="Selected text"
+      onMouseDown={keepSelection}
+    >
+      <button type="button" className="chat-selection-action" onClick={() => onOpen({ selection, mode: 'reply' })}>
         <PaneIcon name="reply" />
         <span>Reply</span>
       </button>
       <span className="chat-selection-divider" aria-hidden />
-      <button type="button" className="chat-selection-action" onPointerDown={open('simplify')}>
+      <button type="button" className="chat-selection-action" onClick={() => onOpen({ selection, mode: 'simplify' })}>
         <PaneIcon name="simplify" />
         <span>Simplify</span>
       </button>
       {onGoDeeper && (
         <>
           <span className="chat-selection-divider" aria-hidden />
-          <button type="button" className="chat-selection-action" onPointerDown={goDeeper}>
+          <button type="button" className="chat-selection-action" onClick={() => onGoDeeper(selection)}>
             <PaneIcon name="deeper" />
             <span>Go deeper</span>
           </button>
         </>
       )}
-    </SelectionToolbarPrimitive.Root>
+    </div>
   );
 };

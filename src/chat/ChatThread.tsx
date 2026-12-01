@@ -44,6 +44,7 @@ export const ChatThread = ({ row }: ChatThreadProps) => {
           <ThreadPrimitive.Viewport
             ref={viewportReference}
             className="chat-viewport"
+            data-selection-scope
             autoScroll
             scrollToBottomOnRunStart={false}
           >
