@@ -124,6 +124,7 @@ describe('the course edit tools', () => {
     expectSaved(
       await callTool(buildTools(seeded), 'fix_quiz_question', {
         question: 1,
+        currentWording: 'You call list(walker) on a cursor',
         prompt: 'A cursor has already handed out all three numbers. You call list(walker) on it. What do you get?',
         options: ['[10, 20, 30]', '[]', 'A StopIteration exception', 'None'],
         correctOption: 2,

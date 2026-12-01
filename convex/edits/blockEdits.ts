@@ -64,6 +64,13 @@ export function fixCodeSample(open: OpenModule, input: FixCodeSampleInput): Pack
   };
 }
 
+function normalizeWording(text: string): string {
+  return stripMarks(text)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
 function describeQuestions(questions: PlacedBlock<QuestionBlock>[]): string {
   if (questions.length === 0) return 'The open module has no quiz questions.';
   const lines = questions.map((question, index) => `${index + 1}. ${shorten(stripMarks(question.block.q), 80)}`);
@@ -75,6 +82,11 @@ export function fixQuizQuestion(open: OpenModule, input: FixQuizQuestionInput): 
   const placed = questions[input.question - 1];
   if (!placed)
     return { kind: 'refused', problem: `There is no question ${input.question}. ${describeQuestions(questions)}` };
+  if (!normalizeWording(placed.block.q).includes(normalizeWording(input.currentWording)))
+    return {
+      kind: 'refused',
+      problem: `Question ${input.question} does not start with "${input.currentWording}". ${describeQuestions(questions)}`
+    };
   if (input.correctOption > input.options.length)
     return {
       kind: 'refused',

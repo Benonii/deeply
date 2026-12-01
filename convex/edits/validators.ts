@@ -145,7 +145,19 @@ export const fixCodeSampleInput = z.object({
 });
 
 export const fixQuizQuestionInput = z.object({
-  question: z.number().int().min(1).describe("the question's number in the open module's quiz, counted from 1"),
+  question: z
+    .number()
+    .int()
+    .min(1)
+    .describe(
+      "the question's number in the open module's quiz: every quiz question of the module in reading order, counted from 1"
+    ),
+  currentWording: z
+    .string()
+    .trim()
+    .min(8)
+    .max(200)
+    .describe('the first words of that question as it reads now, so the right one is changed'),
   prompt: z.string().trim().min(1).max(600).describe('the question'),
   options: z.array(z.string().trim().min(1).max(300)).min(2).max(5),
   correctOption: z.number().int().min(1).max(5).describe('the number of the right option, counted from 1'),

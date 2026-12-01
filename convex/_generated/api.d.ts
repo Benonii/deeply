@@ -119,6 +119,7 @@ import type * as edits_answers from "../edits/answers.js";
 import type * as edits_blockEdits from "../edits/blockEdits.js";
 import type * as edits_checkProblems from "../edits/checkProblems.js";
 import type * as edits_courseChecks from "../edits/courseChecks.js";
+import type * as edits_editRows from "../edits/editRows.js";
 import type * as edits_editText from "../edits/editText.js";
 import type * as edits_history from "../edits/history.js";
 import type * as edits_rows from "../edits/rows.js";
@@ -362,6 +363,7 @@ declare const fullApi: ApiFromModules<{
   "edits/blockEdits": typeof edits_blockEdits;
   "edits/checkProblems": typeof edits_checkProblems;
   "edits/courseChecks": typeof edits_courseChecks;
+  "edits/editRows": typeof edits_editRows;
   "edits/editText": typeof edits_editText;
   "edits/history": typeof edits_history;
   "edits/rows": typeof edits_rows;

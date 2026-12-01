@@ -8,6 +8,7 @@ const CHANGE_TEXT_LIMIT = 1600;
 const OUTLINE_TEXT_LIMIT = 70;
 
 function renderBlockForCard(block: Block): string {
+  if (block.type === 'h3') return stripMarks(block.text);
   if (block.type !== 'code') return stripMarks(renderBlock(block));
   const printedOutput = block.expectedOutput ? `\nPrints:\n${block.expectedOutput}` : '';
   return `${block.code}${printedOutput}`;

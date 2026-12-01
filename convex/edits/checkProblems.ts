@@ -3,8 +3,18 @@ import type { EditCheckReport } from './types';
 
 const EMPTY_REPORT: EditCheckReport = { checkResults: [], lintProblems: [] };
 
+const BLOCK_POSITION = /\b(block|quiz) \d+/g;
+
+const BLOCK_COUNT = /\b\d+ (teaching )?blocks?\b/g;
+
+const QUOTED_TEXT = /"[^"]*"/g;
+
+function hidePositions(text: string): string {
+  return text.replace(BLOCK_POSITION, '$1 #').replace(BLOCK_COUNT, '# $1blocks').replace(QUOTED_TEXT, '"…"');
+}
+
 function readProblemKey(problem: CheckProblem): string {
-  return `${problem.where}|${problem.message}`;
+  return hidePositions(`${problem.where}|${problem.message}`);
 }
 
 function listNewProblems(edited: CheckResult, baseline: CheckResult | undefined): CheckProblem[] {

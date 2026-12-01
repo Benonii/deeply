@@ -142,6 +142,7 @@ describe('fix_quiz_question', () => {
     const build = expectBuilt(
       fixQuizQuestion(openRunningOut, {
         question: 1,
+        currentWording: 'You call list(walker) on a cursor',
         prompt: 'What does list(walker) return once walker is exhausted?',
         options: ['[]', '[10, 20, 30]'],
         correctOption: 1,
@@ -155,9 +156,31 @@ describe('fix_quiz_question', () => {
   });
 
   it('refuses an option number past the options and a question that is not there', () => {
-    const input = { prompt: 'Q?', options: ['a', 'b'], correctOption: 3, explanation: 'Because.', reason };
+    const input = {
+      currentWording: 'You call list(walker)',
+      prompt: 'Q?',
+      options: ['first', 'second'],
+      correctOption: 3,
+      explanation: 'Because.',
+      reason
+    };
     assert.match(expectRefused(fixQuizQuestion(openRunningOut, { ...input, question: 1 })), /3, but there are 2/);
     assert.match(expectRefused(fixQuizQuestion(openRunningOut, { ...input, question: 4 })), /no question 4/);
+  });
+
+  it('refuses when the number points at a different question than the one quoted', () => {
+    const problem = expectRefused(
+      fixQuizQuestion(openRunningOut, {
+        question: 1,
+        currentWording: 'What is the dot product',
+        prompt: 'Q?',
+        options: ['first', 'second'],
+        correctOption: 1,
+        explanation: 'Because.',
+        reason
+      })
+    );
+    assert.match(problem, /does not start with "What is the dot product"[\s\S]*1\. You call list\(walker\)/);
   });
 });
 
@@ -195,6 +218,7 @@ describe('which saved answers an edit keeps', () => {
     const reworded = expectBuilt(
       fixQuizQuestion(openRunningOut, {
         question: 1,
+        currentWording: 'you call LIST(walker)',
         prompt: 'What comes back?',
         options: ['[]', 'None'],
         correctOption: 1,
@@ -232,6 +256,33 @@ describe('the check notes an edit gets back', () => {
       'lesson rule: new rule',
       'code-runs: whole note'
     ]);
+  });
+
+  it('treats a problem the module already had as known after blocks above it moved', () => {
+    const placement = (checkBlock: number, following: number) => ({
+      checkId: 'quiz-placement' as const,
+      problems: [
+        {
+          where: `tokens/block ${checkBlock}`,
+          message: `the quiz prompt shows at the first check block, tokens/block ${checkBlock}, and ${following} teaching blocks follow it`
+        }
+      ]
+    });
+    const baseline = { checkResults: [buildCheckResult(placement(11, 14))], lintProblems: [] };
+    const edited = { checkResults: [buildCheckResult(placement(12, 11))], lintProblems: [] };
+    assert.deepEqual(listNewFixNotes(edited, baseline), []);
+  });
+
+  it('treats a problem about a question as known after the question was reworded', () => {
+    const placement = (question: string) => ({
+      checkId: 'quiz-placement' as const,
+      problems: [
+        { where: 'matrices/block 12', message: `"${question}" tests matrix-multiplication, which no section teaches` }
+      ]
+    });
+    const baseline = { checkResults: [buildCheckResult(placement('A matrix of token vectors…'))], lintProblems: [] };
+    const edited = { checkResults: [buildCheckResult(placement('A 4-row, 3-column matrix…'))], lintProblems: [] };
+    assert.deepEqual(listNewFixNotes(edited, baseline), []);
   });
 
   it('ignores shadow checks', () => {
