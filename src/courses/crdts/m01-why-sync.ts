@@ -98,17 +98,6 @@ export const m01: ModulePack = {
       ),
       paragraph(
         'Causal consistency is the strongest model that can remain available under partition (Mahajan, Alvisi and Dahlin 2011 showed "real-time causal" is the strongest such model). This is why causality is the backbone of almost every CRDT design, and why module 2 is about clocks.'
-      ),
-      check(
-        'Alice posts "Is anyone free for lunch?" and Bob replies "Yes!". Carol sees Bob\'s reply but not Alice\'s question. Which model forbids this?',
-        [
-          'Eventual consistency',
-          'Causal consistency',
-          'Strong eventual consistency alone',
-          'None of them; this is always allowed'
-        ],
-        1,
-        "Bob's reply causally depends on Alice's message (he read it before replying). Causal consistency requires every replica to show the question before the answer. Plain eventual consistency and SEC only constrain the end state, not the order you observe things in."
       )
     ),
     section(
@@ -221,17 +210,6 @@ export const m01: ModulePack = {
         'warn',
         'LWW is a CRDT too, and that is the trap',
         'A last-writer-wins register technically converges, so it satisfies SEC. But "converges" is not "correct": if two people edit a paragraph at the same time, LWW keeps one and throws the other away without telling anyone. Convergence is the minimum bar. The real question for every CRDT is whether the converged state is the one users intended.'
-      ),
-      check(
-        'Which property does a CRDT give you that plain eventual consistency does not?',
-        [
-          'Replicas agree on a single total order of writes',
-          'Replicas that received the same updates are in the same state, with no extra resolution step',
-          'Reads always return the latest write',
-          'Writes are rejected during a partition'
-        ],
-        1,
-        'Eventual consistency only promises agreement once writes stop, and may require background repair or manual conflict resolution. SEC guarantees immediate equality for equal sets of delivered updates. No total order is needed; that is exactly what CRDTs avoid.'
       )
     ),
     section(
@@ -266,12 +244,6 @@ console.log(alice.count, bob.count); // 6 6, but two increments happened: should
       ),
       paragraph(
         "Adding the two values instead (6 + 6 = 12) is also wrong, and worse: if the same sync message is delivered twice, the count grows again. A correct merge must be **idempotent** (applying it twice is harmless), **commutative** (order doesn't matter) and **associative** (grouping doesn't matter). Module 3 shows these three properties are exactly what make a state-based CRDT."
-      ),
-      check(
-        'A sync protocol may deliver the same message more than once. Which property must the merge have to make that safe?',
-        ['Commutativity', 'Associativity', 'Idempotence', 'Monotonic timestamps'],
-        2,
-        'Idempotence means merge(x, x) = x, so receiving the same state twice changes nothing. Commutativity handles different orders and associativity handles different groupings, but duplicates need idempotence.'
       )
     ),
     section(
@@ -325,18 +297,7 @@ console.log(alice.count, bob.count); // 6 6, but two increments happened: should
             nodes: ['r2', 'r1']
           }
         ]
-      }),
-      check(
-        'Your app must guarantee that no two users ever claim the same username. Which design fits?',
-        [
-          'A CRDT set of usernames merged with add-wins',
-          'A server that serializes claims and rejects duplicates',
-          'Last-writer-wins on a username register',
-          'Peer-to-peer sync with vector clocks'
-        ],
-        1,
-        'Uniqueness requires knowing about every concurrent claim before accepting one, which is coordination. A CRDT will accept both claims offline and can only detect the clash after the fact.'
-      )
+      })
     ),
     section(
       'recap',
@@ -352,6 +313,49 @@ console.log(alice.count, bob.count); // 6 6, but two increments happened: should
       h3('Next'),
       paragraph(
         'To merge correctly you need to know which updates happened *before* others and which were concurrent. Module 2 builds that from first principles.'
+      )
+    ),
+    section(
+      'check-yourself',
+      'Check yourself',
+      check(
+        'Alice posts "Is anyone free for lunch?" and Bob replies "Yes!". Carol sees Bob\'s reply but not Alice\'s question. Which model forbids this?',
+        [
+          'Eventual consistency',
+          'Causal consistency',
+          'Strong eventual consistency alone',
+          'None of them; this is always allowed'
+        ],
+        1,
+        "Bob's reply causally depends on Alice's message (he read it before replying). Causal consistency requires every replica to show the question before the answer. Plain eventual consistency and SEC only constrain the end state, not the order you observe things in."
+      ),
+      check(
+        'Which property does a CRDT give you that plain eventual consistency does not?',
+        [
+          'Replicas agree on a single total order of writes',
+          'Replicas that received the same updates are in the same state, with no extra resolution step',
+          'Reads always return the latest write',
+          'Writes are rejected during a partition'
+        ],
+        1,
+        'Eventual consistency only promises agreement once writes stop, and may require background repair or manual conflict resolution. SEC guarantees immediate equality for equal sets of delivered updates. No total order is needed; that is exactly what CRDTs avoid.'
+      ),
+      check(
+        'A sync protocol may deliver the same message more than once. Which property must the merge have to make that safe?',
+        ['Commutativity', 'Associativity', 'Idempotence', 'Monotonic timestamps'],
+        2,
+        'Idempotence means merge(x, x) = x, so receiving the same state twice changes nothing. Commutativity handles different orders and associativity handles different groupings, but duplicates need idempotence.'
+      ),
+      check(
+        'Your app must guarantee that no two users ever claim the same username. Which design fits?',
+        [
+          'A CRDT set of usernames merged with add-wins',
+          'A server that serializes claims and rejects duplicates',
+          'Last-writer-wins on a username register',
+          'Peer-to-peer sync with vector clocks'
+        ],
+        1,
+        'Uniqueness requires knowing about every concurrent claim before accepting one, which is coordination. A CRDT will accept both claims offline and can only detect the clash after the fact.'
       )
     )
   ]

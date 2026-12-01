@@ -27,17 +27,6 @@ export const m08: ModulePack = {
         'rule',
         'Write the conflict table first',
         'Before choosing types, list every pair of operations two users could do concurrently (edit/edit, edit/delete, move/move, move/delete...) and write down the outcome you want. Then pick or design types that produce those outcomes, and turn the table into tests.'
-      ),
-      check(
-        'Two users concurrently drag the same card to different columns. Your app implements moves as delete-then-insert in a list CRDT. What happens after merge?',
-        [
-          'The card ends up in one column',
-          'The card appears twice, once in each column',
-          'The card disappears',
-          'The merge fails'
-        ],
-        1,
-        'Both deletes remove the one original element (idempotently), and both inserts add a new element, so two copies remain. A move operation that updates a single position register avoids this.'
       )
     ),
     section(
@@ -61,17 +50,6 @@ export const m08: ModulePack = {
         'insight',
         'Coordination is sometimes the product',
         'Selling the last seat on a flight, claiming a username, transferring money: these are exactly the operations where users expect "one of you got it, the other didn\'t". That outcome requires someone to see both requests and decide. Use a CRDT where any outcome of concurrency is acceptable, and coordinate where it isn\'t.'
-      ),
-      check(
-        'Which invariant can a CRDT preserve without any coordination?',
-        [
-          'A wallet balance never goes below zero under withdrawals',
-          'Every comment references an existing post, and posts can be deleted',
-          'Ids generated as (replicaId, counter) are unique',
-          'At most 10 people can RSVP'
-        ],
-        2,
-        'Locally generated (replica, counter) ids are unique by construction, so merging never creates a duplicate. The others all have concurrent operation pairs that are each valid locally but invalid together.'
       )
     ),
     section(
@@ -200,17 +178,6 @@ const north = new BoundedCounter('north', { north: 5, south: 5 });
           'Text with a central server',
           'Business data, permissions, multi-user apps'
         ]
-      ),
-      check(
-        'A team task tracker needs offline edits, but also "an assignee must be a current team member" and per-field permissions. Which design fits best?',
-        [
-          'Pure peer-to-peer CRDTs',
-          'Server-authoritative data with optimistic updates, plus a CRDT only for long-form description text',
-          'OT for every field',
-          'LWW for everything'
-        ],
-        1,
-        'The membership invariant and permissions need a server that can validate. Collaborative rich text is where CRDTs shine, so embed one there. That hybrid is common in production.'
       )
     ),
     section(
@@ -316,17 +283,6 @@ test('OR-Set replicas converge under any merge order', () => {
 });
 `,
         'Uses fast-check and a Jest/Vitest-style test runner. The OR-Set import is the implementation from module 3.'
-      ),
-      check(
-        'Your property test shows replicas always converge, but users report lost edits. What is the most likely gap?',
-        [
-          'The test runs too few iterations',
-          'The test checks convergence but not intent: the agreed state can still drop edits',
-          'Property tests cannot test CRDTs',
-          'The CRDT is not idempotent'
-        ],
-        1,
-        'Convergence says nothing about whether the result is what users wanted (LWW converges while dropping writes). Add assertions from your conflict table, such as "a concurrent edit and delete keeps the edit".'
       )
     ),
     section(
@@ -339,17 +295,6 @@ test('OR-Set replicas converge under any merge order', () => {
         '**Huge single documents**: one document per workspace is convenient until it holds 50 MB and every client must load it. Split along natural boundaries (page, file, task).',
         '**Load time**: some libraries replay history on load. Store snapshots, and measure cold-start time on low-end phones.',
         '**Assuming the server can fix things**: once a client accepted an edit, it is final there. Server-side "corrections" are just more concurrent edits.'
-      ),
-      check(
-        'Why must a Yjs client id be unique per live session?',
-        [
-          'It is used as the encryption key',
-          'Items are identified by (clientID, clock); two sessions sharing an id can create different items with the same id',
-          'The server rejects duplicates',
-          'Awareness requires it'
-        ],
-        1,
-        'Two sessions with one clientID would both issue clock 57 for different content. Replicas then disagree on what item (id, 57) is, breaking convergence.'
       )
     ),
     section(
@@ -381,6 +326,65 @@ test('OR-Set replicas converge under any merge order', () => {
         'Kleppmann et al., "Local-first software" (Ink & Switch, 2019).',
         'Weidner, Gentle and Kleppmann, "The Art of the Fugue" (2023); Gentle and Kleppmann, Eg-walker paper.',
         'The Yjs INTERNALS.md and Automerge binary format docs.'
+      )
+    ),
+    section(
+      'check-yourself',
+      'Check yourself',
+      check(
+        'Two users concurrently drag the same card to different columns. Your app implements moves as delete-then-insert in a list CRDT. What happens after merge?',
+        [
+          'The card ends up in one column',
+          'The card appears twice, once in each column',
+          'The card disappears',
+          'The merge fails'
+        ],
+        1,
+        'Both deletes remove the one original element (idempotently), and both inserts add a new element, so two copies remain. A move operation that updates a single position register avoids this.'
+      ),
+      check(
+        'Which invariant can a CRDT preserve without any coordination?',
+        [
+          'A wallet balance never goes below zero under withdrawals',
+          'Every comment references an existing post, and posts can be deleted',
+          'Ids generated as (replicaId, counter) are unique',
+          'At most 10 people can RSVP'
+        ],
+        2,
+        'Locally generated (replica, counter) ids are unique by construction, so merging never creates a duplicate. The others all have concurrent operation pairs that are each valid locally but invalid together.'
+      ),
+      check(
+        'A team task tracker needs offline edits, but also "an assignee must be a current team member" and per-field permissions. Which design fits best?',
+        [
+          'Pure peer-to-peer CRDTs',
+          'Server-authoritative data with optimistic updates, plus a CRDT only for long-form description text',
+          'OT for every field',
+          'LWW for everything'
+        ],
+        1,
+        'The membership invariant and permissions need a server that can validate. Collaborative rich text is where CRDTs shine, so embed one there. That hybrid is common in production.'
+      ),
+      check(
+        'Your property test shows replicas always converge, but users report lost edits. What is the most likely gap?',
+        [
+          'The test runs too few iterations',
+          'The test checks convergence but not intent: the agreed state can still drop edits',
+          'Property tests cannot test CRDTs',
+          'The CRDT is not idempotent'
+        ],
+        1,
+        'Convergence says nothing about whether the result is what users wanted (LWW converges while dropping writes). Add assertions from your conflict table, such as "a concurrent edit and delete keeps the edit".'
+      ),
+      check(
+        'Why must a Yjs client id be unique per live session?',
+        [
+          'It is used as the encryption key',
+          'Items are identified by (clientID, clock); two sessions sharing an id can create different items with the same id',
+          'The server rejects duplicates',
+          'Awareness requires it'
+        ],
+        1,
+        'Two sessions with one clientID would both issue clock 57 for different content. Replicas then disagree on what item (id, 57) is, breaking convergence.'
       )
     )
   ]

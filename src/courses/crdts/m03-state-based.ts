@@ -31,12 +31,6 @@ export const m03: ModulePack = {
         'analogy',
         'Max is the simplest join',
         'Integers with ≤ form a lattice whose join is max. If replicas only ever raise a number and merge by taking the max, they agree on the highest value anyone wrote, regardless of message order or duplication. Every state-based CRDT is this trick generalized to richer structures.'
-      ),
-      check(
-        'Which of these merge functions is a valid join for a state-based CRDT over sets?',
-        ['Intersection', 'Union', 'Symmetric difference', 'Keep the larger set'],
-        1,
-        'Union is idempotent, commutative and associative, and adding elements only grows the set. Intersection is also a lattice operation but adds would be undone by merge. Symmetric difference is not idempotent. "Keep the larger set" is not associative and drops elements.'
       )
     ),
     section(
@@ -230,17 +224,6 @@ export function merge<T>(a: MVReg<T>, b: MVReg<T>): MVReg<T> {
 
 export const read = <T>(r: MVReg<T>) => r.entries.map((e) => e.value);
 `
-      ),
-      check(
-        'Alice sets title = "Plan" and Bob concurrently sets title = "Roadmap". After merge, what does an MV-Register return?',
-        [
-          '"Plan" or "Roadmap", whichever has the later timestamp',
-          'Both values',
-          'Neither; the register is cleared',
-          'An error'
-        ],
-        1,
-        'Neither write dominates the other, so both are kept as siblings. The application (or user) chooses, and that choice becomes a new write that supersedes both.'
       )
     ),
     section(
@@ -339,18 +322,7 @@ export const has = <T>(s: ORSet<T>, x: T) => [...(s.adds.get(x) ?? [])].some((t)
             nodes: ['r']
           }
         ]
-      }),
-      check(
-        'In an add-wins OR-Set, Alice removes "x" after observing tags {A:1, A:3}. Concurrently Bob, who had only seen A:1, also removes "x". No one adds. After merge, is "x" present?',
-        [
-          'Yes, because A:3 was not removed by Bob',
-          'No, all observed tags were removed by someone',
-          'Yes, adds always win',
-          'It depends on timestamps'
-        ],
-        1,
-        "Tombstones union: Alice removed A:1 and A:3, Bob removed A:1. Every tag is tombstoned, so x is absent. Add-wins only matters when there is an add the removers didn't observe."
-      )
+      })
     ),
     section(
       'delta',
@@ -365,17 +337,6 @@ export const has = <T>(s: ORSet<T>, x: T) => [...(s.adds.get(x) ?? [])].some((t)
         'deep',
         'Deltas and causal delivery',
         'Some delta CRDTs (like OR-Sets with causal contexts) require deltas to be applied in causal order or as "delta intervals" to be correct. The papers call these causal delta-mutators. This is the same constraint op-based CRDTs face, which is why the two families end up looking alike in production.'
-      ),
-      check(
-        'Why is it safe to join two pending deltas into one before sending?',
-        [
-          'Deltas are operations that commute',
-          'Deltas are lattice states, and join is associative and idempotent',
-          'The receiver deduplicates by message id',
-          'It is only safe over TCP'
-        ],
-        1,
-        'A delta is just a (small) state. Joining d1 ⊔ d2 and sending once has the same effect as sending both, by associativity; resending is harmless by idempotence.'
       )
     ),
     section(
@@ -394,6 +355,49 @@ export const has = <T>(s: ORSet<T>, x: T) => [...(s.adds.get(x) ?? [])].some((t)
       h3('Next'),
       paragraph(
         'State-based CRDTs tolerate any network but can be heavy. Module 4 flips the approach: send small operations, and make the delivery layer do more work.'
+      )
+    ),
+    section(
+      'check-yourself',
+      'Check yourself',
+      check(
+        'Which of these merge functions is a valid join for a state-based CRDT over sets?',
+        ['Intersection', 'Union', 'Symmetric difference', 'Keep the larger set'],
+        1,
+        'Union is idempotent, commutative and associative, and adding elements only grows the set. Intersection is also a lattice operation but adds would be undone by merge. Symmetric difference is not idempotent. "Keep the larger set" is not associative and drops elements.'
+      ),
+      check(
+        'Alice sets title = "Plan" and Bob concurrently sets title = "Roadmap". After merge, what does an MV-Register return?',
+        [
+          '"Plan" or "Roadmap", whichever has the later timestamp',
+          'Both values',
+          'Neither; the register is cleared',
+          'An error'
+        ],
+        1,
+        'Neither write dominates the other, so both are kept as siblings. The application (or user) chooses, and that choice becomes a new write that supersedes both.'
+      ),
+      check(
+        'In an add-wins OR-Set, Alice removes "x" after observing tags {A:1, A:3}. Concurrently Bob, who had only seen A:1, also removes "x". No one adds. After merge, is "x" present?',
+        [
+          'Yes, because A:3 was not removed by Bob',
+          'No, all observed tags were removed by someone',
+          'Yes, adds always win',
+          'It depends on timestamps'
+        ],
+        1,
+        "Tombstones union: Alice removed A:1 and A:3, Bob removed A:1. Every tag is tombstoned, so x is absent. Add-wins only matters when there is an add the removers didn't observe."
+      ),
+      check(
+        'Why is it safe to join two pending deltas into one before sending?',
+        [
+          'Deltas are operations that commute',
+          'Deltas are lattice states, and join is associative and idempotent',
+          'The receiver deduplicates by message id',
+          'It is only safe over TCP'
+        ],
+        1,
+        'A delta is just a (small) state. Joining d1 ⊔ d2 and sending once has the same effect as sending both, by associativity; resending is harmless by idempotence.'
       )
     )
   ]
