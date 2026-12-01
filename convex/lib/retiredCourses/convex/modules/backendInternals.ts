@@ -85,6 +85,20 @@ export const backendInternalsModule: ModulePack = {
           title: 'convex/ai.ts — Node runtime action',
           lang: 'ts',
           code: '"use node";\nimport { action } from "./_generated/server";\nimport { internal } from "./_generated/api";\nimport OpenAI from "openai"; // npm packages that need Node built-ins\n\nexport const summarize = action({\n  args: { documentId: v.id("docs") },\n  handler: async (context, { documentId }) => {\n    const stored = await context.runQuery(internal.docs.get, { documentId });\n    const completion = await new OpenAI().chat.completions.create({ /* ... */ });\n    await context.runMutation(internal.docs.saveSummary, { documentId, summary: completion.choices[0].message.content! });\n  },\n});'
+        },
+        {
+          type: 'check',
+          q: "Why can't a file marked 'use node' export a mutation?",
+          options: [
+            'Node is too slow',
+            'Mutations must run in the deterministic V8 runtime colocated with the database; Node actions run in a separate executor',
+            'It can, with a flag',
+            'Because Node lacks TypeScript'
+          ],
+          answer: 1,
+          explain:
+            'Queries and mutations need the deterministic, sandboxed Convex runtime that records read sets and runs close to the database. The Node executor is a separate environment used only for actions.',
+          conceptId: 'isolate-runtime'
         }
       ]
     },
@@ -440,6 +454,20 @@ export const backendInternalsModule: ModulePack = {
               nodes: ['q', 'idx', 'rs']
             }
           ]
+        },
+        {
+          type: 'check',
+          q: 'Approximately how is a Convex table stored in Postgres when self-hosting with Postgres?',
+          options: [
+            'One Postgres table per Convex table with columns per field',
+            'All tables share generic documents/indexes tables keyed by id+ts and index id+key+ts',
+            'As a single JSON value in one row per table',
+            'In Postgres large objects'
+          ],
+          answer: 1,
+          explain:
+            'Convex treats persistence as an ordered log/key-value store. Documents and index entries for every table live in shared physical tables, versioned by timestamp. Schema and semantics are enforced in Rust.',
+          conceptId: 'isolate-runtime'
         }
       ]
     },
@@ -619,6 +647,20 @@ export const backendInternalsModule: ModulePack = {
               edges: ['an-live', 'sc-live']
             }
           ]
+        },
+        {
+          type: 'check',
+          q: 'You add a new index to schema.ts on a table with 5M rows and push. What happens?',
+          options: [
+            'The push blocks writes until done',
+            'The index is backfilled before the push completes; queries using it work once live',
+            'You must write a migration to build it',
+            'The index only covers new documents'
+          ],
+          answer: 1,
+          explain:
+            'Convex backfills new indexes as part of the push (approximately: in the background, without blocking writes), and only switches to the new schema once the index is ready. You never get an index covering only part of the table.',
+          conceptId: 'log-structured-storage'
         }
       ]
     },
@@ -652,6 +694,15 @@ export const backendInternalsModule: ModulePack = {
           title: 'Search & vector index definitions',
           lang: 'ts',
           code: 'export default defineSchema({\n  messages: defineTable({ channel: v.id("channels"), body: v.string() })\n    .index("by_channel", ["channel"])\n    .searchIndex("search_body", { searchField: "body", filterFields: ["channel"] }),\n  chunks: defineTable({ docId: v.id("docs"), text: v.string(), embedding: v.array(v.float64()) })\n    .vectorIndex("by_embedding", { vectorField: "embedding", dimensions: 1536, filterFields: ["docId"] }),\n});\n\n// query (reactive)\ncontext.db.query("messages").withSearchIndex("search_body", (search) =>\n  search.search("body", "hello world").eq("channel", c)).take(10);\n\n// action (not reactive)\nconst hits = await context.vectorSearch("chunks", "by_embedding", { vector, limit: 8 });'
+        },
+        {
+          type: 'check',
+          q: 'Where can you call vector search?',
+          options: ['Queries only', 'Actions (context.vectorSearch)', 'Mutations only', 'Anywhere'],
+          answer: 1,
+          explain:
+            'Vector search is exposed via context.vectorSearch in actions. It returns ids and scores; load documents with context.runQuery. Full-text search, by contrast, works in queries and is reactive.',
+          conceptId: 'log-structured-storage'
         }
       ]
     },
@@ -697,68 +748,6 @@ export const backendInternalsModule: ModulePack = {
           code: 'curl -O https://raw.githubusercontent.com/get-convex/convex-backend/main/self-hosted/docker/docker-compose.yml\ndocker compose up -d\ndocker compose exec backend ./generate_admin_key.sh\n# .env.local\nCONVEX_SELF_HOSTED_URL=http://127.0.0.1:3210\nCONVEX_SELF_HOSTED_ADMIN_KEY=<key>\nnpx convex dev'
         },
         {
-          type: 'callout',
-          kind: 'rule',
-          text: 'If you remember one sentence: *Convex is a Rust process that turns an ordered SQL log into a serializable, reactive, versioned document database, and runs your TypeScript inside V8 next to it.*'
-        }
-      ]
-    },
-    {
-      id: 'check-yourself',
-      title: 'Check yourself',
-      blocks: [
-        {
-          type: 'check',
-          q: "Why can't a file marked 'use node' export a mutation?",
-          options: [
-            'Node is too slow',
-            'Mutations must run in the deterministic V8 runtime colocated with the database; Node actions run in a separate executor',
-            'It can, with a flag',
-            'Because Node lacks TypeScript'
-          ],
-          answer: 1,
-          explain:
-            'Queries and mutations need the deterministic, sandboxed Convex runtime that records read sets and runs close to the database. The Node executor is a separate environment used only for actions.',
-          conceptId: 'isolate-runtime'
-        },
-        {
-          type: 'check',
-          q: 'Approximately how is a Convex table stored in Postgres when self-hosting with Postgres?',
-          options: [
-            'One Postgres table per Convex table with columns per field',
-            'All tables share generic documents/indexes tables keyed by id+ts and index id+key+ts',
-            'As a single JSON value in one row per table',
-            'In Postgres large objects'
-          ],
-          answer: 1,
-          explain:
-            'Convex treats persistence as an ordered log/key-value store. Documents and index entries for every table live in shared physical tables, versioned by timestamp. Schema and semantics are enforced in Rust.',
-          conceptId: 'isolate-runtime'
-        },
-        {
-          type: 'check',
-          q: 'You add a new index to schema.ts on a table with 5M rows and push. What happens?',
-          options: [
-            'The push blocks writes until done',
-            'The index is backfilled before the push completes; queries using it work once live',
-            'You must write a migration to build it',
-            'The index only covers new documents'
-          ],
-          answer: 1,
-          explain:
-            'Convex backfills new indexes as part of the push (approximately: in the background, without blocking writes), and only switches to the new schema once the index is ready. You never get an index covering only part of the table.',
-          conceptId: 'log-structured-storage'
-        },
-        {
-          type: 'check',
-          q: 'Where can you call vector search?',
-          options: ['Queries only', 'Actions (context.vectorSearch)', 'Mutations only', 'Anywhere'],
-          answer: 1,
-          explain:
-            'Vector search is exposed via context.vectorSearch in actions. It returns ids and scores; load documents with context.runQuery. Full-text search, by contrast, works in queries and is reactive.',
-          conceptId: 'log-structured-storage'
-        },
-        {
           type: 'check',
           q: "What's the default persistence backend of a fresh self-hosted Convex Docker setup?",
           options: ['Postgres', 'SQLite', 'MySQL', 'RocksDB'],
@@ -766,6 +755,11 @@ export const backendInternalsModule: ModulePack = {
           explain:
             'SQLite on a mounted volume by default; Postgres and MySQL are supported via configuration for production setups.',
           conceptId: 'push-pipeline'
+        },
+        {
+          type: 'callout',
+          kind: 'rule',
+          text: 'If you remember one sentence: *Convex is a Rust process that turns an ordered SQL log into a serializable, reactive, versioned document database, and runs your TypeScript inside V8 next to it.*'
         }
       ]
     }

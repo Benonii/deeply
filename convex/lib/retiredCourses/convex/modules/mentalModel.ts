@@ -420,6 +420,20 @@ export const mentalModelModule: ModulePack = {
             ],
             ['Components', '(1)', 'Sandboxed function+table namespaces that share the same transaction']
           ]
+        },
+        {
+          type: 'check',
+          q: 'Why can Convex automatically retry a mutation that hit a write conflict, while most backends cannot?',
+          options: [
+            'Because Convex locks every table during a mutation',
+            'Because mutations are deterministic and have no external side effects, so re-executing is equivalent to running once',
+            'Because Convex stores a copy of every HTTP request',
+            'Because retries only happen on the client'
+          ],
+          answer: 1,
+          explain:
+            "Mutations can't fetch or do I/O, and Math.random/Date.now are controlled. Throwing away a failed attempt and re-running it against a newer snapshot can't double-charge a card or send two emails. That's also why external side effects belong in actions.",
+          conceptId: 'reactive-query'
         }
       ]
     },
@@ -724,39 +738,6 @@ export const mentalModelModule: ModulePack = {
           title: "The commands you'll use daily",
           lang: 'bash',
           code: 'npx convex dev              # watch, push to your personal dev deployment, codegen\nnpx convex deploy           # push to production (CI: set CONVEX_DEPLOY_KEY)\nnpx convex run messages:send \'{"channel":"...","body":"hi"}\'\nnpx convex logs             # stream function logs\nnpx convex import --table messages data.jsonl\nnpx convex dashboard        # open the dashboard'
-        }
-      ]
-    },
-    {
-      id: 'anatomy',
-      title: 'Anatomy of a Convex project',
-      blocks: [
-        {
-          type: 'code',
-          title: 'Project layout',
-          lang: 'text',
-          code: 'convex/\n  schema.ts          tables and indexes\n  messages.ts        query and mutation functions\n  ai.ts              "use node" actions\n  http.ts            httpRouter\n  crons.ts           cronJobs()\n  auth.config.ts     token providers\n  convex.config.ts   components\n  _generated/        api, dataModel, server\nsrc/\n  main.tsx           new ConvexReactClient(url) inside <ConvexProvider client>\n  Chat.tsx           useQuery(api.messages.list), useMutation(api.messages.send)',
-          note: '`Chat.tsx` imports `api` from `convex/_generated/api`, so the types on the client always match the functions in `messages.ts`.'
-        }
-      ]
-    },
-    {
-      id: 'check-yourself',
-      title: 'Check yourself',
-      blocks: [
-        {
-          type: 'check',
-          q: 'Why can Convex automatically retry a mutation that hit a write conflict, while most backends cannot?',
-          options: [
-            'Because Convex locks every table during a mutation',
-            'Because mutations are deterministic and have no external side effects, so re-executing is equivalent to running once',
-            'Because Convex stores a copy of every HTTP request',
-            'Because retries only happen on the client'
-          ],
-          answer: 1,
-          explain:
-            "Mutations can't fetch or do I/O, and Math.random/Date.now are controlled. Throwing away a failed attempt and re-running it against a newer snapshot can't double-charge a card or send two emails. That's also why external side effects belong in actions.",
-          conceptId: 'reactive-query'
         },
         {
           type: 'check',
@@ -771,6 +752,19 @@ export const mentalModelModule: ModulePack = {
           explain:
             'Schema validation checks existing data on push. The standard migration is: make the field v.optional, backfill it with a migration, then make it required.',
           conceptId: 'reactive-query'
+        }
+      ]
+    },
+    {
+      id: 'anatomy',
+      title: 'Anatomy of a Convex project',
+      blocks: [
+        {
+          type: 'code',
+          title: 'Project layout',
+          lang: 'text',
+          code: 'convex/\n  schema.ts          tables and indexes\n  messages.ts        query and mutation functions\n  ai.ts              "use node" actions\n  http.ts            httpRouter\n  crons.ts           cronJobs()\n  auth.config.ts     token providers\n  convex.config.ts   components\n  _generated/        api, dataModel, server\nsrc/\n  main.tsx           new ConvexReactClient(url) inside <ConvexProvider client>\n  Chat.tsx           useQuery(api.messages.list), useMutation(api.messages.send)',
+          note: '`Chat.tsx` imports `api` from `convex/_generated/api`, so the types on the client always match the functions in `messages.ts`.'
         },
         {
           type: 'check',

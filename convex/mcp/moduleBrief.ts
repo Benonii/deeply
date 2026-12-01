@@ -149,7 +149,7 @@ export function buildModuleBrief({ map, plan, earlierModules, parent }: BriefInp
     `- pack.schemaVersion must be 2.`,
     `- At most ${loadThresholds.maxNewConcepts} new concepts per module, at most ${loadThresholds.maxWordsPerSection} words per section.`,
     '- Every check block needs a conceptId from this module or an earlier one.',
-    '- Every check block sits after all teaching, and asks only about what the module taught before it.',
+    '- Every check block sits right after the content it tests and asks only about what the module taught before it. Checks grouped in the last section fail when the module has two or more teaching sections.',
     '- A quiz question that shares the lesson’s numbers, code names or phrases with its examples fails as a copied scenario.',
     '- A glossary term used before its first mark, an abbreviation used with no definition, and a popover that leans on an untaught term all fail.',
     '- Every video block needs endSec greater than startSec, and every link must load.',

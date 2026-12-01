@@ -118,6 +118,20 @@ export const transactionsModule: ModulePack = {
           kind: 'insight',
           title: 'Same mechanism, two jobs',
           text: 'The exact same read-set data structure is used twice: by the **committer** to detect OCC conflicts for mutations, and by the **subscription manager** to decide which live queries to re-run. Learn read sets once and you understand both transactions and reactivity.'
+        },
+        {
+          type: 'check',
+          q: "Mutation X starts at timestamp 40 and only looks up orders for customer 'ana' through an index on customer. Before X commits, mutation Y commits a new order for customer 'ben'. What happens to X?",
+          options: [
+            'X conflicts and retries, because the orders table changed',
+            "X commits; Y's write is outside X's read range",
+            "X commits but sees Y's order",
+            'X is aborted with an error to the client'
+          ],
+          answer: 1,
+          explain:
+            "Conflicts are computed on index ranges. Y wrote into the customer index at key 'ben', which is outside X's recorded interval for 'ana', so there is no overlap and X commits. Table-level changes don't matter, ranges do.",
+          conceptId: 'multi-version-snapshot'
         }
       ]
     },
@@ -360,6 +374,15 @@ export const transactionsModule: ModulePack = {
           kind: 'insight',
           title: 'Write skew is the interesting one',
           text: 'Classic example: “at least one doctor must be on call.” Two doctors each read *both* on-call rows, see 2, and each set *their own* row to off. Under snapshot isolation both commit (they wrote different rows) and you end up with 0 doctors. In Convex the second commit conflicts because the first one wrote a row inside its read set.'
+        },
+        {
+          type: 'check',
+          q: 'Which anomaly does Convex prevent that plain snapshot isolation does NOT?',
+          options: ['Dirty reads', 'Write skew', 'Non-repeatable reads', 'Lost updates'],
+          answer: 1,
+          explain:
+            "Snapshot isolation checks only write–write conflicts. Convex validates the read set (including ranges) against intervening writes, which also catches read–write dependencies that cause write skew. That's serializability.",
+          conceptId: 'multi-version-snapshot'
         }
       ]
     },
@@ -386,6 +409,20 @@ export const transactionsModule: ModulePack = {
             '**Check-then-insert uniqueness**: as above; index range reads make the “empty result” part of the read set.',
             '**Multi-document invariants**: move money between two accounts atomically.'
           ]
+        },
+        {
+          type: 'check',
+          q: 'In claimUsername, the index query returned NO document. Why can a concurrent insert of the same name still cause a conflict?',
+          options: [
+            'Convex locks the whole users table during mutations',
+            'The read set contains the scanned index range by_name[name], even though it was empty',
+            'unique() takes a write lock',
+            "It can't — you need a unique index"
+          ],
+          answer: 1,
+          explain:
+            'Read sets record ranges, not just returned docs. An empty range read is still a read; an insert into that range by someone else overlaps it and invalidates your transaction.',
+          conceptId: 'optimistic-concurrency'
         }
       ]
     },
@@ -449,6 +486,20 @@ export const transactionsModule: ModulePack = {
           kind: 'warn',
           title: 'Symptoms in the dashboard',
           text: 'Contention shows up as mutations with high latency and log lines about write conflicts / retries naming the table. If you see it, find what document or range everyone is touching.'
+        },
+        {
+          type: 'check',
+          q: 'A checkout mutation records a sale and then reads every row of the sales table to recompute revenue. As traffic grows, it starts failing with write conflicts. Best fix?',
+          options: [
+            'Wrap it in a try/catch and retry manually',
+            'Keep a running total via an aggregate/sharded counter and read only that',
+            'Move it to an action',
+            'Use .filter() instead of .collect()'
+          ],
+          answer: 1,
+          explain:
+            "The full-table read means every concurrent insert conflicts. Maintain the aggregate incrementally (narrow reads/writes). Manual retries don't help (Convex already retries), actions lose transactionality, and .filter still scans the whole table.",
+          conceptId: 'optimistic-concurrency'
         }
       ]
     },
@@ -480,6 +531,20 @@ export const transactionsModule: ModulePack = {
             ['Deterministic required', 'Yes', 'Yes', 'No'],
             ['Reactive / cached', 'Yes', '—', 'No']
           ]
+        },
+        {
+          type: 'check',
+          q: 'An action calls runMutation(A) successfully, then fetch() throws. What is the state?',
+          options: [
+            'A is rolled back',
+            'A remains committed; the action fails',
+            'The whole action is retried automatically',
+            'A is retried'
+          ],
+          answer: 1,
+          explain:
+            'Actions are not transactional. Each runMutation commits independently. Convex does not automatically retry actions because they may have external side effects; design idempotent steps or use workflow/workpool components.',
+          conceptId: 'write-contention'
         }
       ]
     },
@@ -504,77 +569,6 @@ export const transactionsModule: ModulePack = {
           type: 'callout',
           kind: 'rule',
           text: 'If you’re anywhere near these limits in one transaction, the design is wrong: paginate, batch through the scheduler, or maintain incremental aggregates.'
-        }
-      ]
-    },
-    {
-      id: 'check-yourself',
-      title: 'Check yourself',
-      blocks: [
-        {
-          type: 'check',
-          q: "Mutation X starts at timestamp 40 and only looks up orders for customer 'ana' through an index on customer. Before X commits, mutation Y commits a new order for customer 'ben'. What happens to X?",
-          options: [
-            'X conflicts and retries, because the orders table changed',
-            "X commits; Y's write is outside X's read range",
-            "X commits but sees Y's order",
-            'X is aborted with an error to the client'
-          ],
-          answer: 1,
-          explain:
-            "Conflicts are computed on index ranges. Y wrote into the customer index at key 'ben', which is outside X's recorded interval for 'ana', so there is no overlap and X commits. Table-level changes don't matter, ranges do.",
-          conceptId: 'multi-version-snapshot'
-        },
-        {
-          type: 'check',
-          q: 'Which anomaly does Convex prevent that plain snapshot isolation does NOT?',
-          options: ['Dirty reads', 'Write skew', 'Non-repeatable reads', 'Lost updates'],
-          answer: 1,
-          explain:
-            "Snapshot isolation checks only write–write conflicts. Convex validates the read set (including ranges) against intervening writes, which also catches read–write dependencies that cause write skew. That's serializability.",
-          conceptId: 'multi-version-snapshot'
-        },
-        {
-          type: 'check',
-          q: 'In claimUsername, the index query returned NO document. Why can a concurrent insert of the same name still cause a conflict?',
-          options: [
-            'Convex locks the whole users table during mutations',
-            'The read set contains the scanned index range by_name[name], even though it was empty',
-            'unique() takes a write lock',
-            "It can't — you need a unique index"
-          ],
-          answer: 1,
-          explain:
-            'Read sets record ranges, not just returned docs. An empty range read is still a read; an insert into that range by someone else overlaps it and invalidates your transaction.',
-          conceptId: 'optimistic-concurrency'
-        },
-        {
-          type: 'check',
-          q: 'A checkout mutation records a sale and then reads every row of the sales table to recompute revenue. As traffic grows, it starts failing with write conflicts. Best fix?',
-          options: [
-            'Wrap it in a try/catch and retry manually',
-            'Keep a running total via an aggregate/sharded counter and read only that',
-            'Move it to an action',
-            'Use .filter() instead of .collect()'
-          ],
-          answer: 1,
-          explain:
-            "The full-table read means every concurrent insert conflicts. Maintain the aggregate incrementally (narrow reads/writes). Manual retries don't help (Convex already retries), actions lose transactionality, and .filter still scans the whole table.",
-          conceptId: 'optimistic-concurrency'
-        },
-        {
-          type: 'check',
-          q: 'An action calls runMutation(A) successfully, then fetch() throws. What is the state?',
-          options: [
-            'A is rolled back',
-            'A remains committed; the action fails',
-            'The whole action is retried automatically',
-            'A is retried'
-          ],
-          answer: 1,
-          explain:
-            'Actions are not transactional. Each runMutation commits independently. Convex does not automatically retry actions because they may have external side effects; design idempotent steps or use workflow/workpool components.',
-          conceptId: 'write-contention'
         }
       ]
     }

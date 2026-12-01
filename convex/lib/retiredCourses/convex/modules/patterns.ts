@@ -350,6 +350,20 @@ export const patternsModule: ModulePack = {
           kind: 'rule',
           title: 'Keep high-churn fields out of widely-read documents',
           text: 'If `users` holds both `name` (read by every message list) and `lastSeen` (written every 10 s), every heartbeat invalidates every query that read that user. Split volatile fields into their own table (e.g. `presence`) so the invalidation scope matches the data.'
+        },
+        {
+          type: 'check',
+          q: "A 'likes' counter on a viral post gets thousands of writes per second and mutations start failing. Best fix?",
+          options: [
+            'Increase the mutation timeout',
+            'Move the increment into an action',
+            'Shard the counter across N docs (or use the sharded-counter component)',
+            'Use .filter() instead of withIndex'
+          ],
+          answer: 2,
+          explain:
+            "The failures are OCC conflicts on one hot document. Spreading writes across shards removes most conflicts. Actions would lose atomicity, and timeouts don't affect conflicts.",
+          conceptId: 'public-function-hardening'
         }
       ]
     },
@@ -386,6 +400,34 @@ export const patternsModule: ModulePack = {
           kind: 'analogy',
           title: 'The action sandwich',
           text: 'Mutation (record intent, schedule) → action (talk to the outside world) → mutation (record the result). Put all decisions that depend on database state in the mutations. The action is a thin, idempotent pipe. If an action needs several pieces of data, fetch them with **one** internal query, so you get one consistent snapshot.'
+        },
+        {
+          type: 'check',
+          q: "An action reads the stock level with one internal query, checks that at least three units remain, then calls an internal mutation to take three. What's wrong?",
+          options: [
+            'Nothing, actions are transactional',
+            'The check and the update are separate transactions, so concurrent calls can oversell',
+            'Actions cannot call mutations',
+            'It will deadlock'
+          ],
+          answer: 1,
+          explain:
+            'Each query or mutation an action calls is its own transaction. Put the check and the update in one mutation; OCC then serializes concurrent orders.',
+          conceptId: 'public-function-hardening'
+        },
+        {
+          type: 'check',
+          q: 'Inside a mutation, how should you reuse logic from another mutation?',
+          options: [
+            'context.runMutation(api.other.fn) always',
+            'Call a plain TypeScript helper that takes context',
+            'Schedule it with runAfter(0)',
+            'Use an HTTP action'
+          ],
+          answer: 1,
+          explain:
+            'Plain helpers run in the same transaction with no extra invocation overhead. Scheduling would make it non-atomic. context.runMutation works but adds overhead; save it for actions.',
+          conceptId: 'staged-migration'
         }
       ]
     },
@@ -496,6 +538,20 @@ export const patternsModule: ModulePack = {
           title: '@convex-dev/migrations',
           lang: 'ts',
           code: 'import { Migrations } from "@convex-dev/migrations";\nimport { components } from "./_generated/api";\nexport const migrations = new Migrations<DataModel>(components.migrations);\n\nexport const setDefaultRole = migrations.define({\n  table: "users",\n  migrateOne: async (context, user) => {\n    if (user.role === undefined) await context.db.patch(user._id, { role: "member" });\n  },\n});\n// npx convex run migrations:run \'{"fn": "migrations:setDefaultRole"}\''
+        },
+        {
+          type: 'check',
+          q: 'You need to rename field `title` to `name` on 2M documents. Correct sequence?',
+          options: [
+            'Edit schema to `name`, deploy, done',
+            'Widen (optional name), dual-write, batched backfill, then narrow (required name, drop title)',
+            'Export, edit JSON, re-import in prod',
+            'One mutation that patches all 2M docs'
+          ],
+          answer: 1,
+          explain:
+            'Schema validation rejects the direct change, and one mutation would blow transaction limits. Widen → migrate in batches → narrow is the safe, online path.',
+          conceptId: 'counter-sharding'
         }
       ]
     },
@@ -573,6 +629,20 @@ export const patternsModule: ModulePack = {
           lang: 'ts',
           code: 'export const activeSessions = query({\n  args: {},\n  handler: async (context) => {\n    const now = Date.now();\n    return (await context.db.query("sessions").collect())\n      .filter((session) => session.expiresAt > now);\n  },\n});',
           note: 'The result only changes when a `sessions` document changes, not as time passes, because time isn\'t part of the read set. It\'s also a full scan. Fix: index on `expiresAt`, have a scheduled mutation flip `active=false` at expiry, and query `withIndex("by_active", q => q.eq("active", true))`.'
+        },
+        {
+          type: 'check',
+          q: 'Which query result updates automatically when a matching new row is inserted, but NOT when the wall-clock time passes?',
+          options: [
+            'One that filters with Date.now()',
+            'None, Convex tracks time',
+            'Both cases update automatically',
+            'Only paginated queries update'
+          ],
+          answer: 0,
+          explain:
+            "Read sets are made of index ranges over data. Date.now() is frozen per execution and isn't tracked. Model time-dependent state as data written by scheduled mutations.",
+          conceptId: 'counter-sharding'
         }
       ]
     },
@@ -600,7 +670,7 @@ export const patternsModule: ModulePack = {
     },
     {
       id: 'pt-quiz',
-      title: 'Patterns — terms & checks',
+      title: 'Patterns — key terms',
       blocks: [
         {
           type: 'keyterms',
@@ -755,82 +825,6 @@ export const patternsModule: ModulePack = {
           kind: 'rule',
           title: 'Ten commandments',
           text: '1. Validate args. 2. Auth in every public fn. 3. internal* for server-only. 4. withIndex, not filter. 5. Bound every read. 6. Invariants live in one mutation. 7. Side effects in actions, scheduled from mutations. 8. Shard hot writes. 9. Model time as data. 10. Widen → migrate → narrow.'
-        }
-      ]
-    },
-    {
-      id: 'check-yourself',
-      title: 'Check yourself',
-      blocks: [
-        {
-          type: 'check',
-          q: "An action reads the stock level with one internal query, checks that at least three units remain, then calls an internal mutation to take three. What's wrong?",
-          options: [
-            'Nothing, actions are transactional',
-            'The check and the update are separate transactions, so concurrent calls can oversell',
-            'Actions cannot call mutations',
-            'It will deadlock'
-          ],
-          answer: 1,
-          explain:
-            'Each query or mutation an action calls is its own transaction. Put the check and the update in one mutation; OCC then serializes concurrent orders.',
-          conceptId: 'public-function-hardening'
-        },
-        {
-          type: 'check',
-          q: "A 'likes' counter on a viral post gets thousands of writes per second and mutations start failing. Best fix?",
-          options: [
-            'Increase the mutation timeout',
-            'Move the increment into an action',
-            'Shard the counter across N docs (or use the sharded-counter component)',
-            'Use .filter() instead of withIndex'
-          ],
-          answer: 2,
-          explain:
-            "The failures are OCC conflicts on one hot document. Spreading writes across shards removes most conflicts. Actions would lose atomicity, and timeouts don't affect conflicts.",
-          conceptId: 'public-function-hardening'
-        },
-        {
-          type: 'check',
-          q: 'Which query result updates automatically when a matching new row is inserted, but NOT when the wall-clock time passes?',
-          options: [
-            'One that filters with Date.now()',
-            'None, Convex tracks time',
-            'Both cases update automatically',
-            'Only paginated queries update'
-          ],
-          answer: 0,
-          explain:
-            "Read sets are made of index ranges over data. Date.now() is frozen per execution and isn't tracked. Model time-dependent state as data written by scheduled mutations.",
-          conceptId: 'counter-sharding'
-        },
-        {
-          type: 'check',
-          q: 'You need to rename field `title` to `name` on 2M documents. Correct sequence?',
-          options: [
-            'Edit schema to `name`, deploy, done',
-            'Widen (optional name), dual-write, batched backfill, then narrow (required name, drop title)',
-            'Export, edit JSON, re-import in prod',
-            'One mutation that patches all 2M docs'
-          ],
-          answer: 1,
-          explain:
-            'Schema validation rejects the direct change, and one mutation would blow transaction limits. Widen → migrate in batches → narrow is the safe, online path.',
-          conceptId: 'counter-sharding'
-        },
-        {
-          type: 'check',
-          q: 'Inside a mutation, how should you reuse logic from another mutation?',
-          options: [
-            'context.runMutation(api.other.fn) always',
-            'Call a plain TypeScript helper that takes context',
-            'Schedule it with runAfter(0)',
-            'Use an HTTP action'
-          ],
-          answer: 1,
-          explain:
-            'Plain helpers run in the same transaction with no extra invocation overhead. Scheduling would make it non-atomic. context.runMutation works but adds overhead; save it for actions.',
-          conceptId: 'staged-migration'
         }
       ]
     }

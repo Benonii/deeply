@@ -36,9 +36,18 @@ describe('listModuleQuestions', () => {
     );
   });
 
-  it('points each question at the section that teaches its concept, even when the quiz sits at the end', () => {
-    const [first] = questions;
-    assert.match(first?.id ?? '', /^writing-generators\/why-memory-stays-flat\/\d+$/);
+  it('points each question at the section that teaches its concept, even when the check sits later', () => {
+    const [yieldSuspends, whyMemoryStaysFlat] = writingGeneratorsModule.sections;
+    const movedCheck = yieldSuspends.blocks.filter((block) => block.type === 'check');
+    const movedPack = {
+      ...writingGeneratorsModule,
+      sections: [
+        { ...yieldSuspends, blocks: yieldSuspends.blocks.filter((block) => block.type !== 'check') },
+        { ...whyMemoryStaysFlat, blocks: [...movedCheck, ...whyMemoryStaysFlat.blocks] }
+      ]
+    };
+    const [first] = listModuleQuestions(movedPack);
+    assert.match(first?.id ?? '', /^writing-generators\/why-memory-stays-flat\/0$/);
     assert.equal(first?.conceptId, 'generator-function');
     assert.equal(first?.sectionTitle, 'yield suspends, return ends');
     assert.equal(first?.answer, 0);

@@ -794,6 +794,13 @@ export interface StoredModulePack {
   pack?: unknown;
 }
 
+export interface AnswerMoveCounts {
+  quickCheckAnswers: number;
+  conceptActivity: number;
+  quizAttempts: number;
+  duplicatesRemoved: number;
+}
+
 export type PackReplacement =
   | { status: 'replace' }
   | { status: 'unknownModule' }

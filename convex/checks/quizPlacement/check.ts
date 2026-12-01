@@ -42,70 +42,76 @@ function isTermShownIn(term: GlossaryTerm, prose: string[]): boolean {
   );
 }
 
-function findPlacementProblem(placed: PlacedBlock[], prompt: PlacedBlock): CheckProblem[] {
-  const teachingAfter = placed.filter(
-    (candidate) => candidate.position > prompt.position && isTeachingBlock(candidate.block)
-  );
-  if (teachingAfter.length === 0) return [];
+function listTeachingSectionIds(placed: PlacedBlock[]): string[] {
+  return [
+    ...new Set(placed.filter((candidate) => isTeachingBlock(candidate.block)).map((candidate) => candidate.sectionId))
+  ];
+}
+
+function findGroupingProblem(placed: PlacedBlock[]): CheckProblem[] {
+  const checks = placed.filter((candidate) => candidate.block.type === 'check');
+  const teachingSectionIds = listTeachingSectionIds(placed);
+  if (checks.length < quizPlacementThresholds.minimumChecksToGroup) return [];
+  if (teachingSectionIds.length < quizPlacementThresholds.minimumTeachingSectionsToGroup) return [];
+  const lastTeachingSectionId = teachingSectionIds.at(-1);
+  const lastTeachingSectionStart = placed.find((candidate) => candidate.sectionId === lastTeachingSectionId)?.position;
+  if (lastTeachingSectionStart === undefined) return [];
+  if (checks.some((candidate) => candidate.position < lastTeachingSectionStart)) return [];
   return [
     {
-      where: prompt.where,
-      message: `the quiz prompt shows at the first check block, ${prompt.where}, and ${teachingAfter.length} teaching blocks follow it, from ${teachingAfter[0].where}`
+      where: checks[0].where,
+      message: `all ${checks.length} quick checks sit in the last section of a module with ${teachingSectionIds.length} teaching sections`
     }
   ];
 }
 
-function findCoverageProblems(input: CheckInput, placed: PlacedBlock[], prompt: PlacedBlock): CheckProblem[] {
+function findCoverageProblems(input: CheckInput, placed: PlacedBlock[], checkBlock: PlacedBlock): CheckProblem[] {
+  if (checkBlock.block.type !== 'check') return [];
   const knownBefore = listConceptsKnownBefore(input);
-  const taughtBefore = listConceptsTaughtBefore(input.pack, prompt.position);
+  const taughtBefore = listConceptsTaughtBefore(input.pack, checkBlock.position);
   const proseBefore = placed
-    .filter((candidate) => candidate.position < prompt.position && isTeachingBlock(candidate.block))
+    .filter((candidate) => candidate.position < checkBlock.position && isTeachingBlock(candidate.block))
     .flatMap((candidate) => collectBlockProse(candidate.block));
   const newTerms = (input.pack.glossary ?? []).filter((term) => isTaughtInModule(term, input.pack.id));
+  const shown = shorten(checkBlock.block.q, quizPlacementThresholds.questionCharsInMessage);
+  const conceptId = checkBlock.block.conceptId;
   const problems: CheckProblem[] = [];
-  placed.forEach((candidate) => {
-    if (candidate.block.type !== 'check') return;
-    const shown = shorten(candidate.block.q, quizPlacementThresholds.questionCharsInMessage);
-    const conceptId = candidate.block.conceptId;
-    if (conceptId !== undefined && taughtBefore !== null && !knownBefore.has(conceptId) && !taughtBefore.has(conceptId))
+  if (conceptId !== undefined && taughtBefore !== null && !knownBefore.has(conceptId) && !taughtBefore.has(conceptId))
+    problems.push({
+      where: checkBlock.where,
+      message: `"${shown}" tests ${conceptId}, which no section before it teaches`
+    });
+  for (const term of newTerms)
+    if (mentionsPhrase(readQuestionText(checkBlock.block), term.term) && !isTermShownIn(term, proseBefore))
       problems.push({
-        where: candidate.where,
-        message: `"${shown}" tests ${conceptId}, which no section before the quiz prompt teaches`
+        where: checkBlock.where,
+        message: `"${shown}" asks about ${term.term}, which the lesson only teaches after it, or never`
       });
-    for (const term of newTerms)
-      if (mentionsPhrase(readQuestionText(candidate.block), term.term) && !isTermShownIn(term, proseBefore))
-        problems.push({
-          where: candidate.where,
-          message: `"${shown}" asks about ${term.term}, which the lesson only teaches after the quiz prompt, or never`
-        });
-  });
   return problems;
 }
 
 function checkQuizPlacement(input: CheckInput): CheckOutcome {
   const placed = listPlacedBlocks(input.pack);
-  const prompt = placed.find((candidate) => candidate.block.type === 'check');
-  if (prompt === undefined) return { pass: true, problems: [], fixNote: '' };
-  const placement = findPlacementProblem(placed, prompt);
-  const coverage = findCoverageProblems(input, placed, prompt);
+  const grouping = findGroupingProblem(placed);
+  const coverage = placed.flatMap((candidate) => findCoverageProblems(input, placed, candidate));
   const notes = [
-    ...(placement.length > 0
+    ...(grouping.length > 0
       ? [
-          'the quiz prompt shows where the first check block sits; move every check block to the end of the last section, after all teaching, with only explain-back blocks after them'
+          'quick checks go inline: put each check block right after the paragraphs that teach what it tests, and never group them in a closing section; the module quiz at the end is built from them'
         ]
       : []),
     ...coverage.map(
       (problem) =>
-        `${problem.where}: ${problem.message}; teach it before the quiz or ask about something the module has taught`
+        `${problem.where}: ${problem.message}; move the check after the content it tests, or ask about something the module has taught by then`
     )
   ];
-  const problems = [...placement, ...coverage];
+  const problems = [...grouping, ...coverage];
   return { pass: problems.length === 0, problems, fixNote: notes.join('; ') };
 }
 
 export const quizPlacementCheck: CheckModule = {
   checkId: 'quiz-placement',
-  version: '1.0.0',
+  version: '2.0.0',
   stage: 'code',
   run: checkQuizPlacement
 };

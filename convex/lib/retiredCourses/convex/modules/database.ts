@@ -142,6 +142,20 @@ export const databaseModule: ModulePack = {
           text: 'The index range is contiguous in sort order. `.filter()` never shrinks the range: it only drops documents after they have been read. Moving a condition from `.filter` into `withIndex` shrinks both the read set (fewer invalidations) and the cost.'
         },
         {
+          type: 'check',
+          q: "A table of shifts has an index on ['team', 'role'], in that order. Which range expression can that index not serve?",
+          options: [
+            'range.eq("team", teamId)',
+            'range.eq("team", teamId).eq("role", "nurse")',
+            'range.eq("role", "nurse")',
+            'range.eq("team", teamId).eq("role", "nurse").gte("_creationTime", since)'
+          ],
+          answer: 2,
+          explain:
+            "You must constrain index fields as a prefix, in order. Skipping 'team' to constrain 'role' doesn't describe a contiguous range. Define an index starting with 'role' if you need that access path.",
+          conceptId: 'document-tables'
+        },
+        {
           type: 'callout',
           kind: 'deep',
           title: 'Why the read set is a range, not a list of documents',
@@ -170,6 +184,20 @@ export const databaseModule: ModulePack = {
             ['`.unique()`', 'one or null; throws on >1', 'up to 2', 'lookups by unique key'],
             ['`.paginate(opts)`', '{ page, isDone, continueCursor }', 'one page', 'infinite lists']
           ]
+        },
+        {
+          type: 'check',
+          q: 'Which query has the smallest read set?',
+          options: [
+            'query("posts").filter(q => q.eq(q.field("author"), id)).first()',
+            'query("posts").withIndex("by_author_status", q => q.eq("author", id)).first()',
+            'query("posts").collect() then .find() in JS',
+            'All the same — filter is applied by the database'
+          ],
+          answer: 1,
+          explain:
+            'With withIndex the scan starts at the first entry for that author and stops after one doc. The filter version walks by_creation_time until it hits a match, possibly thousands of docs, all in its read set. Filtering in JS after collect() reads everything.',
+          conceptId: 'document-tables'
         }
       ]
     },
@@ -510,6 +538,20 @@ export const databaseModule: ModulePack = {
               edges: ['l-s']
             }
           ]
+        },
+        {
+          type: 'check',
+          q: "A query reads by_status eq('open'). A mutation changes a task from 'open' to 'closed'. Is the query invalidated?",
+          options: [
+            'No — the task is no longer open',
+            'Yes — the delete of the old index key ("open", …) falls inside the read range',
+            'Only if the query used .collect()',
+            'Only after a timeout'
+          ],
+          answer: 1,
+          explain:
+            "Index maintenance removes the old key and inserts the new one. The removal of ('open', creationTime, id) intersects the query's range, so the query re-runs and the task correctly disappears from the list.",
+          conceptId: 'index-range'
         }
       ]
     },
@@ -526,54 +568,6 @@ export const databaseModule: ModulePack = {
           kind: 'rule',
           title: 'Index hygiene',
           text: 'Every index costs write amplification: each insert or patch of an indexed field updates every index on the table. Prefer one compound index such as `["author","status"]` that serves both` eq(author)` and `eq(author).eq(status)` over two separate ones. A prefix of a compound index is itself usable.'
-        }
-      ]
-    },
-    {
-      id: 'check-yourself',
-      title: 'Check yourself',
-      blocks: [
-        {
-          type: 'check',
-          q: "A table of shifts has an index on ['team', 'role'], in that order. Which range expression can that index not serve?",
-          options: [
-            'range.eq("team", teamId)',
-            'range.eq("team", teamId).eq("role", "nurse")',
-            'range.eq("role", "nurse")',
-            'range.eq("team", teamId).eq("role", "nurse").gte("_creationTime", since)'
-          ],
-          answer: 2,
-          explain:
-            "You must constrain index fields as a prefix, in order. Skipping 'team' to constrain 'role' doesn't describe a contiguous range. Define an index starting with 'role' if you need that access path.",
-          conceptId: 'document-tables'
-        },
-        {
-          type: 'check',
-          q: 'Which query has the smallest read set?',
-          options: [
-            'query("posts").filter(q => q.eq(q.field("author"), id)).first()',
-            'query("posts").withIndex("by_author_status", q => q.eq("author", id)).first()',
-            'query("posts").collect() then .find() in JS',
-            'All the same — filter is applied by the database'
-          ],
-          answer: 1,
-          explain:
-            'With withIndex the scan starts at the first entry for that author and stops after one doc. The filter version walks by_creation_time until it hits a match, possibly thousands of docs, all in its read set. Filtering in JS after collect() reads everything.',
-          conceptId: 'document-tables'
-        },
-        {
-          type: 'check',
-          q: "A query reads by_status eq('open'). A mutation changes a task from 'open' to 'closed'. Is the query invalidated?",
-          options: [
-            'No — the task is no longer open',
-            'Yes — the delete of the old index key ("open", …) falls inside the read range',
-            'Only if the query used .collect()',
-            'Only after a timeout'
-          ],
-          answer: 1,
-          explain:
-            "Index maintenance removes the old key and inserts the new one. The removal of ('open', creationTime, id) intersects the query's range, so the query re-runs and the task correctly disappears from the list.",
-          conceptId: 'index-range'
         },
         {
           type: 'check',
