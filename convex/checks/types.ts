@@ -1,6 +1,7 @@
 import type { Block, Challenge, GlossaryTerm, ModulePack } from '../lib/courseSchema';
 import type { ConceptMap } from '../lib/conceptMapSchema';
-import type { CheckSubmission } from './submissionSchema';
+import type { RunnableLanguage } from '../lib/types';
+import type { CheckSubmission, CodeRunReport } from './submissionSchema';
 
 export type CheckID =
   | 'code-runs'
@@ -30,6 +31,7 @@ export interface CheckOutcome {
   pass: boolean;
   problems: CheckProblem[];
   fixNote: string;
+  shouldBlockPublishing?: boolean;
 }
 
 export interface CheckResult extends CheckOutcome {
@@ -44,6 +46,7 @@ export interface CheckInput {
   challenges?: Challenge[];
   termsTaughtEarlier?: GlossaryTerm[];
   submission?: CheckSubmission;
+  codeRunsInBrowserRuntime?: CodeRunReport[];
 }
 
 export interface CheckModule {
@@ -82,7 +85,7 @@ export interface TextField {
 export interface RunnableCodeBlock {
   position: number;
   where: string;
-  lang: string;
+  lang: RunnableLanguage;
   code: string;
   expectedOutput?: string;
 }

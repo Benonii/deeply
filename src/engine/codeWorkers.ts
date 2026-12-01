@@ -1,8 +1,8 @@
+import { RUN_TIMEOUT_LINE, RUN_TIMEOUT_MILLISECONDS } from '../../convex/lib/runnerOutput';
+
 import type { CodeRunEvent, CodeRunOutcome, CodeRunRequest, RunCodeBlockOptions, RunnableLanguage } from '../types';
 
-const RUN_TIMEOUT_MILLISECONDS = 10000;
 const BOOT_TIMEOUT_MILLISECONDS = 60000;
-const RUN_TIMEOUT_LINE = 'Stopped after 10 seconds. Check for a loop that never ends, then run it again.';
 const BOOT_TIMEOUT_LINE = 'The runtime did not load in a minute. Check your connection and run it again.';
 const WORKER_LOST_LINE = 'The runner stopped unexpectedly. Run it again.';
 

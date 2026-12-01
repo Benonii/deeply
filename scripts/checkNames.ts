@@ -41,6 +41,7 @@ const STORED_COURSE_FIELDS: Record<string, string[]> = {
   'convex/lib/courseSchema.test.ts': ['n', 'q'],
   'convex/lib/types.ts': ['n'],
   'convex/mcp/researchTools.ts': ['n'],
+  'scripts/types.ts': ['n'],
   'src/chat/DiagramToolCard.tsx': ['col'],
   'src/create/index.tsx': ['n'],
   'src/engine/kit.tsx': ['n'],
@@ -75,6 +76,7 @@ const AI_SDK_MESSAGE_PARTS: Record<string, string[]> = {
 
 const OUTSIDE_API_KEYS: Record<string, string[]> = {
   'convex/finder/videoSearch.ts': ['q'],
+  'convex/lib/javascriptSampleRunner.ts': ['info'],
   'src/pages/BuiltinCoursePage.tsx': ['params'],
   'src/pages/GeneratedCoursePage.tsx': ['params'],
   'src/pages/PlatformChatPage.tsx': ['params'],

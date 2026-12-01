@@ -9,6 +9,9 @@ import { passwordsToKeysModule } from '../lib/fixtures/secretStorageModules';
 import { quizPlacementExamples } from './quizPlacement/examples';
 import { quizTransferExamples } from './quizTransfer/examples';
 import { termOrderExamples } from './termOrder/examples';
+import { runCodeSamples } from '../lib/codeSampleRunner';
+import { listCodeSamples, toCodeRunReports } from './codeRuns/reports';
+import { listRunnableCodeBlocks } from './moduleText';
 import { runChecks } from './runner';
 import type { CheckID } from './types';
 import type { ModulePack } from '../lib/courseSchema';
@@ -23,8 +26,10 @@ async function listFailingCodeChecks(
     plan: map.modules.find((plan) => plan.id === earlierPack.id) ?? map.modules[0],
     pack: earlierPack
   }));
+  const blocks = listRunnableCodeBlocks(pack);
+  const codeRunsInBrowserRuntime = toCodeRunReports(blocks, await runCodeSamples(listCodeSamples(blocks)));
   const run = await runChecks(
-    { pack, map, termsTaughtEarlier: listGlossaryTerms(earlierModules) },
+    { pack, map, termsTaughtEarlier: listGlossaryTerms(earlierModules), codeRunsInBrowserRuntime },
     { stages: ['code'] }
   );
   return run.results.filter((checkResult) => !checkResult.pass).map((checkResult) => checkResult.checkId);

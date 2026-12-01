@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { CHECK_REGISTRY } from '../checks/registry';
 import { MAX_RETRIES } from '../checks/runner';
 import { CheckSubmission } from '../checks/submissionSchema';
+import { codeRunsPrompt } from '../checks/codeRuns/prompt';
 import { loadThresholds } from '../checks/load/thresholds';
 import { readableNamesRule } from '../checks/readableNames/prompt';
 import { ModulePack } from '../lib/courseSchema';
@@ -136,7 +137,9 @@ export function buildModuleBrief({ map, plan, earlierModules }: BriefInput): str
     '- A glossary term used before its first mark, an abbreviation used with no definition, and a popover that leans on an untaught term all fail.',
     '- Every video block needs endSec greater than startSec, and every link must load.',
     `- ${readableNamesRule}`,
-    `- ${MAX_RETRIES} rewrites are allowed. After that the module publishes with an unverified mark.`,
+    `- ${MAX_RETRIES} rewrites are allowed. After that the module publishes with an unverified mark, unless a runnable block still fails in the browser.`,
+    '',
+    codeRunsPrompt,
     '',
     '## The pack',
     'Send it as submit_module’s `pack`, matching this JSON Schema:',

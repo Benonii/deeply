@@ -1,4 +1,5 @@
-import { appendRunnerOutput } from './runnerOutput';
+import { formatLoggedValues, readThrownLine, wrapJavaScriptSample } from '../../convex/lib/javascriptRuntime';
+import { appendRunnerOutput } from '../../convex/lib/runnerOutput';
 
 import type { CodeRunEvent, CodeRunRequest } from '../types';
 
@@ -7,28 +8,12 @@ declare function postMessage(event: CodeRunEvent): void;
 let stdout = '';
 let stderr = '';
 
-const formatValue = (logged: unknown): string => {
-  if (typeof logged === 'string') return logged;
-  if (typeof logged === 'bigint') return `${logged}n`;
-  if (logged instanceof Error) return `${logged.name}: ${logged.message}`;
-  try {
-    return JSON.stringify(logged) ?? String(logged);
-  } catch {
-    return String(logged);
-  }
-};
-
-const formatValues = (loggedValues: unknown[]): string => `${loggedValues.map(formatValue).join(' ')}\n`;
-
-const readThrownLine = (error: unknown): string =>
-  error instanceof Error ? `${error.name}: ${error.message}` : `Uncaught ${formatValue(error)}`;
-
 const writeStdout = (...loggedValues: unknown[]) => {
-  stdout = appendRunnerOutput(stdout, formatValues(loggedValues));
+  stdout = appendRunnerOutput(stdout, formatLoggedValues(loggedValues));
 };
 
 const writeStderr = (...loggedValues: unknown[]) => {
-  stderr = appendRunnerOutput(stderr, formatValues(loggedValues));
+  stderr = appendRunnerOutput(stderr, formatLoggedValues(loggedValues));
 };
 
 console.log = writeStdout;
@@ -42,7 +27,7 @@ const runJavaScript = async ({ runID, code }: CodeRunRequest) => {
   stderr = '';
   postMessage({ kind: 'started' });
   try {
-    const block = new Function(`return (async () => {\n${code}\n})();`);
+    const block = new Function(`return ${wrapJavaScriptSample(code)};`);
     await block();
     postMessage({ kind: 'printed', runID, stdout, stderr });
   } catch (error) {

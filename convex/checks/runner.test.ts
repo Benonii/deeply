@@ -136,4 +136,18 @@ describe('decideModuleFate', () => {
       fixNotes: ['code-runs: fix code-runs']
     });
   });
+
+  it('never stores a module whose code fails in the browser, however many attempts it took', () => {
+    const brokenSample = { ...checkResult('code-runs', 'on', false), shouldBlockPublishing: true };
+    assert.deepEqual(decideModuleFate({ checkResults: [brokenSample], attempt: MAX_RETRIES + 4 }), {
+      kind: 'retry',
+      nextAttempt: MAX_RETRIES + 5,
+      fixNotes: ['code-runs: fix code-runs']
+    });
+  });
+
+  it('lets a shadow check that asks to block publishing through', () => {
+    const shadowBlock = { ...checkResult('jargon', 'shadow', false), shouldBlockPublishing: true };
+    assert.deepEqual(decideModuleFate({ checkResults: [shadowBlock], attempt: MAX_RETRIES + 1 }), { kind: 'pass' });
+  });
 });

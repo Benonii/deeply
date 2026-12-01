@@ -1,6 +1,8 @@
 import { listRunnableCodeBlocks, normalizeOutput } from '../moduleText';
 import { codeRunsPrompt } from './prompt';
 import { codeRunsThresholds } from './thresholds';
+import type { ModulePack } from '../../lib/courseSchema';
+import type { CodeRunReport } from '../submissionSchema';
 import type { CheckInput, CheckModule, CheckOutcome, CheckProblem } from '../types';
 
 function quote(text: string): string {
@@ -9,32 +11,37 @@ function quote(text: string): string {
   return escaped.length <= limit ? escaped : `${escaped.slice(0, limit - 1)}…"`;
 }
 
-function compareRuns({ pack, submission }: CheckInput): CheckOutcome {
+export function compareCodeRuns(pack: ModulePack, codeRunsInBrowserRuntime?: CodeRunReport[]): CheckOutcome {
   const blocks = listRunnableCodeBlocks(pack);
   if (blocks.length === 0) return { pass: true, problems: [], fixNote: '' };
-  const reports = submission?.codeRuns;
-  if (reports === undefined)
+  if (codeRunsInBrowserRuntime === undefined)
     return {
       pass: false,
-      problems: [{ where: pack.id, message: `${blocks.length} runnable code blocks, none reported as run` }],
-      fixNote: `run the ${blocks.length} runnable code blocks and report exactly what each printed`
+      problems: [{ where: pack.id, message: `${blocks.length} runnable code blocks, none run in the browser runtime` }],
+      fixNote: `the ${blocks.length} runnable code blocks could not be run, so submit the module again`,
+      shouldBlockPublishing: true
     };
   const problems: CheckProblem[] = [];
   const notes: string[] = [];
-  const reported = new Map(reports.map((report) => [report.block, report]));
-  for (const position of reported.keys())
-    if (!blocks.some((block) => block.position === position))
-      problems.push({ where: pack.id, message: `a run was reported for code block ${position}, which does not exist` });
+  let hasBrokenBlock = false;
+  const reported = new Map(codeRunsInBrowserRuntime.map((report) => [report.block, report]));
   for (const block of blocks) {
     const report = reported.get(block.position);
     if (report === undefined) {
+      hasBrokenBlock = true;
       problems.push({ where: block.where, message: `code block ${block.position} was not run` });
       notes.push(`code block ${block.position} was not run, so its output is unverified`);
       continue;
     }
     if (report.error !== undefined && report.error.trim().length > 0) {
-      problems.push({ where: block.where, message: `code block ${block.position} failed: ${report.error.trim()}` });
-      notes.push(`code block ${block.position} raises ${quote(report.error)} instead of running`);
+      hasBrokenBlock = true;
+      problems.push({
+        where: block.where,
+        message: `code block ${block.position} fails in the browser: ${report.error.trim()}`
+      });
+      notes.push(
+        `code block ${block.position} raises ${quote(report.error)} in the reader's ${block.lang} runtime instead of running`
+      );
       continue;
     }
     if (block.expectedOutput === undefined) {
@@ -56,13 +63,18 @@ function compareRuns({ pack, submission }: CheckInput): CheckOutcome {
       `code block ${block.position} prints ${quote(report.stdout)}, lesson says ${quote(block.expectedOutput)}`
     );
   }
-  return { pass: problems.length === 0, problems, fixNote: notes.join('; ') };
+  return {
+    pass: problems.length === 0,
+    problems,
+    fixNote: notes.join('; '),
+    ...(hasBrokenBlock ? { shouldBlockPublishing: true } : {})
+  };
 }
 
 export const codeRunsCheck: CheckModule = {
   checkId: 'code-runs',
-  version: '1.0.0',
-  stage: 'agent',
+  version: '2.0.0',
+  stage: 'code',
   prompt: codeRunsPrompt,
-  run: compareRuns
+  run: ({ pack, codeRunsInBrowserRuntime }: CheckInput) => compareCodeRuns(pack, codeRunsInBrowserRuntime)
 };

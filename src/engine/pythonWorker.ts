@@ -1,13 +1,11 @@
-import { appendRunnerOutput, readErrorMessage, readLastLine, trimPyodideFrames } from './runnerOutput';
+import { PYODIDE_CDN_URL, preparePythonRun } from '../../convex/lib/pythonRuntime';
+import { PYTHON_LOAD_FAILED_LINE, appendRunnerOutput, readErrorMessage } from '../../convex/lib/runnerOutput';
+import { readPythonFailure } from '../../convex/lib/runnerOutput';
 
-import type { CodeRunEvent, CodeRunRequest, PyodideModule, PyodideRuntime } from '../types';
+import type { PyodideModule, PyodideRuntime } from '../../convex/lib/types';
+import type { CodeRunEvent, CodeRunRequest } from '../types';
 
 declare function postMessage(event: CodeRunEvent): void;
-
-const PYODIDE_VERSION = '314.0.8';
-const PYODIDE_BASE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
-const LOAD_FAILED_LINE = 'Python did not load. Check your connection and run it again.';
-const NO_MESSAGE_LINE = 'The code stopped without a message.';
 
 let stdout = '';
 let stderr = '';
@@ -23,10 +21,10 @@ function isPyodideModule(candidate: unknown): candidate is PyodideModule {
 }
 
 const loadRuntime = async (): Promise<PyodideRuntime> => {
-  const moduleURL = new URL('pyodide.mjs', PYODIDE_BASE_URL).href;
+  const moduleURL = new URL('pyodide.mjs', PYODIDE_CDN_URL).href;
   const loaded: unknown = await import(moduleURL);
   if (!isPyodideModule(loaded)) throw new Error('The Python runtime did not load from the CDN.');
-  const runtime = await loaded.loadPyodide({ indexURL: PYODIDE_BASE_URL });
+  const runtime = await loaded.loadPyodide({ indexURL: PYODIDE_CDN_URL });
   runtime.setStdin({ error: true });
   runtime.setStdout({
     batched: (text) => {
@@ -57,23 +55,23 @@ const runPython = async ({ runID, code }: CodeRunRequest) => {
   try {
     runtime = await readRuntime();
   } catch (error) {
-    postMessage({ kind: 'raised', runID, stdout: '', stderr: readErrorMessage(error), errorLine: LOAD_FAILED_LINE });
-    return;
-  }
-  postMessage({ kind: 'started' });
-  try {
-    await runtime.runPythonAsync(code, { globals: runtime.toPy({}) });
-    postMessage({ kind: 'printed', runID, stdout, stderr });
-  } catch (error) {
-    const traceback = trimPyodideFrames(readErrorMessage(error));
-    const lastLine = readLastLine(traceback);
     postMessage({
       kind: 'raised',
       runID,
-      stdout,
-      stderr: appendRunnerOutput(stderr, traceback),
-      errorLine: lastLine === '' ? NO_MESSAGE_LINE : lastLine
+      stdout: '',
+      stderr: readErrorMessage(error),
+      errorLine: PYTHON_LOAD_FAILED_LINE
     });
+    return;
+  }
+  try {
+    await preparePythonRun(runtime, code);
+    postMessage({ kind: 'started' });
+    await runtime.runPythonAsync(code, { globals: runtime.toPy({}) });
+    postMessage({ kind: 'printed', runID, stdout, stderr });
+  } catch (error) {
+    const { traceback, errorLine } = readPythonFailure(error);
+    postMessage({ kind: 'raised', runID, stdout, stderr: appendRunnerOutput(stderr, traceback), errorLine });
   }
 };
 

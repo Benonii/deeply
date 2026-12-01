@@ -6,15 +6,21 @@ import { codeRunsCheck } from './check';
 import { codeRunsExamples } from './examples';
 import type { CodeRunReport } from '../submissionSchema';
 
-const check = (codeRuns?: CodeRunReport[]) =>
-  codeRunsCheck.run({ pack: codeRunsExamples.pack, map: pythonGeneratorsMap, submission: { codeRuns } });
+const check = (codeRunsInBrowserRuntime?: CodeRunReport[]) =>
+  codeRunsCheck.run({
+    pack: codeRunsExamples.pack,
+    map: pythonGeneratorsMap,
+    submission: { codeRuns: codeRunsExamples.passing },
+    codeRunsInBrowserRuntime
+  });
 
 describe('check 1, code runs', () => {
-  it('passes when every runnable block printed what the lesson says it prints', async () => {
+  it('passes when every runnable block printed in the browser runtime what the lesson says it prints', async () => {
     const checkResult = await check(codeRunsExamples.passing);
     assert.equal(checkResult.pass, true);
     assert.deepEqual(checkResult.problems, []);
     assert.equal(checkResult.fixNote, '');
+    assert.equal(checkResult.shouldBlockPublishing, undefined);
   });
 
   it('fails the block whose output differs, and names both outputs', async () => {
@@ -22,6 +28,7 @@ describe('check 1, code runs', () => {
     assert.equal(checkResult.pass, false);
     assert.equal(checkResult.problems.length, 1);
     assert.equal(checkResult.fixNote, 'code block 2 prints "3\\n2\\ntrue\\n", lesson says "3\\n2\\nfalse\\n"');
+    assert.equal(checkResult.shouldBlockPublishing, undefined);
   });
 
   it('ignores trailing whitespace and line endings', async () => {
@@ -32,27 +39,32 @@ describe('check 1, code runs', () => {
     assert.equal(checkResult.pass, true);
   });
 
-  it('fails a block that raised instead of running', async () => {
+  it('fails a block that raised in the browser and blocks publishing', async () => {
     const checkResult = await check(codeRunsExamples.failingError);
     assert.equal(checkResult.pass, false);
-    assert.match(checkResult.fixNote, /code block 2 raises "SyntaxError: Unexpected identifier"/);
+    assert.equal(checkResult.shouldBlockPublishing, true);
+    assert.match(
+      checkResult.fixNote,
+      /code block 2 raises "SyntaxError: Unexpected identifier" in the reader's javascript runtime/
+    );
   });
 
-  it('fails a block nobody ran', async () => {
+  it('trusts the browser runtime over what the agent says it saw', async () => {
+    const checkResult = await check(codeRunsExamples.failingOutput);
+    assert.equal(checkResult.pass, false);
+  });
+
+  it('fails a block the runtime did not run and blocks publishing', async () => {
     const checkResult = await check(codeRunsExamples.failingMissing);
     assert.equal(checkResult.pass, false);
+    assert.equal(checkResult.shouldBlockPublishing, true);
     assert.match(checkResult.problems[0].message, /code block 2 was not run/);
   });
 
-  it('fails when no runs were reported at all', async () => {
+  it('fails and blocks publishing when the runtime ran nothing at all', async () => {
     const checkResult = await check(undefined);
     assert.equal(checkResult.pass, false);
-    assert.match(checkResult.fixNote, /run the 2 runnable code blocks/);
-  });
-
-  it('rejects a run reported for a block that does not exist', async () => {
-    const checkResult = await check([...codeRunsExamples.passing, { block: 7, stdout: '' }]);
-    assert.equal(checkResult.pass, false);
-    assert.match(checkResult.problems[0].message, /code block 7, which does not exist/);
+    assert.equal(checkResult.shouldBlockPublishing, true);
+    assert.match(checkResult.fixNote, /the 2 runnable code blocks could not be run/);
   });
 });
