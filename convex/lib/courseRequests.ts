@@ -15,6 +15,27 @@ export const courseRequestStatus = v.union(courseRequestStage, v.literal('failed
 
 export const courseRequestOrigin = v.union(v.literal('claude'), v.literal('chat'));
 
+export const subCourseAnchor = v.object({
+  moduleId: v.string(),
+  sectionId: v.optional(v.string()),
+  quote: v.optional(v.string())
+});
+
+export const courseRequestParent = v.object({
+  courseId: v.string(),
+  chatId: v.id('chats'),
+  anchor: subCourseAnchor
+});
+
+export const subCourseStart = {
+  parentChatId: v.string(),
+  topic: v.string(),
+  goal: v.optional(v.string()),
+  anchor: subCourseAnchor
+};
+
+export const subCourseChoice = v.union(v.literal('delete'), v.literal('moveToTop'));
+
 export const courseRequestFields = {
   ownerId: v.string(),
   topic: v.string(),

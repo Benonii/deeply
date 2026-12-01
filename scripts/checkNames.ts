@@ -41,6 +41,7 @@ const STORED_COURSE_FIELDS: Record<string, string[]> = {
   'convex/lib/courseSchema.test.ts': ['n', 'q'],
   'convex/lib/types.ts': ['n'],
   'convex/mcp/researchTools.ts': ['n'],
+  'convex/subCourses.test.ts': ['n'],
   'scripts/types.ts': ['n'],
   'src/chat/DiagramToolCard.tsx': ['col'],
   'src/create/index.tsx': ['n'],

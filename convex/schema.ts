@@ -3,6 +3,7 @@ import { v } from 'convex/values';
 import { askRow } from './player/validators';
 import { checkMode } from './checks/validators';
 import { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './lib/courseRequests';
+import { courseRequestParent } from './lib/courseRequests';
 import { chatImageMediaType, chatMemory, chatMessageRole } from './lib/validators';
 import { conceptActivityRow, quickCheckAnswerRow } from './lib/validators';
 import { conceptScore, masteryRow, quizAttemptAnswer } from './lib/validators';
@@ -80,7 +81,8 @@ export default defineSchema({
     chargeRef: v.optional(v.string()),
     challengesStatus: v.optional(
       v.union(v.literal('pending'), v.literal('writing'), v.literal('ready'), v.literal('failed'))
-    )
+    ),
+    parentCourseId: v.optional(v.string())
   })
     .index('by_slug', ['slug'])
     .index('by_owner', ['ownerId']),
@@ -95,6 +97,7 @@ export default defineSchema({
     origin: courseRequestOrigin,
     error: v.optional(v.string()),
     chatId: v.optional(v.id('chats')),
+    parent: v.optional(courseRequestParent),
     updatedAt: v.number()
   })
     .index('by_owner', ['ownerId'])
@@ -106,11 +109,13 @@ export default defineSchema({
     courseId: v.optional(v.string()),
     requestId: v.optional(v.id('courseRequests')),
     memory: v.optional(chatMemory),
+    parentChatId: v.optional(v.id('chats')),
     updatedAt: v.number()
   })
     .index('by_owner_updated', ['ownerId', 'updatedAt'])
     .index('by_owner_course', ['ownerId', 'courseId'])
-    .index('by_request', ['requestId']),
+    .index('by_request', ['requestId'])
+    .index('by_parent', ['parentChatId', 'updatedAt']),
 
   chatMessages: defineTable({
     chatId: v.id('chats'),

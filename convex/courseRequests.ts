@@ -8,6 +8,7 @@ import { courseRequestFields } from './lib/courseRequests';
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
 import type { CourseRequestFields, CourseRequestPlacement, CourseRequestView } from './lib/types';
+import type { CourseRequestParent } from './lib/types';
 
 const LIST_LIMIT = 25;
 
@@ -57,7 +58,12 @@ export const getForOwner = internalQuery({
   }
 });
 
-async function insertRequest(context: MutationCtx, fields: CourseRequestFields, chatId: Id<'chats'>) {
+export async function insertRequest(
+  context: MutationCtx,
+  fields: CourseRequestFields,
+  chatId: Id<'chats'>,
+  parent?: CourseRequestParent
+): Promise<Id<'courseRequests'>> {
   const requestId = await context.db.insert('courseRequests', {
     ownerId: fields.ownerId,
     topic: fields.topic,
@@ -66,6 +72,7 @@ async function insertRequest(context: MutationCtx, fields: CourseRequestFields, 
     stepsDone: [],
     origin: fields.origin,
     chatId,
+    ...(parent ? { parent } : {}),
     updatedAt: Date.now()
   });
   await context.db.patch(chatId, { requestId, updatedAt: Date.now() });
