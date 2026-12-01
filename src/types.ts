@@ -796,3 +796,8 @@ export interface SubCourseChoiceLabels {
   deleteLabel: string;
   keepLabel: string;
 }
+
+export interface ChatSpot {
+  paneModule: string | null;
+  scrollTops: Record<string, number>;
+}

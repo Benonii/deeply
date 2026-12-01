@@ -10,6 +10,7 @@ import { ChatReviewStatus } from './ChatReviewStatus';
 import { ChatSelection } from './ChatSelection';
 import { ChatThreadStart } from './ChatThreadStart';
 import { useChatLesson } from './chatLesson';
+import { useChatSpotScroll } from './chatSpotHooks';
 import { useDockHeight } from './selectionHooks';
 import { UserMessage } from './UserMessage';
 import './images.css';
@@ -29,12 +30,19 @@ interface ChatThreadProps {
 export const ChatThread = ({ row }: ChatThreadProps) => {
   const { lesson, openCourseLink } = useChatLesson(row);
   const dockReference = useRef<HTMLDivElement>(null);
+  const viewportReference = useRef<HTMLDivElement>(null);
   useDockHeight(dockReference);
+  useChatSpotScroll(viewportReference, row ? String(row.id) : undefined, 'thread');
   return (
     <LessonContext.Provider value={lesson}>
       <ComposerPrimitive.AttachmentDropzone asChild>
         <ThreadPrimitive.Root className="chat" onClickCapture={openCourseLink}>
-          <ThreadPrimitive.Viewport className="chat-viewport" autoScroll scrollToBottomOnRunStart={false}>
+          <ThreadPrimitive.Viewport
+            ref={viewportReference}
+            className="chat-viewport"
+            autoScroll
+            scrollToBottomOnRunStart={false}
+          >
             <div className="chat-column">
               <AuiIf condition={(state) => state.thread.isEmpty}>
                 <ChatThreadStart row={row} />
