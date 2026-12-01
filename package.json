@@ -11,8 +11,6 @@
     "typecheck": "farm generate && tsc --noEmit -p . && tsc --noEmit -p convex && tsc --noEmit -p evals && tsc --noEmit -p scripts",
     "test": "node --experimental-strip-types --no-warnings --import ./scripts/resolveTsImports.mjs --test \"convex/**/*.test.ts\" \"src/**/*.test.ts\" \"evals/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "eval": "node --experimental-strip-types --no-warnings --import ./scripts/resolveTsImports.mjs evals/run.ts",
-    "verify-code": "node --experimental-strip-types --no-warnings scripts/verify-code.mjs ${SRC_REF:-../src-ref}",
-    "fetch-sources": "sh scripts/fetch-sources.sh",
     "lint": "biome lint .",
     "audit:code-samples": "node --experimental-strip-types --no-warnings --import ./scripts/resolveTsImports.mjs scripts/auditCodeSamples.ts",
     "audit:courses": "node --experimental-strip-types --no-warnings --import ./scripts/resolveTsImports.mjs scripts/auditCourses.ts",

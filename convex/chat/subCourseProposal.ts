@@ -25,8 +25,8 @@ export function proposeSubCourse(
   { course, pane, learnerCourseId }: SubCourseSource,
   request: SubCourseRequest
 ): ProposeSubCourseOutcome {
-  const isUnreadableBuiltin = learnerCourseId !== null && !isGeneratedLearnerCourseId(learnerCourseId);
-  if (!course && isUnreadableBuiltin) return { kind: 'rejected', problem: UNREADABLE_COURSE_PROBLEM };
+  const isUnreadableCourse = learnerCourseId !== null && !isGeneratedLearnerCourseId(learnerCourseId);
+  if (!course && isUnreadableCourse) return { kind: 'rejected', problem: UNREADABLE_COURSE_PROBLEM };
   const pack = course ? findAnchorModule(course, pane, request.module) : null;
   if (!course || !pack) return { kind: 'rejected', problem: NO_COURSE_PROBLEM };
   const section = findAnchorSection(pack, pane);

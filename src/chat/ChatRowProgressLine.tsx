@@ -1,16 +1,13 @@
-import { useBuiltinModulesDone } from './chatHooks';
 import { readChatRowProgress } from './chatRows';
 
 import type { ChatCourseState } from '../../convex/lib/types';
 
 interface ChatRowProgressLineProps {
   course: ChatCourseState;
-  courseId: string | null;
 }
 
-export const ChatRowProgressLine = ({ course, courseId }: ChatRowProgressLineProps) => {
-  const builtinModules = useBuiltinModulesDone(course.kind === 'builtin' ? (courseId ?? '') : '');
-  const progress = readChatRowProgress(course, builtinModules);
+export const ChatRowProgressLine = ({ course }: ChatRowProgressLineProps) => {
+  const progress = readChatRowProgress(course);
   return (
     <span className={`chat-item-meta chat-item-${course.status.kind}`}>
       <span className="chat-item-state">

@@ -6,7 +6,6 @@ import { Link } from '@farm.js/core/client';
 import { usePathname } from '@farm.js/core/navigation';
 import type { Brand } from '../../convex/lib/courseSchema';
 import { AccountButton } from '../account';
-import { builtinCourseLinks } from '../courses/catalog';
 import { CodeDrawer } from '../engine/CodeDrawer';
 import { Toaster } from '../engine/kit';
 import { DEEPLY_BRAND, isLight, readThemedStyle, useBrandFonts } from '../engine/theme';
@@ -124,8 +123,6 @@ function PlatformNav() {
       {navItem('/create', 'Create a course', '+', route.startsWith('/create'))}
       {navItem('/account', 'Account & credits', '◎', route.startsWith('/account'))}
       {client && <PublishedCourseLinks />}
-      <div className="nav-label">Courses</div>
-      {builtinCourseLinks.map((builtinCourse) => navItem(`/c/${builtinCourse.id}`, builtinCourse.title, '▸', false))}
     </nav>
   );
 }

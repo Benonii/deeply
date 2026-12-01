@@ -36,13 +36,6 @@ describe('readDeleteWarning', () => {
     );
   });
 
-  it('says a built-in course stays', () => {
-    assert.equal(
-      readDeleteWarning('builtin'),
-      'Its messages are deleted. The course itself stays, with your progress.'
-    );
-  });
-
   it('speaks only of messages for a chat without a course', () => {
     assert.equal(readDeleteWarning(null), 'Its messages are deleted. This cannot be undone.');
   });

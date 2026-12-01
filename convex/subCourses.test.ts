@@ -85,14 +85,6 @@ describe('starting a sub-course', () => {
     ]);
   });
 
-  it('starts from a built-in course, keyed by its built-in id', async () => {
-    const { context } = createMemoryDatabase();
-    const parentChatId = await insertChat(context, { courseId: 'convex', title: 'How Convex works' });
-    const started = expectStarted(await startFrom(context, parentChatId, 'Sync protocol in depth'));
-    const request = await context.db.get(started.requestId);
-    assert.equal(request?.parent?.courseId, 'convex');
-  });
-
   it('flattens a sub-course of a sub-course onto the top parent, anchored where it started', async () => {
     const { context } = createMemoryDatabase();
     const topChatId = await insertChat(context, { courseId: 'split-custody-secret-storage' });
@@ -288,7 +280,7 @@ describe('chats saved before sub-courses existed', () => {
     assert.equal(toChatSummary(chat).parentChatId, null);
     const row = await toChatListRow(context, chat);
     assert.equal(row.parentChatId, null);
-    assert.equal(row.course?.kind, 'builtin');
+    assert.equal(row.course, null);
     assert.deepEqual(await listSubCourseChats(context, chatId), []);
   });
 });
@@ -334,16 +326,5 @@ describe('sub-course progress', () => {
     if (!parentChat || !childChat) throw new Error('Chat missing');
     assert.equal((await readChatCourseState(context, parentChat))?.conceptsPassed, 1);
     assert.equal((await readChatCourseState(context, childChat))?.conceptsPassed, 3);
-  });
-
-  it('keeps a built-in parent at its own progress', async () => {
-    const { context } = createMemoryDatabase();
-    await insertReadyCourse(context, 'sync-protocol', 'convex');
-    const parentChatId = await insertChat(context, { courseId: 'convex' });
-    await insertChat(context, { courseId: 'sync-protocol', parentChatId, title: 'Sync protocol' });
-    await insertMastery(context, 'g-sync-protocol', 'transitions');
-    const parentChat = await readChat(context, parentChatId);
-    if (!parentChat) throw new Error('Chat missing');
-    assert.equal((await readChatCourseState(context, parentChat))?.conceptsPassed, 0);
   });
 });

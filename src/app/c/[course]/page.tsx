@@ -1,3 +1,3 @@
-import { BuiltinCoursePage } from '@/pages/BuiltinCoursePage';
+import { RetiredCoursePage } from '@/pages/RetiredCoursePage';
 
-export default BuiltinCoursePage;
+export default RetiredCoursePage;

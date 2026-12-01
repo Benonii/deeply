@@ -6,13 +6,6 @@ import type { Doc } from './_generated/dataModel';
 import type { QueryCtx } from './_generated/server';
 import type { ChatCourseState } from './lib/types';
 
-const BUILTIN_COURSE_STATE: ChatCourseState = {
-  kind: 'builtin',
-  status: { kind: 'ready' },
-  modules: null,
-  conceptsPassed: 0
-};
-
 export function readCourseBySlug(context: QueryCtx, slug: string): Promise<Doc<'courses'> | null> {
   return context.db
     .query('courses')
@@ -59,7 +52,7 @@ export async function readChatCourseState(context: QueryCtx, chat: Doc<'chats'>)
   if (request?.ownerId === chat.ownerId) return readRequestState(context, chat.ownerId, request);
   if (!chat.courseId) return null;
   const course = await readCourseBySlug(context, chat.courseId);
-  if (course?.ownerId !== chat.ownerId) return BUILTIN_COURSE_STATE;
+  if (course?.ownerId !== chat.ownerId) return null;
   return readCourseState(context, chat.ownerId, course);
 }
 

@@ -8,7 +8,7 @@ import { attachImages, buildClaimedImageParts, claimImages, releaseMessageImages
 import { showImages } from './chatImageRows';
 import { resolveQuotedReplies } from './chatQuoteRows';
 import { removeChat } from './subCourseRows';
-import { isBuiltinCourseId, NEW_CHAT_TITLE, readChatTitle } from './lib/chats';
+import { NEW_CHAT_TITLE, readChatTitle } from './lib/chats';
 import { readTurnTitleText } from './lib/chatQuotes';
 import { readOwnedChat } from './lib/chats';
 import { toUIMessage } from './lib/chats';
@@ -156,10 +156,6 @@ async function openGeneratedCourseChat(
 }
 
 async function openCourseChat(context: MutationCtx, ownerId: string, opening: CourseChatOpening) {
-  if (opening.kind === 'builtin') {
-    if (!isBuiltinCourseId(opening.courseId)) return null;
-    return insertChat(context, ownerId, opening.title, { courseId: opening.courseId });
-  }
   const course = await readCourseBySlug(context, opening.courseId);
   if (course?.ownerId !== ownerId) return null;
   return openGeneratedCourseChat(context, ownerId, course);

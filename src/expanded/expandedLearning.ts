@@ -3,7 +3,7 @@ import { useMutation } from 'convex/react';
 import { anyApi } from 'convex/server';
 
 import { openSignIn } from '../account';
-import { isGeneratedCourse, postExplainBackToChat, readSelectionQuote } from '../chat/chatLearning';
+import { postExplainBackToChat, readSelectionQuote } from '../chat/chatLearning';
 import { showToast } from '../engine/toast';
 import { CHAT_SIGN_IN_REASON } from './expandedParams';
 
@@ -30,22 +30,18 @@ export function useExpandedLearningHost({ course, chat, moduleId, onOpenChat, on
   const postExplainBack = useMutation(anyApi.explainBacks.post);
   return useMemo((): LearningHost | null => {
     if (chat.kind === 'offline' || chat.kind === 'missing') return null;
-    const isGenerated = isGeneratedCourse(course);
-    if (chat.kind === 'signed-out')
-      return { quiz: null, postExplainBack: isGenerated ? signInToChat : null, askInChat: signInToChat };
+    if (chat.kind === 'signed-out') return { quiz: null, postExplainBack: signInToChat, askInChat: signInToChat };
     const chatId = chat.kind === 'found' ? chat.chatId : null;
     return {
       quiz: null,
-      postExplainBack: isGenerated
-        ? (subjectId) => {
-            if (!chatId) {
-              showToast(CHAT_LOADING_MESSAGE);
-              return;
-            }
-            onOpenChat();
-            postExplainBackToChat(postExplainBack, chatId, course.id, subjectId);
-          }
-        : null,
+      postExplainBack: (subjectId) => {
+        if (!chatId) {
+          showToast(CHAT_LOADING_MESSAGE);
+          return;
+        }
+        onOpenChat();
+        postExplainBackToChat(postExplainBack, chatId, course.id, subjectId);
+      },
       askInChat: (selection: AskSelection) => {
         onQuote(readSelectionQuote(chatId, course, moduleId, selection));
         onOpenChat();

@@ -29,7 +29,7 @@ export const EXCLUDED_PATHS = [
   'evals/reports',
   'convex/_generated',
   'convex/betterAuth/_generated',
-  'src/courses/convex/code',
+  'convex/lib/retiredCourses/index',
   'src/farm.d.ts',
   'src/lib/api.generated.ts',
   'scripts/checkNames.fixtures',
@@ -86,7 +86,7 @@ const AI_SDK_MESSAGE_PARTS: Record<string, string[]> = {
 const OUTSIDE_API_KEYS: Record<string, string[]> = {
   'convex/finder/videoSearch.ts': ['q'],
   'convex/lib/javascriptSampleRunner.ts': ['info'],
-  'src/pages/BuiltinCoursePage.tsx': ['params'],
+  'src/pages/RetiredCoursePage.tsx': ['params'],
   'src/pages/GeneratedCoursePage.tsx': ['params'],
   'src/pages/PlatformChatPage.tsx': ['params'],
   'convex/checks/linksAndVideos/check.test.ts': ['items'],

@@ -4,8 +4,8 @@ This course quotes short, unmodified excerpts of Convex's open-source code so re
 
 | Files | Source | License |
 |---|---|---|
-| `src/courses/convex/code/backend.ts` (excerpt `code` fields) | [get-convex/convex-backend](https://github.com/get-convex/convex-backend) @ `95d8719cb6931cd2322453bb900dfcd5a732fe81` | FSL-1.1-Apache-2.0, see [`licenses/convex-backend-LICENSE.md`](licenses/convex-backend-LICENSE.md) |
-| `src/courses/convex/code/client.ts` (excerpt `code` fields) | [get-convex/convex-js](https://github.com/get-convex/convex-js) @ `322c39518794e588845caee90ee77fad6ebda8ba` | Apache-2.0, see [`licenses/convex-js-LICENSE`](licenses/convex-js-LICENSE) |
+| `convex/lib/retiredCourses/convex/codeReferences.ts` (excerpt `code` fields with a `get-convex/convex-backend` repo) | [get-convex/convex-backend](https://github.com/get-convex/convex-backend) @ `95d8719cb6931cd2322453bb900dfcd5a732fe81` | FSL-1.1-Apache-2.0, see [`licenses/convex-backend-LICENSE.md`](licenses/convex-backend-LICENSE.md) |
+| `convex/lib/retiredCourses/convex/codeReferences.ts` (excerpt `code` fields with a `get-convex/convex-js` repo) | [get-convex/convex-js](https://github.com/get-convex/convex-js) @ `322c39518794e588845caee90ee77fad6ebda8ba` | Apache-2.0, see [`licenses/convex-js-LICENSE`](licenses/convex-js-LICENSE) |
 
 The convex-backend excerpts are used for non-commercial education, a Permitted Purpose under the Functional Source License. Copyright in those excerpts belongs to Convex, Inc. Every excerpt links to its exact file and lines at the pinned commit.
 

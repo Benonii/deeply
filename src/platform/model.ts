@@ -1,8 +1,8 @@
 import { registerRefs } from '../engine/codeRegistry';
 import type { CodeReference } from '../engine/codeTypes';
 import type React from 'react';
-import type { Brand, Challenge, CoursePack, ModulePack } from '../../convex/lib/courseSchema';
-import type { BuiltinCourse, CoursePage } from '../engine/course';
+import type { Brand, Challenge, ModulePack } from '../../convex/lib/courseSchema';
+import type { CoursePage } from '../engine/course';
 import { sanitizeBrand } from '../engine/theme';
 import { readGeneratedLearnerCourseId } from '../../convex/lib/courseCards';
 import type { GeneratedCourseMeta, GeneratedModuleDetails, ParentModuleOutline } from '../types';
@@ -36,19 +36,6 @@ export type ShellCourse = {
   parentCourseId?: string | null;
 };
 
-function packModules(pack: CoursePack): ShellModule[] {
-  return pack.modules.map((courseModule) => ({ ...courseModule, status: 'ready' as const, pack: courseModule }));
-}
-
-export function readBuiltinModuleIds(course: BuiltinCourse): string[] {
-  return listBuiltinModuleLinks(course).map((courseModule) => courseModule.id);
-}
-
-export function listBuiltinModuleLinks(course: BuiltinCourse): ParentModuleOutline[] {
-  const modules = course.format === 'react' ? course.modules : course.pack.modules;
-  return modules.map(({ id, n, title }) => ({ id, moduleNumber: n, title }));
-}
-
 export function listGeneratedModuleLinks(generatedCourse: GeneratedCourseDocument): ParentModuleOutline[] {
   return generatedCourse.modules.map((courseModule) => {
     const details: GeneratedModuleDetails = courseModule.pack ?? courseModule.outline ?? {};
@@ -66,37 +53,6 @@ function registerPackRefs(refs: Record<string, unknown> | undefined) {
 
 function readCourseSubject(title: string): string {
   return title.replace(/,\s*Deeply$/, '');
-}
-
-export function fromBuiltin(course: BuiltinCourse): ShellCourse {
-  if (course.format === 'pack') registerPackRefs(course.pack.codeRefs);
-  const base = {
-    base: `/c/${course.id}`,
-    id: course.id,
-    title: course.title,
-    subject: readCourseSubject(course.title),
-    tagline: course.tagline,
-    summary: course.summary,
-    kind: course.kind,
-    brand: course.brand,
-    pages: course.pages ?? []
-  };
-  if (course.format === 'react') {
-    return {
-      ...base,
-      modules: course.modules.map((courseModule) => ({
-        id: courseModule.id,
-        n: courseModule.n,
-        title: courseModule.title,
-        kicker: courseModule.kicker,
-        minutes: courseModule.minutes,
-        summary: courseModule.summary,
-        status: 'ready',
-        Component: courseModule.Component
-      }))
-    };
-  }
-  return { ...base, modules: packModules(course.pack), challenges: course.pack.challenges };
 }
 
 export type GeneratedCourseDocument = {
