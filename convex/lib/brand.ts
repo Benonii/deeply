@@ -22,6 +22,24 @@ export const DEEPLY_BRAND: Brand = {
   source: 'designed'
 };
 
+export const DEEPLY_LIGHT_BRAND: Brand = {
+  ...DEEPLY_BRAND,
+  colors: {
+    bg: '#ffffff',
+    surface: '#fafafa',
+    surface2: '#f4f4f5',
+    fg: '#111113',
+    fg2: '#3f3f46',
+    muted: '#71717a',
+    line: '#e4e4e7',
+    accent: '#2f6fed',
+    accent2: '#e0533d',
+    accent3: '#6d5bd0',
+    onAccent: '#ffffff'
+  },
+  shader: { kind: 'dither', colors: ['#ffffff', '#d4d4d8'] }
+};
+
 const BRAND_NAME_MAX_LENGTH = 60;
 
 export function buildDefaultCourseBrand(name: string): Brand {

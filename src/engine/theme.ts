@@ -1,36 +1,53 @@
 import { useEffect } from 'react';
 import type React from 'react';
-import { DEEPLY_BRAND } from '../../convex/lib/brand';
-import { listShaderColors, makeBrandReadable } from '../../convex/lib/brandContrast';
+import { DEEPLY_BRAND, DEEPLY_LIGHT_BRAND } from '../../convex/lib/brand';
+import { listShaderColors, makeBrandLight, makeBrandReadable } from '../../convex/lib/brandContrast';
 import type { Brand } from '../../convex/lib/courseSchema';
 import type { UntrustedBrand } from '../types';
+import type { ColorScheme } from './colorScheme';
 
 export { DEEPLY_BRAND };
 
 const MONO_FALLBACK = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 
-export function brandVars(brand: Brand): React.CSSProperties {
+const RAISED_SURFACE_SHARE: Record<ColorScheme, string> = { light: '96%', dark: '82%' };
+const STRONG_LINE_SHARE: Record<ColorScheme, string> = { light: '88%', dark: '75%' };
+
+function brandVariables(brand: Brand, scheme: ColorScheme): Record<string, string> {
   const colors = brand.colors;
-  return {
-    '--bg': colors.bg,
-    '--bg2': colors.surface,
-    '--panel': colors.surface2,
-    '--panel2': `color-mix(in oklab, ${colors.surface2} 82%, ${colors.fg})`,
-    '--fg': colors.fg,
-    '--fg2': colors.fg2,
-    '--muted': colors.muted,
-    '--line': colors.line,
-    '--line2': `color-mix(in oklab, ${colors.line} 75%, ${colors.fg})`,
-    '--accent': colors.accent,
-    '--accent2': colors.accent2,
-    '--accent3': colors.accent3,
-    '--on-accent': colors.onAccent,
-    '--font-mono': `'${brand.fonts.mono}', ${MONO_FALLBACK}`
-  } as React.CSSProperties;
+  const variables: Record<string, string> = {
+    bg: colors.bg,
+    bg2: colors.surface,
+    panel: colors.surface2,
+    panel2: `color-mix(in oklab, ${colors.surface2} ${RAISED_SURFACE_SHARE[scheme]}, ${colors.fg})`,
+    fg: colors.fg,
+    fg2: colors.fg2,
+    muted: colors.muted,
+    line: colors.line,
+    line2: `color-mix(in oklab, ${colors.line} ${STRONG_LINE_SHARE[scheme]}, ${colors.fg})`,
+    accent: colors.accent,
+    accent2: colors.accent2,
+    accent3: colors.accent3,
+    'on-accent': colors.onAccent,
+    'color-scheme': isLight(colors.bg) ? 'light' : 'dark'
+  };
+  return Object.fromEntries(Object.entries(variables).map(([name, cssValue]) => [`--${scheme}-${name}`, cssValue]));
+}
+
+export function readLightBrand(brand: Brand): Brand {
+  return brand === DEEPLY_BRAND ? DEEPLY_LIGHT_BRAND : makeBrandLight(brand);
+}
+
+export function readSchemeBrand(brand: Brand, scheme: ColorScheme): Brand {
+  return scheme === 'dark' ? brand : readLightBrand(brand);
 }
 
 export function readThemedStyle(brand: Brand): React.CSSProperties {
-  return { ...brandVars(brand), colorScheme: isLight(brand.colors.bg) ? 'light' : 'dark' } as React.CSSProperties;
+  return {
+    ...brandVariables(readLightBrand(brand), 'light'),
+    ...brandVariables(brand, 'dark'),
+    '--font-mono': `'${brand.fonts.mono}', ${MONO_FALLBACK}`
+  } as React.CSSProperties;
 }
 
 const loaded = new Set<string>();

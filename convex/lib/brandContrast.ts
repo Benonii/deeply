@@ -128,3 +128,46 @@ export function makeBrandReadable(brand: Brand): Brand {
     }
   };
 }
+
+const LIGHT_SURFACES = {
+  bg: WHITE,
+  surface: '#fafafa',
+  surface2: '#f4f4f5',
+  fg: '#111113',
+  fg2: '#3f3f46',
+  muted: '#71717a',
+  line: '#e4e4e7'
+};
+const PASTEL_MIN_LUMINANCE = 0.45;
+
+function lightenToPastel(color: string): string {
+  for (let amount = 0; amount <= 1; amount += MIX_STEP) {
+    const candidate = mixColors(color, WHITE, amount);
+    if ((measureLuminance(candidate) ?? 1) >= PASTEL_MIN_LUMINANCE) return candidate;
+  }
+  return WHITE;
+}
+
+export function isLightBrand(brand: Brand): boolean {
+  return (measureLuminance(brand.colors.bg) ?? 0) > 0.18;
+}
+
+export function makeBrandLight(brand: Brand): Brand {
+  if (isLightBrand(brand)) return brand;
+  const { accent, accent2, accent3 } = brand.colors;
+  const readableAccent = ensureContrast(accent, WHITE, TEXT_CONTRAST);
+  return {
+    ...brand,
+    colors: {
+      ...LIGHT_SURFACES,
+      accent: readableAccent,
+      accent2: ensureContrast(accent2, WHITE, TEXT_CONTRAST),
+      accent3: ensureContrast(accent3, WHITE, TEXT_CONTRAST),
+      onAccent: pickTextOn(readableAccent)
+    },
+    shader: {
+      kind: brand.shader?.kind ?? 'mesh',
+      colors: [WHITE, lightenToPastel(accent3), lightenToPastel(accent2), lightenToPastel(accent), WHITE]
+    }
+  };
+}

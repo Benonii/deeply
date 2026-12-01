@@ -1,12 +1,13 @@
 import { Dithering, GrainGradient, MeshGradient } from '@paper-design/shaders-react';
 import type { Brand } from '../../convex/lib/courseSchema';
-import { shaderColors } from '../engine/theme';
+import { useColorScheme } from '../engine/colorScheme';
+import { readSchemeBrand, shaderColors } from '../engine/theme';
 
 const full = { width: '100%', height: '100%' };
 const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export function BrandShaderCanvas({
-  brand,
+  brand: storedBrand,
   role,
   seed = 0
 }: {
@@ -14,6 +15,7 @@ export function BrandShaderCanvas({
   role: 'hero' | 'band' | 'foot';
   seed?: number;
 }) {
+  const brand = readSchemeBrand(storedBrand, useColorScheme());
   const colors = shaderColors(brand);
   const speed = reduced ? 0 : role === 'hero' ? 0.25 : 0.35;
   const kind = brand.shader?.kind ?? 'mesh';

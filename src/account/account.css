@@ -65,7 +65,7 @@
   position: fixed;
   inset: 0;
   z-index: 120;
-  background: #000c;
+  background: var(--scrim);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -442,5 +442,36 @@
   text-underline-offset: 3px;
 }
 .acc-link:hover {
+  color: var(--fg);
+}
+.acc-scheme {
+  display: inline-flex;
+  justify-self: start;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.acc-scheme-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 16px;
+  line-height: 1;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: var(--font-weight-medium) var(--font-size-md) var(--font-sans);
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+.acc-scheme-option:hover {
+  color: var(--fg);
+}
+.acc-scheme-option.on {
+  border-color: var(--line2);
   color: var(--fg);
 }
