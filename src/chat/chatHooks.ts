@@ -1,25 +1,30 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAui, useAuiState } from '@assistant-ui/react';
 import { useConvexAuth, useMutation, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
+import { navigateTo } from '@farm.js/core/client';
 
 import { builtinCourses } from '../courses';
-import { useProgress } from '../engine/progress';
+import { forgetCourseProgress, useProgress } from '../engine/progress';
 import { readBuiltinModuleIds } from '../platform/model';
+import { readFirstDeleteStep } from './chatDelete';
+import { setChatFolded } from './chatFolds';
+import { groupSubCourses, readListedParent } from './chatTree';
 import { isImeKeyPress, isSecondEnterOnBlankLine } from './composerEnter';
 
 import type { KeyboardEvent } from 'react';
-import type { ChatListRow } from '../../convex/lib/types';
-import type { ModulesDone } from '../types';
+import type { ChatListRow, RemoveChatOutcome, SubCourseChoice } from '../../convex/lib/types';
+import type { ChatDeleteStep, ModulesDone } from '../types';
 
 function readListSignature(rows: ChatListRow[]): string {
-  return rows.map((row) => `${row.id}:${row.title}:${row.updatedAt}`).join('|');
+  return rows.map((row) => `${row.id}:${row.title}:${row.updatedAt}:${row.parentChatId}`).join('|');
 }
 
 export function useChatRows() {
   const rows = useQuery(anyApi.chats.mine, {}) as ChatListRow[] | undefined;
   const rowsByID = useMemo(() => new Map((rows ?? []).map((row) => [String(row.id), row])), [rows]);
-  return { rows, rowsByID };
+  const subCoursesByParent = useMemo(() => groupSubCourses(rows ?? []), [rows]);
+  return { rows, rowsByID, subCoursesByParent };
 }
 
 export function useActiveChatId(): string | undefined {
@@ -74,4 +79,41 @@ export function useSendOnSecondEnter() {
     aui.composer.setText(textarea.value.trimEnd());
     textarea.form?.requestSubmit();
   };
+}
+
+function hasRemovedChat(outcome: RemoveChatOutcome, chatId: string | undefined): boolean {
+  return outcome.kind === 'removed' && outcome.removedChatIds.some((removedChatId) => String(removedChatId) === chatId);
+}
+
+export function useRemoveChat(chatId: string, subCourseCount: number, onRemoved: () => void) {
+  const removeChat = useMutation(anyApi.chats.remove);
+  const activeChatId = useActiveChatId();
+  const [step, setStep] = useState<ChatDeleteStep>(() => readFirstDeleteStep(subCourseCount));
+  const [isRemoving, setIsRemoving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const remove = async (subCourses?: SubCourseChoice) => {
+    setIsRemoving(true);
+    setProblem(null);
+    try {
+      const outcome: RemoveChatOutcome = await removeChat({ chatId, subCourses });
+      if (outcome.kind === 'choice needed') return setStep(readFirstDeleteStep(outcome.subCourseCount));
+      if (outcome.kind === 'removed') forgetCourseProgress(outcome.removedCourseIds);
+      if (hasRemovedChat(outcome, activeChatId)) navigateTo('/', { replace: true });
+      onRemoved();
+    } catch (caughtError) {
+      setProblem(caughtError instanceof Error ? caughtError.message : String(caughtError));
+    } finally {
+      setIsRemoving(false);
+    }
+  };
+  return { step, isRemoving, problem, remove };
+}
+
+export function useUnfoldOpenSubCourse() {
+  const chatId = useActiveChatId();
+  const { rowsByID } = useChatRows();
+  const parentChatId = readListedParent(chatId ? rowsByID.get(chatId) : undefined, rowsByID)?.id;
+  useEffect(() => {
+    if (chatId && parentChatId) setChatFolded(String(parentChatId), false);
+  }, [chatId, parentChatId]);
 }

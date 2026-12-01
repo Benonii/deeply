@@ -6,6 +6,7 @@ import { ChatHome } from './ChatHome';
 import { ChatSidebar } from './ChatSidebar';
 import { CoursePane } from './CoursePane';
 import { useChatRows } from './chatHooks';
+import { useSavePaneModule } from './chatSpotHooks';
 import { PHONE_MEDIA_QUERY, TABLET_MEDIA_QUERY } from './layout';
 import { formatPaneModuleParameter, isCourseReady } from './paneParams';
 import { PaneControlContext, useCoursePane } from './paneControl';
@@ -36,6 +37,7 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
   const activeRow = routeChatId ? rowsByID.get(routeChatId) : undefined;
   const pane = useCoursePane(routeChatId, activeRow);
   const presence = usePanePresence(pane.moduleParameter !== null);
+  useSavePaneModule(routeChatId, activeRow !== undefined, pane.moduleParameter);
   const [shownPane, setShownPane] = useState<ShownPane | null>(null);
   if (pane.moduleParameter !== null && activeRow && !isSamePane(shownPane, activeRow, pane.moduleParameter)) {
     setShownPane({ row: activeRow, moduleParameter: pane.moduleParameter });

@@ -184,6 +184,18 @@ async function adoptCourse(context: MutationCtx, ownerId: string, course: Doc<'c
   return true;
 }
 
+export async function adoptOwnerCourses(context: MutationCtx, ownerId: string): Promise<number> {
+  const courses = await context.db
+    .query('courses')
+    .withIndex('by_owner', (indexRange) => indexRange.eq('ownerId', ownerId))
+    .collect();
+  let adopted = 0;
+  for (const course of courses) {
+    if (await adoptCourse(context, ownerId, course)) adopted += 1;
+  }
+  return adopted;
+}
+
 export const mine = query({
   args: {},
   handler: async (context): Promise<ChatListRow[]> => {
@@ -300,15 +312,6 @@ export const adoptCourses = mutation({
   args: {},
   handler: async (context): Promise<number> => {
     const ownerId = await readOwnerId(context);
-    if (!ownerId) return 0;
-    const courses = await context.db
-      .query('courses')
-      .withIndex('by_owner', (indexRange) => indexRange.eq('ownerId', ownerId))
-      .collect();
-    let adopted = 0;
-    for (const course of courses) {
-      if (await adoptCourse(context, ownerId, course)) adopted += 1;
-    }
-    return adopted;
+    return ownerId ? adoptOwnerCourses(context, ownerId) : 0;
   }
 });

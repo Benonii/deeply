@@ -542,6 +542,7 @@ export type PaneIconName =
   | 'expand'
   | 'close'
   | 'menu'
+  | 'delete'
   | 'image'
   | 'quote'
   | 'reply'
@@ -786,4 +787,17 @@ export interface VoiceRecording {
 export interface VoiceRecordingOptions {
   onLevel: (level: number) => void;
   onLimitReached: () => void;
+}
+
+export type ChatDeleteStep = { kind: 'confirm' } | { kind: 'choose'; subCourseCount: number };
+
+export interface SubCourseChoiceLabels {
+  question: string;
+  deleteLabel: string;
+  keepLabel: string;
+}
+
+export interface ChatSpot {
+  paneModule: string | null;
+  scrollTops: Record<string, number>;
 }

@@ -7,6 +7,7 @@ import { readThemedStyle, useBrandFonts } from '../engine/theme';
 import { deviceId } from '../platform/convexClient';
 import { ModulePage } from '../platform/CoursePages';
 import { PaneQuiz } from './PaneQuiz';
+import { useChatSpotScroll } from './chatSpotHooks';
 import { openCourseLinkInPane } from './paneDom';
 import { usePaneLearningHost } from './paneLearning';
 import { useReadingPosition, useSectionTarget } from './paneReading';
@@ -62,6 +63,7 @@ export const CoursePaneReader = ({
     scrollReference.current?.scrollTo({ top: 0 });
   }, [moduleId, isQuizShown]);
   useReadingPosition(scrollReference, chatId, course, moduleId);
+  useChatSpotScroll(scrollReference, chatId, `pane:${moduleId}`);
   useSectionTarget(scrollReference, moduleId, sectionTarget, onSectionShown);
   return (
     <div

@@ -108,6 +108,7 @@ import type * as courseCards from "../courseCards.js";
 import type * as courseModuleRuns from "../courseModuleRuns.js";
 import type * as coursePackEdits from "../coursePackEdits.js";
 import type * as coursePublish from "../coursePublish.js";
+import type * as courseRemoval from "../courseRemoval.js";
 import type * as courseRequests from "../courseRequests.js";
 import type * as courses from "../courses.js";
 import type * as crons from "../crons.js";
@@ -336,6 +337,7 @@ declare const fullApi: ApiFromModules<{
   courseModuleRuns: typeof courseModuleRuns;
   coursePackEdits: typeof coursePackEdits;
   coursePublish: typeof coursePublish;
+  courseRemoval: typeof courseRemoval;
   courseRequests: typeof courseRequests;
   courses: typeof courses;
   crons: typeof crons;
