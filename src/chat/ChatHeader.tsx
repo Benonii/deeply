@@ -2,7 +2,7 @@ import { PanelLeftOpen, X } from 'lucide-react';
 import { NEW_CHAT_TITLE } from '../../convex/lib/chats';
 import { ChatBackToParent } from './ChatBackToParent';
 import { ChatHeaderCourseActions } from './ChatHeaderCourseActions';
-import { ChatItemDelete } from './ChatItemDelete';
+import { ChatHeaderMenu } from './ChatHeaderMenu';
 import { useActiveChatId, useChatRows } from './chatHooks';
 import { usePaneControl } from './paneControl';
 import { readListedParent } from './chatTree';
@@ -36,8 +36,7 @@ export const ChatHeader = ({ isSidebarShown, onToggleSidebar, pageTitle }: ChatH
       <p className="chat-head-title">{title}</p>
       {chatId && row && <ChatHeaderCourseActions chatId={chatId} row={row} />}
       {chatId && row && !pageTitle && (
-        <ChatItemDelete
-          className="chat-head-delete"
+        <ChatHeaderMenu
           chatId={chatId}
           title={title}
           subCourseCount={subCoursesByParent.get(chatId)?.length ?? 0}

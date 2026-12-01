@@ -1,3 +1,4 @@
+import { GlassLayer } from '../engine/GlassLayer';
 import { PaneIcon } from './PaneIcon';
 import { placeToolbar } from './replySelection';
 import { useCardPlacement } from './selectionHooks';
@@ -15,7 +16,7 @@ interface ChatSelectionToolbarProps {
 const keepSelection = (event: MouseEvent) => event.preventDefault();
 
 function readToolbarClass(isDocked: boolean, isPlaced: boolean): string {
-  return `chat-selection-toolbar${isDocked ? ' is-docked' : ''}${isPlaced ? ' is-placed' : ''}`;
+  return `chat-selection-toolbar glass-surface${isDocked ? ' is-docked' : ''}${isPlaced ? ' is-placed' : ''}`;
 }
 
 export const ChatSelectionToolbar = ({
@@ -35,6 +36,7 @@ export const ChatSelectionToolbar = ({
       aria-label="Selected text"
       onMouseDown={keepSelection}
     >
+      <GlassLayer />
       <button type="button" className="chat-selection-action" onClick={() => onOpen({ selection, mode: 'reply' })}>
         <PaneIcon name="reply" />
         <span>Reply</span>

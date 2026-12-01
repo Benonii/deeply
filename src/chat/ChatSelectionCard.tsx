@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 
+import { GlassLayer } from '../engine/GlassLayer';
 import { QuoteReplyForm } from './QuoteReplyForm';
 import { QuoteSimplify } from './QuoteSimplify';
 import { readCardStyle } from './replySelection';
@@ -22,11 +23,12 @@ export const ChatSelectionCard = ({ card, onClose, onModeChange }: ChatSelection
   return (
     <div
       ref={cardReference}
-      className={`chat-selection-card${isDocked ? ' is-docked' : ''}${placement || isDocked ? ' is-placed' : ''}`}
+      className={`chat-selection-card glass-surface${isDocked ? ' is-docked' : ''}${placement || isDocked ? ' is-placed' : ''}`}
       style={style}
       role="dialog"
       aria-label={card.mode === 'reply' ? 'Reply to the selected text' : 'Simplify the selected text'}
     >
+      <GlassLayer />
       {card.mode === 'reply' ? (
         <QuoteReplyForm selection={card.selection} onDone={onClose} />
       ) : (

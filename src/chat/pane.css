@@ -61,7 +61,7 @@
 .has-pane-split .chat-menu,
 .has-pane-split .chat-head-title,
 .has-pane-split .chat-head-back,
-.has-pane-split .chat-head-delete {
+.has-pane-split .chat-head-more {
   display: none;
 }
 .is-dock-hidden .chat-main {

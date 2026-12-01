@@ -15,7 +15,18 @@
   padding: 34px 24px 28px;
 }
 .chat-dock {
+  position: relative;
   background: var(--bg);
+}
+.chat-dock::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  height: 32px;
+  background: linear-gradient(to bottom, transparent, var(--bg));
+  pointer-events: none;
 }
 .chat-dock .chat-column {
   padding: 14px 24px 18px;
@@ -201,10 +212,11 @@
   gap: 6px;
   flex: none;
   margin-left: auto;
+  animation: chat-fade-in 220ms var(--ease-out) both;
 }
 .chat-head-open,
 .chat-head-close,
-.chat-head-delete {
+.chat-head-button {
   outline-offset: -2px;
   display: grid;
   place-items: center;
@@ -222,12 +234,32 @@
     color 0.15s;
 }
 .chat-head-actions .chat-head-open,
-.chat-head-actions + .chat-head-delete {
+.chat-head-actions + .chat-head-more,
+.chat-head-more .chat-head-button {
   margin-left: 0;
+}
+.chat-head-more {
+  position: relative;
+  margin-left: auto;
+}
+.cpane-menu-list.chat-head-menu {
+  right: 0;
+  left: auto;
+  min-width: 180px;
+}
+.chat-head-menu-item {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  font-size: var(--font-size-sm);
+}
+.chat-head-menu-item.is-danger:hover,
+.chat-head-menu-item.is-danger:focus-visible {
+  color: var(--accent2);
 }
 .chat-head-open:hover,
 .chat-head-close:hover,
-.chat-head-delete:hover {
+.chat-head-button:hover,
+.chat-head-button[aria-expanded='true'] {
   background: var(--panel);
   color: var(--text-strong);
 }
@@ -302,7 +334,8 @@
 }
 .chat-jump-end {
   position: sticky;
-  bottom: 12px;
+  z-index: 2;
+  bottom: 18px;
   display: flex;
   justify-content: center;
   height: 0;
@@ -411,7 +444,11 @@
   padding: 0;
   border-radius: 50%;
 }
-.chat-send:disabled {
+.btn.primary.chat-send:hover {
+  color: var(--on-accent);
+}
+.btn.primary.chat-send:disabled,
+.btn.primary.chat-send:disabled:hover {
   background: var(--panel2);
   color: var(--text-faint);
   cursor: default;
@@ -569,7 +606,7 @@
   --animation-size: min(380px, 100%, max(90px, calc(100dvh - 560px)));
   width: var(--animation-size);
   aspect-ratio: 1;
-  margin-bottom: calc(var(--animation-size) * -0.19);
+  margin-bottom: calc(var(--animation-size) * -0.04);
   pointer-events: none;
 }
 .chat-loading {
@@ -586,7 +623,9 @@
   font-size: var(--font-size-hero);
   line-height: 1.08;
   letter-spacing: -0.02em;
-  text-wrap: balance;
+}
+.chat-welcome-line {
+  display: inline-block;
 }
 .chat-welcome-lede {
   position: relative;
@@ -1208,4 +1247,119 @@
   width: min(760px, 100%);
   margin: 0 auto;
   padding: 24px 20px 48px;
+}
+
+.cbrief {
+  display: grid;
+  gap: 14px;
+  padding: 12px 0 8px;
+  animation: chat-fade-in 300ms var(--ease-out) both;
+}
+.cbrief-eyebrow {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.cbrief-title {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: var(--font-size-2xl);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.cbrief-tagline {
+  margin: 0;
+  color: var(--text-body);
+  font-size: var(--font-size-md);
+}
+.cbrief-summary {
+  margin: 0;
+  color: var(--text-subtle);
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+}
+.cbrief-start {
+  justify-self: start;
+  margin-top: 4px;
+}
+.cbrief-howto {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  list-style: none;
+}
+.cbrief-howto li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+  color: var(--text-subtle);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+.cbrief-howto svg {
+  margin-top: 2px;
+  color: var(--text-faint);
+}
+.cbrief-modules {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cbrief-modules li {
+  margin: 0;
+}
+.cbrief-module {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: none;
+  color: var(--text-body);
+  text-align: left;
+  transition: border-color 0.15s;
+}
+.cbrief-module:hover:not(:disabled) {
+  border-color: var(--line2);
+}
+.cbrief-module:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.cbrief-module-number {
+  color: var(--text-faint);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.cbrief-module-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.cbrief-module-title {
+  color: var(--text-strong);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+.cbrief-module-meta {
+  color: var(--text-faint);
+  font-size: var(--font-size-xs);
+}
+.cbrief-module-state {
+  color: var(--text-faint);
+}
+.cbrief-module.is-done .cbrief-module-state {
+  color: var(--ok);
 }

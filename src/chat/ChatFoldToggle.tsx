@@ -1,21 +1,22 @@
-import { PaneIcon } from './PaneIcon';
-import { setChatFolded } from './chatFolds';
+import { ChevronDown } from 'lucide-react';
+
+import { setChatExpanded } from './chatFolds';
 
 interface ChatFoldToggleProps {
   chatId: string;
   title: string;
-  isFolded: boolean;
+  isExpanded: boolean;
 }
 
-export const ChatFoldToggle = ({ chatId, title, isFolded }: ChatFoldToggleProps) => (
+export const ChatFoldToggle = ({ chatId, title, isExpanded }: ChatFoldToggleProps) => (
   <button
-    className={`chat-item-tool chat-item-fold ${isFolded ? 'is-folded' : ''}`}
+    className={`chat-item-tool chat-item-fold ${isExpanded ? 'is-expanded' : ''}`}
     type="button"
-    aria-expanded={!isFolded}
-    aria-label={`${isFolded ? 'Show' : 'Hide'} sub-courses of ${title}`}
-    title={isFolded ? 'Show sub-courses' : 'Hide sub-courses'}
-    onClick={() => setChatFolded(chatId, !isFolded)}
+    aria-expanded={isExpanded}
+    aria-label={`${isExpanded ? 'Hide' : 'Show'} sub-courses of ${title}`}
+    data-tooltip={isExpanded ? 'Hide sub-courses' : 'Show sub-courses'}
+    onClick={() => setChatExpanded(chatId, !isExpanded)}
   >
-    <PaneIcon name="menu" />
+    <ChevronDown className="chat-item-fold-icon" size={16} strokeWidth={1.75} aria-hidden />
   </button>
 );
