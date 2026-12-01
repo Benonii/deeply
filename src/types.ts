@@ -544,7 +544,9 @@ export type PaneIconName =
   | 'quote'
   | 'reply'
   | 'simplify'
-  | 'down';
+  | 'down'
+  | 'microphone'
+  | 'stop';
 
 export type CourseChatState =
   | { kind: 'offline' }
@@ -697,4 +699,27 @@ export interface TermPopoverPlacement {
   top: number;
   left: number;
   side: TermPopoverSide;
+}
+
+export interface TranscriptInsertion {
+  text: string;
+  caret: number;
+}
+
+export type VoicePhase = 'idle' | 'starting' | 'recording' | 'transcribing';
+
+export interface VoiceNote {
+  kind: 'error' | 'limit';
+  message: string;
+  canRetry: boolean;
+}
+
+export interface VoiceRecording {
+  stop: () => Promise<Blob>;
+  cancel: () => void;
+}
+
+export interface VoiceRecordingOptions {
+  onLevel: (level: number) => void;
+  onLimitReached: () => void;
 }

@@ -21,6 +21,8 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
   generateCourseGlobal: { kind: 'fixed window', rate: 30, period: HOUR },
   chatMessageDaily: { kind: 'fixed window', rate: 40, period: 24 * HOUR },
   chatMessageGlobal: { kind: 'token bucket', rate: 600, period: MINUTE, capacity: 120, shards: 4 },
+  transcribeDaily: { kind: 'fixed window', rate: 60, period: DAY },
+  transcribeGlobal: { kind: 'token bucket', rate: 600, period: HOUR, capacity: 120, shards: 4 },
   chatImageUpload: { kind: 'token bucket', rate: 60, period: HOUR, capacity: 20 },
   checkout: { kind: 'fixed window', rate: 10, period: HOUR },
   agentKeyCreate: { kind: 'fixed window', rate: 10, period: HOUR },

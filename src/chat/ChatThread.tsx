@@ -14,6 +14,7 @@ import { useDockHeight } from './selectionHooks';
 import { UserMessage } from './UserMessage';
 import './images.css';
 import './quotes.css';
+import './voice.css';
 
 import type { MessageState } from '@assistant-ui/react';
 import type { ChatListRow } from '../../convex/lib/types';
