@@ -2,6 +2,7 @@ import { PanelLeftOpen, X } from 'lucide-react';
 import { NEW_CHAT_TITLE } from '../../convex/lib/chats';
 import { ChatBackToParent } from './ChatBackToParent';
 import { ChatHeaderCourseActions } from './ChatHeaderCourseActions';
+import { ChatItemDelete } from './ChatItemDelete';
 import { useActiveChatId, useChatRows } from './chatHooks';
 import { usePaneControl } from './paneControl';
 import { readListedParent } from './chatTree';
@@ -14,7 +15,7 @@ interface ChatHeaderProps {
 
 export const ChatHeader = ({ isSidebarShown, onToggleSidebar, pageTitle }: ChatHeaderProps) => {
   const chatId = useActiveChatId();
-  const { rowsByID } = useChatRows();
+  const { rowsByID, subCoursesByParent } = useChatRows();
   const row = chatId ? rowsByID.get(chatId) : undefined;
   const parentRow = readListedParent(row, rowsByID);
   const title = pageTitle ?? row?.title ?? NEW_CHAT_TITLE;
@@ -34,12 +35,21 @@ export const ChatHeader = ({ isSidebarShown, onToggleSidebar, pageTitle }: ChatH
       {parentRow && <ChatBackToParent parentRow={parentRow} />}
       <p className="chat-head-title">{title}</p>
       {chatId && row && <ChatHeaderCourseActions chatId={chatId} row={row} />}
+      {chatId && row && !pageTitle && (
+        <ChatItemDelete
+          className="chat-head-delete"
+          chatId={chatId}
+          title={title}
+          subCourseCount={subCoursesByParent.get(chatId)?.length ?? 0}
+          courseKind={row.course?.kind ?? null}
+        />
+      )}
       {isPaneSplit && (
         <button
           className="chat-head-close"
           type="button"
           aria-label="Close the course"
-          title="Close"
+          data-tooltip="Close course"
           onClick={closePane}
         >
           <X size={16} strokeWidth={1.75} aria-hidden />

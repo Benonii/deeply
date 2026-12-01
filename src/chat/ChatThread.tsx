@@ -4,6 +4,7 @@ import { AuiIf, ComposerPrimitive, ThreadPrimitive } from '@assistant-ui/react';
 import { LessonContext } from '../engine/lesson';
 import { AssistantMessage } from './AssistantMessage';
 import { ChatComposer } from './ChatComposer';
+import { ChatJumpToEnd } from './ChatJumpToEnd';
 import { HomeRecentCourses } from './HomeRecentCourses';
 import { ChatLiveSync } from './ChatLiveSync';
 import { ChatReplyingBar } from './ChatReplyingBar';
@@ -60,6 +61,7 @@ export const ChatThread = ({ row }: ChatThreadProps) => {
               <ChatReviewStatus />
               <ChatLiveSync />
               <ChatReplyingBar />
+              <ChatJumpToEnd viewportReference={viewportReference} />
             </div>
           </ThreadPrimitive.Viewport>
           <ChatSelection chatId={chatId} course={row?.course?.status.kind === 'ready' ? (course ?? null) : null} />

@@ -1,4 +1,4 @@
-import { Check as CheckIcon, Copy, FileCode } from 'lucide-react';
+import { Check as CheckIcon, ChevronLeft, ChevronRight, Copy, FileCode, Pause, Play, RotateCcw } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { readableText, SimplifiedView, SimplifyMenu, useSimplify } from './simplify';
@@ -330,6 +330,9 @@ export function Flow({
   const courseModule = useContext(ModuleContext);
   const learningHost = useLearningHost();
   const step = steps[stepIndex];
+  const isLastStep = stepIndex === steps.length - 1;
+  const playLabel = playing ? 'Pause' : isLastStep ? 'Replay' : 'Play';
+  const PlayIcon = playing ? Pause : isLastStep ? RotateCcw : Play;
   useEffect(() => {
     if (!playing) return;
     const timer = setTimeout(() => {
@@ -528,17 +531,20 @@ export function Flow({
             }}
             disabled={stepIndex === 0}
             aria-label="Previous step"
+            title="Previous step"
           >
-            ←
+            <ChevronLeft size={16} aria-hidden />
           </button>
           <button
             className="play"
+            aria-label={playLabel}
+            title={playLabel}
             onClick={() => {
               if (stepIndex === steps.length - 1) setStepIndex(0);
               setPlaying(!playing);
             }}
           >
-            {playing ? 'Pause' : stepIndex === steps.length - 1 ? 'Replay' : 'Play'}
+            <PlayIcon size={15} aria-hidden />
           </button>
           <button
             onClick={() => {
@@ -547,8 +553,9 @@ export function Flow({
             }}
             disabled={stepIndex === steps.length - 1}
             aria-label="Next step"
+            title="Next step"
           >
-            →
+            <ChevronRight size={16} aria-hidden />
           </button>
           <div className="dots">
             {steps.map((_, index) => (

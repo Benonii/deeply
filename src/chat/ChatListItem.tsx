@@ -2,7 +2,6 @@ import { ThreadListItemPrimitive, useAuiState } from '@assistant-ui/react';
 
 import { NEW_CHAT_TITLE } from '../../convex/lib/chats';
 import { ChatFoldToggle } from './ChatFoldToggle';
-import { ChatItemDelete } from './ChatItemDelete';
 import { ChatRowStatus } from './ChatRowStatus';
 import { useChatRows } from './chatHooks';
 import { useFoldedChatIds } from './chatFolds';
@@ -47,15 +46,9 @@ export const ChatListItem = ({ onOpenChat }: ChatListItemProps) => {
         {isBuilding && <span className="chat-item-spinner" title="Building" aria-hidden />}
         {chatId && readyPercent === null && !isBuilding && <ChatRowStatus chatId={chatId} />}
       </ThreadListItemPrimitive.Trigger>
-      {chatId && (
+      {chatId && subCourseCount > 0 && (
         <span className="chat-item-tools">
-          {subCourseCount > 0 && <ChatFoldToggle chatId={chatId} title={title} isFolded={isFolded} />}
-          <ChatItemDelete
-            chatId={chatId}
-            title={title}
-            subCourseCount={subCourseCount}
-            courseKind={course?.kind ?? null}
-          />
+          <ChatFoldToggle chatId={chatId} title={title} isFolded={isFolded} />
         </span>
       )}
     </ThreadListItemPrimitive.Root>
