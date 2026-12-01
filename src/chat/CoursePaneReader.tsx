@@ -82,6 +82,7 @@ export const CoursePaneReader = ({
               chatId={chatId}
               courseId={course.id}
               pack={pack}
+              latestResult={host.quiz?.readResult(pack.id) ?? null}
               onSent={() => (isSheet ? onClose() : undefined)}
               onBack={() => onOpenQuiz(null)}
             />

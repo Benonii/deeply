@@ -8,6 +8,7 @@ import { loadChatForOwner } from './chats';
 import { findPartOutput } from './lib/chatHistory';
 import { QUIZ_REVIEW_PART_TYPE } from './lib/chatParts';
 import { listModuleQuestions, readQuizSubjectId, scoreQuizAnswers } from './lib/quiz';
+import { readLatestQuizResults } from './lib/quiz';
 import { quizChoice } from './lib/validators';
 import { saveConceptActivity } from './mastery';
 import { findModule, readCourseSource } from './player/courseSource';
@@ -16,12 +17,14 @@ import { toQuizAttemptView } from './chat/turnData';
 import type { Doc } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
 import type { QuizAttemptOwnerView, QuizReview } from './lib/types';
-import type { QuizReviewStatus, QuizSubmitResult } from './lib/types';
+import type { QuizResult, QuizReviewStatus, QuizSubmitResult } from './lib/types';
 import type { Learner, ScoredQuizAttempt } from './lib/types';
 
 const MAXIMUM_ID_LENGTH = 64;
 
 const REVIEW_WAIT_MILLISECONDS = 2 * 60_000;
+
+const MAXIMUM_ATTEMPTS_READ = 500;
 
 const NOT_THIS_COURSE_MESSAGE = 'This quiz does not belong to this chat. Reopen the course from its chat.';
 
@@ -96,6 +99,20 @@ export const reviewStatus = query({
       .first();
     if (!latest || Date.now() - latest.completedAt > REVIEW_WAIT_MILLISECONDS) return { isReviewing: false };
     return { isReviewing: !(await hasReview(context, latest)) };
+  }
+});
+
+export const listResults = query({
+  args: { chatId: v.string() },
+  handler: async (context, { chatId }): Promise<QuizResult[]> => {
+    const chat = await readOwnerChat(context, chatId);
+    if (!chat) return [];
+    const attempts = await context.db
+      .query('quizAttempts')
+      .withIndex('by_chat', (indexRange) => indexRange.eq('chatId', chat._id))
+      .order('desc')
+      .take(MAXIMUM_ATTEMPTS_READ);
+    return readLatestQuizResults(attempts);
   }
 });
 

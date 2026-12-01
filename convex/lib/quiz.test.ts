@@ -3,22 +3,27 @@ import { describe, it } from 'node:test';
 
 import { iteratorProtocolModule, writingGeneratorsModule } from './fixtures/pythonGeneratorsModules';
 import { listModuleQuestions, readOptionLetter, readQuizSubjectId, scoreQuizAnswers } from './quiz';
-import { findQuizPromptPath } from './quiz';
-import { quizPlacementExamples } from '../checks/quizPlacement/examples';
+import { readLatestQuizResults } from './quiz';
 
 const questions = listModuleQuestions(writingGeneratorsModule);
 
-describe('findQuizPromptPath', () => {
-  it('places the one quiz prompt at the first check block when only checks and explain-backs follow it', () => {
-    assert.equal(findQuizPromptPath(quizPlacementExamples.passing), 'passwords-to-keys/check-yourself/0');
+describe('readLatestQuizResults', () => {
+  const answer = (isCorrect: boolean) => ({ questionId: 'q', conceptId: 'c', choice: 0, isCorrect });
+
+  it('keeps the newest attempt of each module with its score', () => {
+    const latestResults = readLatestQuizResults([
+      { moduleId: 'encryption-primitives', answers: [answer(true), answer(false)], completedAt: 30 },
+      { moduleId: 'encryption-primitives', answers: [answer(false), answer(false)], completedAt: 10 },
+      { moduleId: 'passwords-to-keys', answers: [answer(true)], completedAt: 20 }
+    ]);
+    assert.deepEqual(latestResults, [
+      { moduleId: 'encryption-primitives', correct: 1, total: 2, completedAt: 30 },
+      { moduleId: 'passwords-to-keys', correct: 1, total: 1, completedAt: 20 }
+    ]);
   });
 
-  it('shows no inline prompt when teaching follows a check block, leaving the end-of-module button', () => {
-    assert.equal(findQuizPromptPath(quizPlacementExamples.quizBeforeContent), null);
-  });
-
-  it('shows no prompt for a module without checks', () => {
-    assert.equal(findQuizPromptPath(quizPlacementExamples.withoutChecks), null);
+  it('returns nothing before any quiz is submitted', () => {
+    assert.deepEqual(readLatestQuizResults([]), []);
   });
 });
 

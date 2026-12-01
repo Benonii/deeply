@@ -589,6 +589,13 @@ export interface QuizReviewStatus {
   isReviewing: boolean;
 }
 
+export interface QuizResult {
+  moduleId: string;
+  correct: number;
+  total: number;
+  completedAt: number;
+}
+
 export interface ExplainBackPrompt {
   subjectId: string;
   courseId: string;
@@ -673,6 +680,12 @@ export interface ScoredQuizAttempt {
   courseId: string;
   moduleId: string;
   answers: QuizAttemptAnswer[];
+}
+
+export interface CompletedQuizAttempt {
+  moduleId: string;
+  answers: QuizAttemptAnswer[];
+  completedAt: number;
 }
 
 export interface ExplainBackSubject {

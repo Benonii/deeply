@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useAui } from '@assistant-ui/react';
-import { useMutation } from 'convex/react';
+import { useMutation, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 
 import { countQuestions, postExplainBackToChat, readSelectionQuote } from './chatLearning';
@@ -9,18 +9,25 @@ import { focusChatComposer } from './paneDom';
 import { buildSelectionProposal } from './subCourseProposal';
 import { openSubCourseConfirm } from './subCourseStore';
 
+import type { QuizResult } from '../../convex/lib/types';
 import type { AskSelection, LearningHost, PaneLearningInput } from '../types';
 
 export function usePaneLearningHost({ chatId, course, moduleId, isSheet, onOpenQuiz, onClose }: PaneLearningInput) {
   const aui = useAui();
   const postExplainBack = useMutation(anyApi.explainBacks.post);
+  const quizResults = useQuery(anyApi.quizzes.listResults, { chatId }) as QuizResult[] | undefined;
   return useMemo((): LearningHost => {
     const landInChat = () => {
       if (isSheet) onClose();
       requestAnimationFrame(focusChatComposer);
     };
     return {
-      quiz: { questionCount: (questionModuleId) => countQuestions(course, questionModuleId), openQuiz: onOpenQuiz },
+      quiz: {
+        questionCount: (questionModuleId) => countQuestions(course, questionModuleId),
+        openQuiz: onOpenQuiz,
+        readResult: (resultModuleId) =>
+          quizResults?.find((quizResult) => quizResult.moduleId === resultModuleId) ?? null
+      },
       postExplainBack: (subjectId) => {
         landInChat();
         postExplainBackToChat(postExplainBack, chatId, course.id, subjectId);
@@ -41,5 +48,5 @@ export function usePaneLearningHost({ chatId, course, moduleId, isSheet, onOpenQ
             }
           })
     };
-  }, [aui, chatId, course, moduleId, isSheet, onOpenQuiz, onClose, postExplainBack]);
+  }, [aui, chatId, course, moduleId, isSheet, onOpenQuiz, onClose, postExplainBack, quizResults]);
 }

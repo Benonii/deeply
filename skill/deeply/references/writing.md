@@ -88,8 +88,8 @@ support fails the facts check just as hard as no source.
 ## Quizzes
 
 - The quiz comes after everything it tests. Put every `check` block together at the end of the
-  module's last section, after all teaching; only an `explainback` may follow. The reader sees one
-  quiz prompt, where the first check block sits.
+  module's last section, after all teaching; only an `explainback` may follow. The reader answers
+  each check where it sits, and the module quiz asks the same questions.
 - Every question brings its own scenario: new names, numbers, code and setting, testing the same
   idea as the lesson. Never reuse the lesson's function, values, snippet or story. The quiz-transfer
   check fails a question that shares them.

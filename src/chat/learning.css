@@ -1,14 +1,21 @@
-/* ---------------- pane: check yourself and explain-back rows ---------------- */
+/* ---------------- pane: explain-back row and module end ---------------- */
 .learn-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
   gap: 14px;
   margin: 24px 0;
   padding: 14px 16px;
   border: 1px dashed color-mix(in oklab, var(--accent) 45%, var(--line2));
   border-radius: 14px;
   background: var(--bg2);
+}
+.learn-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.learn-row .explain-points {
+  margin: 0;
 }
 .learn-row-text {
   display: grid;
@@ -26,6 +33,11 @@
   line-height: 1.5;
   color: var(--muted);
 }
+.learn-row-status,
+.learn-end-result {
+  font-size: var(--font-size-sm);
+  color: var(--text-faint);
+}
 .learn-row-button {
   flex: none;
   padding: 8px 14px;
@@ -34,11 +46,16 @@
 .learn-end {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
   margin: 36px 0 8px;
 }
+.learn-end-result {
+  flex-basis: 100%;
+  margin: 0;
+}
 @media (max-width: 640px) {
-  .learn-row {
+  .learn-row-main {
     flex-direction: column;
     align-items: stretch;
   }

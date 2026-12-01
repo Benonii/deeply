@@ -1,11 +1,13 @@
 import { useState } from 'react';
 
 import { formatWait } from './ask';
+import { ExplainBackPoints } from './ExplainBackPoints';
+import { readSavedExplainBack, readStatusLabel } from './explainBackStatus';
 import { useLesson } from './lesson';
 import { Inline } from './md';
 
 import type { GradeResult } from '../../convex/player/types';
-import type { ExplainAction, ExplainBackBlockData, ExplainBackGrade, ExplainBackStatus, MarkPhase } from '../types';
+import type { ExplainAction, ExplainBackBlockData, ExplainBackGrade, MarkPhase } from '../types';
 
 interface ExplainBackProps {
   block: ExplainBackBlockData;
@@ -32,13 +34,6 @@ const ACTION_HINTS: Record<Exclude<ExplainAction, 'none'>, string> = {
   rewrite: 'Rewrite it to cover the points you missed, then mark it again.'
 };
 
-function readStatusLabel({ isMarking, isSaved, grade, metCount }: ExplainBackStatus): string {
-  if (isMarking) return 'Marking…';
-  if (!grade) return isSaved ? 'Saved · not marked' : '';
-  const score = `${metCount} of ${grade.points.length} points`;
-  return grade.isPass ? `Marked · ${score}` : `Marked · ${score}, not yet`;
-}
-
 function readAction({ isWriting, grade }: { isWriting: boolean; grade: ExplainBackGrade | null }): ExplainAction {
   if (isWriting) return 'submit';
   if (!grade) return 'mark';
@@ -47,15 +42,12 @@ function readAction({ isWriting, grade }: { isWriting: boolean; grade: ExplainBa
 
 export const ExplainBack = ({ block, subjectId }: ExplainBackProps) => {
   const { submitExplainBack, activityBySubject } = useLesson();
-  const saved = activityBySubject.get(subjectId);
-  const savedAnswer = saved?.detail.kind === 'explainBack' ? saved.detail : null;
-  const grade = savedAnswer?.status === 'graded' ? savedAnswer : null;
+  const { savedAnswer, grade, metCount } = readSavedExplainBack(activityBySubject.get(subjectId));
   const [draft, setDraft] = useState('');
   const [phase, setPhase] = useState<MarkPhase>({ kind: 'idle' });
 
   const isWriting = savedAnswer === null || phase.kind === 'rewriting';
   const answer = isWriting ? draft : savedAnswer.text;
-  const metCount = grade ? grade.points.filter((point) => point.isMet).length : 0;
   const action = readAction({ isWriting, grade });
 
   const mark = async () => {
@@ -87,34 +79,7 @@ export const ExplainBack = ({ block, subjectId }: ExplainBackProps) => {
         onChange={(event) => setDraft(event.target.value)}
       />
       {grade && !isWriting ? (
-        <ul className="explain-points">
-          {block.rubric.map((point, index) => {
-            const pointResult = grade.points[index];
-            return (
-              <li
-                key={point}
-                className={pointResult?.isMet ? 'met' : 'missed'}
-                style={{ animationDelay: `${index * 70}ms` }}
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  aria-hidden
-                >
-                  {pointResult?.isMet ? <path d="M5 13l4 4L19 7" /> : <path d="M6 12h12" />}
-                </svg>
-                <span className="explain-point">
-                  <span className="explain-point-text">{point}</span>
-                  {pointResult && <span className="explain-point-note">{pointResult.note}</span>}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <ExplainBackPoints rubric={block.rubric} grade={grade} />
       ) : (
         <div className="explain-rubric">
           <span className="explain-rubric-head">A complete answer covers</span>
