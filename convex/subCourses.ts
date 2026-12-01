@@ -4,7 +4,7 @@ import { internalMutation, mutation, query } from './_generated/server';
 import { insertChat, loadChatForOwner, readOwnerId, toChatListRow } from './chats';
 import { insertRequest } from './courseRequests';
 import { rateLimiter } from './rateLimits';
-import { listSubCourseChats } from './subCourseRows';
+import { listSubCourseChats, postSubCourseLine } from './subCourseRows';
 import { isAdminUser } from './lib/admin';
 import { readOwnedChat } from './lib/chats';
 import { subCourseStart } from './lib/courseRequests';
@@ -36,6 +36,7 @@ export async function startSubCourse(
   const chatId = await insertChat(context, ownerId, checked.topic, { parentChatId: topLevel._id });
   const fields = { ownerId, topic: checked.topic, goal: checked.goal, origin: 'chat' as const };
   const requestId = await insertRequest(context, fields, chatId, parent);
+  await postSubCourseLine(context, topLevel._id, { chatId, topic: checked.topic });
   return { kind: 'started', chatId, requestId, parentChatId: topLevel._id };
 }
 

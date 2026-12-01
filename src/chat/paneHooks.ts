@@ -8,7 +8,7 @@ import { builtinCourses } from '../courses';
 import { useMediaQuery } from '../lib/hooks';
 import { readChatPath } from '../lib/routes';
 import { DEEPLY_BRAND } from '../engine/theme';
-import { fromBuiltin, fromGenerated } from '../platform/model';
+import { fromBuiltin, fromGenerated, listBuiltinModuleLinks, listGeneratedModuleLinks } from '../platform/model';
 import { PANE_CLOSE_MILLISECONDS, REDUCED_MOTION_QUERY, SHEET_CLOSE_DISTANCE } from './layout';
 import { isOtherLayerOpen, isTypingInPane } from './paneDom';
 import { PANE_MODULE_PARAMETER, readPaneModuleValue } from './paneParams';
@@ -16,6 +16,7 @@ import { PANE_MODULE_PARAMETER, readPaneModuleValue } from './paneParams';
 import type { PointerEvent } from 'react';
 import type { ChatListRow } from '../../convex/lib/types';
 import type { GeneratedCourseDocument, ShellCourse } from '../platform/model';
+import type { ParentCourseLinks } from '../types';
 
 export function usePaneModuleParameter(routeChatId: string | undefined) {
   const [, pushModuleParameter] = useQueryState(PANE_MODULE_PARAMETER, asString);
@@ -47,6 +48,20 @@ export function usePaneCourse(row: ChatListRow | undefined): ShellCourse | null 
   );
   const builtin = useBuiltinPaneCourse(isGenerated ? null : (row?.courseId ?? null));
   return isGenerated ? generated : builtin;
+}
+
+export function useParentCourseLinks(parentCourseId: string | null | undefined): ParentCourseLinks | null {
+  const builtin = parentCourseId ? builtinCourses.find((course) => course.id === parentCourseId) : undefined;
+  const slug = parentCourseId && !builtin ? parentCourseId : null;
+  const generated = useQuery(anyApi.courses.getBySlug, slug ? { slug } : 'skip') as
+    | GeneratedCourseDocument
+    | null
+    | undefined;
+  return useMemo(() => {
+    if (builtin) return { base: `/c/${builtin.id}`, modules: listBuiltinModuleLinks(builtin) };
+    if (!generated) return null;
+    return { base: `/g/${generated.course.slug}`, modules: listGeneratedModuleLinks(generated) };
+  }, [builtin, generated]);
 }
 
 export function usePanePresence(isOpen: boolean) {

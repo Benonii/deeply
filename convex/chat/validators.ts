@@ -16,6 +16,23 @@ export const createCourseRequestInput = z.object({
     .describe('why the person wants it, in their own words, when they said')
 });
 
+export const startSubCourseInput = z.object({
+  topic: z
+    .string()
+    .max(TOPIC_MAX_LENGTH * 2)
+    .describe('the side topic the sub-course goes deeper on, in a few words'),
+  goal: z
+    .string()
+    .max(GOAL_MAX_LENGTH * 2)
+    .optional()
+    .describe('why the person wants to go deeper, in their own words, when they said'),
+  module: z
+    .string()
+    .max(200)
+    .optional()
+    .describe('the module number or id the topic comes from; leave it out for the module open in the pane')
+});
+
 export const showCoursesInput = z.object({
   filter: z
     .enum(['all', 'building', 'ready'])

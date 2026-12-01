@@ -4,7 +4,7 @@ import { NO_LESSON } from '../engine/lesson';
 import { buildTermIndex } from '../engine/lessonIndex';
 import { usePaneControl } from './paneControl';
 import { openCourseLinkInPane } from './paneDom';
-import { usePaneCourse } from './paneHooks';
+import { usePaneCourse, useParentCourseLinks } from './paneHooks';
 import { formatPaneModuleParameter } from './paneParams';
 
 import type { MouseEvent } from 'react';
@@ -15,13 +15,19 @@ const TERM_LINK_SELECTOR = '.term-ref-back';
 
 export function useChatLesson(row: ChatListRow | undefined) {
   const course = usePaneCourse(row);
+  const parentCourse = useParentCourseLinks(course?.parentCourseId);
   const { openPane } = usePaneControl();
   const lesson = useMemo(
     (): LessonState =>
       course
-        ? { ...NO_LESSON, courseId: course.id, basePath: course.base, terms: buildTermIndex(course.modules) }
+        ? {
+            ...NO_LESSON,
+            courseId: course.id,
+            basePath: course.base,
+            terms: buildTermIndex(course.modules, parentCourse)
+          }
         : NO_LESSON,
-    [course]
+    [course, parentCourse]
   );
   const openCourseLink = useCallback(
     (event: MouseEvent) => {
@@ -34,5 +40,5 @@ export function useChatLesson(row: ChatListRow | undefined) {
     },
     [course, openPane]
   );
-  return { lesson, openCourseLink };
+  return { lesson, openCourseLink, course };
 }

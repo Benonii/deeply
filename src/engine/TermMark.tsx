@@ -1,6 +1,7 @@
 import { Link } from '@farm.js/core/client';
 
 import { useLesson } from './lesson';
+import { ParentCourseTermLink } from './ParentCourseTermLink';
 import { TermPopover } from './TermPopover';
 
 interface TermMarkProps {
@@ -14,7 +15,8 @@ export const TermMark = ({ termId, display }: TermMarkProps) => {
   if (!term) return <>{display}</>;
   return (
     <TermPopover label={display === termId ? term.term : display} name={term.term} definition={term.definition}>
-      {term.moduleId !== lesson.moduleId && (
+      {term.parentLink && <ParentCourseTermLink link={term.parentLink} />}
+      {!term.parentLink && term.moduleId !== lesson.moduleId && (
         <Link className="term-ref-back" href={`${lesson.basePath}/m/${term.moduleId}`}>
           Taught in module {term.moduleNumber}: {term.moduleTitle} →
         </Link>

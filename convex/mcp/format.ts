@@ -1,4 +1,5 @@
 import { readStageInstruction } from '../lib/courseRequests';
+import { listParentLines } from './parentText';
 
 import type { CourseRequestView, EngineStateView } from '../lib/types';
 
@@ -15,7 +16,8 @@ function listRequestLines(request: CourseRequestView): string[] {
     `Started at: ${new Date(request.createdAt).toISOString()}`,
     `Updated at: ${new Date(request.updatedAt).toISOString()}`,
     ...(request.courseId ? [`Course id: ${request.courseId}`] : []),
-    ...(request.error ? [`Error: ${request.error}`] : [])
+    ...(request.error ? [`Error: ${request.error}`] : []),
+    ...listParentLines(request.parent)
   ];
 }
 
@@ -44,5 +46,6 @@ export function describeEngineState(state: EngineStateView): string {
 }
 
 export function summarizeCourseRequest(request: CourseRequestView): string {
-  return `${request.id}  ${request.status.padEnd(11)}  ${request.topic}`;
+  const parent = request.parent ? `  (sub-course of ${request.parent.title})` : '';
+  return `${request.id}  ${request.status.padEnd(11)}  ${request.topic}${parent}`;
 }

@@ -1,8 +1,8 @@
 import { lintModule } from './courseSchema';
 import { parseTermReferences } from './lessonMarks';
-import type { CoursePack, ModulePack } from './courseSchema';
+import type { CoursePack, GlossaryTerm, ModulePack } from './courseSchema';
 import type { ConceptMap } from './conceptMapSchema';
-import type { LessonLintOptions } from './types';
+import type { LessonLintOptions, ParentTaughtTerm } from './types';
 
 const KEYS_HOLDING_SOURCE_CODE = new Set(['code']);
 
@@ -35,7 +35,19 @@ function listConceptIdsAvailableTo(map: ConceptMap, moduleOrder: number): Set<st
   return available;
 }
 
-function lintGlossary(pack: ModulePack, map: ConceptMap): string[] {
+function describeParentLink(parentTerm: ParentTaughtTerm): string {
+  return `the parent course taught it in module ${parentTerm.moduleNumber}, so set taughtInParent to "${parentTerm.moduleId}"`;
+}
+
+function lintParentLink(pack: ModulePack, term: GlossaryTerm, parentTerm: ParentTaughtTerm | undefined): string[] {
+  const place = `module ${pack.id}: glossary term ${term.id}`;
+  if (parentTerm === undefined && term.taughtInParent !== undefined)
+    return [`${place} sets taughtInParent, but the parent course did not teach it before this sub-course`];
+  if (parentTerm === undefined || term.taughtInParent === parentTerm.moduleId) return [];
+  return [`${place}: ${describeParentLink(parentTerm)}`];
+}
+
+function lintGlossary(pack: ModulePack, map: ConceptMap, parentTerms: Map<string, ParentTaughtTerm>): string[] {
   const moduleIds = new Set(map.modules.map((plan) => plan.id));
   const errors: string[] = [];
   const seen = new Set<string>();
@@ -44,11 +56,21 @@ function lintGlossary(pack: ModulePack, map: ConceptMap): string[] {
     seen.add(term.id);
     if (term.taughtIn !== undefined && !moduleIds.has(term.taughtIn))
       errors.push(`module ${pack.id}: glossary term ${term.id} is taughtIn unknown module ${term.taughtIn}`);
+    errors.push(...lintParentLink(pack, term, parentTerms.get(term.id)));
   }
   return errors;
 }
 
-function lintTermReferences(pack: ModulePack, termIdsTaughtEarlier: Set<string>): string[] {
+function describeMissingEntry(pack: ModulePack, termId: string, parentTerm: ParentTaughtTerm | undefined): string {
+  const missing = `module ${pack.id}: [[${termId}]] has no glossary entry`;
+  return parentTerm ? `${missing}; ${describeParentLink(parentTerm)} on its entry` : missing;
+}
+
+function lintTermReferences(
+  pack: ModulePack,
+  termIdsTaughtEarlier: Set<string>,
+  parentTerms: Map<string, ParentTaughtTerm>
+): string[] {
   const defined = new Set([...termIdsTaughtEarlier, ...(pack.glossary ?? []).map((term) => term.id)]);
   const unresolved = new Set(
     collectStrings(pack)
@@ -56,7 +78,7 @@ function lintTermReferences(pack: ModulePack, termIdsTaughtEarlier: Set<string>)
       .map((reference) => reference.id)
       .filter((termId) => !defined.has(termId))
   );
-  return [...unresolved].map((termId) => `module ${pack.id}: [[${termId}]] has no glossary entry`);
+  return [...unresolved].map((termId) => describeMissingEntry(pack, termId, parentTerms.get(termId)));
 }
 
 function lintConceptReferences(pack: ModulePack, map: ConceptMap): string[] {
@@ -99,8 +121,9 @@ export function lintLessonV2(pack: ModulePack, map: ConceptMap, options: LessonL
   if (pack.schemaVersion !== 2) errors.push(`module ${pack.id}: schemaVersion must be 2`);
   if (pack.conceptIds === undefined) errors.push(`module ${pack.id}: conceptIds is missing`);
   errors.push(...lintConceptReferences(pack, map));
-  errors.push(...lintGlossary(pack, map));
-  errors.push(...lintTermReferences(pack, options.termIdsTaughtEarlier ?? new Set()));
+  const parentTerms = new Map((options.parentTerms ?? []).map((term) => [term.id, term]));
+  errors.push(...lintGlossary(pack, map, parentTerms));
+  errors.push(...lintTermReferences(pack, options.termIdsTaughtEarlier ?? new Set(), parentTerms));
   errors.push(...lintBlocks(pack));
   return errors;
 }

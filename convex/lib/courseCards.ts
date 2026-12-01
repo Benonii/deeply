@@ -37,6 +37,10 @@ export function readGeneratedLearnerCourseId(slug: string): string {
   return `${GENERATED_LEARNER_COURSE_PREFIX}${slug}`;
 }
 
+export function isGeneratedLearnerCourseId(learnerCourseId: string): boolean {
+  return learnerCourseId.startsWith(GENERATED_LEARNER_COURSE_PREFIX);
+}
+
 function readStepsBefore(stage: CourseRequestStage): CourseRequestStage[] {
   return COURSE_REQUEST_STAGES.slice(0, COURSE_REQUEST_STAGES.indexOf(stage));
 }

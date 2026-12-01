@@ -60,7 +60,29 @@ describe('starting a sub-course', () => {
     assert.equal(request?.goal, 'follow the GHASH math');
     assert.deepEqual(request?.parent, { courseId: 'split-custody-secret-storage', chatId: parentChatId, anchor });
     assert.deepEqual(await readChat(context, parentChatId), parentBefore);
-    assert.equal(listRows('chatMessages').length, 0);
+    const lines = listRows('chatMessages');
+    assert.equal(lines.length, 1);
+    assert.equal(lines[0]?.chatId, parentChatId);
+    assert.equal(lines[0]?.role, 'assistant');
+    assert.deepEqual(lines[0]?.parts, [
+      { type: 'data-sub-course', data: { chatId: started.chatId, topic: 'AES-GCM and GF(2^128) multiply' } }
+    ]);
+  });
+
+  it('posts the building line in the top parent when started from a sub-course', async () => {
+    const { context, listRows } = createMemoryDatabase();
+    const topChatId = await insertChat(context, { courseId: 'split-custody-secret-storage' });
+    const first = expectStarted(await startFrom(context, topChatId));
+    await context.db.patch(first.chatId, { courseId: 'aes-gcm-and-gf-2-128-multiply' });
+    const second = expectStarted(await startFrom(context, first.chatId, 'Carry-less multiplication'));
+    const lines = listRows('chatMessages');
+    assert.deepEqual(
+      lines.map((line) => line.chatId),
+      [topChatId, topChatId]
+    );
+    assert.deepEqual(lines[1]?.parts, [
+      { type: 'data-sub-course', data: { chatId: second.chatId, topic: 'Carry-less multiplication' } }
+    ]);
   });
 
   it('starts from a built-in course, keyed by its built-in id', async () => {
@@ -192,7 +214,7 @@ describe('deleting a chat with sub-courses', () => {
     const outcome = await removeChat(context, parent, undefined);
     assert.deepEqual(outcome, { kind: 'choice needed', subCourseCount: 2 });
     assert.equal(listRows('chats').length, 3);
-    assert.equal(listRows('chatMessages').length, 3);
+    assert.equal(listRows('chatMessages').length, 5);
   });
 
   it('deletes the sub-courses with the parent when asked to', async () => {

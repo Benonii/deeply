@@ -4,6 +4,7 @@ import { internalQuery } from '../_generated/server';
 import { readLearnerCourseIdForChat } from '../chatCourses';
 import { listHistoryImages } from '../chatImageRows';
 import { loadChatForOwner } from '../chats';
+import { listSubCourseTopics, readParentCourse } from '../subCourseParents';
 import { readCourseSource } from '../player/courseSource';
 import { panePosition } from './validators';
 
@@ -11,6 +12,7 @@ import type { Doc, Id } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
 import type { PanePosition, QuizAttemptView, StoredChatRow } from '../lib/types';
 import type { ChatCourseRequestBrief, ChatTurnData, ExplainBackGradeLine, LearnerConceptState } from './types';
+import type { SubCourseParentContext } from './types';
 
 const HISTORY_ROW_LIMIT = 80;
 
@@ -72,6 +74,14 @@ async function listRecentAttempts(context: QueryCtx, chatId: Id<'chats'>): Promi
   return rows.map(toQuizAttemptView);
 }
 
+async function readSubCourseParent(context: QueryCtx, chat: Doc<'chats'>): Promise<SubCourseParentContext | null> {
+  const request = chat.requestId ? await context.db.get(chat.requestId) : null;
+  if (!request?.parent || request.ownerId !== chat.ownerId) return null;
+  const course = await readParentCourse(context, chat.ownerId, request.parent);
+  const mastery = await listMasteryStates(context, chat.ownerId, course.learnerCourseId);
+  return { course, goal: request.goal ?? '', mastery };
+}
+
 function readPaneModule(pane: PanePosition | undefined, learnerCourseId: string | null) {
   if (!pane || !learnerCourseId || pane.courseId !== learnerCourseId) return null;
   return { moduleId: pane.moduleId, sectionId: pane.sectionId };
@@ -88,6 +98,8 @@ export async function readTurnData(
   const history = await listHistoryRows(context, chat._id, HISTORY_ROW_LIMIT);
   return {
     chatId: chat._id,
+    parent: await readSubCourseParent(context, chat),
+    subCourseTopics: await listSubCourseTopics(context, chat),
     learnerCourseId,
     course: hasCourse ? course : null,
     request: hasCourse ? null : await readRequestBrief(context, chat),

@@ -1,9 +1,10 @@
 import { deleteImage, releaseMessageImages } from './chatImageRows';
 import { removeChatCourse } from './courseRemoval';
+import { buildSubCourseLinePart } from './lib/subCourses';
 
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
-import type { RemoveChatOutcome, SubCourseChoice } from './lib/types';
+import type { RemoveChatOutcome, SubCourseChoice, SubCourseLineData } from './lib/types';
 
 const NO_KEPT_IMAGES: ReadonlySet<string> = new Set();
 
@@ -13,6 +14,15 @@ export function listSubCourseChats(context: QueryCtx, parentChatId: Id<'chats'>)
     .withIndex('by_parent', (indexRange) => indexRange.eq('parentChatId', parentChatId))
     .order('desc')
     .collect();
+}
+
+export async function postSubCourseLine(
+  context: MutationCtx,
+  parentChatId: Id<'chats'>,
+  line: SubCourseLineData
+): Promise<void> {
+  const parts = [buildSubCourseLinePart(line)];
+  await context.db.insert('chatMessages', { chatId: parentChatId, role: 'assistant', parts, createdAt: Date.now() });
 }
 
 async function deleteChatMessages(context: MutationCtx, chatId: Id<'chats'>): Promise<void> {

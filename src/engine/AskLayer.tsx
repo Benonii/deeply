@@ -14,6 +14,13 @@ export const AskLayer = ({ proseReference, onAsk }: AskLayerProps) => {
   const host = useLearningHost();
   const selection = useProseSelection(proseReference);
   const askInChat = onAsk ?? host?.askInChat;
+  const goDeeper = onAsk ? undefined : host?.goDeeper;
   if (!askInChat || !selection) return null;
-  return <AskChip selection={selection} onOpen={() => askInChat(selection)} />;
+  return (
+    <AskChip
+      selection={selection}
+      onOpen={() => askInChat(selection)}
+      onGoDeeper={goDeeper ? () => goDeeper(selection) : null}
+    />
+  );
 };

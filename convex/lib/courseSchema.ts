@@ -7,7 +7,11 @@ export const GlossaryTerm = z.object({
   id: z.string().regex(KEBAB_ID).describe('the key used in [[id]] and [[id|display]] marks'),
   term: z.string().min(1).describe('the canonical industry term'),
   definition: z.string().min(1).describe('one plain sentence'),
-  taughtIn: z.string().optional().describe('module id that teaches it, when not this module')
+  taughtIn: z.string().optional().describe('module id that teaches it, when not this module'),
+  taughtInParent: z
+    .string()
+    .optional()
+    .describe('in a sub-course: the parent course module id that taught it, so the reader links back there')
 });
 export type GlossaryTerm = z.infer<typeof GlossaryTerm>;
 

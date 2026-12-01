@@ -1,7 +1,7 @@
-import { QUOTE_MAX_LENGTH } from './chatParts';
+import { QUOTE_MAX_LENGTH, SUB_COURSE_LINE_PART_TYPE } from './chatParts';
 import { normalizeTopic, readGoalProblem, readTopicProblem } from './courseRequests';
 
-import type { CheckedSubCourseStart, SubCourseAnchor, SubCourseStart } from './types';
+import type { CheckedSubCourseStart, SubCourseAnchor, SubCourseLineData, SubCourseStart } from './types';
 
 export const ANCHOR_ID_MAX_LENGTH = 200;
 
@@ -40,4 +40,8 @@ export function checkSubCourseStart(start: SubCourseStart): CheckedSubCourseStar
   const anchorProblem = readAnchorProblem(start.anchor);
   if (anchorProblem) return { kind: 'rejected', problem: anchorProblem };
   return { kind: 'accepted', topic, ...(goal ? { goal } : {}), anchor: normalizeAnchor(start.anchor) };
+}
+
+export function buildSubCourseLinePart(line: SubCourseLineData) {
+  return { type: SUB_COURSE_LINE_PART_TYPE, data: line };
 }

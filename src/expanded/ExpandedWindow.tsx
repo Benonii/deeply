@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { usePathname } from '@farm.js/core/navigation';
 
 import { PHONE_MEDIA_QUERY, TABLET_MEDIA_QUERY } from '../chat/layout';
+import { useParentCourseLinks } from '../chat/paneHooks';
 import { resolvePaneModuleIndex } from '../chat/paneParams';
 import { CodeDrawer } from '../engine/CodeDrawer';
 import { Toaster } from '../engine/kit';
@@ -38,12 +39,14 @@ interface ExpandedWindowProps {
 function useExpandedLesson(course: ShellCourse, section: CourseSection | undefined) {
   const learnerDeviceID = useMemo(deviceId, []);
   setProgressNamespace(course.id);
+  const parentCourse = useParentCourseLinks(course.parentCourseId);
   return useLessonState({
     courseId: course.id,
     basePath: course.base,
     moduleId: section?.id ?? 'home',
     modules: course.modules,
-    deviceId: learnerDeviceID
+    deviceId: learnerDeviceID,
+    parentCourse
   });
 }
 

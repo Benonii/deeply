@@ -38,6 +38,7 @@ export interface Citation {
 export interface LessonLintOptions {
   termIdsTaughtEarlier?: Set<string>;
   codeReferenceIds?: Set<string>;
+  parentTerms?: ParentTaughtTerm[];
 }
 
 export type MasteryCard = Infer<typeof masteryCard>;
@@ -80,6 +81,7 @@ export interface CourseRequestView {
   error: string | null;
   createdAt: number;
   updatedAt: number;
+  parent: ParentCourseView | null;
 }
 
 export type CourseModuleStatus = 'pending' | 'writing' | 'ready' | 'failed';
@@ -262,6 +264,40 @@ export type SubCourseStart = ObjectType<typeof subCourseStart>;
 
 export type SubCourseChoice = Infer<typeof subCourseChoice>;
 
+export interface ParentTaughtTerm {
+  id: string;
+  term: string;
+  definition: string;
+  moduleId: string;
+  moduleNumber: number;
+}
+
+export interface ParentTaughtConcept {
+  id: string;
+  name: string;
+  moduleNumber: number;
+}
+
+export interface SubCourseAnchorView {
+  moduleId: string;
+  moduleNumber: number | null;
+  moduleTitle: string | null;
+  sectionId: string | null;
+  sectionTitle: string | null;
+  quote: string | null;
+}
+
+export interface ParentCourseView {
+  courseId: string;
+  learnerCourseId: string;
+  chatId: Id<'chats'> | null;
+  title: string;
+  anchor: SubCourseAnchorView;
+  taughtUntilModule: number | null;
+  knownTerms: ParentTaughtTerm[];
+  taughtConcepts: ParentTaughtConcept[];
+}
+
 export type CheckedSubCourseStart =
   | { kind: 'accepted'; topic: string; goal?: string; anchor: SubCourseAnchor }
   | { kind: 'rejected'; problem: string };
@@ -270,6 +306,25 @@ export type StartSubCourseOutcome =
   | { kind: 'started'; chatId: Id<'chats'>; requestId: Id<'courseRequests'>; parentChatId: Id<'chats'> }
   | { kind: 'rejected'; problem: string }
   | { kind: 'rate limited'; retryAfterMs: number };
+
+export interface SubCourseProposal {
+  topic: string;
+  goal?: string;
+  parentCourseTitle: string;
+  anchor: SubCourseAnchor;
+  moduleNumber: number;
+  moduleTitle: string;
+  sectionTitle?: string;
+}
+
+export type ProposeSubCourseOutcome =
+  | ({ kind: 'proposed' } & SubCourseProposal)
+  | { kind: 'rejected'; problem: string };
+
+export interface SubCourseLineData {
+  chatId: string;
+  topic: string;
+}
 
 export type RemoveChatOutcome =
   | { kind: 'removed'; removedChatIds: Id<'chats'>[]; movedChatIds: Id<'chats'>[]; removedCourseIds: string[] }

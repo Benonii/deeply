@@ -4,6 +4,8 @@ import { describe, it } from 'node:test';
 import { pythonGeneratorsCourse } from '../lib/fixtures/pythonGenerators';
 import { listModuleQuestions } from '../lib/quiz';
 import { buildQuizReview, buildQuizReviewPart } from '../lib/quizReview';
+import { buildSubCourseLinePart } from '../lib/subCourses';
+import { renderStoredMessage } from '../lib/chatHistory';
 import { fitText } from '../lib/textBudget';
 import { buildChatContext, CONTEXT_BUDGETS, selectRecentTurns } from './context';
 import { GLOSSARY_HEADING, renderCourseBrief, SITUATION_NOTE_TAG } from './contextLayers';
@@ -198,6 +200,23 @@ describe('buildChatContext', () => {
     assert.doesNotMatch(context.brief, /<pane>|<learner-state>|<earlier-in-this-chat>/);
   });
 
+  it('leaves the sub-course building line out of the model input', () => {
+    const line: StoredChatRow = {
+      id: 'message-line',
+      role: 'assistant',
+      parts: [buildSubCourseLinePart({ chatId: 'chats:child', topic: 'Generator send and throw' })],
+      createdAt: 2500
+    };
+    const question = row(1, 'user', 'go deeper on send');
+    const offer = row(2, 'assistant', 'Here is an offer.');
+    const followUp = row(3, 'user', 'ok');
+    const withLine = buildChatContext(input({ history: [question, offer, line, followUp] }));
+    const withoutLine = buildChatContext(input({ history: [question, offer, followUp] }));
+    assert.deepEqual(withLine.messages, withoutLine.messages);
+    assert.equal(JSON.stringify(withLine).includes('Generator send and throw'), false);
+    assert.equal(renderStoredMessage(line), '');
+  });
+
   it('logs every layer it sent', () => {
     const names = buildChatContext(input()).parts.map((part) => part.name);
     assert.deepEqual(names, ['brief', 'module:writing-generators', 'state', 'summary', 'recentTurns']);
@@ -254,6 +273,13 @@ describe('budgets', () => {
   });
 
   it('sizes each layer from the token budget at four characters a token', () => {
-    assert.deepEqual(CONTEXT_BUDGETS, { brief: 16000, module: 32000, state: 4000, summary: 8000, recentTurns: 96000 });
+    assert.deepEqual(CONTEXT_BUDGETS, {
+      parent: 8000,
+      brief: 16000,
+      module: 32000,
+      state: 4000,
+      summary: 8000,
+      recentTurns: 96000
+    });
   });
 });

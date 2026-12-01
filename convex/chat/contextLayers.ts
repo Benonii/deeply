@@ -8,6 +8,7 @@ import type { ModulePack } from '../lib/courseSchema';
 import type { ChatMemory, FittedText, QuizAttemptView } from '../lib/types';
 import type { CourseSource } from '../player/types';
 import type { ChatCourseRequestBrief, LearnerConceptState, LearnerStateInput } from './types';
+import type { SubCourseParentContext } from './types';
 import type { PaneModulePosition, TextSegment } from './types';
 
 export const OPEN_SECTION_MARKER = ' (open in the pane)';
@@ -110,13 +111,25 @@ function listMissLines(source: CourseSource, attempts: QuizAttemptView[]): strin
   });
 }
 
+function listParentConceptSection(parent: SubCourseParentContext | null | undefined): string[] {
+  if (!parent) return [];
+  const byConcept = new Map(parent.mastery.map((state) => [state.conceptId, state]));
+  const taughtIds = parent.course.taughtConcepts.map((concept) => concept.id);
+  const conceptIds = [...new Set([...taughtIds, ...byConcept.keys()])];
+  const lines = conceptIds.map((id) => describeConcept(id, byConcept.get(id)));
+  return [lines.length > 0 ? `Parent course concepts:\n${lines.join('\n')}` : 'Parent course concepts: none recorded.'];
+}
+
 export function renderLearnerState(input: LearnerStateInput, budget: number): FittedText {
+  const { source } = input;
   const byConcept = new Map(input.mastery.map((state) => [state.conceptId, state]));
-  const concepts = listCourseConceptIds(input.source).map((id) => describeConcept(id, byConcept.get(id)));
-  const misses = listMissLines(input.source, input.attempts).slice(0, MISS_LINE_LIMIT);
+  const conceptIds = source ? listCourseConceptIds(source) : [];
+  const concepts = conceptIds.map((id) => describeConcept(id, byConcept.get(id)));
+  const misses = source ? listMissLines(source, input.attempts).slice(0, MISS_LINE_LIMIT) : [];
   const grades = input.explainBacks.map((grade) => `- ${grade.conceptId}: ${grade.isPass ? 'solid' : 'needs work'}`);
   const body = [
     concepts.length > 0 ? `Concepts:\n${concepts.join('\n')}` : 'Concepts: none recorded yet.',
+    ...listParentConceptSection(input.parent),
     misses.length > 0 ? `Recent quiz misses:\n${misses.join('\n')}` : 'Recent quiz misses: none.',
     grades.length > 0 ? `Explain-back grades:\n${grades.join('\n')}` : 'Explain-back grades: none yet.'
   ].join('\n\n');
@@ -135,7 +148,8 @@ export const SITUATION_NOTE_TAG = 'current-situation';
 const SITUATION_NOTE_LEAD =
   'Written by Deeply, not by the person: where they are right now and how they are doing. Their newest message follows.';
 
-export function renderSituationNote(layers: string[]): string {
-  const body = layers.filter((text) => text.length > 0).join('\n\n');
+export function renderSituationNote(layers: string[], trailingLines: string[] = []): string {
+  const layerText = layers.filter((text) => text.length > 0).join('\n\n');
+  const body = [layerText, ...trailingLines].filter((text) => text.length > 0).join('\n');
   return body ? wrapInTag(SITUATION_NOTE_TAG, `${SITUATION_NOTE_LEAD}\n\n${body}`) : '';
 }

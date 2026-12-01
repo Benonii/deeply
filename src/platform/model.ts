@@ -5,7 +5,7 @@ import type { Brand, Challenge, CoursePack, ModulePack } from '../../convex/lib/
 import type { BuiltinCourse, CoursePage } from '../engine/course';
 import { sanitizeBrand } from '../engine/theme';
 import { readGeneratedLearnerCourseId } from '../../convex/lib/courseCards';
-import type { GeneratedCourseMeta, GeneratedModuleDetails } from '../types';
+import type { GeneratedCourseMeta, GeneratedModuleDetails, ParentModuleOutline } from '../types';
 
 export type ShellModule = {
   id: string;
@@ -33,6 +33,7 @@ export type ShellCourse = {
   pages: CoursePage[];
   challenges?: Challenge[];
   generating?: boolean;
+  parentCourseId?: string | null;
 };
 
 function packModules(pack: CoursePack): ShellModule[] {
@@ -40,8 +41,23 @@ function packModules(pack: CoursePack): ShellModule[] {
 }
 
 export function readBuiltinModuleIds(course: BuiltinCourse): string[] {
+  return listBuiltinModuleLinks(course).map((courseModule) => courseModule.id);
+}
+
+export function listBuiltinModuleLinks(course: BuiltinCourse): ParentModuleOutline[] {
   const modules = course.format === 'react' ? course.modules : course.pack.modules;
-  return modules.map((courseModule) => courseModule.id);
+  return modules.map(({ id, n, title }) => ({ id, moduleNumber: n, title }));
+}
+
+export function listGeneratedModuleLinks(generatedCourse: GeneratedCourseDocument): ParentModuleOutline[] {
+  return generatedCourse.modules.map((courseModule) => {
+    const details: GeneratedModuleDetails = courseModule.pack ?? courseModule.outline ?? {};
+    return {
+      id: details.id ?? `m${courseModule.n}`,
+      moduleNumber: courseModule.n,
+      title: details.title ?? `Module ${courseModule.n}`
+    };
+  });
 }
 
 function registerPackRefs(refs: Record<string, unknown> | undefined) {
@@ -92,6 +108,7 @@ export type GeneratedCourseDocument = {
     repo?: { owner: string; name: string } | null;
     meta?: GeneratedCourseMeta;
     error?: string;
+    parentCourseId?: string | null;
   };
   modules: {
     n: number;
@@ -118,6 +135,7 @@ export function fromGenerated(generatedCourse: GeneratedCourseDocument, fallback
     challenges: meta.challenges,
     pages: [],
     generating: generatedCourse.course.status !== 'ready' && generatedCourse.course.status !== 'failed',
+    parentCourseId: generatedCourse.course.parentCourseId ?? null,
     modules: [...generatedCourse.modules]
       .sort((first, second) => first.n - second.n)
       .map((courseModule) => {

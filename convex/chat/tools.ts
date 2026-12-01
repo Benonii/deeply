@@ -5,10 +5,13 @@ import { normalizeTopic, readGoalProblem, readTopicProblem } from '../lib/course
 import { buildCourseEditTools } from './courseEditTools';
 import { readModuleForTool, searchCourse } from './courseTools';
 import { checkChart, checkDiagram } from './diagram';
+import { proposeSubCourse } from './subCourseProposal';
 import { createCourseRequestInput, readModuleInput, searchCourseInput } from './validators';
 import { drawChartInput, drawDiagramInput, showCoursesInput } from './validators';
+import { startSubCourseInput } from './validators';
 
 import type { CreateCourseRequestOutcome, DrawDiagramOutcome, ShowCoursesOutcome } from '../lib/types';
+import type { ProposeSubCourseOutcome } from '../lib/types';
 import type { CourseSource } from '../player/types';
 import type { ChatToolContext } from './types';
 
@@ -29,7 +32,8 @@ function buildCourseTools(course: CourseSource) {
   };
 }
 
-export function buildChatTools({ actionContext, userId, chatId, course, editScope }: ChatToolContext) {
+export function buildChatTools(toolContext: ChatToolContext) {
+  const { actionContext, userId, chatId, course, editScope } = toolContext;
   return {
     ...(course ? buildCourseTools(course) : {}),
     ...(editScope ? buildCourseEditTools({ actionContext, ownerId: userId, scope: editScope }) : {}),
@@ -67,6 +71,12 @@ export function buildChatTools({ actionContext, userId, chatId, course, editScop
         });
         return { kind: 'created', topic: normalizedTopic, ...placement };
       }
+    }),
+    start_sub_course: tool({
+      description:
+        "Offer the person a sub-course that goes deeper on one side topic of this chat's course. It does not start anything: the person sees a card with the topic and confirms or cancels it. Returns proposed, or the problem. After proposed, the sub-course does not exist yet, so ask them in one short sentence to confirm it on the card.",
+      inputSchema: startSubCourseInput,
+      execute: async (request): Promise<ProposeSubCourseOutcome> => proposeSubCourse(toolContext, request)
     }),
     show_courses: tool({
       description:

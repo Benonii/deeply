@@ -9,6 +9,7 @@ import { ModulePage } from '../platform/CoursePages';
 import { PaneQuiz } from './PaneQuiz';
 import { useChatSpotScroll } from './chatSpotHooks';
 import { openCourseLinkInPane } from './paneDom';
+import { useParentCourseLinks } from './paneHooks';
 import { usePaneLearningHost } from './paneLearning';
 import { useReadingPosition, useSectionTarget } from './paneReading';
 
@@ -45,12 +46,14 @@ export const CoursePaneReader = ({
   const style = useMemo(() => readThemedStyle(course.brand), [course.brand]);
   useBrandFonts(course.brand);
   setProgressNamespace(course.id);
+  const parentCourse = useParentCourseLinks(course.parentCourseId);
   const lesson = useLessonState({
     courseId: course.id,
     basePath: course.base,
     moduleId,
     modules: course.modules,
-    deviceId: learnerDeviceID
+    deviceId: learnerDeviceID,
+    parentCourse
   });
   const host = usePaneLearningHost({ chatId, course, moduleId, isSheet, onOpenQuiz, onClose });
   const pack = course.modules.find((courseModule) => courseModule.id === moduleId)?.pack;

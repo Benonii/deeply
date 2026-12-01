@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ConvexProvider, ConvexReactClient, useMutation, useQuery } from 'convex/react';
+import { ConvexProvider, ConvexReactClient, useConvexAuth, useMutation, useQuery } from 'convex/react';
 import { ConvexBetterAuthProvider } from '@convex-dev/better-auth/react';
 import { getPublicEnv } from '@farm.js/core/env';
 import { readConvexReactClient } from '@farm.js/convex/client';
@@ -7,6 +7,7 @@ import { makeAuthClient, setAuthClient } from '../lib/authClient';
 import { AccountHost } from '../account/host';
 import { anyApi } from 'convex/server';
 import { getProgress, setProgress, useProgress } from '../engine/progress';
+import { readProgressQueryInput } from '../engine/progressQuery';
 import { useIsMounted } from '../lib/hooks';
 import type { WireTappedWebSocket } from '../types';
 
@@ -106,7 +107,8 @@ export const useConvexClient = () => React.useContext(ConnectedClientContext);
 
 function ProgressSync() {
   const id = useMemo(deviceId, []);
-  const remote = useQuery(api.progress.get, { deviceId: id });
+  const { isLoading: isAuthLoading } = useConvexAuth();
+  const remote = useQuery(api.progress.get, readProgressQueryInput(id, isAuthLoading));
   const save = useMutation(api.progress.save);
   const { all: progress } = useProgress();
   const hydrated = useRef(false);

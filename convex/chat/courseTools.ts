@@ -14,7 +14,7 @@ const MINIMUM_WORD_LENGTH = 3;
 
 const UNLIMITED_SECTION = Number.MAX_SAFE_INTEGER;
 
-function findModuleByReference(source: CourseSource, reference: string) {
+export function findModuleByReference(source: CourseSource, reference: string) {
   const trimmed = reference.trim().toLowerCase();
   const byNumber = /^\d+$/.test(trimmed) ? source.modules.find((pack) => pack.n === Number(trimmed)) : undefined;
   return byNumber ?? source.modules.find((pack) => pack.id === trimmed || pack.title.toLowerCase() === trimmed);

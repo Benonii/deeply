@@ -46,9 +46,11 @@ const STORED_COURSE_FIELDS: Record<string, string[]> = {
   'convex/subCourses.test.ts': ['n'],
   'scripts/types.ts': ['n'],
   'src/chat/DiagramToolCard.tsx': ['col'],
+  'src/chat/subCourseProposal.test.ts': ['n'],
   'src/create/index.tsx': ['n'],
   'src/engine/kit.tsx': ['n'],
   'src/engine/lesson.ts': ['n'],
+  'src/engine/lessonIndex.test.ts': ['n'],
   'src/engine/lessonIndex.ts': ['n'],
   'src/engine/PackModule.tsx': ['col'],
   'src/platform/model.ts': ['n'],
@@ -75,6 +77,9 @@ const AI_SDK_MESSAGE_PARTS: Record<string, string[]> = {
   'convex/lib/chats.test.ts': ['data', 'output'],
   'src/chat/UserMessage.tsx': ['data'],
   'convex/lib/quizReview.ts': ['output'],
+  'convex/lib/subCourses.ts': ['data'],
+  'convex/subCourses.test.ts': ['data'],
+  'src/chat/parts.ts': ['data'],
   'src/types.ts': ['output', 'result']
 };
 

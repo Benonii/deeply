@@ -9,12 +9,15 @@ import { ChatReplyingBar } from './ChatReplyingBar';
 import { ChatReviewStatus } from './ChatReviewStatus';
 import { ChatSelection } from './ChatSelection';
 import { ChatThreadStart } from './ChatThreadStart';
+import { SubCourseDock } from './SubCourseDock';
+import { useActiveChatId } from './chatHooks';
 import { useChatLesson } from './chatLesson';
 import { useChatSpotScroll } from './chatSpotHooks';
 import { useDockHeight } from './selectionHooks';
 import { UserMessage } from './UserMessage';
 import './images.css';
 import './quotes.css';
+import './subCourses.css';
 import './voice.css';
 
 import type { MessageState } from '@assistant-ui/react';
@@ -28,7 +31,8 @@ interface ChatThreadProps {
 }
 
 export const ChatThread = ({ row }: ChatThreadProps) => {
-  const { lesson, openCourseLink } = useChatLesson(row);
+  const { lesson, openCourseLink, course } = useChatLesson(row);
+  const chatId = useActiveChatId();
   const dockReference = useRef<HTMLDivElement>(null);
   const viewportReference = useRef<HTMLDivElement>(null);
   useDockHeight(dockReference);
@@ -56,9 +60,10 @@ export const ChatThread = ({ row }: ChatThreadProps) => {
               <ChatReplyingBar />
             </div>
           </ThreadPrimitive.Viewport>
-          <ChatSelection />
+          <ChatSelection chatId={chatId} course={row?.course?.status.kind === 'ready' ? (course ?? null) : null} />
           <div className="chat-dock" ref={dockReference}>
             <div className="chat-column">
+              <SubCourseDock chatId={chatId} />
               <ChatComposer />
             </div>
           </div>

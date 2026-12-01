@@ -9,7 +9,7 @@ import type { ModulePack } from '../../convex/lib/courseSchema';
 import type { ConceptActivityRow, CourseLearningState, MasteryRow } from '../../convex/lib/types';
 import type { QuickCheckAnswerRow } from '../../convex/lib/types';
 import type { GradeResult } from '../../convex/player/types';
-import type { LessonActivity, LessonState, QuickCheckChoice } from '../types';
+import type { LessonActivity, LessonState, ParentCourseLinks, QuickCheckChoice } from '../types';
 
 interface LessonModule {
   id: string;
@@ -24,6 +24,7 @@ interface LessonStateInput {
   moduleId: string;
   modules: LessonModule[];
   deviceId: string;
+  parentCourse?: ParentCourseLinks | null;
 }
 
 export const NO_LESSON: LessonState = {
@@ -46,8 +47,9 @@ export function useLesson() {
   return useContext(LessonContext);
 }
 
-export function useLessonState({ courseId, basePath, moduleId, modules, deviceId }: LessonStateInput): LessonState {
-  const terms = buildTermIndex(modules);
+export function useLessonState(input: LessonStateInput): LessonState {
+  const { courseId, basePath, moduleId, modules, deviceId } = input;
+  const terms = buildTermIndex(modules, input.parentCourse ?? null);
   const concepts = listCourseConcepts(modules);
   const learning = useQuery(anyApi.mastery.listCourse, concepts.length ? { courseId, deviceId } : 'skip') as
     | CourseLearningState
