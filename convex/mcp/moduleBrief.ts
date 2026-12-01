@@ -58,7 +58,8 @@ function listEarlierTerms(earlierModules: EarlierModule[]): string[] {
   const lines: string[] = [];
   for (const earlier of earlierModules)
     for (const term of earlier.pack.glossary ?? [])
-      lines.push(`- [[${term.id}]] ${term.term}: ${term.definition} (taughtIn: ${earlier.plan.id})`);
+      if (term.taughtInParent === undefined)
+        lines.push(`- [[${term.id}]] ${term.term}: ${term.definition} (taughtIn: ${earlier.plan.id})`);
   return lines;
 }
 

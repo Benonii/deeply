@@ -139,6 +139,23 @@ describe('the sub-course request view', () => {
       /- \[\[stopiteration\]\] StopIteration: .+ \(taughtInParent: iterator-protocol, parent module 1\)/
     );
   });
+
+  it('keeps a parent term an earlier sub-course module copied out of the terms that module taught', async () => {
+    const parent = await readParentView();
+    const [firstPlan, secondPlan] = pythonGeneratorsMap.modules;
+    if (!firstPlan || !secondPlan) throw new Error('Missing plans');
+    const copiedParentTerm = { ...parentIterator, taughtInParent: 'iterator-protocol' };
+    const earlierPack = { ...lessonUsing([copiedParentTerm]), id: firstPlan.id };
+    const brief = buildModuleBrief({
+      map: pythonGeneratorsMap,
+      plan: secondPlan,
+      earlierModules: [{ plan: firstPlan, pack: earlierPack }],
+      parent
+    });
+    assert.match(brief, /- \[\[iterable\]\] iterable: .+ \(taughtIn: iterator-protocol\)/);
+    assert.doesNotMatch(brief, /- \[\[iterator\]\] iterator: .+ \(taughtIn: iterator-protocol\)/);
+    assert.match(brief, /- \[\[iterator\]\] iterator: .+ \(taughtInParent: iterator-protocol, parent module 1\)/);
+  });
 });
 
 describe('known terms from the parent course', () => {
