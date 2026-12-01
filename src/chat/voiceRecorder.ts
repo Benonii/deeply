@@ -62,8 +62,18 @@ function readRecordedType(recorder: MediaRecorder): string {
   return recorder.mimeType.length > 0 ? recorder.mimeType : FALLBACK_MIME_TYPE;
 }
 
-export async function startVoiceRecording({ onLevel, onLimitReached }: VoiceRecordingOptions): Promise<VoiceRecording> {
-  const stream = await navigator.mediaDevices.getUserMedia(MICROPHONE_CONSTRAINTS);
+export function openMicrophone(): Promise<MediaStream> {
+  return navigator.mediaDevices.getUserMedia(MICROPHONE_CONSTRAINTS);
+}
+
+export function closeMicrophone(stream: MediaStream) {
+  for (const track of stream.getTracks()) track.stop();
+}
+
+export function startVoiceRecording(
+  stream: MediaStream,
+  { onLevel, onLimitReached }: VoiceRecordingOptions
+): VoiceRecording {
   const recorder = createRecorder(stream);
   const chunks: Blob[] = [];
   let recordedBytes = 0;
@@ -72,7 +82,7 @@ export async function startVoiceRecording({ onLevel, onLimitReached }: VoiceReco
   const release = () => {
     clearTimeout(limitTimer);
     stopWatchingLevel();
-    for (const track of stream.getTracks()) track.stop();
+    closeMicrophone(stream);
   };
   recorder.ondataavailable = (event) => {
     if (event.data.size === 0) return;

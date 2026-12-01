@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { buildTranscriptionHints, readAudioMediaType } from './voice';
+import { buildRealtimeSecretRequest, buildTranscriptionHints, readAudioMediaType } from './voice';
+import { REALTIME_TRANSCRIPTION_MODEL_ID } from './voice';
 
 describe('readAudioMediaType', () => {
   it('drops the codec parameter Chrome adds to webm recordings', () => {
@@ -43,5 +44,23 @@ describe('buildTranscriptionHints', () => {
     assert.equal(hints?.keywords[0], 'HKDF');
     assert.equal(hints?.keywords.length, 40);
     assert.ok(!hints?.keywords.includes('hkdf'));
+  });
+});
+
+describe('buildRealtimeSecretRequest', () => {
+  it('asks for a short lived live transcription session that never answers back', () => {
+    const request = buildRealtimeSecretRequest(null);
+    assert.equal(request.session.type, 'transcription');
+    assert.equal(request.session.audio.input.transcription.model, REALTIME_TRANSCRIPTION_MODEL_ID);
+    assert.equal(request.session.audio.input.turn_detection, null);
+    assert.ok(request.expires_after.seconds <= 120);
+    assert.equal(request.session.audio.input.transcription.prompt, undefined);
+  });
+
+  it('carries the course prompt and terms into the live session', () => {
+    const hints = buildTranscriptionHints({ title: 'Key derivation', terms: ['HKDF', 'PBKDF2'] });
+    const request = buildRealtimeSecretRequest(hints);
+    assert.equal(request.session.audio.input.transcription.prompt, hints?.prompt);
+    assert.deepEqual(request.session.audio.input.transcription.keywords, ['HKDF', 'PBKDF2']);
   });
 });

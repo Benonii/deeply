@@ -1,10 +1,14 @@
-import type { TranscriptionCourse, TranscriptionHints } from './types';
+import type { RealtimeClientSecretRequest, TranscriptionCourse, TranscriptionHints } from './types';
 
 export const VOICE_MAX_SECONDS = 240;
 
 export const VOICE_MAX_BYTES = 4_000_000;
 
 export const TRANSCRIPTION_MODEL_ID = 'gpt-transcribe';
+
+export const REALTIME_TRANSCRIPTION_MODEL_ID = 'gpt-live-transcribe';
+
+export const REALTIME_SECRET_LIFETIME_SECONDS = 60;
 
 export const VOICE_SIGNED_OUT_MESSAGE = 'Sign in to use voice input.';
 
@@ -55,4 +59,17 @@ export function buildTranscriptionHints(course: TranscriptionCourse | null): Tra
   const termLine = keywords.length > 0 ? ` Terms: ${keywords.join(', ')}.` : '';
   const prompt = `A learner is dictating a question about the course "${course.title}".${termLine}`;
   return { prompt: prompt.slice(0, MAX_PROMPT_LENGTH), keywords };
+}
+
+export function buildRealtimeSecretRequest(hints: TranscriptionHints | null): RealtimeClientSecretRequest {
+  const transcription = hints
+    ? { model: REALTIME_TRANSCRIPTION_MODEL_ID, prompt: hints.prompt, keywords: hints.keywords }
+    : { model: REALTIME_TRANSCRIPTION_MODEL_ID };
+  return {
+    expires_after: { anchor: 'created_at', seconds: REALTIME_SECRET_LIFETIME_SECONDS },
+    session: {
+      type: 'transcription',
+      audio: { input: { noise_reduction: { type: 'far_field' }, turn_detection: null, transcription } }
+    }
+  };
 }

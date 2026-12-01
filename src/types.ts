@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react';
+import type { z } from 'zod';
 import type { Attachment, CreateAttachment, RemoteThreadListAdapter } from '@assistant-ui/react';
 import type { convexBetterAuth } from '@farm.js/convex/better-auth';
 import type { Block, Challenge, ModulePack } from '../convex/lib/courseSchema';
@@ -9,6 +10,7 @@ import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
 import type { CodeSegment } from '../convex/lib/types';
 import type { RunnableLanguage } from '../convex/lib/types';
 import type { GradeResult } from '../convex/player/types';
+import type { realtimeServerEventSchema } from './lib/validators';
 import type { ShellCourse } from './platform/model';
 
 export interface GeneratedCourseMeta {
@@ -704,9 +706,71 @@ export interface TermPopoverPlacement {
 export interface TranscriptInsertion {
   text: string;
   caret: number;
+  transcriptEnd: number;
 }
 
-export type VoicePhase = 'idle' | 'starting' | 'recording' | 'transcribing';
+export type VoicePhase = 'idle' | 'starting' | 'connecting' | 'recording' | 'transcribing';
+
+export type RealtimeServerEvent = z.infer<typeof realtimeServerEventSchema>;
+
+export interface LiveTranscriptSegment {
+  id: string;
+  text: string;
+  isFinal: boolean;
+  hasFailed: boolean;
+}
+
+export interface LiveTranscriptParts {
+  text: string;
+  pendingLength: number;
+}
+
+export interface LiveTextRange {
+  start: number;
+  end: number;
+}
+
+export interface LiveTextAnchor {
+  range: LiveTextRange;
+  placedSegment: string;
+  hasPlaced: boolean;
+}
+
+export interface LiveTextPlacement {
+  text: string;
+  range: LiveTextRange;
+  pendingRange: LiveTextRange;
+}
+
+export interface RealtimeConnection {
+  send: (event: Record<string, unknown>) => void;
+  close: () => void;
+}
+
+export interface RealtimeConnectionHandlers {
+  onMessage: (message: unknown) => void;
+  onClose: () => void;
+}
+
+export interface LiveSessionHandlers {
+  onTranscript: (parts: LiveTranscriptParts) => void;
+  onFailure: () => void;
+}
+
+export type RealtimeSecretResult =
+  | { kind: 'secret'; secret: string }
+  | { kind: 'refused'; message: string }
+  | { kind: 'unavailable' };
+
+export interface LiveSessionOptions extends LiveSessionHandlers {
+  stream: MediaStream;
+  secret: string;
+}
+
+export interface LiveSession {
+  finish: () => Promise<string | null>;
+  close: () => void;
+}
 
 export interface VoiceNote {
   kind: 'error' | 'limit';

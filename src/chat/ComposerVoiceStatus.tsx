@@ -1,4 +1,4 @@
-import { useElapsedSeconds } from './voiceHooks';
+import { useElapsedSeconds } from './useElapsedSeconds';
 import { formatElapsed } from './voiceText';
 
 import type { CSSProperties, RefObject } from 'react';
@@ -13,6 +13,14 @@ interface ComposerVoiceStatusProps {
 
 const METER_BAR_WEIGHTS = [0.55, 0.85, 1, 0.75, 0.5];
 
+const PHASE_LABELS: Record<VoicePhase, string> = {
+  idle: '',
+  starting: '',
+  connecting: 'Connecting',
+  recording: 'Listening',
+  transcribing: 'Transcribing'
+};
+
 export const ComposerVoiceStatus = ({ phase, startedAt, levelReference, onCancel }: ComposerVoiceStatusProps) => {
   const elapsedSeconds = useElapsedSeconds(startedAt);
   const isRecording = phase === 'recording';
@@ -26,7 +34,7 @@ export const ComposerVoiceStatus = ({ phase, startedAt, levelReference, onCancel
         </span>
       )}
       <span className="chat-voice-label" role="status">
-        {isRecording ? 'Listening' : 'Transcribing'}
+        {PHASE_LABELS[phase]}
       </span>
       {isRecording && <span className="chat-voice-time">{formatElapsed(elapsedSeconds)}</span>}
       <button type="button" className="chat-voice-cancel" onClick={onCancel}>
