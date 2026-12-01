@@ -5,7 +5,7 @@ import type { convexBetterAuth } from '@farm.js/convex/better-auth';
 import type { Block, Challenge, ModulePack } from '../convex/lib/courseSchema';
 import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/types';
 import type { ConceptActivityRow, MasteryRow, QuickCheckAnswerRow } from '../convex/lib/types';
-import type { ChatListRow, PanePosition } from '../convex/lib/types';
+import type { ChatDiagram, ChatListRow, PanePosition } from '../convex/lib/types';
 import type { QuizQuestion, QuizResult } from '../convex/lib/types';
 import type { SubCourseProposal } from '../convex/lib/types';
 import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
@@ -458,6 +458,7 @@ export interface PaneControl {
   openSection: (target: PaneSectionRequest) => void;
   isChatDocked: boolean;
   toggleChatDock: () => void;
+  openDiagram: ((diagram: ChatDiagram) => void) | null;
 }
 
 export interface PaneSectionRequest {
