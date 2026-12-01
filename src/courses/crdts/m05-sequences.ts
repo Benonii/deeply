@@ -152,18 +152,7 @@ console.log(a.text(), b.text()); // "Hoa" "Hoa": B > A breaks the tie, newest/gr
             edges: ['e7', 'e8']
           }
         ]
-      }),
-      check(
-        'In RGA, why are deleted characters kept as tombstones instead of being removed from the list?',
-        [
-          'To support undo',
-          'Concurrent or delayed inserts may reference them as their anchor',
-          'Because the list is append-only on disk',
-          'To keep the document size constant'
-        ],
-        1,
-        'An insert that arrives later may say "after character 7B". If 7B had been physically removed, the replica could not place the new character consistently with others.'
-      )
+      })
     ),
     section(
       'logoot',
@@ -235,12 +224,6 @@ export function between(lo: Pos, hi: Pos | undefined, replica: string): Pos {
         'insight',
         'Convergence is necessary, not sufficient',
         'Every algorithm in that table converges. They differ in whether the converged text is what humans meant. When you evaluate a CRDT, ask what its concurrent edits produce, not just whether replicas agree.'
-      ),
-      check(
-        'Alice types "cat" and Bob types "dog" at the same position at the same time. The CRDT converges to "cdaotg". What is this?',
-        ['A convergence bug', 'An interleaving anomaly', 'A tombstone leak', 'Clock skew'],
-        1,
-        'Replicas agree, so convergence held. The problem is that concurrent runs were merged character by character, which no user intended.'
       )
     ),
     section(
@@ -324,6 +307,47 @@ export function between(lo: Pos, hi: Pos | undefined, replica: string): Pos {
         'warn',
         'History is a feature and a liability',
         'Keeping every operation enables time travel, blame and offline merges from months ago. It also means deleted content may still be recoverable from the stored history. If users delete secrets, make sure your library and storage actually purge content, not just hide it.'
+      )
+    ),
+    section(
+      'recap',
+      'Recap',
+      terms(
+        [
+          'Stable character id',
+          'Unique (replica, counter) per character so edits reference identities, not shifting indexes.'
+        ],
+        ['RGA', 'Insert after a left anchor; skip greater ids; tombstone deletes.'],
+        ['Logoot / LSEQ', 'Dense position identifiers; simple but interleave concurrent runs.'],
+        ['YATA', "Left and right origins; Yjs's algorithm; items merged into runs."],
+        ['Fugue', 'Tree-based ordering designed for maximal non-interleaving; used by Loro.'],
+        ['Interleaving anomaly', 'Concurrent runs merged character by character: converged but unintended.'],
+        ['Tombstone', 'Deleted element kept so it can still be referenced.']
+      ),
+      h3('Next'),
+      paragraph(
+        'Text is one type. Real apps need maps, lists and text nested inside each other. Module 6 looks at how Automerge, Yjs, Loro and Diamond Types build whole documents.'
+      )
+    ),
+    section(
+      'check-yourself',
+      'Check yourself',
+      check(
+        'In RGA, why are deleted characters kept as tombstones instead of being removed from the list?',
+        [
+          'To support undo',
+          'Concurrent or delayed inserts may reference them as their anchor',
+          'Because the list is append-only on disk',
+          'To keep the document size constant'
+        ],
+        1,
+        'An insert that arrives later may say "after character 7B". If 7B had been physically removed, the replica could not place the new character consistently with others.'
+      ),
+      check(
+        'Alice types "cat" and Bob types "dog" at the same position at the same time. The CRDT converges to "cdaotg". What is this?',
+        ['A convergence bug', 'An interleaving anomaly', 'A tombstone leak', 'Clock skew'],
+        1,
+        'Replicas agree, so convergence held. The problem is that concurrent runs were merged character by character, which no user intended.'
       ),
       check(
         'Yjs garbage collection is on. A user deletes a long paragraph. What remains in the document?',
@@ -346,26 +370,6 @@ export function between(lo: Pos, hi: Pos | undefined, replica: string): Pos {
         ],
         0,
         'Order comes from comparing position ids directly, not from anchors. (They may still need to remember deletes to stay idempotent when an insert and its delete arrive out of order.)'
-      )
-    ),
-    section(
-      'recap',
-      'Recap',
-      terms(
-        [
-          'Stable character id',
-          'Unique (replica, counter) per character so edits reference identities, not shifting indexes.'
-        ],
-        ['RGA', 'Insert after a left anchor; skip greater ids; tombstone deletes.'],
-        ['Logoot / LSEQ', 'Dense position identifiers; simple but interleave concurrent runs.'],
-        ['YATA', "Left and right origins; Yjs's algorithm; items merged into runs."],
-        ['Fugue', 'Tree-based ordering designed for maximal non-interleaving; used by Loro.'],
-        ['Interleaving anomaly', 'Concurrent runs merged character by character: converged but unintended.'],
-        ['Tombstone', 'Deleted element kept so it can still be referenced.']
-      ),
-      h3('Next'),
-      paragraph(
-        'Text is one type. Real apps need maps, lists and text nested inside each other. Module 6 looks at how Automerge, Yjs, Loro and Diamond Types build whole documents.'
       )
     )
   ]
