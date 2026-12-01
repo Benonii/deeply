@@ -106,6 +106,7 @@ import type * as checks_validators from "../checks/validators.js";
 import type * as courseBuilds from "../courseBuilds.js";
 import type * as courseCards from "../courseCards.js";
 import type * as courseModuleRuns from "../courseModuleRuns.js";
+import type * as coursePackEdits from "../coursePackEdits.js";
 import type * as coursePublish from "../coursePublish.js";
 import type * as courseRequests from "../courseRequests.js";
 import type * as courses from "../courses.js";
@@ -170,6 +171,7 @@ import type * as lib_mastery from "../lib/mastery.js";
 import type * as lib_mcpOAuth from "../lib/mcpOAuth.js";
 import type * as lib_mcpOAuthProvider from "../lib/mcpOAuthProvider.js";
 import type * as lib_model from "../lib/model.js";
+import type * as lib_modulePackReplacement from "../lib/modulePackReplacement.js";
 import type * as lib_outputText from "../lib/outputText.js";
 import type * as lib_polarWebhook from "../lib/polarWebhook.js";
 import type * as lib_pricing from "../lib/pricing.js";
@@ -181,6 +183,7 @@ import type * as lib_readableNames from "../lib/readableNames.js";
 import type * as lib_runnerOutput from "../lib/runnerOutput.js";
 import type * as lib_simplifyPassage from "../lib/simplifyPassage.js";
 import type * as lib_slug from "../lib/slug.js";
+import type * as lib_subCourses from "../lib/subCourses.js";
 import type * as lib_textBudget from "../lib/textBudget.js";
 import type * as lib_types from "../lib/types.js";
 import type * as lib_validators from "../lib/validators.js";
@@ -222,6 +225,8 @@ import type * as quickChecks from "../quickChecks.js";
 import type * as quizzes from "../quizzes.js";
 import type * as rateLimits from "../rateLimits.js";
 import type * as simplify from "../simplify.js";
+import type * as subCourseRows from "../subCourseRows.js";
+import type * as subCourses from "../subCourses.js";
 import type * as wallet from "../wallet.js";
 
 import type {
@@ -329,6 +334,7 @@ declare const fullApi: ApiFromModules<{
   courseBuilds: typeof courseBuilds;
   courseCards: typeof courseCards;
   courseModuleRuns: typeof courseModuleRuns;
+  coursePackEdits: typeof coursePackEdits;
   coursePublish: typeof coursePublish;
   courseRequests: typeof courseRequests;
   courses: typeof courses;
@@ -393,6 +399,7 @@ declare const fullApi: ApiFromModules<{
   "lib/mcpOAuth": typeof lib_mcpOAuth;
   "lib/mcpOAuthProvider": typeof lib_mcpOAuthProvider;
   "lib/model": typeof lib_model;
+  "lib/modulePackReplacement": typeof lib_modulePackReplacement;
   "lib/outputText": typeof lib_outputText;
   "lib/polarWebhook": typeof lib_polarWebhook;
   "lib/pricing": typeof lib_pricing;
@@ -404,6 +411,7 @@ declare const fullApi: ApiFromModules<{
   "lib/runnerOutput": typeof lib_runnerOutput;
   "lib/simplifyPassage": typeof lib_simplifyPassage;
   "lib/slug": typeof lib_slug;
+  "lib/subCourses": typeof lib_subCourses;
   "lib/textBudget": typeof lib_textBudget;
   "lib/types": typeof lib_types;
   "lib/validators": typeof lib_validators;
@@ -445,6 +453,8 @@ declare const fullApi: ApiFromModules<{
   quizzes: typeof quizzes;
   rateLimits: typeof rateLimits;
   simplify: typeof simplify;
+  subCourseRows: typeof subCourseRows;
+  subCourses: typeof subCourses;
   wallet: typeof wallet;
 }>;
 

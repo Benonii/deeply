@@ -117,7 +117,8 @@ export const saveMap = internalMutation({
       topic: request.topic,
       kind: 'concept',
       status: 'writing',
-      meta: { schemaVersion: 2, kind: 'concept', challenges: [] }
+      meta: { schemaVersion: 2, kind: 'concept', challenges: [] },
+      ...(request.parent ? { parentCourseId: request.parent.courseId } : {})
     });
     for (const outline of moduleOutlines)
       await context.db.insert('courseModules', {

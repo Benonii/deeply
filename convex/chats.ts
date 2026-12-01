@@ -7,6 +7,7 @@ import { readChatCourseState, readCourseBySlug } from './chatCourses';
 import { attachImages, buildClaimedImageParts, claimImages, releaseMessageImages } from './chatImageRows';
 import { showImages } from './chatImageRows';
 import { resolveQuotedReplies } from './chatQuoteRows';
+import { removeChat } from './subCourseRows';
 import { isBuiltinCourseId, NEW_CHAT_TITLE, readChatTitle } from './lib/chats';
 import { readTurnTitleText } from './lib/chatQuotes';
 import { readOwnedChat } from './lib/chats';
@@ -15,14 +16,15 @@ import { buildQuotePart } from './lib/chatHistory';
 import { readWithdrawnTail } from './lib/chatTurns';
 import { readCourseText } from './lib/courseCards';
 import { UNAVAILABLE_IMAGE_MESSAGE } from './lib/chatImages';
+import { subCourseChoice } from './lib/courseRequests';
 import { chatQuote, courseChatOpening } from './lib/validators';
 
 import type { UIMessage } from 'ai';
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
-import type { ChatCourseLink, ChatListRow, ChatSummary } from './lib/types';
+import type { ChatLinks, ChatListRow, ChatSummary } from './lib/types';
 import type { ChatTurn, ChatWithMessages, CourseChatOpening } from './lib/types';
-import type { SavedChatMessage } from './lib/types';
+import type { RemoveChatOutcome, SavedChatMessage } from './lib/types';
 
 const CHAT_LIST_LIMIT = 50;
 
@@ -44,10 +46,10 @@ export function insertChat(
   context: MutationCtx,
   ownerId: string,
   title: string,
-  courseLink: ChatCourseLink = {},
+  links: ChatLinks = {},
   updatedAt = Date.now()
 ): Promise<Id<'chats'>> {
-  return context.db.insert('chats', { ownerId, title: readChatTitle(title), ...courseLink, updatedAt });
+  return context.db.insert('chats', { ownerId, title: readChatTitle(title), ...links, updatedAt });
 }
 
 export async function listRecentMessages(context: QueryCtx, chatId: Id<'chats'>, limit: number): Promise<UIMessage[]> {
@@ -60,12 +62,13 @@ export async function listRecentMessages(context: QueryCtx, chatId: Id<'chats'>,
   return shownRows.map(toUIMessage);
 }
 
-function toChatSummary(chat: Doc<'chats'>): ChatSummary {
+export function toChatSummary(chat: Doc<'chats'>): ChatSummary {
   return {
     id: chat._id,
     title: chat.title,
     courseId: chat.courseId ?? null,
     requestId: chat.requestId ?? null,
+    parentChatId: chat.parentChatId ?? null,
     updatedAt: chat.updatedAt
   };
 }
@@ -119,7 +122,7 @@ export async function readOwnerId(context: QueryCtx): Promise<string | null> {
   return user ? String(user._id) : null;
 }
 
-async function toChatListRow(context: QueryCtx, chat: Doc<'chats'>): Promise<ChatListRow> {
+export async function toChatListRow(context: QueryCtx, chat: Doc<'chats'>): Promise<ChatListRow> {
   return { ...toChatSummary(chat), course: await readChatCourseState(context, chat) };
 }
 
@@ -281,6 +284,15 @@ export const rename = mutation({
     const ownerId = await readOwnerId(context);
     const chat = ownerId ? await loadChatForOwner(context, ownerId, chatId) : null;
     if (chat) await context.db.patch(chat._id, { title: readChatTitle(title) });
+  }
+});
+
+export const remove = mutation({
+  args: { chatId: v.string(), subCourses: v.optional(subCourseChoice) },
+  handler: async (context, { chatId, subCourses }): Promise<RemoveChatOutcome> => {
+    const ownerId = await readOwnerId(context);
+    const chat = ownerId ? await loadChatForOwner(context, ownerId, chatId) : null;
+    return chat ? removeChat(context, chat, subCourses) : { kind: 'missing' };
   }
 });
 

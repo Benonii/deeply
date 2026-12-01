@@ -1,0 +1,138 @@
+import schema from '../schema';
+
+import type { MutationCtx } from '../_generated/server';
+
+type StoredRow = Record<string, unknown> & { _id: string; _creationTime: number };
+
+type RangeCondition = { field: string; compare: (fieldValue: unknown) => boolean };
+
+type IndexedTable = { indexes: { indexDescriptor: string; fields: string[] }[] };
+
+const tableDefinitions = schema.tables as unknown as Record<string, IndexedTable>;
+
+function rankValue(fieldValue: unknown): [number, unknown] {
+  if (fieldValue === undefined) return [0, 0];
+  if (typeof fieldValue === 'number') return [1, fieldValue];
+  return [2, String(fieldValue)];
+}
+
+function compareValues(left: unknown, right: unknown): number {
+  const [leftRank, leftValue] = rankValue(left);
+  const [rightRank, rightValue] = rankValue(right);
+  if (leftRank !== rightRank) return leftRank - rightRank;
+  if (leftValue === rightValue) return 0;
+  return (leftValue as number | string) < (rightValue as number | string) ? -1 : 1;
+}
+
+function readIndexFields(table: string, indexName: string): string[] {
+  const index = tableDefinitions[table]?.indexes.find((candidate) => candidate.indexDescriptor === indexName);
+  if (!index) throw new Error(`No index ${indexName} on ${table}`);
+  return [...index.fields, '_creationTime'];
+}
+
+function buildRange(conditions: RangeCondition[]) {
+  const range = {
+    eq: (field: string, expected: unknown) =>
+      addCondition(field, (fieldValue) => compareValues(fieldValue, expected) === 0),
+    gte: (field: string, bound: unknown) => addCondition(field, (fieldValue) => compareValues(fieldValue, bound) >= 0),
+    gt: (field: string, bound: unknown) => addCondition(field, (fieldValue) => compareValues(fieldValue, bound) > 0),
+    lte: (field: string, bound: unknown) => addCondition(field, (fieldValue) => compareValues(fieldValue, bound) <= 0),
+    lt: (field: string, bound: unknown) => addCondition(field, (fieldValue) => compareValues(fieldValue, bound) < 0)
+  };
+  const addCondition = (field: string, compare: (fieldValue: unknown) => boolean) => {
+    conditions.push({ field, compare });
+    return range;
+  };
+  return range;
+}
+
+function buildQuery(readRows: () => StoredRow[], table: string) {
+  const conditions: RangeCondition[] = [];
+  let sortFields = ['_creationTime'];
+  let isDescending = false;
+  const readMatches = () => {
+    const matches = readRows().filter((row) => conditions.every(({ field, compare }) => compare(row[field])));
+    const sorted = matches.sort((left, right) => {
+      for (const field of sortFields) {
+        const order = compareValues(left[field], right[field]);
+        if (order !== 0) return order;
+      }
+      return 0;
+    });
+    return isDescending ? sorted.reverse() : sorted;
+  };
+  const builder = {
+    withIndex: (indexName: string, describeRange?: (range: ReturnType<typeof buildRange>) => unknown) => {
+      sortFields = readIndexFields(table, indexName);
+      describeRange?.(buildRange(conditions));
+      return builder;
+    },
+    order: (direction: 'asc' | 'desc') => {
+      isDescending = direction === 'desc';
+      return builder;
+    },
+    collect: async () => readMatches(),
+    take: async (limit: number) => readMatches().slice(0, limit),
+    first: async () => readMatches()[0] ?? null,
+    unique: async () => {
+      const matches = readMatches();
+      if (matches.length > 1) throw new Error(`More than one row in ${table}`);
+      return matches[0] ?? null;
+    }
+  };
+  return builder;
+}
+
+function withoutUndefined(fields: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(fields).filter(([, fieldValue]) => fieldValue !== undefined));
+}
+
+export function createMemoryDatabase() {
+  const tables = new Map<string, Map<string, StoredRow>>();
+  const tableNamesByID = new Map<string, string>();
+  const deletedStorageIds: string[] = [];
+  let clock = 0;
+  const readTable = (table: string) => {
+    const existing = tables.get(table);
+    if (existing) return existing;
+    const created = new Map<string, StoredRow>();
+    tables.set(table, created);
+    return created;
+  };
+  const readTableOf = (id: string) => readTable(tableNamesByID.get(id) ?? '');
+  const storeRow = (table: string, row: StoredRow) => {
+    tableNamesByID.set(row._id, table);
+    readTable(table).set(row._id, row);
+  };
+  const db = {
+    insert: async (table: string, fields: Record<string, unknown>) => {
+      clock += 1;
+      const id = `${table}:${clock}`;
+      storeRow(table, { ...withoutUndefined(fields), _id: id, _creationTime: clock });
+      return id;
+    },
+    get: async (id: string) => readTableOf(id).get(id) ?? null,
+    patch: async (id: string, fields: Record<string, unknown>) => {
+      const row = readTableOf(id).get(id);
+      if (!row) throw new Error(`Cannot patch missing ${id}`);
+      const patched = { ...row, ...fields } as StoredRow;
+      readTableOf(id).set(id, withoutUndefined(patched) as StoredRow);
+    },
+    delete: async (id: string) => {
+      if (!readTableOf(id).delete(id)) throw new Error(`Cannot delete missing ${id}`);
+    },
+    normalizeId: (table: string, id: string) => (tableNamesByID.get(id) === table ? id : null),
+    query: (table: string) => buildQuery(() => [...readTable(table).values()], table)
+  };
+  const storage = {
+    delete: async (storageId: string) => {
+      deletedStorageIds.push(storageId);
+    }
+  };
+  const context = { db, storage } as unknown as MutationCtx;
+  const listRows = (table: string) => [...readTable(table).values()];
+  const seedRows = (table: string, rows: StoredRow[]) => {
+    for (const row of rows) storeRow(table, row);
+  };
+  return { context, listRows, seedRows, deletedStorageIds };
+}

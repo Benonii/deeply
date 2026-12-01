@@ -7,6 +7,8 @@ import type { drawChartInput, drawDiagramInput } from '../chat/validators';
 import type { courseCardFilter } from './courseCards';
 import type { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './courseRequests';
 import type { courseRequestFields } from './courseRequests';
+import type { courseRequestParent, subCourseAnchor, subCourseChoice } from './courseRequests';
+import type { subCourseStart } from './courseRequests';
 import type { articleCheckInOutcome, conceptActivityDetail, conceptActivityInput } from './validators';
 import type { conceptActivityRow, masteryCard, masteryRow } from './validators';
 import type { chatCourseKind, courseChatOpening } from './validators';
@@ -248,6 +250,32 @@ export interface ChatCourseLink {
   requestId?: Id<'courseRequests'>;
 }
 
+export interface ChatLinks extends ChatCourseLink {
+  parentChatId?: Id<'chats'>;
+}
+
+export type SubCourseAnchor = Infer<typeof subCourseAnchor>;
+
+export type CourseRequestParent = Infer<typeof courseRequestParent>;
+
+export type SubCourseStart = ObjectType<typeof subCourseStart>;
+
+export type SubCourseChoice = Infer<typeof subCourseChoice>;
+
+export type CheckedSubCourseStart =
+  | { kind: 'accepted'; topic: string; goal?: string; anchor: SubCourseAnchor }
+  | { kind: 'rejected'; problem: string };
+
+export type StartSubCourseOutcome =
+  | { kind: 'started'; chatId: Id<'chats'>; requestId: Id<'courseRequests'>; parentChatId: Id<'chats'> }
+  | { kind: 'rejected'; problem: string }
+  | { kind: 'rate limited'; retryAfterMs: number };
+
+export type RemoveChatOutcome =
+  | { kind: 'removed'; removedChatIds: Id<'chats'>[]; movedChatIds: Id<'chats'>[] }
+  | { kind: 'choice needed'; subCourseCount: number }
+  | { kind: 'missing' };
+
 export interface StoredChatMessage {
   _id: string;
   role: 'user' | 'assistant';
@@ -342,6 +370,7 @@ export interface ChatSummary {
   title: string;
   courseId: string | null;
   requestId: Id<'courseRequests'> | null;
+  parentChatId: Id<'chats'> | null;
   updatedAt: number;
 }
 
