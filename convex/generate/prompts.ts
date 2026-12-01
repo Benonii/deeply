@@ -56,7 +56,7 @@ const BLOCK_SHAPE = `Block (one of):
        // An animated, step-through diagram of a real data flow or process. Each step highlights the parts involved.
        // Tones map to the brand's accent colours: yellow = accent, red = accent2, purple = accent3.
        // Lay nodes out left-to-right in the direction data flows; keep crossing edges to a minimum.
-  { "type": "check", "q": string, "options": string[] (3-4), "answer": index, "explain": string }  // a quiz question; all of them go at the end of the module`;
+  { "type": "check", "q": string, "options": string[] (3-4), "answer": index, "explain": string }  // a quick check; put it right after the content it tests, never grouped at the end`;
 
 export const MODULE_SHAPE = `{
   "id": string, "n": number, "title": string, "kicker": string, "minutes": number, "summary": string,

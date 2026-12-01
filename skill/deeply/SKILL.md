@@ -70,9 +70,10 @@ Code rejects these before anything is stored, so check them yourself first.
 A rejection message lists the problems one per line. Fix all of them in one pass, then resubmit. A
 schema or lint rejection stores nothing and does not spend an attempt.
 
-Server checks then fail a module, and spend an attempt, when a quiz sits before teaching or reuses
-the lesson's own scenario, or when a term or abbreviation appears before it is marked or explained,
-including inside a glossary definition.
+Server checks then fail a module, and spend an attempt, when a quick check sits before the
+content it tests or all checks are grouped at the end, when a check reuses the lesson's own
+scenario, or when a term or abbreviation appears before it is marked or explained, including inside
+a glossary definition.
 
 ## When sources are out of reach
 

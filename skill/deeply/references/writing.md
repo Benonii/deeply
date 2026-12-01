@@ -18,8 +18,8 @@ In this order, because it is the order that teaches:
    named steps, and reuse those step names in later examples so the reader sees the shape repeat.
 5. **The mistake.** Name the mistake people actually make here, say it is wrong, show the right
    model, and say why the wrong idea is tempting. A generic warning teaches nothing.
-6. **Practice.** A prediction or an explain-back the reader has to produce. The module's quiz
-   questions go at the very end, after every section.
+6. **Practice.** A prediction or an explain-back the reader has to produce. A quick check goes
+   right after the part it tests, not at the end of the module.
 7. **Where it is used.** One or two sentences on when to reach for this and when not to.
 
 Write in direct second person. State why before what: the problem this solves, then the thing.
@@ -87,9 +87,11 @@ support fails the facts check just as hard as no source.
 
 ## Quizzes
 
-- The quiz comes after everything it tests. Put every `check` block together at the end of the
-  module's last section, after all teaching; only an `explainback` may follow. The reader answers
-  each check where it sits, and the module quiz asks the same questions.
+- Quick checks go inline. Put each `check` block right after the paragraphs that teach what it
+  tests, and never ask about something taught after it. Never group the checks in a closing
+  section such as "Check yourself": the app adds the module quiz at the end and builds it from
+  these same checks. The quiz-placement check fails a module whose checks all sit in its last
+  section when it has two or more teaching sections. An `explainback` may close the module.
 - Every question brings its own scenario: new names, numbers, code and setting, testing the same
   idea as the lesson. Never reuse the lesson's function, values, snippet or story. The quiz-transfer
   check fails a question that shares them.

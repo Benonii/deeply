@@ -8,47 +8,62 @@ import type { ModulePack } from '../../lib/courseSchema';
 
 const check = (pack: ModulePack) => quizPlacementCheck.run({ pack, map: secretStorageMap });
 
+const readMessages = async (pack: ModulePack) => (await check(pack)).problems.map((problem) => problem.message);
+
 describe('check quiz-placement', () => {
-  it('passes a module whose check blocks all sit after the teaching', async () => {
+  it('passes a module whose quick checks sit right after the section each one tests', async () => {
     const checkResult = await check(quizPlacementExamples.passing);
-    assert.equal(checkResult.pass, true);
     assert.deepEqual(checkResult.problems, []);
+    assert.equal(checkResult.pass, true);
   });
 
-  it('fails a quiz prompt that shows before the section it asks about', async () => {
-    const checkResult = await check(quizPlacementExamples.quizBeforeContent);
+  it('fails a module whose quick checks are all grouped in a closing section', async () => {
+    const checkResult = await check(quizPlacementExamples.checksBunchedAtEnd);
     assert.equal(checkResult.pass, false);
-    const messages = checkResult.problems.map((problem) => problem.message);
-    assert.match(messages[0], /quiz prompt shows at the first check block, slow-on-purpose\/block 3/);
-    assert.match(messages[0], /teaching blocks follow it, from one-secret-many-keys\/block 1/);
-    assert.ok(
-      messages.some((message) => /tests key-derivation, which no section before the quiz prompt teaches/.test(message))
+    assert.deepEqual(
+      checkResult.problems.map((problem) => problem.where),
+      ['check-yourself/block 1']
     );
-    assert.ok(
-      messages.some((message) => /asks about HKDF, which the lesson only teaches after the quiz prompt/.test(message))
+    assert.match(
+      checkResult.problems[0].message,
+      /all 2 quick checks sit in the last section of a module with 2 teaching sections/
     );
-    assert.match(checkResult.fixNote, /move every check block to the end of the last section/);
+    assert.match(checkResult.fixNote, /right after the paragraphs that teach what it tests/);
+    assert.match(checkResult.fixNote, /never group them in a closing section/);
+  });
+
+  it('fails a module whose quick checks all sit at the end of its last teaching section', async () => {
+    const checkResult = await check(quizPlacementExamples.checksAtEndOfLastSection);
+    assert.equal(checkResult.pass, false);
+    assert.match(checkResult.problems[0].message, /all 2 quick checks sit in the last section/);
+  });
+
+  it('fails a quick check that asks about content taught after it', async () => {
+    const messages = await readMessages(quizPlacementExamples.checkBeforeItsContent);
+    assert.ok(messages.some((message) => /tests key-derivation, which no section before it teaches/.test(message)));
+    assert.ok(
+      messages.some((message) => /asks about HKDF, which the lesson only teaches after it, or never/.test(message))
+    );
+    assert.ok(!messages.some((message) => /sign-up service/.test(message)));
   });
 
   it('still catches a question about a term taught later when sections name no concepts', async () => {
     const pack: ModulePack = {
-      ...quizPlacementExamples.withoutSectionConcepts,
-      sections: quizPlacementExamples.quizBeforeContent.sections.map(
+      ...quizPlacementExamples.checkBeforeItsContent,
+      sections: quizPlacementExamples.checkBeforeItsContent.sections.map(
         ({ conceptIds: _conceptIds, ...section }) => section
       )
     };
-    const messages = (await check(pack)).problems.map((problem) => problem.message);
+    const messages = await readMessages(pack);
     assert.ok(messages.some((message) => /asks about HKDF/.test(message)));
     assert.ok(!messages.some((message) => /tests key-derivation/.test(message)));
   });
 
-  it('leaves a module with no check blocks to the quiz-quality check', async () => {
-    assert.equal((await check(quizPlacementExamples.withoutChecks)).pass, true);
+  it('lets a single quick check close the module', async () => {
+    assert.equal((await check(quizPlacementExamples.oneCheckAtEnd)).pass, true);
   });
 
-  it('lets an explain-back follow the quiz', async () => {
-    const lastSection = quizPlacementExamples.passing.sections.at(-1);
-    assert.equal(lastSection?.blocks.at(-1)?.type, 'explainback');
-    assert.equal((await check(quizPlacementExamples.passing)).pass, true);
+  it('leaves a module with no check blocks to the quiz-quality check', async () => {
+    assert.equal((await check(quizPlacementExamples.withoutChecks)).pass, true);
   });
 });

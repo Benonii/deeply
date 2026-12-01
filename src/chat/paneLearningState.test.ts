@@ -96,7 +96,7 @@ describe('quick checks in the course pane', () => {
   });
 
   it('still shows a quick check that sits between teaching sections', () => {
-    const html = renderModule(quizPlacementExamples.quizBeforeContent);
+    const html = renderModule(quizPlacementExamples.checkBeforeItsContent);
     assert.ok(html.includes(derivedKeysCheck.type === 'check' ? derivedKeysCheck.q.slice(0, 40) : ''));
   });
 
@@ -147,7 +147,7 @@ describe('the module quiz in the course pane', () => {
 });
 
 describe('explain-back in the course pane', () => {
-  const subjectId = `explainback:${passwordsToKeysModule.id}/check-yourself/2`;
+  const subjectId = `explainback:${passwordsToKeysModule.id}/one-secret-many-keys/3`;
 
   function renderWithActivity(detail: ConceptActivityRow['detail']): string {
     const row = {

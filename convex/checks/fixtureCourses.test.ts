@@ -44,13 +44,13 @@ describe('the code checks over the fixture courses', () => {
     );
   });
 
-  it('pass the key-derivation module that quizzes at the end on new scenarios', async () => {
+  it('pass the key-derivation module whose quick checks sit inline and use new scenarios', async () => {
     assert.deepEqual(await listFailingCodeChecks(passwordsToKeysModule, secretStorageMap), []);
   });
 
   it('catch each reported course problem with the check written for it', async () => {
     const cases: [ModulePack, CheckID[]][] = [
-      [quizPlacementExamples.quizBeforeContent, ['term-order', 'quiz-placement']],
+      [quizPlacementExamples.checkBeforeItsContent, ['term-order', 'quiz-placement']],
       [quizTransferExamples.repeatsLessonStory, ['quiz-transfer']],
       [termOrderExamples.bareAbbreviation, ['term-order']],
       [termOrderExamples.popoverLeansOnUntaughtAbbreviation, ['term-order']]

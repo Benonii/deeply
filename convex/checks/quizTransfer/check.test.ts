@@ -19,7 +19,7 @@ describe('check quiz-transfer', () => {
     const checkResult = await check(quizTransferExamples.repeatsLessonStory);
     assert.equal(checkResult.pass, false);
     assert.equal(checkResult.problems.length, 1);
-    assert.equal(checkResult.problems[0].where, 'check-yourself/quiz 1');
+    assert.equal(checkResult.problems[0].where, 'slow-on-purpose/quiz 1');
     assert.match(checkResult.problems[0].message, /reuses the lesson's scenario: "service restarts night"/);
     assert.match(checkResult.fixNote, /test the same idea on a new scenario with different names, numbers and setting/);
   });

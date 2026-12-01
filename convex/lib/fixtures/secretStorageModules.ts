@@ -1,5 +1,19 @@
 import type { Block, ModulePack } from '../courseSchema';
 
+export const passwordHashingCheck: Block = {
+  type: 'check',
+  q: 'A sign-up service stores sha256(email + password) for each customer, and a table of two million rows leaks. What makes those passwords quick to recover?',
+  options: [
+    'The hash is fast, so each guess costs almost nothing',
+    'The email acts as a salt, so nothing is wrong',
+    'sha256 output is too short to be secure'
+  ],
+  answer: 0,
+  explain:
+    'A fast hash lets an attacker test guesses at full speed. The email is a weak, guessable salt, and the output length is not the problem.',
+  conceptId: 'password-hashing'
+};
+
 export const derivedKeysCheck: Block = {
   type: 'check',
   q: 'A chat app holds one 32-byte session secret and needs one key for encrypting messages and another for signing them. What should it do?',
@@ -63,7 +77,8 @@ export const passwordsToKeysModule: ModulePack = {
           title: 'Stretching a password',
           lang: 'python',
           code: "import hashlib, os\npassword = b'correct horse'\nrandom_salt = os.urandom(16)\nstored_hash = hashlib.pbkdf2_hmac('sha256', password, random_salt, 600_000)\nprint(len(stored_hash))"
-        }
+        },
+        passwordHashingCheck
       ]
     },
     {
@@ -80,25 +95,6 @@ export const passwordsToKeysModule: ModulePack = {
           kind: 'warn',
           title: 'A fast function on a password',
           text: 'HKDF on a raw password gives no protection: an attacker who steals the output tries billions of guesses a second. Stretch the password with PBKDF2 first.'
-        }
-      ]
-    },
-    {
-      id: 'check-yourself',
-      title: 'Check yourself',
-      blocks: [
-        {
-          type: 'check',
-          q: 'A sign-up service stores sha256(email + password) for each customer, and a table of two million rows leaks. What makes those passwords quick to recover?',
-          options: [
-            'The hash is fast, so each guess costs almost nothing',
-            'The email acts as a salt, so nothing is wrong',
-            'sha256 output is too short to be secure'
-          ],
-          answer: 0,
-          explain:
-            'A fast hash lets an attacker test guesses at full speed. The email is a weak, guessable salt, and the output length is not the problem.',
-          conceptId: 'password-hashing'
         },
         derivedKeysCheck,
         {
