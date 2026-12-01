@@ -491,6 +491,7 @@ export type QuizSubmitState =
   | { kind: 'refused'; message: string };
 
 export interface SentMessageView {
+  id?: string;
   role: string;
   parts: readonly { type: string; output?: unknown }[];
 }

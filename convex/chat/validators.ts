@@ -33,6 +33,7 @@ export const chatImageFilePart = z.object({
 
 export const chatRequestBody = z.object({
   chatId: z.string().max(64).optional(),
+  parentMessageId: z.string().max(64).nullish(),
   message: z.object({
     id: shortID.optional(),
     role: z.literal('user'),

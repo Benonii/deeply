@@ -260,8 +260,14 @@ export interface SavedChatMessage {
   clientMessageId?: string;
 }
 
+export interface ChatTailRow {
+  id: string;
+  role: 'user' | 'assistant';
+  clientMessageId?: string;
+}
+
 export type ChatTurn =
-  | { kind: 'started'; chatId: Id<'chats'> }
+  | { kind: 'started'; chatId: Id<'chats'>; messageId: Id<'chatMessages'> | null }
   | { kind: 'chat missing' }
   | { kind: 'image rejected'; message: string };
 
