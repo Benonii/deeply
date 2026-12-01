@@ -1,4 +1,4 @@
-import { Library, PanelLeftClose, PanelLeftOpen, Settings, SquarePen } from 'lucide-react';
+import { Library, PanelLeftClose, Settings, SquarePen } from 'lucide-react';
 import { Link } from '@farm.js/core/client';
 import { ThreadListPrimitive } from '@assistant-ui/react';
 
@@ -10,12 +10,11 @@ import { useAdoptCourseChats, useChatListReload, useChatRows, useUnfoldOpenSubCo
 interface ChatSidebarProps {
   isHidden: boolean;
   isRail: boolean;
-  canExpand: boolean;
   onOpenChat: (chatId: string | undefined) => void;
   onCollapse: () => void;
 }
 
-export const ChatSidebar = ({ isHidden, isRail, canExpand, onOpenChat, onCollapse }: ChatSidebarProps) => {
+export const ChatSidebar = ({ isHidden, isRail, onOpenChat, onCollapse }: ChatSidebarProps) => {
   const { rows } = useChatRows();
   useChatListReload(rows);
   useAdoptCourseChats();
@@ -25,16 +24,13 @@ export const ChatSidebar = ({ isHidden, isRail, canExpand, onOpenChat, onCollaps
       <div className="chat-side-top">
         <Wordmark />
         <button
-          className={`chat-side-collapse ${canExpand ? 'is-expand' : ''}`}
+          className="chat-side-collapse"
           type="button"
-          aria-label={canExpand ? 'Expand the sidebar' : 'Contract the sidebar'}
+          aria-label="Contract the sidebar"
+          data-tooltip="Contract"
           onClick={onCollapse}
         >
-          {canExpand ? (
-            <PanelLeftOpen size={18} strokeWidth={1.75} aria-hidden />
-          ) : (
-            <PanelLeftClose size={18} strokeWidth={1.75} aria-hidden />
-          )}
+          <PanelLeftClose size={18} strokeWidth={1.75} aria-hidden />
         </button>
       </div>
       <ThreadListPrimitive.Root className="chat-side-list">

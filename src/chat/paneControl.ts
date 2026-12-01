@@ -22,10 +22,6 @@ export const PaneControlContext = createContext<PaneControl>({
   openDiagram: null
 });
 
-export function readLastPaneModule(chatId: string): string {
-  return lastModuleByChat.get(chatId) ?? FIRST_MODULE_PARAMETER;
-}
-
 export function usePaneControl(): PaneControl {
   return useContext(PaneControlContext);
 }

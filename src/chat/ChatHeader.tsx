@@ -28,13 +28,14 @@ export const ChatHeader = ({ isSidebarShown, onToggleSidebar, pageTitle }: ChatH
         aria-controls="chat-side"
         aria-expanded={isSidebarShown}
         aria-label={isSidebarShown ? 'Hide chats' : 'Show chats'}
+        data-tooltip={isSidebarShown ? 'Hide chats' : 'Show chats'}
         onClick={onToggleSidebar}
       >
         <PanelLeftOpen size={18} strokeWidth={1.75} aria-hidden />
       </button>
       {parentRow && <ChatBackToParent parentRow={parentRow} />}
       <p className="chat-head-title">{title}</p>
-      {chatId && row && <ChatHeaderCourseActions chatId={chatId} row={row} />}
+      {chatId && row && <ChatHeaderCourseActions row={row} />}
       {chatId && row && !pageTitle && (
         <ChatHeaderMenu
           chatId={chatId}

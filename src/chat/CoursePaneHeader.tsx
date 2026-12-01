@@ -53,7 +53,7 @@ export const CoursePaneHeader = ({ course, index, onSelect, onClose }: CoursePan
         onSelect={onSelect}
       />
       <div className="cpane-actions">
-        <PaneResources pack={course.modules[index]?.pack} />
+        <PaneResources modules={course.modules} />
         <button
           className="cpane-button"
           type="button"

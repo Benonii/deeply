@@ -41,7 +41,7 @@ export const CoursePaneSheetHeader = ({ course, index, onSelect, onClose }: Cour
       />
       <span className="cpane-sheet-title">{course.title}</span>
       <div className="cpane-actions">
-        <PaneResources pack={course.modules[index]?.pack} />
+        <PaneResources modules={course.modules} />
         <button
           className="cpane-button cpane-chat-toggle"
           type="button"

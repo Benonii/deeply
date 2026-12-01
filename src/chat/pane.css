@@ -117,6 +117,24 @@
   text-transform: uppercase;
   color: var(--text-faint);
 }
+.cpane-resources-group {
+  display: grid;
+  gap: 2px;
+}
+.cpane-resources-group + .cpane-resources-group {
+  margin-top: 4px;
+  border-top: 1px dashed var(--line2);
+}
+.cpane-resources-module {
+  margin: 0;
+  padding: 8px 10px 2px;
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .cpane-resources-empty {
   margin: 0;
   padding: 6px 10px 10px;

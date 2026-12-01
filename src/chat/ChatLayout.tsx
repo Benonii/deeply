@@ -116,7 +116,6 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
         <ChatSidebar
           isHidden={!isSidebarShown && !isCollapsedRail}
           isRail={isRail}
-          canExpand={isCollapsedRail}
           onOpenChat={openChat}
           onCollapse={toggleSidebar}
         />

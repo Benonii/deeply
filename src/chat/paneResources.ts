@@ -1,4 +1,5 @@
 import type { ModulePack } from '../../convex/lib/courseSchema';
+import type { ShellModule } from '../platform/model';
 
 export interface ModuleResource {
   kind: 'video' | 'article';
@@ -29,4 +30,22 @@ export function listModuleResources(pack: ModulePack | undefined): ModuleResourc
       return [];
     })
   );
+}
+
+export interface ModuleResourceGroup {
+  moduleId: string;
+  moduleNumber: number;
+  moduleTitle: string;
+  resources: ModuleResource[];
+}
+
+export function listCourseResources(modules: ShellModule[]): ModuleResourceGroup[] {
+  return modules
+    .map((courseModule) => ({
+      moduleId: courseModule.id,
+      moduleNumber: courseModule.n,
+      moduleTitle: courseModule.title,
+      resources: listModuleResources(courseModule.pack)
+    }))
+    .filter((group) => group.resources.length > 0);
 }
