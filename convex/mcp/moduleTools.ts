@@ -23,6 +23,12 @@ function describeAttempt(attempt: number): string {
     : `attempt ${attempt}, past the ${allowed} the policy allows`;
 }
 
+function describeRewritesLeft(rewritesLeft: number): string {
+  if (rewritesLeft <= 0)
+    return 'A runnable block still fails in the browser, so the module stays out of the course until it runs.';
+  return `${rewritesLeft} ${rewritesLeft === 1 ? 'rewrite' : 'rewrites'} left before it publishes unverified.`;
+}
+
 function findPlan(map: ConceptMap, moduleId: string): ModulePlan | undefined {
   return map.modules.find((plan) => plan.id === moduleId);
 }
@@ -157,9 +163,7 @@ const submitModule = defineAgentTool({
         ...describeResults(results),
         '',
         ...describeVerdict(verdict, moduleId, begun.attempt),
-        ...(verdict.kind === 'retry'
-          ? ['', `${rewritesLeft} ${rewritesLeft === 1 ? 'rewrite' : 'rewrites'} left before it publishes unverified.`]
-          : []),
+        ...(verdict.kind === 'retry' ? ['', describeRewritesLeft(rewritesLeft)] : []),
         ...(problems.length > 0 ? ['', 'What the checks found:', ...problems.map((problem) => `- ${problem}`)] : []),
         ...attemptNote,
         '',

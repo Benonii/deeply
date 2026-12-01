@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { CHECK_REGISTRY } from '../checks/registry';
 import { pythonGeneratorsMap } from '../lib/fixtures/pythonGeneratorsMap';
 import { iteratorProtocolModule, writingGeneratorsModule } from '../lib/fixtures/pythonGeneratorsModules';
+import { codeRunsPrompt } from '../checks/codeRuns/prompt';
 import { readableNamesRule } from '../checks/readableNames/prompt';
 import { MODULE_RULES } from '../generate/prompts';
 import { QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE, TAUGHT_BEFORE_USE_RULE } from '../lib/writingRules';
@@ -49,6 +50,15 @@ describe('the writing brief', () => {
     assert.match(brief, /"coldReaderWords"/);
     for (const registration of CHECK_REGISTRY.filter((candidate) => candidate.check.stage === 'agent'))
       assert.match(brief, new RegExp(`### ${registration.check.checkId} \\(version `));
+  });
+});
+
+describe('the runnable code rules', () => {
+  it('tell the writer which runtime runs the samples and that a failing sample never publishes', () => {
+    const brief = buildModuleBrief({ map: pythonGeneratorsMap, plan: firstPlan, earlierModules: [] });
+    assert.ok(brief.includes(codeRunsPrompt));
+    assert.match(codeRunsPrompt, /Pyodide 314\.0\.8/);
+    assert.match(codeRunsPrompt, /keeps the module out of the course/);
   });
 });
 

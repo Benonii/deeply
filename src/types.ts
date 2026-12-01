@@ -7,6 +7,7 @@ import type { ConceptActivityRow, MasteryRow, QuickCheckAnswerRow } from '../con
 import type { ChatListRow, PanePosition } from '../convex/lib/types';
 import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
 import type { CodeSegment } from '../convex/lib/types';
+import type { RunnableLanguage } from '../convex/lib/types';
 import type { GradeResult } from '../convex/player/types';
 import type { ShellCourse } from './platform/model';
 
@@ -212,7 +213,7 @@ export type InlineToken =
   | { kind: 'link'; text: string; href: string };
 
 export type CodeBlockData = Extract<Block, { type: 'code' }>;
-export type RunnableLanguage = NonNullable<CodeBlockData['runnable']>;
+export type { RunnableLanguage };
 
 export interface RunCodeBlockOptions {
   language: RunnableLanguage;
@@ -306,22 +307,6 @@ export interface TextEdit {
   text: string;
   selectionStart: number;
   selectionEnd: number;
-}
-
-export interface PyodideStreamOptions {
-  batched: (text: string) => void;
-}
-
-export interface PyodideRuntime {
-  setStdin: (options: { error: boolean }) => void;
-  setStdout: (options: PyodideStreamOptions) => void;
-  setStderr: (options: PyodideStreamOptions) => void;
-  toPy: (pythonValue: unknown) => unknown;
-  runPythonAsync: (code: string, options?: { globals?: unknown }) => Promise<unknown>;
-}
-
-export interface PyodideModule {
-  loadPyodide: (options: { indexURL: string }) => Promise<PyodideRuntime>;
 }
 
 export type VideoBlockData = Extract<Block, { type: 'video' }>;

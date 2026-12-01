@@ -13,6 +13,7 @@ import type { chatCourseKind, courseChatOpening } from './validators';
 import type { chatImageMediaType, chatMemory, conceptScore } from './validators';
 import type { quizAttemptAnswer } from './validators';
 import type { quickCheckAnswerRow, quizChoice } from './validators';
+import type { Block } from './courseSchema';
 
 export type ModelProvider = 'openai' | 'anthropic';
 
@@ -603,3 +604,48 @@ export type MarkdownSegment =
     };
 
 export type CodeSegment = Extract<MarkdownSegment, { kind: 'code' }>;
+export type RunnableLanguage = NonNullable<Extract<Block, { type: 'code' }>['runnable']>;
+
+export interface CodeSample {
+  language: RunnableLanguage;
+  code: string;
+}
+
+export interface CodeSampleRun {
+  stdout: string;
+  stderr: string;
+  errorLine?: string;
+}
+
+export interface PyodideStreamOptions {
+  batched: (text: string) => void;
+}
+
+export interface PyodideLoadOptions {
+  messageCallback?: (message: string) => void;
+  errorCallback?: (message: string) => void;
+}
+
+export interface PyodideRuntime {
+  setStdin(options: { error: boolean }): void;
+  setStdout(options: PyodideStreamOptions): void;
+  setStderr(options: PyodideStreamOptions): void;
+  toPy(pythonValue: unknown): unknown;
+  runPython(code: string, options?: { globals?: unknown }): unknown;
+  runPythonAsync(code: string, options?: { globals?: unknown }): Promise<unknown>;
+  loadPackage(names: string | string[], options?: PyodideLoadOptions): Promise<unknown>;
+  loadPackagesFromImports(code: string, options?: PyodideLoadOptions): Promise<unknown>;
+}
+
+export interface PyodideModule {
+  loadPyodide: (options: { indexURL: string }) => Promise<PyodideRuntime>;
+}
+
+export interface PythonSession {
+  run: (code: string) => Promise<CodeSampleRun>;
+}
+
+export interface PythonFailure {
+  traceback: string;
+  errorLine: string;
+}

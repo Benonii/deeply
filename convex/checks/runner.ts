@@ -56,9 +56,10 @@ export function decideModuleFate({
   checkResults: CheckResult[];
   attempt: number;
 }): ModuleVerdict {
-  const blocked = checkResults.some((checkResult) => checkResult.mode === 'on' && !checkResult.pass);
-  if (!blocked) return { kind: 'pass' };
+  const failedBlocking = checkResults.filter((checkResult) => checkResult.mode === 'on' && !checkResult.pass);
+  if (failedBlocking.length === 0) return { kind: 'pass' };
   const fixNotes = listFixNotes(checkResults);
-  if (attempt > MAX_RETRIES) return { kind: 'publish-unverified', fixNotes };
+  const isPublishingBlocked = failedBlocking.some((checkResult) => checkResult.shouldBlockPublishing === true);
+  if (attempt > MAX_RETRIES && !isPublishingBlocked) return { kind: 'publish-unverified', fixNotes };
   return { kind: 'retry', nextAttempt: attempt + 1, fixNotes };
 }
