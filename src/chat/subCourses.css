@@ -577,25 +577,22 @@
   flex-direction: column;
   gap: 0;
 }
-.is-rail .chat-side-collapse.is-expand {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 4px;
-}
 .chat-shell.is-sidebar-hidden.is-sidebar-rail {
   grid-template-columns: var(--chat-rail-width) minmax(0, 1fr);
 }
 .is-sidebar-hidden.is-sidebar-rail .chat-side {
   display: flex;
 }
-.is-sidebar-hidden.is-sidebar-rail .chat-menu {
-  display: none;
-}
 .is-sidebar-hidden .chat-menu {
   display: grid;
 }
+.chat-menu[data-tooltip]::after {
+  right: auto;
+  left: 0;
+}
 .chat-menu {
+  width: 32px;
+  height: 32px;
   border: 0;
   background: none;
   color: var(--text-subtle);

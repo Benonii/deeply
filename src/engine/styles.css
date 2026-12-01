@@ -3096,12 +3096,14 @@ li {
   padding: 4px;
   border-radius: 999px;
 }
-.ask-chips.glass-surface .ask-chip {
+.ask-chips.glass-surface .ask-chip,
+.ask-chips.glass-surface .ask-chip.is-secondary {
+  border: 0;
+  background: none;
+  color: var(--text-strong);
   box-shadow: none;
 }
-.ask-chips.glass-surface .ask-chip.is-secondary {
-  background: none;
-}
+.ask-chips.glass-surface .ask-chip:hover,
 .ask-chips.glass-surface .ask-chip.is-secondary:hover {
   background: color-mix(in oklab, var(--fg) 6%, transparent);
 }
