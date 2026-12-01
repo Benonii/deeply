@@ -1,6 +1,11 @@
+import { MessageSquare } from 'lucide-react';
+
 import { PaneCourseLinks } from './PaneCourseLinks';
+import { PaneIcon } from './PaneIcon';
 import { PaneModuleMenu } from './PaneModuleMenu';
 import { PaneModuleSteps } from './PaneModuleSteps';
+import { PaneResources } from './PaneResources';
+import { usePaneControl } from './paneControl';
 import { readExpandedModulePath } from './paneParams';
 
 import type { ShellCourse } from '../platform/model';
@@ -14,8 +19,12 @@ interface CoursePaneSheetHeaderProps {
 
 export const CoursePaneSheetHeader = ({ course, index, onSelect, onClose }: CoursePaneSheetHeaderProps) => {
   const expandedPath = readExpandedModulePath(course.base, course.modules[index]?.id ?? '');
+  const { isChatDocked, toggleChatDock } = usePaneControl();
   return (
     <header className="cpane-head cpane-head-sheet">
+      <button className="cpane-button" type="button" aria-label="Close the course" title="Close" onClick={onClose}>
+        <PaneIcon name="close" />
+      </button>
       <PaneModuleSteps
         index={index}
         moduleCount={course.modules.length}
@@ -32,8 +41,16 @@ export const CoursePaneSheetHeader = ({ course, index, onSelect, onClose }: Cour
       />
       <span className="cpane-sheet-title">{course.title}</span>
       <div className="cpane-actions">
-        <button className="btn ghost cpane-chat" type="button" onClick={onClose}>
-          Chat
+        <PaneResources pack={course.modules[index]?.pack} />
+        <button
+          className="cpane-button cpane-chat-toggle"
+          type="button"
+          aria-label={isChatDocked ? 'Hide the chat' : 'Show the chat'}
+          aria-pressed={isChatDocked}
+          title="Chat"
+          onClick={toggleChatDock}
+        >
+          <MessageSquare className="cpane-icon" size={16} strokeWidth={1.75} aria-hidden />
         </button>
         <PaneCourseLinks expandedPath={expandedPath} />
       </div>

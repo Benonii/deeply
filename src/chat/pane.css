@@ -365,10 +365,6 @@
   color: var(--text-subtle);
   text-align: center;
 }
-.cpane-chat {
-  padding: 6px 15px;
-  font-size: var(--font-size-sm);
-}
 .cpane-menu-list {
   position: absolute;
   top: calc(100% + 6px);
@@ -554,4 +550,85 @@
 }
 .cpane-diagram .cpane-actions {
   border-left: 0;
+}
+.cpane-sheet .cpane-ask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 12px max(12px, env(safe-area-inset-bottom, 0px));
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-subtle);
+  font: inherit;
+  font-size: var(--font-size-base);
+  line-height: 1;
+  text-align: left;
+}
+.cpane-sheet:has(.cpane-ask) {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.chat-over-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  border: 0;
+  background: var(--scrim);
+  animation: cpane-fade 200ms var(--ease-out) both;
+}
+.is-chat-over .chat-main {
+  position: fixed;
+  z-index: 60;
+  grid-template-rows: minmax(0, 1fr);
+  background: var(--bg);
+}
+.is-chat-over .chat-head {
+  display: none;
+}
+@media (max-width: 640px) {
+  .is-chat-over .chat-main {
+    inset: auto 0 0;
+    height: 78dvh;
+    border-top: 1px solid var(--line);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -12px 40px var(--shadow-color);
+    animation: chat-over-rise 260ms var(--ease-out) both;
+  }
+  .is-chat-over .chat-body {
+    border-radius: 16px 16px 0 0;
+  }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  .is-chat-over .chat-main {
+    top: 46px;
+    right: 0;
+    bottom: 0;
+    width: min(420px, 62vw);
+    border-left: 1px solid var(--line);
+    box-shadow: -12px 0 40px var(--shadow-color);
+    animation: chat-over-slide 260ms var(--ease-out) both;
+  }
+  .is-chat-over .chat-over-scrim {
+    top: 46px;
+  }
+}
+@keyframes chat-over-rise {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@keyframes chat-over-slide {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-chat-over .chat-main,
+  .chat-over-scrim {
+    animation: none;
+  }
 }

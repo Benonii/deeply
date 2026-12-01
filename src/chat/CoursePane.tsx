@@ -1,6 +1,11 @@
+import { MessageSquare } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { useMediaQuery } from '../lib/hooks';
+
 import { CoursePaneContent } from './CoursePaneContent';
+import { PHONE_MEDIA_QUERY } from './layout';
+import { usePaneControl } from './paneControl';
 import { focusChatComposer } from './paneDom';
 import { useEscapeToClose, usePaneCourse, useSheetDrag } from './paneHooks';
 
@@ -36,6 +41,8 @@ export const CoursePane = ({
     if (sectionTarget) setQuizModuleId(null);
   }
   const paneReference = useRef<HTMLElement>(null);
+  const isPhone = useMediaQuery(PHONE_MEDIA_QUERY);
+  const { isChatDocked, toggleChatDock } = usePaneControl();
   const drag = useSheetDrag(onClose);
   useEscapeToClose(!isClosing, onClose);
   useEffect(() => {
@@ -68,6 +75,12 @@ export const CoursePane = ({
         onOpenQuiz={setQuizModuleId}
         onClose={onClose}
       />
+      {isSheet && isPhone && !isChatDocked && course && (
+        <button className="cpane-ask" type="button" onClick={toggleChatDock}>
+          <MessageSquare size={16} strokeWidth={1.75} aria-hidden />
+          <span>Ask about this module</span>
+        </button>
+      )}
     </section>
   );
 };
