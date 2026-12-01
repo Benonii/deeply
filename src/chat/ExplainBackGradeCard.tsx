@@ -1,3 +1,4 @@
+import { Check, X } from 'lucide-react';
 import type { ToolCallMessagePartProps } from '@assistant-ui/react';
 import type { ExplainBackGradeView } from '../../convex/lib/types';
 
@@ -16,7 +17,7 @@ export const ExplainBackGradeCard = ({ result, status }: ToolCallMessagePartProp
           <li key={point.point} className={`lcard-item ${point.isMet ? 'is-right' : 'is-wrong'}`}>
             <span className="lcard-item-head">
               <span className="lcard-mark" role="img" aria-label={point.isMet ? 'Met' : 'Missed'}>
-                {point.isMet ? '✓' : '✗'}
+                {point.isMet ? <Check size={14} aria-hidden /> : <X size={14} aria-hidden />}
               </span>
               {point.point}
             </span>

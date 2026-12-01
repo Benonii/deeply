@@ -1,3 +1,4 @@
+import { Menu } from 'lucide-react';
 import { NEW_CHAT_TITLE } from '../../convex/lib/chats';
 import { ChatBackToParent } from './ChatBackToParent';
 import { useActiveChatId, useChatRows } from './chatHooks';
@@ -24,7 +25,7 @@ export const ChatHeader = ({ isSidebarShown, onToggleSidebar }: ChatHeaderProps)
         aria-label={isSidebarShown ? 'Hide chats' : 'Show chats'}
         onClick={onToggleSidebar}
       >
-        <span aria-hidden>☰</span>
+        <Menu size={18} aria-hidden />
       </button>
       {parentRow && <ChatBackToParent parentRow={parentRow} />}
       <p className="chat-head-title">{title}</p>

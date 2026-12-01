@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AskLayer } from './AskLayer';
+import { FileCode } from 'lucide-react';
 import { buildPrompt, CopyButton, registerCodeOpener } from './kit';
 import { highlight } from './highlight';
 import { allRefs, lineMap } from './codeRegistry';
@@ -123,8 +124,8 @@ function CodeReferenceView({ codeReference, context }: { codeReference: CodeRefe
         ))}
       </div>
       <div className="cd-actions">
-        <CopyButton label="Copy & ask Claude" get={prompt} />
-        <CopyButton label="Raw code" title="Copy raw code" get={() => codeReference.code} />
+        <CopyButton label="Copy as a prompt for Claude" get={prompt} />
+        <CopyButton label="Copy raw code" icon={FileCode} get={() => codeReference.code} />
       </div>
       <div className="cd-code">
         <table>

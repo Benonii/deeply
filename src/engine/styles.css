@@ -347,11 +347,21 @@ li {
 }
 
 /* ---------------- buttons ---------------- */
-.btn {
+.btn,
+.copy-btn,
+.chat-new,
+.acc-primary,
+.acc-secondary,
+.ask-chip {
   display: inline-flex;
   align-items: center;
+  line-height: 1;
+}
+.btn {
+  justify-content: center;
   gap: 8px;
-  padding: 11px 18px;
+  min-height: 40px;
+  padding: 0 18px;
   border-radius: 999px;
   font-weight: var(--font-weight-semibold);
   text-decoration: none;
@@ -392,22 +402,26 @@ li {
 }
 
 .copy-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 6px;
   flex: none;
-  font-size: var(--font-size-xs);
+  height: 30px;
+  font-size: var(--font-size-sm);
   font-family: var(--font-sans);
   font-weight: var(--font-weight-medium);
-  padding: 4px 9px;
-  border-radius: 6px;
+  padding: 0 10px;
+  border-radius: 8px;
   border: 1px solid var(--line);
-  background: var(--bg2);
+  background: none;
   color: var(--text-subtle);
   transition:
     color 0.15s,
     border-color 0.15s,
     background 0.15s;
+}
+.copy-btn.is-icon {
+  width: 30px;
+  padding: 0;
 }
 .copy-btn:hover {
   color: var(--fg);
@@ -2849,10 +2863,9 @@ li {
   animation-name: ask-chip-below-in;
 }
 .ask-chip {
-  display: inline-flex;
-  align-items: center;
   gap: 6px;
-  padding: 7px 13px;
+  height: 32px;
+  padding: 0 13px;
   white-space: nowrap;
   border: none;
   border-radius: 999px;

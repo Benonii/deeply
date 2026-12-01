@@ -1,3 +1,4 @@
+import { WandSparkles } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from '@farm.js/core/client';
 import { LoadingState } from '../components/ai/LoadingState';
@@ -129,9 +130,7 @@ export function SimplifyMenu({ onPick, busy }: { onPick: (level: SimplifyLevel) 
           setOpen(!open);
         }}
       >
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-          <path d="M4 7h16M7 12h10M10 17h4" />
-        </svg>
+        <WandSparkles size={14} aria-hidden />
         <span>{busy ? 'Simplifying…' : 'Simplify'}</span>
       </button>
       {open && (

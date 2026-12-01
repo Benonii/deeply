@@ -38,6 +38,7 @@
     "ai": "7.0.182",
     "better-auth": "1.7.28",
     "convex": "^1.51.0",
+    "lucide-react": "^1.85.0",
     "pyodide": "314.0.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

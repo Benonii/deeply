@@ -1,3 +1,4 @@
+import { ArrowRight, Check, ChevronRight } from 'lucide-react';
 import { useRef } from 'react';
 import { Link } from '@farm.js/core/client';
 import { AskLayer } from '../engine/AskLayer';
@@ -128,9 +129,9 @@ export function CourseHome({ course }: { course: ShellCourse }) {
               </div>
               <div className="mod-state">
                 {progress.done[courseModule.id] ? (
-                  '✓'
+                  <Check size={16} role="img" aria-label="Done" />
                 ) : ok ? (
-                  '→'
+                  <ArrowRight size={16} aria-hidden />
                 ) : courseModule.status === 'failed' ? (
                   '!'
                 ) : (
@@ -142,12 +143,16 @@ export function CourseHome({ course }: { course: ShellCourse }) {
         })}
         {pages.map((page) => (
           <Link key={page.id} href={`${course.base}/p/${page.id}`} className="mod-card reveal">
-            <div className="mod-n">▸</div>
+            <div className="mod-n">
+              <ChevronRight size={16} aria-hidden />
+            </div>
             <div className="mod-body">
               <div className="mod-kicker">Practice</div>
               <div className="mod-title">{page.label}</div>
             </div>
-            <div className="mod-state">→</div>
+            <div className="mod-state">
+              <ArrowRight size={16} aria-hidden />
+            </div>
           </Link>
         ))}
       </section>

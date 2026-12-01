@@ -1,3 +1,5 @@
+import { Check as CheckIcon, Copy, FileCode } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { readableText, SimplifiedView, SimplifyMenu, useSimplify } from './simplify';
 import { writeCodeFence } from '../../convex/lib/fencedCode';
@@ -70,12 +72,24 @@ export async function copyText(text: string, label = 'Copied — paste it to Cla
   showToast(label);
 }
 
-export function CopyButton({ get, label = 'Copy', title }: { get: () => string; label?: string; title?: string }) {
+export function CopyButton({
+  get,
+  label = 'Copy',
+  title,
+  icon: CopyIcon = Copy
+}: {
+  get: () => string;
+  label?: string;
+  title?: string;
+  icon?: LucideIcon;
+}) {
   const [done, setDone] = useState(false);
   return (
     <button
-      className={`copy-btn ${done ? 'done' : ''}`}
-      title={title ?? 'Copy as a prompt for Claude'}
+      type="button"
+      className={`copy-btn is-icon ${done ? 'done' : ''}`}
+      aria-label={done ? 'Copied' : label}
+      title={title ?? label}
       onClick={(event) => {
         event.stopPropagation();
         copyText(get());
@@ -83,17 +97,7 @@ export function CopyButton({ get, label = 'Copy', title }: { get: () => string; 
         setTimeout(() => setDone(false), 1200);
       }}
     >
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-        {done ? (
-          <path d="M20 6 9 17l-5-5" />
-        ) : (
-          <>
-            <rect x="9" y="9" width="12" height="12" rx="2" />
-            <path d="M5 15V5a2 2 0 0 1 2-2h10" />
-          </>
-        )}
-      </svg>
-      <span>{done ? 'Copied' : label}</span>
+      {done ? <CheckIcon size={14} aria-hidden /> : <CopyIcon size={14} aria-hidden />}
     </button>
   );
 }
@@ -264,9 +268,9 @@ export function Code({
         <span className="code-title">{title ?? lang}</span>
         <span className="code-actions">
           <SimplifyMenu onPick={simp.run} busy={simp.state.kind === 'loading'} />
-          <CopyButton label="Code" title="Copy raw code" get={() => body} />
+          <CopyButton label="Copy raw code" icon={FileCode} get={() => body} />
           <CopyButton
-            label="Ask"
+            label="Copy code as a prompt for Claude"
             get={() =>
               buildPrompt(
                 courseModule.subject,
