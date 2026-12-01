@@ -4,12 +4,14 @@ import type { ActionCtx } from '../_generated/server';
 import type { ChatImageContent, ChatMemory, ContextPart } from '../lib/types';
 import type { QuizAttemptView, StoredChatRow, TurnImage } from '../lib/types';
 import type { CourseSource } from '../player/types';
+import type { CourseEditScope } from '../edits/types';
 
 export interface ChatToolContext {
   actionContext: ActionCtx;
   userId: string;
   chatId: string;
   course: CourseSource | null;
+  editScope: CourseEditScope | null;
 }
 
 export interface ChatCourseRequestBrief {

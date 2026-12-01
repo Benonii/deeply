@@ -78,6 +78,12 @@ function addToScore(scores: Record<string, ConceptScore>, answer: QuizAttemptAns
   };
 }
 
+export function sumConceptScores(answers: QuizAttemptAnswer[]): Record<string, ConceptScore> {
+  const scoreByConcept: Record<string, ConceptScore> = {};
+  for (const answer of answers) addToScore(scoreByConcept, answer);
+  return scoreByConcept;
+}
+
 export function scoreQuizAnswers(questions: QuizQuestion[], choices: QuizChoice[]): QuizScoring {
   const problem = findChoiceProblem(questions, choices);
   if (problem) return { kind: 'rejected', problem };
@@ -86,8 +92,6 @@ export function scoreQuizAnswers(questions: QuizQuestion[], choices: QuizChoice[
     const choice = choiceById.get(question.id) ?? -1;
     return { questionId: question.id, conceptId: question.conceptId, choice, isCorrect: choice === question.answer };
   });
-  const scoreByConcept: Record<string, ConceptScore> = {};
-  for (const answer of answers) addToScore(scoreByConcept, answer);
   const correct = answers.filter((answer) => answer.isCorrect).length;
-  return { kind: 'scored', answers, scoreByConcept, correct, total: answers.length };
+  return { kind: 'scored', answers, scoreByConcept: sumConceptScores(answers), correct, total: answers.length };
 }

@@ -25,7 +25,7 @@ function readMetaText(meta: unknown, key: 'title' | 'tagline' | 'summary'): stri
   return typeof metaText === 'string' ? metaText : '';
 }
 
-async function readStoredMap(context: QueryCtx, courseId: Id<'courses'>): Promise<ConceptMap | null> {
+export async function readStoredMap(context: QueryCtx, courseId: Id<'courses'>): Promise<ConceptMap | null> {
   const request = await context.db
     .query('courseRequests')
     .withIndex('by_course', (indexRange) => indexRange.eq('courseId', courseId))
@@ -61,6 +61,10 @@ async function readGeneratedSource(context: QueryCtx, slug: string, viewerId: st
     map: await readStoredMap(context, course._id),
     modules
   };
+}
+
+export function readGeneratedCourseSlug(courseId: string): string | null {
+  return courseId.startsWith(GENERATED_PREFIX) ? courseId.slice(GENERATED_PREFIX.length) : null;
 }
 
 export async function readCourseSource(

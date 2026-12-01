@@ -16,7 +16,7 @@ const MAXIMUM_TERMS = 24;
 const MAXIMUM_QUOTE_CHARACTERS = 1200;
 const MAXIMUM_QUESTION_CHARACTERS = 500;
 
-function renderBlock(block: Block): string {
+export function renderBlock(block: Block): string {
   switch (block.type) {
     case 'p':
       return block.text;

@@ -2,6 +2,7 @@ import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
 import { askRow } from './player/validators';
 import { checkMode } from './checks/validators';
+import { courseEditStatus, courseEditTool } from './edits/validators';
 import { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './lib/courseRequests';
 import { courseRequestParent } from './lib/courseRequests';
 import { chatImageMediaType, chatMemory, chatMessageRole } from './lib/validators';
@@ -172,8 +173,19 @@ export default defineSchema({
     pack: v.optional(v.any()),
     error: v.optional(v.string()),
     attempts: v.optional(v.number()),
-    unverified: v.optional(v.boolean())
+    unverified: v.optional(v.boolean()),
+    previousPacks: v.optional(v.array(v.any()))
   }).index('by_course', ['courseId', 'n']),
+
+  courseEdits: defineTable({
+    courseId: v.id('courses'),
+    moduleId: v.string(),
+    tool: courseEditTool,
+    reason: v.string(),
+    createdAt: v.number(),
+    status: courseEditStatus,
+    packHash: v.string()
+  }).index('by_course_module', ['courseId', 'moduleId', 'createdAt']),
 
   courseBuilds: defineTable({
     requestId: v.id('courseRequests'),

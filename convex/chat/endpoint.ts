@@ -13,6 +13,7 @@ import { loadChatContext } from './images';
 import { buildChatPrompt, logChatContext, logChatUsage } from './model';
 import { selectChatModel } from './model';
 import { buildChatTools } from './tools';
+import { readCourseEditScope } from './courseEditTools';
 import { chatRequestBody } from './validators';
 
 import type { Id } from '../_generated/dataModel';
@@ -79,7 +80,13 @@ async function streamReply(actionContext: ActionCtx, replyRequest: ReplyRequest)
     model,
     providerOptions,
     ...prompt,
-    tools: buildChatTools({ actionContext, userId, chatId, course: turnData.course }),
+    tools: buildChatTools({
+      actionContext,
+      userId,
+      chatId,
+      course: turnData.course,
+      editScope: readCourseEditScope(turnData)
+    }),
     stopWhen: stepCountIs(MAX_STEPS),
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     abortSignal,

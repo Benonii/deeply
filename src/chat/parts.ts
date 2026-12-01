@@ -1,6 +1,7 @@
 import { ChartToolCard } from './ChartToolCard';
 import { ChatText } from './ChatText';
 import { ChatToolNote } from './ChatToolNote';
+import { CourseEditToolCard } from './CourseEditToolCard';
 import { CourseRequestToolCard } from './CourseRequestToolCard';
 import { CoursesToolCard } from './CoursesToolCard';
 import { DiagramToolCard } from './DiagramToolCard';
@@ -20,7 +21,12 @@ export const ASSISTANT_PARTS = {
       explain_back: ExplainBackPromptCard,
       explain_back_grade: ExplainBackGradeCard,
       read_module: ChatToolNote,
-      search_course: ChatToolNote
+      search_course: ChatToolNote,
+      rewrite_section: CourseEditToolCard,
+      add_example: CourseEditToolCard,
+      fix_code_sample: CourseEditToolCard,
+      fix_quiz_question: CourseEditToolCard,
+      add_term: CourseEditToolCard
     }
   }
 };
