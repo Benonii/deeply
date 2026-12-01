@@ -14,7 +14,7 @@ export const ChatReplyingBar = () => {
       <div className="chat-replying-pill" role="status">
         <LoaderGrid />
         <ShimmerText text="Replying below" />
-        <ThreadPrimitive.ScrollToBottom className="chat-replying-jump">
+        <ThreadPrimitive.ScrollToBottom className="chat-replying-jump" behavior="smooth">
           <PaneIcon name="down" />
           <span>Jump to it</span>
         </ThreadPrimitive.ScrollToBottom>

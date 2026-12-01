@@ -35,7 +35,7 @@ export const PaneResources = ({ pack }: PaneResourcesProps) => {
         className="cpane-button"
         type="button"
         aria-label="Videos and articles for this module"
-        title="Resources"
+        data-tooltip="Videos and articles"
         aria-expanded={isOpen}
         aria-controls={popoverID}
         onClick={() => setIsOpen(!isOpen)}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
+import { Trash2 } from 'lucide-react';
 
 import { ChatDeleteDialog } from './ChatDeleteDialog';
-import { PaneIcon } from './PaneIcon';
 
 import type { ChatCourseKind } from '../../convex/lib/types';
 
@@ -10,20 +10,21 @@ interface ChatItemDeleteProps {
   title: string;
   subCourseCount: number;
   courseKind: ChatCourseKind | null;
+  className: string;
 }
 
-export const ChatItemDelete = ({ chatId, title, subCourseCount, courseKind }: ChatItemDeleteProps) => {
+export const ChatItemDelete = ({ chatId, title, subCourseCount, courseKind, className }: ChatItemDeleteProps) => {
   const [isAsking, setIsAsking] = useState(false);
   return (
     <>
       <button
-        className="chat-item-tool chat-item-delete"
+        className={className}
         type="button"
         aria-label={`Delete ${title}`}
-        title="Delete chat"
+        data-tooltip="Delete chat"
         onClick={() => setIsAsking(true)}
       >
-        <PaneIcon name="delete" />
+        <Trash2 size={16} strokeWidth={1.75} aria-hidden />
       </button>
       {isAsking && (
         <ChatDeleteDialog

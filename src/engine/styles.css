@@ -355,6 +355,39 @@ li {
 }
 
 /* ---------------- buttons ---------------- */
+[data-tooltip] {
+  position: relative;
+}
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: var(--text-strong);
+  color: var(--bg);
+  font: var(--font-weight-medium) var(--font-size-xs) / 1.2 var(--font-sans);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-2px);
+  pointer-events: none;
+  transition:
+    opacity 0.15s var(--ease-out),
+    transform 0.15s var(--ease-out);
+}
+@media (hover: hover) {
+  [data-tooltip]:hover:not([aria-expanded='true'])::after {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.35s;
+  }
+}
+[data-tooltip]:focus-visible:not([aria-expanded='true'])::after {
+  opacity: 1;
+  transform: none;
+}
 .btn,
 .copy-btn,
 .chat-new,
@@ -368,13 +401,13 @@ li {
 .btn {
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 0 18px;
+  min-height: 34px;
+  padding: 0 14px;
   border-radius: 999px;
   font-weight: var(--font-weight-semibold);
   text-decoration: none;
   border: 1px solid transparent;
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
   transition:
     transform 0.2s var(--ease-out),
     background 0.2s,
@@ -413,12 +446,12 @@ li {
   justify-content: center;
   gap: 6px;
   flex: none;
-  height: 30px;
+  height: 28px;
   font-size: var(--font-size-sm);
   font-family: var(--font-sans);
   font-weight: var(--font-weight-medium);
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: 999px;
   border: 1px solid var(--line);
   background: none;
   color: var(--text-subtle);
@@ -428,7 +461,7 @@ li {
     background 0.15s;
 }
 .copy-btn.is-icon {
-  width: 30px;
+  width: 28px;
   padding: 0;
 }
 .copy-btn:hover {
@@ -1199,15 +1232,19 @@ li {
 .flow-controls {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
   align-content: flex-start;
 }
 .flow-controls > button {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   border: 1px solid var(--line2);
   background: var(--panel);
-  border-radius: 8px;
-  padding: 6px 12px;
-  min-width: 40px;
+  border-radius: 50%;
 }
 .flow-controls > button:disabled {
   opacity: 0.35;
@@ -1217,8 +1254,6 @@ li {
   background: var(--yellow);
   color: var(--on-accent);
   border-color: var(--yellow);
-  font-weight: var(--font-weight-semibold);
-  flex: 1;
 }
 .dots {
   display: flex;
@@ -1427,8 +1462,8 @@ li {
   background: var(--yellow);
   color: var(--on-accent);
   border: none;
-  border-radius: 8px;
-  padding: 9px 16px;
+  border-radius: 999px;
+  padding: 7px 14px;
   font-weight: var(--font-weight-semibold);
 }
 .lab-bar {

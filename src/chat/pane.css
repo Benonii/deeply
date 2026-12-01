@@ -38,6 +38,10 @@
   border-right: 0;
   border-radius: 14px 0 0 14px;
   box-shadow: -2px 8px 32px var(--shadow-color-soft);
+  clip-path: inset(-48px 0 -48px -48px);
+}
+.is-dock-hidden .cpane-split {
+  clip-path: none;
 }
 .has-pane-split .chat-main {
   height: var(--card-height);
@@ -45,16 +49,19 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 0 14px 14px 0;
+  background: var(--bg);
   box-shadow: 2px 8px 32px var(--shadow-color-soft);
+  clip-path: inset(-48px -48px -48px 0);
 }
 .has-pane-split .chat-head {
   justify-content: flex-end;
-  height: 51px;
+  height: 52px;
   padding: 0 10px;
 }
 .has-pane-split .chat-menu,
 .has-pane-split .chat-head-title,
-.has-pane-split .chat-head-back {
+.has-pane-split .chat-head-back,
+.has-pane-split .chat-head-delete {
   display: none;
 }
 .is-dock-hidden .chat-main {
@@ -165,10 +172,12 @@
 }
 .is-rail .chat-items {
   justify-items: center;
-  gap: 6px;
+  gap: 0;
   padding-top: 8px;
 }
 .is-rail .chat-item-trigger {
+  grid-template-columns: 100%;
+  column-gap: 0;
   place-items: center;
   width: 40px;
   height: 40px;
