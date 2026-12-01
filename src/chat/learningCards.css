@@ -125,3 +125,85 @@
   font: inherit;
   cursor: pointer;
 }
+
+/* ---------------- chat: course edit cards ---------------- */
+.cedit-reason {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--font-size-base);
+  line-height: 1.55;
+}
+.cedit-change {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+.cedit-side {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.cedit-side.is-new {
+  border-color: color-mix(in oklab, var(--ok) 40%, var(--line));
+}
+.cedit-label {
+  font-size: var(--font-size-sm);
+  color: var(--text-faint);
+}
+.cedit-text {
+  margin: 0;
+  color: var(--text-body);
+  font-size: var(--font-size-md);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cedit-side.is-old .cedit-text {
+  color: var(--text-subtle);
+}
+.cedit-text.is-clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+  overflow: hidden;
+}
+.cedit-more {
+  justify-self: start;
+  font-size: var(--font-size-sm);
+}
+.cedit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.cedit-undo {
+  padding: 7px 16px;
+}
+.cedit-undo:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.cedit-status {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+.cedit-notes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-body);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.cedit.is-refused {
+  border-color: color-mix(in oklab, var(--accent2) 45%, var(--line));
+}

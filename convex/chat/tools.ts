@@ -2,6 +2,7 @@ import { tool } from 'ai';
 
 import { internal } from '../_generated/api';
 import { normalizeTopic, readGoalProblem, readTopicProblem } from '../lib/courseRequests';
+import { buildCourseEditTools } from './courseEditTools';
 import { readModuleForTool, searchCourse } from './courseTools';
 import { checkChart, checkDiagram } from './diagram';
 import { createCourseRequestInput, readModuleInput, searchCourseInput } from './validators';
@@ -28,9 +29,10 @@ function buildCourseTools(course: CourseSource) {
   };
 }
 
-export function buildChatTools({ actionContext, userId, chatId, course }: ChatToolContext) {
+export function buildChatTools({ actionContext, userId, chatId, course, editScope }: ChatToolContext) {
   return {
     ...(course ? buildCourseTools(course) : {}),
+    ...(editScope ? buildCourseEditTools({ actionContext, ownerId: userId, scope: editScope }) : {}),
     draw_diagram: tool({
       description:
         'Draw an interactive diagram in the chat: boxes on a grid joined by arrows, plus steps the person clicks through. Each step highlights the boxes and arrows it talks about. Returns drawn, or the problems to fix.',

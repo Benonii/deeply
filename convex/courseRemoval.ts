@@ -92,7 +92,11 @@ async function deleteCourseRows(context: MutationCtx, course: Doc<'courses'>): P
     .query('generationEvents')
     .withIndex('by_course', (indexRange) => indexRange.eq('courseId', course._id))
     .collect();
-  for (const row of [...courseModules, ...events]) await context.db.delete(row._id);
+  const edits = await context.db
+    .query('courseEdits')
+    .withIndex('by_course_module', (indexRange) => indexRange.eq('courseId', course._id))
+    .collect();
+  for (const row of [...courseModules, ...events, ...edits]) await context.db.delete(row._id);
   if (course.context) await context.storage.delete(course.context);
   await context.db.delete(course._id);
 }
