@@ -25,7 +25,8 @@ export const ChatListItem = ({ onOpenChat }: ChatListItemProps) => {
   const isFolded = chatId ? foldedChatIds.has(chatId) : false;
   const title = row?.title ?? NEW_CHAT_TITLE;
   const course = row?.course ?? null;
-  const readyPercent = course?.status.kind === 'ready' ? readChatRowProgress(course).percent : null;
+  const readyPercent = course?.status.kind === 'ready' ? (readChatRowProgress(course).percent ?? 0) : null;
+  const isBuilding = course?.status.kind === 'building';
   return (
     <ThreadListItemPrimitive.Root
       className={`chat-item ${parentRow ? 'is-sub-course' : ''} ${subCourseCount > 0 ? 'has-sub-courses' : ''} ${subCourseCount > 0 && isFolded ? 'is-folded' : ''}`}
@@ -43,7 +44,8 @@ export const ChatListItem = ({ onOpenChat }: ChatListItemProps) => {
           <ThreadListItemPrimitive.Title fallback={NEW_CHAT_TITLE} />
         </span>
         {readyPercent !== null && <CourseProgressRing percent={readyPercent} />}
-        {chatId && readyPercent === null && <ChatRowStatus chatId={chatId} />}
+        {isBuilding && <span className="chat-item-spinner" title="Building" aria-hidden />}
+        {chatId && readyPercent === null && !isBuilding && <ChatRowStatus chatId={chatId} />}
       </ThreadListItemPrimitive.Trigger>
       {chatId && (
         <span className="chat-item-tools">

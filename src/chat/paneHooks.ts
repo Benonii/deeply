@@ -102,12 +102,3 @@ export function useSheetDrag(onClose: () => void) {
   };
   return { handlers, style: offset > 0 ? { transform: `translateY(${offset}px)`, transition: 'none' } : undefined };
 }
-
-export function useChatIsEmpty(chatId: string | undefined, shouldCheck: boolean): boolean | undefined {
-  const saved = useQuery(anyApi.chats.get, chatId && shouldCheck ? { chatId } : 'skip') as
-    | { messages: unknown[] }
-    | null
-    | undefined;
-  if (!saved) return undefined;
-  return saved.messages.length === 0;
-}

@@ -41,18 +41,21 @@
 }
 .has-pane-split .chat-main {
   height: var(--card-height);
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 0 14px 14px 0;
   box-shadow: 2px 8px 32px var(--shadow-color-soft);
 }
 .has-pane-split .chat-head {
-  display: none;
+  justify-content: flex-end;
+  height: 51px;
+  padding: 0 10px;
 }
-.has-pane-split .chat-body {
-  margin-top: 51px;
-  border-top: 1px solid var(--line);
+.has-pane-split .chat-menu,
+.has-pane-split .chat-head-title,
+.has-pane-split .chat-head-back {
+  display: none;
 }
 .is-dock-hidden .chat-main {
   display: none;

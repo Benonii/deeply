@@ -13,6 +13,9 @@
   --line: #e4e4e7;
   --line2: #d4d4d8;
   --ok: #2f8a3e;
+  --progress-low: #d9772b;
+  --progress-middle: #2f6fed;
+  --progress-high: #2f8a3e;
   --shadow-color-soft: rgb(0 0 0 / 0.08);
   --shadow-color: rgb(0 0 0 / 0.12);
   --shadow-color-strong: rgb(0 0 0 / 0.16);
@@ -61,6 +64,9 @@
   --line: #262626;
   --line2: #363636;
   --ok: #7fc98a;
+  --progress-low: #f0a35e;
+  --progress-middle: #6f9bff;
+  --progress-high: #7fc98a;
   --shadow-color-soft: #0008;
   --shadow-color: #000a;
   --shadow-color-strong: #000c;

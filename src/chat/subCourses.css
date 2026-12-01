@@ -416,7 +416,7 @@
 .chat-item-ring svg {
   width: 16px;
   height: 16px;
-  transform: rotate(-90deg);
+  transform: rotate(-90deg) scaleY(-1);
 }
 .chat-item-ring circle {
   fill: none;
@@ -523,4 +523,110 @@
 }
 .chat-side:not(.is-rail) .chat-item-meta {
   padding-bottom: 6px;
+}
+
+.chat-side-divider {
+  height: 1px;
+  margin: 10px 10px 4px;
+  border: 0;
+  background: var(--line);
+}
+.chat-side-label {
+  margin: 0;
+  padding: 8px 10px 4px;
+  color: var(--text-faint);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+}
+.is-rail .chat-side-label {
+  display: none;
+}
+.is-rail .chat-side-divider {
+  width: 28px;
+  margin: 8px auto 2px;
+}
+
+.chat-side-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chat-side-top .brand {
+  min-width: 0;
+}
+.chat-side-collapse {
+  outline-offset: -2px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text-faint);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.chat-side-collapse:hover {
+  background: var(--panel);
+  color: var(--text-strong);
+}
+.is-rail .chat-side-collapse {
+  display: none;
+}
+.is-sidebar-hidden .chat-menu {
+  display: grid;
+}
+.chat-menu {
+  border: 0;
+  background: none;
+  color: var(--text-subtle);
+}
+.chat-item-spinner {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin-inline: 2px;
+  border: 2px solid var(--line);
+  border-top-color: var(--progress-low);
+  border-radius: 50%;
+  animation: chat-item-spin 1.1s linear infinite;
+}
+.is-rail .chat-item-spinner {
+  display: none;
+}
+@keyframes chat-item-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-item-spinner {
+    animation: none;
+  }
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course::before {
+  top: -6px;
+  bottom: 0;
+  left: -10px;
+  width: 1px;
+  background: var(--line2);
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course:not(:has(+ .chat-item.is-sub-course))::before {
+  bottom: 50%;
+}
+.chat-side:not(.is-rail) .chat-item.is-sub-course::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -10px;
+  width: 9px;
+  height: 1px;
+  background: var(--line2);
 }
