@@ -62,9 +62,7 @@ export const passwordsToKeysModule: ModulePack = {
           type: 'code',
           title: 'Stretching a password',
           lang: 'python',
-          runnable: 'python',
-          code: "import hashlib, os\npassword = b'correct horse'\nrandom_salt = os.urandom(16)\nstored_hash = hashlib.pbkdf2_hmac('sha256', password, random_salt, 600_000)\nprint(len(stored_hash))",
-          expectedOutput: '32\n'
+          code: "import hashlib, os\npassword = b'correct horse'\nrandom_salt = os.urandom(16)\nstored_hash = hashlib.pbkdf2_hmac('sha256', password, random_salt, 600_000)\nprint(len(stored_hash))"
         }
       ]
     },
