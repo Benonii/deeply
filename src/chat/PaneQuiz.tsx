@@ -3,24 +3,25 @@ import { PaneQuizQuestion } from './PaneQuizQuestion';
 import { usePaneQuiz } from './paneQuizHooks';
 
 import type { ModulePack } from '../../convex/lib/courseSchema';
+import type { QuizResult } from '../../convex/lib/types';
 
 interface PaneQuizProps {
   chatId: string;
   courseId: string;
   pack: ModulePack;
+  latestResult: QuizResult | null;
   onSent: () => void;
   onBack: () => void;
 }
 
-export const PaneQuiz = ({ chatId, courseId, pack, onSent, onBack }: PaneQuizProps) => {
-  const quiz = usePaneQuiz({ chatId, courseId, pack, onSent });
-  const { questions, draft, submitState } = quiz;
-  const question = questions[draft.index];
-  const isLast = draft.index === questions.length - 1;
-  if (submitState.kind === 'sent') {
-    return (
-      <PaneQuizDone correct={submitState.correct} total={submitState.total} onRetake={quiz.restart} onBack={onBack} />
-    );
+export const PaneQuiz = ({ chatId, courseId, pack, latestResult, onSent, onBack }: PaneQuizProps) => {
+  const quiz = usePaneQuiz({ chatId, courseId, pack, latestResult, onSent });
+  const { questions, index, submitState } = quiz;
+  const question = questions[index];
+  const isLast = index === questions.length - 1;
+  const doneScore = submitState.kind === 'sent' ? submitState : quiz.shownResult;
+  if (doneScore) {
+    return <PaneQuizDone correct={doneScore.correct} total={doneScore.total} onRetake={quiz.restart} onBack={onBack} />;
   }
   if (!question) {
     return (
@@ -32,13 +33,13 @@ export const PaneQuiz = ({ chatId, courseId, pack, onSent, onBack }: PaneQuizPro
       </div>
     );
   }
-  const choice = draft.choices[question.id];
+  const choice = quiz.choices[question.id];
   return (
     <section className="pquiz" aria-label={`Module ${pack.n} quiz`}>
       <header className="pquiz-head">
         <span className="pquiz-kicker">Module {pack.n} quiz</span>
         <span className="pquiz-count">
-          Question {draft.index + 1} of {questions.length}
+          Question {index + 1} of {questions.length}
         </span>
         <button type="button" className="link pquiz-leave" onClick={onBack}>
           Back to the module
@@ -51,12 +52,7 @@ export const PaneQuiz = ({ chatId, courseId, pack, onSent, onBack }: PaneQuizPro
         onPick={(next) => quiz.pick(question.id, next)}
       />
       <footer className="pquiz-foot">
-        <button
-          type="button"
-          className="btn ghost"
-          disabled={draft.index === 0}
-          onClick={() => quiz.goTo(draft.index - 1)}
-        >
+        <button type="button" className="btn ghost" disabled={index === 0} onClick={() => quiz.goTo(index - 1)}>
           Previous
         </button>
         {isLast ? (
@@ -73,7 +69,7 @@ export const PaneQuiz = ({ chatId, courseId, pack, onSent, onBack }: PaneQuizPro
             type="button"
             className="btn primary"
             disabled={choice === undefined}
-            onClick={() => quiz.goTo(draft.index + 1)}
+            onClick={() => quiz.goTo(index + 1)}
           >
             Next
           </button>

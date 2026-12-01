@@ -6,6 +6,7 @@ import type { Block, Challenge, ModulePack } from '../convex/lib/courseSchema';
 import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/types';
 import type { ConceptActivityRow, MasteryRow, QuickCheckAnswerRow } from '../convex/lib/types';
 import type { ChatListRow, PanePosition } from '../convex/lib/types';
+import type { QuizQuestion, QuizResult } from '../convex/lib/types';
 import type { SubCourseProposal } from '../convex/lib/types';
 import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
 import type { CodeSegment } from '../convex/lib/types';
@@ -501,6 +502,7 @@ export interface CodeRequest {
 export interface QuizHost {
   questionCount: (moduleId: string) => number;
   openQuiz: (moduleId: string) => void;
+  readResult: (moduleId: string) => QuizResult | null;
 }
 
 export interface LearningHost {
@@ -510,9 +512,10 @@ export interface LearningHost {
   quiz: QuizHost | null;
 }
 
-export interface QuizDraft {
-  index: number;
-  choices: Record<string, number>;
+export interface QuizDraftInput {
+  questions: QuizQuestion[];
+  answers: Map<string, QuickCheckAnswerRow>;
+  answeredAfter: number;
 }
 
 export type QuizSubmitState =
@@ -622,6 +625,7 @@ export interface PaneQuizInput {
   chatId: string;
   courseId: string;
   pack: ModulePack;
+  latestResult: QuizResult | null;
   onSent: () => void;
 }
 

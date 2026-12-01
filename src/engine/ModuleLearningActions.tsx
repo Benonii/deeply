@@ -21,10 +21,16 @@ export const ModuleLearningActions = ({ host, pack }: ModuleLearningActionsProps
   const explainBackSubject = findExplainBackSubject(pack);
   const { quiz, postExplainBack } = host;
   const hasQuiz = quiz !== null && quiz.questionCount(pack.id) > 0;
+  const quizResult = hasQuiz ? quiz?.readResult(pack.id) : null;
   const shownSubject = postExplainBack ? explainBackSubject : null;
   if (!hasQuiz && !shownSubject) return null;
   return (
     <div className="learn-end" role="group" aria-label="Check what you learned">
+      {quizResult && (
+        <p className="learn-end-result">
+          Your last module {pack.n} quiz: {quizResult.correct} of {quizResult.total} right
+        </p>
+      )}
       {hasQuiz && (
         <button type="button" className="btn primary" onClick={() => quiz?.openQuiz(pack.id)}>
           Take the module {pack.n} quiz

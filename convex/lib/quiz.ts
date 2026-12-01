@@ -1,6 +1,7 @@
 import type { Block, ModulePack, Section } from './courseSchema';
 import type { ConceptScore, QuizAttemptAnswer, QuizChoice } from './types';
-import type { QuizQuestion, QuizScoring } from './types';
+import type { QuizQuestion, QuizResult, QuizScoring } from './types';
+import type { CompletedQuizAttempt } from './types';
 
 const OPTION_LETTERS = 'ABCDE';
 
@@ -8,16 +9,6 @@ const BLOCKS_AFTER_TEACHING = new Set<Block['type']>(['check', 'explainback']);
 
 export function isTeachingBlock(block: Block): boolean {
   return !BLOCKS_AFTER_TEACHING.has(block.type);
-}
-
-export function findQuizPromptPath(pack: ModulePack): string | null {
-  const placed = pack.sections.flatMap((section) =>
-    section.blocks.map((block, index) => ({ path: `${pack.id}/${section.id}/${index}`, block }))
-  );
-  const first = placed.findIndex((entry) => entry.block.type === 'check');
-  if (first === -1) return null;
-  const hasTeachingAfter = placed.slice(first + 1).some((entry) => isTeachingBlock(entry.block));
-  return hasTeachingAfter ? null : placed[first].path;
 }
 
 function findTeachingSection(pack: ModulePack, holder: Section, conceptId: string | undefined): Section {
@@ -44,6 +35,23 @@ export function listModuleQuestions(pack: ModulePack): QuizQuestion[] {
       ];
     })
   );
+}
+
+export function readLatestQuizResults(attempts: CompletedQuizAttempt[]): QuizResult[] {
+  const latestByModule = new Map<string, QuizResult>();
+  for (const attempt of attempts) {
+    const latest = latestByModule.get(attempt.moduleId);
+    if (latest && latest.completedAt >= attempt.completedAt) continue;
+    const correct = attempt.answers.filter((answer) => answer.isCorrect).length;
+    const quizResult = {
+      moduleId: attempt.moduleId,
+      correct,
+      total: attempt.answers.length,
+      completedAt: attempt.completedAt
+    };
+    latestByModule.set(attempt.moduleId, quizResult);
+  }
+  return [...latestByModule.values()];
 }
 
 export function readQuizSubjectId(questionId: string): string {
