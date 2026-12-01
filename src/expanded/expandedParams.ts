@@ -3,6 +3,7 @@ import { formatPaneModuleParameter } from '../chat/paneParams';
 import { PANE_MODULE_PARAMETER } from '../chat/paneParams';
 
 import type { ChatDrawerSeenState, CourseSection, ModuleProgress } from '../types';
+import type { AnswerResult, ModuleProgressInput } from '../types';
 
 export const CHAT_DRAWER_PARAMETER = 'chat';
 
@@ -36,10 +37,20 @@ export function readBackToChatPath(chatId: string | null, moduleIndex: number | 
     : `${chatPath}?${PANE_MODULE_PARAMETER}=${formatPaneModuleParameter(moduleIndex)}`;
 }
 
-export function readModuleProgress(conceptResults: ('pass' | 'fail' | null)[], isMarkedDone: boolean): ModuleProgress {
-  if (conceptResults.length === 0) return isMarkedDone ? 'passed' : 'new';
-  if (conceptResults.every((conceptResult) => conceptResult === 'pass')) return 'passed';
-  return conceptResults.some((conceptResult) => conceptResult !== null) ? 'started' : 'new';
+function isEveryAnswerPassed(answerResults: AnswerResult[]): boolean {
+  return answerResults.length > 0 && answerResults.every((answerResult) => answerResult === 'pass');
+}
+
+export function readModuleProgress({
+  conceptResults,
+  checkResults,
+  isEveryCheckListed,
+  isMarkedDone
+}: ModuleProgressInput): ModuleProgress {
+  if (conceptResults.length > 0 && isEveryAnswerPassed(conceptResults)) return 'passed';
+  if (conceptResults.length === 0 && isMarkedDone) return 'passed';
+  if (conceptResults.length === 0 && isEveryCheckListed && isEveryAnswerPassed(checkResults)) return 'passed';
+  return [...conceptResults, ...checkResults].some((answerResult) => answerResult !== null) ? 'started' : 'new';
 }
 
 export function isInsideCourse(courseBase: string, pathname: string): boolean {

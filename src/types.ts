@@ -3,7 +3,7 @@ import type { RemoteThreadListAdapter } from '@assistant-ui/react';
 import type { convexBetterAuth } from '@farm.js/convex/better-auth';
 import type { Block, Challenge, ModulePack } from '../convex/lib/courseSchema';
 import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/types';
-import type { ConceptActivityRow, MasteryRow } from '../convex/lib/types';
+import type { ConceptActivityRow, MasteryRow, QuickCheckAnswerRow } from '../convex/lib/types';
 import type { ChatListRow, PanePosition } from '../convex/lib/types';
 import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
 import type { GradeResult } from '../convex/player/types';
@@ -381,7 +381,9 @@ export interface LessonState {
   concepts: CourseConcept[];
   masteryByConcept: Map<string, MasteryRow>;
   activityBySubject: Map<string, ConceptActivityRow>;
+  quickCheckAnswers: Map<string, QuickCheckAnswerRow>;
   recordActivity: (activity: LessonActivity) => void;
+  saveQuickCheckAnswer: (answer: QuickCheckChoice) => void;
   submitExplainBack: (activity: LessonActivity) => Promise<GradeResult>;
 }
 
@@ -518,6 +520,27 @@ export type CourseChatState =
   | { kind: 'found'; chatId: string };
 
 export type ModuleProgress = 'passed' | 'started' | 'new';
+
+export type AnswerResult = 'pass' | 'fail' | null;
+
+export interface ModuleProgressInput {
+  conceptResults: AnswerResult[];
+  checkResults: AnswerResult[];
+  isEveryCheckListed: boolean;
+  isMarkedDone: boolean;
+}
+
+export interface QuickCheckAnswerInput {
+  checkId?: string;
+  question: string;
+  optionCount: number;
+}
+
+export interface QuickCheckChoice {
+  checkId: string;
+  choice: number;
+  isCorrect: boolean;
+}
 
 export interface ChatDrawerSeenState {
   seenAt: number | null;

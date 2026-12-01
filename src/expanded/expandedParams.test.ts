@@ -6,7 +6,7 @@ import { isInsideCourse, readBackToChatPath, readChatDrawerParameter } from './e
 import { readExpandedHref, readModuleProgress, readNextSeenState } from './expandedParams';
 import { readSectionFromPath, readSectionModuleIndex } from './expandedParams';
 
-import type { ChatDrawerSeenState } from '../types';
+import type { ChatDrawerSeenState, ModuleProgressInput } from '../types';
 
 const moduleIds = ['mental-model', 'internals', 'patterns'];
 
@@ -68,24 +68,59 @@ describe('back to chat', () => {
   });
 });
 
+function readProgress(input: Partial<ModuleProgressInput>) {
+  return readModuleProgress({
+    conceptResults: [],
+    checkResults: [],
+    isEveryCheckListed: true,
+    isMarkedDone: false,
+    ...input
+  });
+}
+
 describe('readModuleProgress', () => {
   it('passes a module once every concept in it is passed', () => {
-    assert.equal(readModuleProgress(['pass', 'pass'], false), 'passed');
+    assert.equal(readProgress({ conceptResults: ['pass', 'pass'] }), 'passed');
   });
 
   it('marks a module in progress after any attempt, passed or failed', () => {
-    assert.equal(readModuleProgress(['pass', null], false), 'started');
-    assert.equal(readModuleProgress(['fail', null], false), 'started');
-    assert.equal(readModuleProgress(['fail', 'pass'], true), 'started');
+    assert.equal(readProgress({ conceptResults: ['pass', null] }), 'started');
+    assert.equal(readProgress({ conceptResults: ['fail', null] }), 'started');
+    assert.equal(readProgress({ conceptResults: ['fail', 'pass'], isMarkedDone: true }), 'started');
   });
 
   it('leaves an untouched module blank', () => {
-    assert.equal(readModuleProgress([null, null], false), 'new');
+    assert.equal(readProgress({ conceptResults: [null, null] }), 'new');
   });
 
   it('falls back to the completed mark for a module without concepts', () => {
-    assert.equal(readModuleProgress([], true), 'passed');
-    assert.equal(readModuleProgress([], false), 'new');
+    assert.equal(readProgress({ isMarkedDone: true }), 'passed');
+    assert.equal(readProgress({}), 'new');
+  });
+
+  it('marks a module in progress once any quick check is answered', () => {
+    assert.equal(readProgress({ checkResults: ['fail', null] }), 'started');
+    assert.equal(readProgress({ checkResults: ['pass', null] }), 'started');
+    assert.equal(readProgress({ conceptResults: [null], checkResults: ['pass'] }), 'started');
+  });
+
+  it('passes a module without concepts once every quick check in it is right', () => {
+    assert.equal(readProgress({ checkResults: ['pass', 'pass'] }), 'passed');
+    assert.equal(readProgress({ checkResults: ['pass', 'fail'] }), 'started');
+  });
+
+  it('does not pass a module from quick checks when its checks cannot all be listed', () => {
+    assert.equal(readProgress({ checkResults: ['pass'], isEveryCheckListed: false }), 'started');
+    assert.equal(readProgress({ checkResults: ['pass'], isEveryCheckListed: false, isMarkedDone: true }), 'passed');
+  });
+
+  it('keeps concepts as the pass rule when a module teaches them', () => {
+    assert.equal(readProgress({ conceptResults: ['pass'], checkResults: ['fail'] }), 'passed');
+    assert.equal(readProgress({ conceptResults: ['fail'], checkResults: ['pass'] }), 'started');
+  });
+
+  it('keeps an old completed mark when quick checks were answered wrong', () => {
+    assert.equal(readProgress({ checkResults: ['fail'], isMarkedDone: true }), 'passed');
   });
 });
 

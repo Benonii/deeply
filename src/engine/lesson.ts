@@ -7,8 +7,9 @@ import { showToast } from './toast';
 
 import type { ModulePack } from '../../convex/lib/courseSchema';
 import type { ConceptActivityRow, CourseLearningState, MasteryRow } from '../../convex/lib/types';
+import type { QuickCheckAnswerRow } from '../../convex/lib/types';
 import type { GradeResult } from '../../convex/player/types';
-import type { LessonActivity, LessonState } from '../types';
+import type { LessonActivity, LessonState, QuickCheckChoice } from '../types';
 
 interface LessonModule {
   id: string;
@@ -33,7 +34,9 @@ export const NO_LESSON: LessonState = {
   concepts: [],
   masteryByConcept: new Map(),
   activityBySubject: new Map(),
+  quickCheckAnswers: new Map(),
   recordActivity: () => {},
+  saveQuickCheckAnswer: () => {},
   submitExplainBack: async () => ({ status: 'unsupported' })
 };
 
@@ -49,7 +52,11 @@ export function useLessonState({ courseId, basePath, moduleId, modules, deviceId
   const learning = useQuery(anyApi.mastery.listCourse, concepts.length ? { courseId, deviceId } : 'skip') as
     | CourseLearningState
     | undefined;
+  const quickCheckRows = useQuery(anyApi.quickChecks.listCourse, courseId ? { courseId } : 'skip') as
+    | QuickCheckAnswerRow[]
+    | undefined;
   const record = useMutation(anyApi.mastery.record);
+  const saveQuickCheck = useMutation(anyApi.quickChecks.save);
   const grade = useAction(anyApi.player.explainBack.grade);
   const saved = useMemo(
     () => ({
@@ -58,6 +65,10 @@ export function useLessonState({ courseId, basePath, moduleId, modules, deviceId
     }),
     [learning]
   );
+  const quickCheckAnswers = useMemo(
+    () => new Map((quickCheckRows ?? []).map((row) => [row.checkId, row])),
+    [quickCheckRows]
+  );
   const recordActivity = useCallback(
     (activity: LessonActivity) => {
       record({ courseId, moduleId, deviceId, ...activity }).catch(() =>
@@ -65,6 +76,14 @@ export function useLessonState({ courseId, basePath, moduleId, modules, deviceId
       );
     },
     [record, courseId, moduleId, deviceId]
+  );
+  const saveQuickCheckAnswer = useCallback(
+    (answer: QuickCheckChoice) => {
+      saveQuickCheck({ courseId, moduleId, ...answer }).catch(() =>
+        showToast("Couldn't save that answer. Check your connection.")
+      );
+    },
+    [saveQuickCheck, courseId, moduleId]
   );
   const submitExplainBack = useCallback(
     async (activity: LessonActivity): Promise<GradeResult> => {
@@ -81,5 +100,16 @@ export function useLessonState({ courseId, basePath, moduleId, modules, deviceId
     },
     [record, grade, courseId, moduleId, deviceId]
   );
-  return { courseId, basePath, moduleId, terms, concepts, ...saved, recordActivity, submitExplainBack };
+  return {
+    courseId,
+    basePath,
+    moduleId,
+    terms,
+    concepts,
+    ...saved,
+    quickCheckAnswers,
+    recordActivity,
+    saveQuickCheckAnswer,
+    submitExplainBack
+  };
 }

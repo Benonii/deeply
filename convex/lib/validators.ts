@@ -85,6 +85,20 @@ export const conceptActivityRow = v.object({
   updatedAt: v.number()
 });
 
+export const quickCheckAnswerInput = {
+  courseId: v.string(),
+  moduleId: v.string(),
+  checkId: v.string(),
+  choice: v.number(),
+  isCorrect: v.boolean()
+};
+
+export const quickCheckAnswerRow = v.object({
+  userId: v.string(),
+  ...quickCheckAnswerInput,
+  updatedAt: v.number()
+});
+
 export const chatMessageRole = v.union(v.literal('user'), v.literal('assistant'));
 
 export const quizAttemptAnswer = v.object({

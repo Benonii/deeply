@@ -150,6 +150,7 @@ export function PackBlock({ block, blockPath = '' }: { block: Block; blockPath?:
           options={block.options}
           answer={block.answer}
           explain={block.explain}
+          checkId={subjectID}
           onAnswer={
             conceptId
               ? (choice, isCorrect) =>
