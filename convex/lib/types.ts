@@ -672,3 +672,15 @@ export interface TranscriptionCourse {
   title: string;
   terms: string[];
 }
+
+export interface StoredModulePack {
+  status: string;
+  pack?: unknown;
+}
+
+export type PackReplacement =
+  | { status: 'replace' }
+  | { status: 'unknownModule' }
+  | { status: 'moduleNotReady' }
+  | { status: 'invalidPack'; problems: string[] }
+  | { status: 'differentModule'; storedId: string; givenId: string };
