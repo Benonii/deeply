@@ -1,5 +1,6 @@
 import { CornerDownRight, MessageCircleQuestion } from 'lucide-react';
 import { isTouchLayout } from '../lib/selectionScope';
+import { GlassLayer } from './GlassLayer';
 
 import type { MouseEvent, RefObject } from 'react';
 import type { AskSelection } from '../types';
@@ -25,12 +26,13 @@ export const AskChip = ({ selection, chipReference, onOpen, onGoDeeper }: AskChi
   return (
     <div
       ref={chipReference}
-      className={`ask-chips${isBelow ? ' is-below' : ''}`}
+      className={`ask-chips glass-surface${isBelow ? ' is-below' : ''}`}
       role="toolbar"
       aria-label="Selected text"
       style={{ top: `${readChipTop(selection, isBelow)}px`, left: `${selection.left}px` }}
       onMouseDown={keepSelection}
     >
+      <GlassLayer />
       <button type="button" className="ask-chip" onClick={onOpen}>
         <MessageCircleQuestion size={14} aria-hidden />
         <span>Ask in chat</span>

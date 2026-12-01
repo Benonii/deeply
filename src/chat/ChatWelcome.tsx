@@ -16,7 +16,10 @@ export const ChatWelcome = () => {
   return (
     <div className="chat-welcome">
       <HomeAnimation />
-      <h1 className="chat-welcome-head">The unstoppable urge to learn everything</h1>
+      <h1 className="chat-welcome-head">
+        <span className="chat-welcome-line">The unstoppable urge to learn</span>{' '}
+        <span className="chat-welcome-line">everything</span>
+      </h1>
       <p className="chat-welcome-lede">
         {firstName ? `Hey ${firstName}, what are we learning today?` : 'What are we learning today?'}
       </p>

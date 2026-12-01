@@ -4,7 +4,7 @@ import { NEW_CHAT_TITLE } from '../../convex/lib/chats';
 import { ChatFoldToggle } from './ChatFoldToggle';
 import { ChatRowStatus } from './ChatRowStatus';
 import { useChatRows } from './chatHooks';
-import { useFoldedChatIds } from './chatFolds';
+import { useExpandedChatIds } from './chatFolds';
 import { CourseMark, readCourseColorStyle } from './CourseMark';
 import { CourseProgressRing } from './CourseProgressRing';
 import { readChatItemLabel, readChatRowProgress } from './chatRows';
@@ -17,19 +17,19 @@ interface ChatListItemProps {
 export const ChatListItem = ({ onOpenChat }: ChatListItemProps) => {
   const chatId = useAuiState((state) => state.threadListItem.remoteId);
   const { rowsByID, subCoursesByParent } = useChatRows();
-  const foldedChatIds = useFoldedChatIds();
+  const expandedChatIds = useExpandedChatIds();
   const row = chatId ? rowsByID.get(chatId) : undefined;
   const parentRow = readListedParent(row, rowsByID);
   const subCourseCount = chatId ? (subCoursesByParent.get(chatId)?.length ?? 0) : 0;
-  const isFolded = chatId ? foldedChatIds.has(chatId) : false;
+  const isExpanded = chatId ? expandedChatIds.has(chatId) : false;
   const title = row?.title ?? NEW_CHAT_TITLE;
   const course = row?.course ?? null;
   const readyPercent = course?.status.kind === 'ready' ? (readChatRowProgress(course).percent ?? 0) : null;
   const isBuilding = course?.status.kind === 'building';
   return (
     <ThreadListItemPrimitive.Root
-      className={`chat-item ${parentRow ? 'is-sub-course' : ''} ${subCourseCount > 0 ? 'has-sub-courses' : ''} ${subCourseCount > 0 && isFolded ? 'is-folded' : ''}`}
-      hidden={parentRow ? foldedChatIds.has(String(parentRow.id)) : false}
+      className={`chat-item ${parentRow ? 'is-sub-course' : ''} ${subCourseCount > 0 ? 'has-sub-courses' : ''} ${subCourseCount > 0 && !isExpanded ? 'is-folded' : ''}`}
+      hidden={parentRow ? !expandedChatIds.has(String(parentRow.id)) : false}
       style={readCourseColorStyle(course)}
     >
       <ThreadListItemPrimitive.Trigger
@@ -48,7 +48,7 @@ export const ChatListItem = ({ onOpenChat }: ChatListItemProps) => {
       </ThreadListItemPrimitive.Trigger>
       {chatId && subCourseCount > 0 && (
         <span className="chat-item-tools">
-          <ChatFoldToggle chatId={chatId} title={title} isFolded={isFolded} />
+          <ChatFoldToggle chatId={chatId} title={title} isExpanded={isExpanded} />
         </span>
       )}
     </ThreadListItemPrimitive.Root>

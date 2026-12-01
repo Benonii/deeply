@@ -1,32 +1,32 @@
 import { useSyncExternalStore } from 'react';
 
-const FOLDED_CHATS_KEY = 'deeply-folded-chats';
+const EXPANDED_CHATS_KEY = 'deeply-expanded-chats';
 
-const NO_FOLDED_CHATS: ReadonlySet<string> = new Set();
+const NO_EXPANDED_CHATS: ReadonlySet<string> = new Set();
 
 const listeners = new Set<() => void>();
 
-let foldedChatIds: ReadonlySet<string> | null = null;
+let expandedChatIds: ReadonlySet<string> | null = null;
 
-function loadFoldedChatIds(): ReadonlySet<string> {
+function loadExpandedChatIds(): ReadonlySet<string> {
   try {
-    const stored: unknown = JSON.parse(localStorage.getItem(FOLDED_CHATS_KEY) ?? '[]');
+    const stored: unknown = JSON.parse(localStorage.getItem(EXPANDED_CHATS_KEY) ?? '[]');
     return new Set(Array.isArray(stored) ? stored.filter((chatId) => typeof chatId === 'string') : []);
   } catch (caughtError) {
     console.error(caughtError instanceof Error ? caughtError.message : String(caughtError));
-    return NO_FOLDED_CHATS;
+    return NO_EXPANDED_CHATS;
   }
 }
 
-function readFoldedChatIds(): ReadonlySet<string> {
-  foldedChatIds ??= loadFoldedChatIds();
-  return foldedChatIds;
+function readExpandedChatIds(): ReadonlySet<string> {
+  expandedChatIds ??= loadExpandedChatIds();
+  return expandedChatIds;
 }
 
-function saveFoldedChatIds(next: ReadonlySet<string>) {
-  foldedChatIds = next;
+function saveExpandedChatIds(next: ReadonlySet<string>) {
+  expandedChatIds = next;
   try {
-    localStorage.setItem(FOLDED_CHATS_KEY, JSON.stringify([...next]));
+    localStorage.setItem(EXPANDED_CHATS_KEY, JSON.stringify([...next]));
   } catch (caughtError) {
     console.error(caughtError instanceof Error ? caughtError.message : String(caughtError));
   }
@@ -40,15 +40,15 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function setChatFolded(chatId: string, isFolded: boolean) {
-  const current = readFoldedChatIds();
-  if (current.has(chatId) === isFolded) return;
+export function setChatExpanded(chatId: string, isExpanded: boolean) {
+  const current = readExpandedChatIds();
+  if (current.has(chatId) === isExpanded) return;
   const next = new Set(current);
-  if (isFolded) next.add(chatId);
+  if (isExpanded) next.add(chatId);
   else next.delete(chatId);
-  saveFoldedChatIds(next);
+  saveExpandedChatIds(next);
 }
 
-export function useFoldedChatIds(): ReadonlySet<string> {
-  return useSyncExternalStore(subscribe, readFoldedChatIds, () => NO_FOLDED_CHATS);
+export function useExpandedChatIds(): ReadonlySet<string> {
+  return useSyncExternalStore(subscribe, readExpandedChatIds, () => NO_EXPANDED_CHATS);
 }

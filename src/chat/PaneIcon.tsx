@@ -14,7 +14,7 @@ import {
   Reply,
   Square,
   Trash2,
-  WandSparkles,
+  Feather,
   X
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -29,7 +29,7 @@ const PANE_ICONS: Record<PaneIconName, LucideIcon> = {
   delete: Trash2,
   quote: Quote,
   reply: Reply,
-  simplify: WandSparkles,
+  simplify: Feather,
   down: ArrowDown,
   image: ImagePlus,
   microphone: Mic,

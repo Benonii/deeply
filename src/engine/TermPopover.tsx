@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type React from 'react';
 
+import { GlassLayer } from './GlassLayer';
 import { placeTermPopover, readVisibleBounds } from './termPopoverPlacement';
 
 import type { TermPopoverPlacement } from '../types';
@@ -125,7 +126,7 @@ export const TermPopover = ({ label, name, definition, children }: TermPopoverPr
       </button>
       {isOpen && (
         <span
-          className="term-ref-pop"
+          className="term-ref-pop glass-surface"
           id={popoverID}
           ref={popoverReference}
           popover={supportsTopLayer() ? 'manual' : undefined}
@@ -141,6 +142,7 @@ export const TermPopover = ({ label, name, definition, children }: TermPopoverPr
             visibility: placement ? undefined : 'hidden'
           }}
         >
+          <GlassLayer />
           <span className="term-ref-name">{name}</span>
           <span className="term-ref-def">{definition}</span>
           {children}

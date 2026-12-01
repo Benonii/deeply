@@ -1,8 +1,12 @@
+import { CreditCard, FolderGit2, LogOut } from 'lucide-react';
+import { useId } from 'react';
 import { useConvexAuth, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 import { Link } from '@farm.js/core/client';
 import { useConvexClient } from '../platform/convexClient';
 import { FREE_COURSES_TEXT } from '../../convex/lib/pricing';
+import { getAuthClient } from '../lib/authClient';
+import { usePopover } from '../lib/usePopover';
 import { requestSignIn } from './host';
 import './account.css';
 
@@ -29,13 +33,13 @@ export function formatCredits(credits: number): string {
   return Number.isFinite(credits) ? String(credits) : 'Unlimited';
 }
 
-export function AccountButton() {
+export function AccountButton({ hasMenu = false }: { hasMenu?: boolean }) {
   const client = useConvexClient();
   if (!client) return null;
-  return <AccountButtonInner />;
+  return <AccountButtonInner hasMenu={hasMenu} />;
 }
 
-function AccountButtonInner() {
+function AccountButtonInner({ hasMenu }: { hasMenu: boolean }) {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const me = useQuery(api.wallet.me) as AccountProfile | null | undefined;
   if (isLoading)
@@ -51,6 +55,7 @@ function AccountButtonInner() {
       </button>
     );
   }
+  if (hasMenu) return <AccountQuickMenu me={me} />;
   return (
     <Link className="acc-btn acc-btn-user" href="/account" title="Account and credits">
       <Avatar me={me} />
@@ -68,5 +73,58 @@ export function Avatar({ me, size = 24 }: { me: Pick<AccountProfile, 'image' | '
     <span className="acc-avatar acc-avatar-initial" style={{ width: size, height: size }}>
       {initial}
     </span>
+  );
+}
+
+function AccountQuickMenu({ me }: { me: AccountProfile }) {
+  const { isOpen, setIsOpen, rootReference } = usePopover<HTMLDivElement>();
+  const menuID = useId();
+  return (
+    <div className="acc-quick" ref={rootReference}>
+      <button
+        className="acc-btn acc-btn-user acc-btn-plain"
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        aria-controls={menuID}
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        <Avatar me={me} />
+        <span className="acc-btn-name">{me.name || me.email}</span>
+        <span className={`acc-pill ${readCredits(me) <= 5 ? 'low' : ''}`}>{formatCredits(readCredits(me))} cr</span>
+      </button>
+      {isOpen && (
+        <div id={menuID} className="acc-quick-menu" role="menu">
+          <p className="acc-quick-email">{me.email}</p>
+          <Link className="acc-quick-item" role="menuitem" href="/account" onClick={() => setIsOpen(false)}>
+            <CreditCard size={15} strokeWidth={1.75} aria-hidden />
+            Credits and plan
+          </Link>
+          <a
+            className="acc-quick-item"
+            role="menuitem"
+            href="https://github.com/Benonii/deeply"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <FolderGit2 size={15} strokeWidth={1.75} aria-hidden />
+            Source code
+          </a>
+          <button
+            className="acc-quick-item"
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setIsOpen(false);
+              void getAuthClient()?.signOut();
+            }}
+          >
+            <LogOut size={15} strokeWidth={1.75} aria-hidden />
+            Sign out
+          </button>
+          <p className="acc-quick-note">Course content about third-party projects is unofficial.</p>
+        </div>
+      )}
+    </div>
   );
 }

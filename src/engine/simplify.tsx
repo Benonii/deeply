@@ -1,4 +1,4 @@
-import { WandSparkles } from 'lucide-react';
+import { Feather } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from '@farm.js/core/client';
 import { LoadingState } from '../components/ai/LoadingState';
@@ -130,7 +130,7 @@ export function SimplifyMenu({ onPick, busy }: { onPick: (level: SimplifyLevel) 
           setOpen(!open);
         }}
       >
-        <WandSparkles size={14} aria-hidden />
+        <Feather size={14} aria-hidden />
         <span>{busy ? 'Simplifying…' : 'Simplify'}</span>
       </button>
       {open && (

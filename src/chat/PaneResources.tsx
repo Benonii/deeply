@@ -1,7 +1,8 @@
 import { FileText, Library, PlayCircle } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId } from 'react';
 
 import { listModuleResources } from './paneResources';
+import { usePopover } from '../lib/usePopover';
 
 import type { ModulePack } from '../../convex/lib/courseSchema';
 
@@ -10,25 +11,9 @@ interface PaneResourcesProps {
 }
 
 export const PaneResources = ({ pack }: PaneResourcesProps) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const { isOpen, setIsOpen, rootReference } = usePopover<HTMLDivElement>();
   const popoverID = useId();
-  const rootReference = useRef<HTMLDivElement>(null);
   const resources = listModuleResources(pack);
-  useEffect(() => {
-    if (!isOpen) return;
-    const closeOnOutsidePress = (event: PointerEvent) => {
-      if (!rootReference.current?.contains(event.target as Node)) setIsOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false);
-    };
-    document.addEventListener('pointerdown', closeOnOutsidePress);
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutsidePress);
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [isOpen]);
   return (
     <div className="cpane-menu cpane-resources" ref={rootReference}>
       <button

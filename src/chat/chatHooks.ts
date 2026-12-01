@@ -7,7 +7,7 @@ import { navigateTo } from '@farm.js/core/client';
 import { forgetCourseProgress, renameProgressCourse } from '../engine/progress';
 import { deviceId } from '../platform/convexClient';
 import { readFirstDeleteStep } from './chatDelete';
-import { setChatFolded } from './chatFolds';
+import { setChatExpanded } from './chatFolds';
 import { groupSubCourses, readListedParent } from './chatTree';
 import { isImeKeyPress, isSecondEnterOnBlankLine } from './composerEnter';
 
@@ -116,6 +116,6 @@ export function useUnfoldOpenSubCourse() {
   const { rowsByID } = useChatRows();
   const parentChatId = readListedParent(chatId ? rowsByID.get(chatId) : undefined, rowsByID)?.id;
   useEffect(() => {
-    if (chatId && parentChatId) setChatFolded(String(parentChatId), false);
+    if (chatId && parentChatId) setChatExpanded(String(parentChatId), true);
   }, [chatId, parentChatId]);
 }

@@ -60,6 +60,8 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
   const isSheet = isPhone || isTablet;
   const isSplit = presence.isShown && !isSheet;
   const isSidebarShown = isSplit || (isPhone ? isDrawerOpen : !isCollapsed);
+  const isCollapsedRail = !isPhone && !isSplit && isCollapsed;
+  const isRail = isSplit || isCollapsedRail;
   const closeDrawer = () => setIsDrawerOpen(false);
   const toggleSidebar = () => (isPhone ? setIsDrawerOpen(!isDrawerOpen) : setIsCollapsed(!isCollapsed));
   const openChat = (chatId: string | undefined) => {
@@ -72,7 +74,7 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
   if (!presence.isShown && isChatOverlayOpen) setIsChatOverlayOpen(false);
   const isChatOver = presence.isShown && isSheet && isChatOverlayOpen;
   const openPane = pane.openPane;
-  const isPaneOpen = pane.moduleParameter !== null;
+  const isPaneOpen = pane.moduleParameter !== null || presence.isShown;
   const closePane = pane.closePane;
   const paneControl = useMemo(
     () => ({
@@ -109,9 +111,15 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
   return (
     <PaneControlContext.Provider value={paneControl}>
       <div
-        className={`chat-shell ${isSidebarShown ? 'is-sidebar-shown' : 'is-sidebar-hidden'} ${readPaneClass(presence.isShown, isSheet)} ${isSplit && !isChatDocked ? 'is-dock-hidden' : ''} ${isChatOver ? 'is-chat-over' : ''}`}
+        className={`chat-shell ${isSidebarShown ? 'is-sidebar-shown' : 'is-sidebar-hidden'} ${isCollapsedRail ? 'is-sidebar-rail' : ''} ${readPaneClass(presence.isShown, isSheet)} ${isSplit && !isChatDocked ? 'is-dock-hidden' : ''} ${isChatOver ? 'is-chat-over' : ''}`}
       >
-        <ChatSidebar isHidden={!isSidebarShown} isRail={isSplit} onOpenChat={openChat} onCollapse={toggleSidebar} />
+        <ChatSidebar
+          isHidden={!isSidebarShown && !isCollapsedRail}
+          isRail={isRail}
+          canExpand={isCollapsedRail}
+          onOpenChat={openChat}
+          onCollapse={toggleSidebar}
+        />
         {isPhone && isDrawerOpen && (
           <button className="chat-scrim" type="button" aria-label="Close the chat list" onClick={closeDrawer} />
         )}

@@ -189,7 +189,7 @@ export function Callout({
 }) {
   return (
     <Copyable label={title ?? calloutLabel[kind]} className={`callout callout-${kind}`}>
-      {kind === 'insight' && <GlassLayer />}
+      {(kind === 'insight' || kind === 'warn') && <GlassLayer />}
       <div className="callout-kicker">{calloutLabel[kind]}</div>
       {title && <div className="callout-title">{title}</div>}
       <div className="callout-text">{children}</div>
