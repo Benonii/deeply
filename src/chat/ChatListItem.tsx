@@ -6,7 +6,9 @@ import { ChatItemDelete } from './ChatItemDelete';
 import { ChatRowStatus } from './ChatRowStatus';
 import { useChatRows } from './chatHooks';
 import { useFoldedChatIds } from './chatFolds';
-import { readChatInitials, readChatItemLabel } from './chatRows';
+import { CourseMark, readCourseColorStyle } from './CourseMark';
+import { CourseProgressRing } from './CourseProgressRing';
+import { readChatItemLabel, readChatRowProgress } from './chatRows';
 import { readListedParent } from './chatTree';
 
 interface ChatListItemProps {
@@ -23,10 +25,12 @@ export const ChatListItem = ({ onOpenChat }: ChatListItemProps) => {
   const isFolded = chatId ? foldedChatIds.has(chatId) : false;
   const title = row?.title ?? NEW_CHAT_TITLE;
   const course = row?.course ?? null;
+  const readyPercent = course?.status.kind === 'ready' ? readChatRowProgress(course).percent : null;
   return (
     <ThreadListItemPrimitive.Root
       className={`chat-item ${parentRow ? 'is-sub-course' : ''} ${subCourseCount > 0 ? 'has-sub-courses' : ''}`}
       hidden={parentRow ? foldedChatIds.has(String(parentRow.id)) : false}
+      style={readCourseColorStyle(course)}
     >
       <ThreadListItemPrimitive.Trigger
         className="chat-item-trigger"
@@ -34,14 +38,12 @@ export const ChatListItem = ({ onOpenChat }: ChatListItemProps) => {
         aria-label={readChatItemLabel(title, course)}
         onClick={() => onOpenChat(chatId)}
       >
-        <span className="chat-item-initial" aria-hidden>
-          {readChatInitials(title)}
-          {course && <span className={`chat-item-dot is-${course.status.kind}`} />}
-        </span>
+        <CourseMark title={title} course={course} />
         <span className="chat-item-title">
           <ThreadListItemPrimitive.Title fallback={NEW_CHAT_TITLE} />
         </span>
-        {chatId && <ChatRowStatus chatId={chatId} />}
+        {readyPercent !== null && <CourseProgressRing percent={readyPercent} />}
+        {chatId && readyPercent === null && <ChatRowStatus chatId={chatId} />}
       </ThreadListItemPrimitive.Trigger>
       {chatId && (
         <span className="chat-item-tools">

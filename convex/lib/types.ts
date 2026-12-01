@@ -445,6 +445,7 @@ export interface ChatCourseState {
   status: CourseCardStatus;
   modules: CourseModuleProgress | null;
   conceptsPassed: number;
+  accent: string | null;
 }
 
 export interface MasteryResultRow {

@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { Library, SquarePen } from 'lucide-react';
 import { ThreadListPrimitive } from '@assistant-ui/react';
 
 import { SideFoot, Wordmark } from '../platform/Shell';
@@ -21,9 +21,12 @@ export const ChatSidebar = ({ isHidden, isRail, onOpenChat }: ChatSidebarProps) 
       <Wordmark />
       <ThreadListPrimitive.Root className="chat-side-list">
         <ThreadListPrimitive.New className="chat-new" title="New chat" onClick={() => onOpenChat(undefined)}>
-          <Plus size={16} aria-hidden /> <span className="chat-new-label">New chat</span>
+          <SquarePen size={18} aria-hidden /> <span className="chat-new-label">New chat</span>
         </ThreadListPrimitive.New>
-        <h2 className="nav-label chat-side-label">Chats</h2>
+        <h2 className="chat-side-heading">
+          <Library size={18} aria-hidden />
+          <span>Courses</span>
+        </h2>
         <ChatList rows={rows} onOpenChat={onOpenChat} />
       </ThreadListPrimitive.Root>
       <SideFoot />

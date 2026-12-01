@@ -4,6 +4,7 @@ import { AuiIf, ComposerPrimitive, ThreadPrimitive } from '@assistant-ui/react';
 import { LessonContext } from '../engine/lesson';
 import { AssistantMessage } from './AssistantMessage';
 import { ChatComposer } from './ChatComposer';
+import { HomeRecentCourses } from './HomeRecentCourses';
 import { ChatLiveSync } from './ChatLiveSync';
 import { ChatReplyingBar } from './ChatReplyingBar';
 import { ChatReviewStatus } from './ChatReviewStatus';
@@ -66,6 +67,11 @@ export const ChatThread = ({ row }: ChatThreadProps) => {
             <div className="chat-column">
               <SubCourseDock chatId={chatId} />
               <ChatComposer />
+              {!row?.requestId && !row?.course && (
+                <AuiIf condition={(state) => state.thread.isEmpty}>
+                  <HomeRecentCourses />
+                </AuiIf>
+              )}
             </div>
           </div>
         </ThreadPrimitive.Root>
