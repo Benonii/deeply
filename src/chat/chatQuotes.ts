@@ -8,6 +8,8 @@ import type { QuoteComposer } from '../types';
 
 export const QUOTE_CONTENT_TYPE = 'application/x-deeply-quote';
 
+let isAddingQuote = false;
+
 const QUOTE_DATA_NAME = QUOTE_PART_TYPE.slice('data-'.length);
 
 export function clampQuoteText(text: string): string {
@@ -48,12 +50,23 @@ export async function addQuoteToComposer(composer: QuoteComposer, quote: ChatQuo
     showToast(TOO_MANY_QUOTES_MESSAGE);
     return false;
   }
-  await composer.addAttachment(buildQuoteAttachment(quote));
+  isAddingQuote = true;
+  try {
+    await composer.addAttachment(buildQuoteAttachment(quote));
+  } finally {
+    isAddingQuote = false;
+  }
   return true;
 }
 
 export function acceptQuotes(adapter: AttachmentAdapter): AttachmentAdapter {
-  return { ...adapter, accept: `${adapter.accept},${QUOTE_CONTENT_TYPE}` };
+  const imageAccept = adapter.accept;
+  return {
+    ...adapter,
+    get accept() {
+      return isAddingQuote ? `${imageAccept},${QUOTE_CONTENT_TYPE}` : imageAccept;
+    }
+  };
 }
 
 export function readQuoteSourceLabel(quote: ChatQuoteData): string {
