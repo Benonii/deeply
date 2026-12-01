@@ -12,7 +12,7 @@ import type { conceptActivityRow, masteryCard, masteryRow } from './validators';
 import type { chatCourseKind, courseChatOpening } from './validators';
 import type { chatImageMediaType, chatMemory, conceptScore } from './validators';
 import type { quizAttemptAnswer } from './validators';
-import type { quizChoice } from './validators';
+import type { quickCheckAnswerRow, quizChoice } from './validators';
 
 export type ModelProvider = 'openai' | 'anthropic';
 
@@ -46,6 +46,7 @@ export interface Learner {
 
 export type MasteryRow = Infer<typeof masteryRow>;
 export type ConceptActivityRow = Infer<typeof conceptActivityRow>;
+export type QuickCheckAnswerRow = Infer<typeof quickCheckAnswerRow>;
 export type ConceptActivityInput = Infer<typeof conceptActivityInput>;
 export type ConceptActivityDetail = Infer<typeof conceptActivityDetail>;
 export type ArticleCheckInOutcome = Infer<typeof articleCheckInOutcome>;

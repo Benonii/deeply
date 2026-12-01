@@ -5,6 +5,7 @@ import { asString, useQueryState } from '@farm.js/core/query/client';
 import { useChatRows } from '../chat/chatHooks';
 import { useLesson } from '../engine/lesson';
 import { useProgress } from '../engine/progress';
+import { listPackCheckIDs, readAnsweredCheckResults, readCheckResults } from '../engine/quickCheckIDs';
 import { CHAT_DRAWER_PARAMETER, INITIAL_SEEN_STATE, hasUnseenMessage } from './expandedParams';
 import {
   isChatDrawerParameterOpen,
@@ -14,7 +15,8 @@ import {
 } from './expandedParams';
 import { readBackToChatPath, readModuleProgress } from './expandedParams';
 
-import type { ShellCourse } from '../platform/model';
+import type { QuickCheckAnswerRow } from '../../convex/lib/types';
+import type { ShellCourse, ShellModule } from '../platform/model';
 import type { MouseEvent } from 'react';
 import type { BackToChatLink, CourseChatState, ModuleProgress } from '../types';
 
@@ -58,14 +60,24 @@ export function useDrawerFocus(isOpen: boolean, fallbackSelector: string) {
   return drawerReference;
 }
 
+function readModuleCheckResults(courseModule: ShellModule, answers: Map<string, QuickCheckAnswerRow>) {
+  if (!courseModule.pack) return readAnsweredCheckResults(courseModule.id, answers);
+  return readCheckResults(listPackCheckIDs(courseModule.pack), answers);
+}
+
 export function useModuleProgress(course: ShellCourse): Map<string, ModuleProgress> {
-  const { masteryByConcept } = useLesson();
+  const { masteryByConcept, quickCheckAnswers } = useLesson();
   const { progress } = useProgress(course.id);
   return new Map(
     course.modules.map((courseModule) => {
       const conceptIDs = courseModule.pack?.conceptIds ?? [];
-      const conceptResults = conceptIDs.map((conceptID) => masteryByConcept.get(conceptID)?.lastResult ?? null);
-      return [courseModule.id, readModuleProgress(conceptResults, progress.done[courseModule.id] === true)];
+      const moduleProgress = readModuleProgress({
+        conceptResults: conceptIDs.map((conceptID) => masteryByConcept.get(conceptID)?.lastResult ?? null),
+        checkResults: readModuleCheckResults(courseModule, quickCheckAnswers),
+        isEveryCheckListed: Boolean(courseModule.pack),
+        isMarkedDone: progress.done[courseModule.id] === true
+      });
+      return [courseModule.id, moduleProgress];
     })
   );
 }

@@ -184,6 +184,7 @@ import type * as player_rubric from "../player/rubric.js";
 import type * as player_types from "../player/types.js";
 import type * as player_validators from "../player/validators.js";
 import type * as progress from "../progress.js";
+import type * as quickChecks from "../quickChecks.js";
 import type * as quizzes from "../quizzes.js";
 import type * as rateLimits from "../rateLimits.js";
 import type * as simplify from "../simplify.js";
@@ -372,6 +373,7 @@ declare const fullApi: ApiFromModules<{
   "player/types": typeof player_types;
   "player/validators": typeof player_validators;
   progress: typeof progress;
+  quickChecks: typeof quickChecks;
   quizzes: typeof quizzes;
   rateLimits: typeof rateLimits;
   simplify: typeof simplify;

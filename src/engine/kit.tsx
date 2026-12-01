@@ -6,6 +6,7 @@ import { FlowEdgeLabel } from './FlowEdgeLabel';
 import { FLOW_NODE_WIDTH, measureNode } from './flowGeometry';
 import { routeFlowEdges } from './flowRouting';
 import { Inline } from './md';
+import { useQuickCheckAnswer } from './quickCheckHooks';
 import { registerToast, showToast } from './toast';
 
 import type { FlowEdge, FlowNode, FlowStep, RunnableLanguage } from '../types';
@@ -617,15 +618,17 @@ export function Check({
   options,
   answer,
   explain,
+  checkId,
   onAnswer
 }: {
   question: string;
   options: string[];
   answer: number;
   explain: string;
+  checkId?: string;
   onAnswer?: (choice: number, isCorrect: boolean) => void;
 }) {
-  const [pick, setPick] = useState<number | null>(null);
+  const { pick, choose, clear } = useQuickCheckAnswer({ checkId, question, optionCount: options.length });
   const courseModule = useContext(ModuleContext);
   const simp = useBlockSimplify(
     'Quick check',
@@ -660,7 +663,7 @@ export function Check({
             disabled={pick !== null}
             className={pick === null ? '' : index === answer ? 'right' : index === pick ? 'wrong' : 'dim'}
             onClick={() => {
-              setPick(index);
+              choose(index, index === answer);
               onAnswer?.(index, index === answer);
             }}
           >
@@ -674,7 +677,7 @@ export function Check({
       {pick !== null && (
         <div className={`check-explain ${pick === answer ? 'ok' : 'no'}`}>
           <strong>{pick === answer ? 'Correct.' : 'Not quite.'}</strong> <Inline text={explain} />
-          <button className="link" onClick={() => setPick(null)}>
+          <button className="link" onClick={clear}>
             Try again
           </button>
         </div>

@@ -4,7 +4,7 @@ import { askRow } from './player/validators';
 import { checkMode } from './checks/validators';
 import { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './lib/courseRequests';
 import { chatImageMediaType, chatMemory, chatMessageRole } from './lib/validators';
-import { conceptActivityRow } from './lib/validators';
+import { conceptActivityRow, quickCheckAnswerRow } from './lib/validators';
 import { conceptScore, masteryRow, quizAttemptAnswer } from './lib/validators';
 
 export default defineSchema({
@@ -25,6 +25,8 @@ export default defineSchema({
   conceptActivity: defineTable(conceptActivityRow)
     .index('by_device', ['deviceId', 'courseId', 'subjectId'])
     .index('by_user', ['userId', 'courseId', 'subjectId']),
+
+  quickCheckAnswers: defineTable(quickCheckAnswerRow).index('by_user', ['userId', 'courseId', 'checkId']),
 
   asks: defineTable(askRow).index('by_user_module', ['userId', 'courseId', 'moduleId']),
 
