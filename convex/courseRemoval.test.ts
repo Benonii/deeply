@@ -210,6 +210,15 @@ describe('deleting a top-level generated course chat', () => {
       status: 'ready'
     });
     await context.db.insert('courseModules', { courseId, n: 1, status: 'ready', outline: {} });
+    await context.db.insert('courseEdits', {
+      courseId,
+      moduleId: 'm1',
+      tool: 'add_example',
+      reason: 'You asked for an example.',
+      createdAt: 1,
+      status: 'saved',
+      packHash: 'hash'
+    });
     assert.equal(await adoptOwnerCourses(context, owner), 1);
     const [chat] = listRows('chats') as Doc<'chats'>[];
     if (!chat) throw new Error('Adopted chat missing');
@@ -218,6 +227,7 @@ describe('deleting a top-level generated course chat', () => {
 
     assert.deepEqual(listRows('courses'), []);
     assert.deepEqual(listRows('courseModules'), []);
+    assert.deepEqual(listRows('courseEdits'), []);
     assert.equal(await adoptOwnerCourses(context, owner), 0);
     assert.deepEqual(listRows('chats'), []);
   });
