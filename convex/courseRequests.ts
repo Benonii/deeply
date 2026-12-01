@@ -3,6 +3,7 @@ import { v } from 'convex/values';
 import { internalMutation, internalQuery } from './_generated/server';
 import { insertChat, loadChatForOwner } from './chats';
 import { readRequestParent } from './subCourseParents';
+import { scheduleServerBuild } from './serverBuilds';
 import { hasCourse } from './lib/chats';
 import { courseRequestFields } from './lib/courseRequests';
 
@@ -39,7 +40,8 @@ export async function toCourseRequestView(
     error: request.error ?? null,
     createdAt: request._creationTime,
     updatedAt: request.updatedAt,
-    parent: await readRequestParent(context, request)
+    parent: await readRequestParent(context, request),
+    isServerBuilt: request.isServerBuilt === true
   };
 }
 
@@ -81,6 +83,7 @@ export async function insertRequest(
     updatedAt: Date.now()
   });
   await context.db.patch(chatId, { requestId, updatedAt: Date.now() });
+  await scheduleServerBuild(context, requestId, fields.origin);
   return requestId;
 }
 

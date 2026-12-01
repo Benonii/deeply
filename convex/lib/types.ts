@@ -83,6 +83,7 @@ export interface CourseRequestView {
   createdAt: number;
   updatedAt: number;
   parent: ParentCourseView | null;
+  isServerBuilt: boolean;
 }
 
 export type CourseModuleStatus = 'pending' | 'writing' | 'ready' | 'failed';
@@ -146,11 +147,13 @@ export type FinishAttemptResult =
 export type SaveResearchResult =
   | { status: 'saved' }
   | { status: 'unknownRequest' }
+  | { status: 'serverBuilt' }
   | { status: 'wrongStage'; stage: CourseRequestStatus };
 
 export type SaveMapResult =
   | { status: 'saved'; slug: string; courseId: Id<'courses'> }
   | { status: 'unknownRequest' }
+  | { status: 'serverBuilt' }
   | { status: 'wrongStage'; stage: CourseRequestStatus };
 
 export type SaveChallengesResult =
@@ -223,6 +226,7 @@ export interface CourseCardView {
   origin: CourseRequestOrigin | null;
   requestId: Id<'courseRequests'> | null;
   modules: CourseModuleProgress | null;
+  pickup: CoursePickup | null;
   createdAt: number;
   updatedAt: number;
 }
@@ -838,3 +842,11 @@ export interface RetiredCourseUse {
   subCourseRequests: Doc<'courseRequests'>[];
   subCourses: Doc<'courses'>[];
 }
+
+export type ServerBuildOutcome =
+  | { kind: 'started'; courseId: Id<'courses'>; slug: string }
+  | { kind: 'deferred'; retryAfterMs: number }
+  | { kind: 'claimed' }
+  | { kind: 'missing' };
+
+export type CoursePickup = { kind: 'waitingForClaude'; serverBuildAt: number | null } | { kind: 'builtByDeeply' };

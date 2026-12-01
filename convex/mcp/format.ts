@@ -1,9 +1,15 @@
 import { readStageInstruction } from '../lib/courseRequests';
+import { SERVER_BUILD_NOTE } from '../lib/serverBuilds';
 import { listParentLines } from './parentText';
 
 import type { CourseRequestView, EngineStateView } from '../lib/types';
 
 const MODULE_ID_COLUMN = 24;
+
+function readNextStep(request: CourseRequestView): string {
+  const isServerBuilding = request.isServerBuilt && request.status !== 'published' && request.status !== 'failed';
+  return isServerBuilding ? SERVER_BUILD_NOTE : readStageInstruction(request.status);
+}
 
 function listRequestLines(request: CourseRequestView): string[] {
   return [
@@ -13,6 +19,7 @@ function listRequestLines(request: CourseRequestView): string[] {
     `Status: ${request.status}`,
     `Steps done: ${request.stepsDone.length > 0 ? request.stepsDone.join(', ') : 'none yet'}`,
     `Started by: ${request.origin}`,
+    ...(request.isServerBuilt ? ['Built by: Deeply, because no Claude picked it up in time'] : []),
     `Started at: ${new Date(request.createdAt).toISOString()}`,
     `Updated at: ${new Date(request.updatedAt).toISOString()}`,
     ...(request.courseId ? [`Course id: ${request.courseId}`] : []),
@@ -22,7 +29,7 @@ function listRequestLines(request: CourseRequestView): string[] {
 }
 
 export function describeCourseRequest(request: CourseRequestView): string {
-  return [...listRequestLines(request), '', `Next: ${readStageInstruction(request.status)}`].join('\n');
+  return [...listRequestLines(request), '', `Next: ${readNextStep(request)}`].join('\n');
 }
 
 export function describeEngineState(state: EngineStateView): string {
@@ -41,11 +48,12 @@ export function describeEngineState(state: EngineStateView): string {
         ]
       : []),
     '',
-    `Next: ${readStageInstruction(request.status)}`
+    `Next: ${readNextStep(request)}`
   ].join('\n');
 }
 
 export function summarizeCourseRequest(request: CourseRequestView): string {
   const parent = request.parent ? `  (sub-course of ${request.parent.title})` : '';
-  return `${request.id}  ${request.status.padEnd(11)}  ${request.topic}${parent}`;
+  const builder = request.isServerBuilt ? '  (built by Deeply)' : '';
+  return `${request.id}  ${request.status.padEnd(11)}  ${request.topic}${parent}${builder}`;
 }

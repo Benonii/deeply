@@ -100,6 +100,8 @@ export default defineSchema({
     error: v.optional(v.string()),
     chatId: v.optional(v.id('chats')),
     parent: v.optional(courseRequestParent),
+    serverBuildAt: v.optional(v.number()),
+    isServerBuilt: v.optional(v.boolean()),
     updatedAt: v.number()
   })
     .index('by_owner', ['ownerId'])

@@ -955,3 +955,24 @@
 .chart-readout-value strong {
   color: var(--fg);
 }
+
+.ccard-connect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 13px 15px;
+  border: 1px solid var(--line2);
+  border-radius: var(--chat-radius);
+  background: var(--bg);
+}
+.ccard-connect p {
+  margin: 0;
+  font-size: var(--font-size-md);
+  color: var(--text-body);
+}
+.ccard-connect-button {
+  padding: 8px 17px;
+  font-size: var(--font-size-sm);
+}

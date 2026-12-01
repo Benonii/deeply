@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link } from '@farm.js/core/client';
 
 import { BuildStages } from './BuildStages';
+import { ConnectClaudePrompt } from './ConnectClaudePrompt';
 import { CourseCardOpen } from './CourseCardOpen';
+import { CoursePickupNote } from './CoursePickupNote';
 import { readModulesWritingProgress, readStageProgress, readStatusLabel } from './labels';
 import { TOTAL_STAGES } from './labels';
 
@@ -12,13 +13,11 @@ interface CourseCardProps {
   card: CourseCardView;
 }
 
-const PICKUP_LINE = 'Your Claude picks this up with list_course_requests.';
-
 export const CourseCard = ({ card }: CourseCardProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const { status } = card;
   const isBuilding = status.kind === 'building';
-  const isWaiting = isBuilding && card.origin === 'chat' && status.stepsDone.length === 0;
+  const pickup = isBuilding ? card.pickup : null;
   const modulesWriting = isBuilding ? readModulesWritingProgress(status.stage, card.modules) : null;
 
   return (
@@ -47,11 +46,9 @@ export const CourseCard = ({ card }: CourseCardProps) => {
 
       {status.kind === 'failed' && status.reason && <p className="ccard-reason">{status.reason}</p>}
 
-      {isWaiting && (
-        <p className="ccard-pickup">
-          {PICKUP_LINE} The key and the add command are on the <Link href="/account">Account page</Link>.
-        </p>
-      )}
+      {pickup && <CoursePickupNote pickup={pickup} />}
+
+      {pickup?.kind === 'waitingForClaude' && <ConnectClaudePrompt />}
 
       <div className="ccard-foot">
         <CourseCardOpen card={card} />

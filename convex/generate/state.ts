@@ -1,6 +1,7 @@
 import { v } from 'convex/values';
 import { internalMutation, internalQuery, type MutationCtx } from '../_generated/server';
 import { internal } from '../_generated/api';
+import { settleServerBuiltRequest } from '../lib/serverBuilds';
 import type { Doc, Id } from '../_generated/dataModel';
 
 export const MAX_CONCURRENT_WRITERS = 3;
@@ -170,6 +171,7 @@ export const challengesResult = internalMutation({
       .collect();
     const failed = courseModules.filter((courseModule) => courseModule.status === 'failed').length;
     await context.db.patch(courseId, { status: 'ready' });
+    await settleServerBuiltRequest(context, courseId, { status: 'published' });
     await logEvent(
       context,
       courseId,
@@ -181,9 +183,10 @@ export const challengesResult = internalMutation({
 
 async function failCourse(context: MutationCtx, course: Doc<'courses'>, error: string) {
   await context.db.patch(course._id, { status: 'failed', error });
+  await settleServerBuiltRequest(context, course._id, { status: 'failed', error });
   await logEvent(context, course._id, `Generation failed: ${error}`, 'error');
+  if (!course.chargeRef) return;
   try {
-    if (!course.chargeRef) throw new Error('no charge recorded');
     await context.runMutation(internal.wallet.refund, {
       userId: course.ownerId,
       kind: 'generateCourse',
@@ -249,6 +252,7 @@ export const watchdog = internalMutation({
       }
       if (course.challengesStatus === 'writing') {
         await context.db.patch(courseId, { challengesStatus: 'failed', status: 'ready' });
+        await settleServerBuiltRequest(context, courseId, { status: 'published' });
         await logEvent(context, courseId, 'Challenges stalled; course published without them', 'warn');
         return;
       }

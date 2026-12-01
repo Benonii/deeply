@@ -129,10 +129,18 @@ export function createMemoryDatabase() {
       deletedStorageIds.push(storageId);
     }
   };
-  const context = { db, storage } as unknown as MutationCtx;
+  const scheduledCalls: { delay: number; functionReference: unknown; functionArguments: unknown }[] = [];
+  const scheduler = {
+    runAfter: async (delay: number, functionReference: unknown, functionArguments: unknown) => {
+      scheduledCalls.push({ delay, functionReference, functionArguments });
+      return `scheduled:${scheduledCalls.length}`;
+    }
+  };
+  const runMutation = async () => ({ ok: true });
+  const context = { db, storage, scheduler, runMutation } as unknown as MutationCtx;
   const listRows = (table: string) => [...readTable(table).values()];
   const seedRows = (table: string, rows: StoredRow[]) => {
     for (const row of rows) storeRow(table, row);
   };
-  return { context, listRows, seedRows, deletedStorageIds };
+  return { context, listRows, seedRows, deletedStorageIds, scheduledCalls };
 }
