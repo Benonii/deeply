@@ -15,6 +15,16 @@ function prependToFirstParagraph(sentence: string): ModulePack {
   };
 }
 
+function prependKeyTerms(term: string, def: string): ModulePack {
+  return {
+    ...passwordsToKeysModule,
+    sections: [
+      { ...slowOnPurpose, blocks: [{ type: 'keyterms', terms: [{ term, def }] }, ...slowOnPurpose.blocks] },
+      ...laterSections
+    ]
+  };
+}
+
 function redefine(termId: string, definition: string): ModulePack {
   return {
     ...passwordsToKeysModule,
@@ -39,5 +49,11 @@ export const termOrderExamples = {
   ),
   termUsedBeforeItsMark: prependToFirstParagraph('Every stored password needs its own salt.'),
   popoverLeansOnUntaughtAbbreviation: redefine('hkdf', 'A fast key derivation function built on HMAC.'),
+  numberInText: prependToFirstParagraph('Run the hash 2 times and compare.'),
+  allCapsRoleName: prependToFirstParagraph('Only an ADMIN can read the stored hashes.'),
+  keyTermNamesLaterTerm: prependKeyTerms(
+    'pepper',
+    'A secret added to every password, unlike a salt, which is stored beside it.'
+  ),
   popoverLeansOnLaterTerm: redefine('pbkdf2', 'A slow key derivation function that mixes in a salt and repeats a hash.')
 };

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import type React from 'react';
-import { DEEPLY_BRAND, DEEPLY_LIGHT_BRAND } from '../../convex/lib/brand';
+import { DEEPLY_BRAND, DEEPLY_LIGHT_BRAND, giveCoursePalette, hasGreyAccents } from '../../convex/lib/brand';
 import { listShaderColors, makeBrandLight, makeBrandReadable } from '../../convex/lib/brandContrast';
 import type { Brand } from '../../convex/lib/courseSchema';
 import type { UntrustedBrand } from '../types';
@@ -96,7 +96,7 @@ export function sanitizeBrand(input: unknown, fallback: Brand = DEEPLY_BRAND): B
     ? brand.shader.colors.filter((color: unknown): color is string => typeof color === 'string' && COLOR.test(color))
     : [];
   const shaderKind = brand.shader?.kind;
-  return makeBrandReadable({
+  const cleanBrand: Brand = {
     name: typeof brand.name === 'string' ? brand.name.slice(0, 60) : fallback.name,
     colors,
     fonts: { display: font('display'), body: font('body'), mono: font('mono') },
@@ -105,7 +105,8 @@ export function sanitizeBrand(input: unknown, fallback: Brand = DEEPLY_BRAND): B
         ? { kind: shaderKind, colors: shaderColors.slice(0, 5) }
         : undefined,
     source: typeof brand.source === 'string' ? brand.source.slice(0, 200) : undefined
-  });
+  };
+  return makeBrandReadable(hasGreyAccents(cleanBrand) ? giveCoursePalette(cleanBrand) : cleanBrand);
 }
 
 export function isLight(hex: string) {

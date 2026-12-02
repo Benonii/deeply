@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEEPLY_BRAND } from './brand';
-import { makeBrandLight, measureContrast, measureLuminance } from './brandContrast';
+import { buildDefaultCourseBrand, DEEPLY_BRAND, hasGreyAccents, pickCoursePalette } from './brand';
+import { makeBrandLight, makeBrandReadable, measureContrast, measureLuminance } from './brandContrast';
 
 import type { Brand } from './courseSchema';
 
@@ -31,4 +31,24 @@ test('the light variant dithers with pale tints of the course colours', () => {
 test('a course that is already light is left as it is', () => {
   const lightCourseBrand: Brand = { ...darkCourseBrand, colors: { ...darkCourseBrand.colors, bg: '#fdfcf8' } };
   assert.equal(makeBrandLight(lightCourseBrand), lightCourseBrand);
+});
+
+test('the dark header band carries the course colours, still dark enough for white text', () => {
+  const readableBrand = makeBrandReadable(darkCourseBrand);
+  const tints = readableBrand.shader?.colors.slice(1, -1) ?? [];
+  assert.equal(tints.length, 3);
+  for (const tint of tints) {
+    assert.ok((measureLuminance(tint) ?? 0) >= 0.05, `${tint} vanishes on a dark page`);
+    assert.ok((measureContrast(tint, '#ffffff') ?? 0) >= 4.5, `${tint} is too light for white text`);
+  }
+});
+
+test('a course published without a brand gets a coloured palette, the same one every time', () => {
+  const brand = buildDefaultCourseBrand('Web Components');
+  assert.equal(hasGreyAccents(brand), false);
+  assert.deepEqual(buildDefaultCourseBrand('Web Components').colors, brand.colors);
+  const palettes = new Set(
+    ['CRDTs', 'Prompt caching', 'OAuth', 'Split custody'].map((title) => pickCoursePalette(title).accent)
+  );
+  assert.ok(palettes.size > 1, 'every title got the same palette');
 });

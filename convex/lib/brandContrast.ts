@@ -5,7 +5,7 @@ const WHITE = '#ffffff';
 const BLACK = '#000000';
 const TEXT_CONTRAST = 4.5;
 const BODY_CONTRAST = 7;
-const SHADER_MAX_LUMINANCE = 0.08;
+const SHADER_MAX_LUMINANCE = 0.12;
 const SHADER_CEILING = '#4f4f4f';
 const MIX_STEP = 0.05;
 
@@ -104,6 +104,11 @@ function pickTextOn(color: string): string {
   return (measureContrast(BLACK, color) ?? 0) >= (measureContrast(WHITE, color) ?? 0) ? BLACK : WHITE;
 }
 
+function listDarkShaderColors(brand: Brand): string[] {
+  const { bg, accent, accent2, accent3 } = brand.colors;
+  return [bg, darkenForText(accent3), darkenForText(accent2), darkenForText(accent), bg];
+}
+
 export function makeBrandReadable(brand: Brand): Brand {
   const { bg } = brand.colors;
   const isDarkTheme = (measureLuminance(bg) ?? 0) <= 0.18;
@@ -124,7 +129,7 @@ export function makeBrandReadable(brand: Brand): Brand {
     },
     shader: {
       kind: brand.shader?.kind ?? 'mesh',
-      colors: isDarkTheme ? shaderColors.map(darkenForText) : shaderColors
+      colors: isDarkTheme ? listDarkShaderColors(brand) : shaderColors
     }
   };
 }

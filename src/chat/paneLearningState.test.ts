@@ -6,7 +6,7 @@ import { ConvexProvider } from 'convex/react';
 
 import { quizPlacementExamples } from '../../convex/checks/quizPlacement/examples';
 import { derivedKeysCheck, passwordsToKeysModule } from '../../convex/lib/fixtures/secretStorageModules';
-import { listModuleQuestions } from '../../convex/lib/quiz';
+import { listModuleQuestions, readQuizDraftId, readQuizSubjectId } from '../../convex/lib/quiz';
 import { LearningHostContext } from '../engine/learningHost';
 import { LessonContext, NO_LESSON } from '../engine/lesson';
 import { PackModule } from '../engine/PackModule';
@@ -40,9 +40,14 @@ function buildLesson(overrides: Partial<LessonState> = {}): LessonState {
   return { ...NO_LESSON, courseId, moduleId: passwordsToKeysModule.id, ...overrides };
 }
 
-function saveAnswer(questionIndex: number, choice: number, updatedAt: number): [string, QuickCheckAnswerRow] {
+function saveAnswer(
+  questionIndex: number,
+  choice: number,
+  updatedAt: number,
+  answeredIn: 'quiz' | 'lesson' = 'quiz'
+): [string, QuickCheckAnswerRow] {
   const question = questions[questionIndex];
-  const checkId = `check:${question.id}`;
+  const checkId = answeredIn === 'quiz' ? readQuizDraftId(question.id) : readQuizSubjectId(question.id);
   const row = {
     userId: 'learner',
     courseId,
@@ -101,13 +106,20 @@ describe('quick checks in the course pane', () => {
   });
 
   it('restores a saved quick check answer in the pane', () => {
-    const lesson = buildLesson({ quickCheckAnswers: new Map([saveAnswer(1, 0, 10)]) });
+    const lesson = buildLesson({ quickCheckAnswers: new Map([saveAnswer(1, 0, 10, 'lesson')]) });
     const html = renderModule(quizPlacementExamples.passing, lesson);
     assert.equal(html.split('class="right"').length - 1, 1);
   });
 });
 
 describe('the module quiz in the course pane', () => {
+  it('opens a quiz never taken on question 1 with nothing picked, even after the lesson checks', () => {
+    const lessonAnswers = new Map([saveAnswer(0, 2, 10, 'lesson'), saveAnswer(1, 1, 12, 'lesson')]);
+    const html = renderQuiz(buildLesson({ quickCheckAnswers: lessonAnswers }), null);
+    assert.match(html, /Question 1 of 2/);
+    assert.equal(countPressed(html), 0);
+  });
+
   it('resumes at the first question left open before leaving the module', () => {
     const lesson = buildLesson({ quickCheckAnswers: new Map([saveAnswer(0, 2, 10)]) });
     const html = renderQuiz(lesson, null);

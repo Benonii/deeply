@@ -543,6 +543,23 @@
   .cpane-sheet-title {
     visibility: hidden;
   }
+  .cpane-head-sheet {
+    position: relative;
+  }
+  .cpane-head-sheet .cpane-menu {
+    position: static;
+  }
+  .cpane-head-sheet .cpane-menu-list,
+  .cpane-head-sheet .cpane-menu-list.cpane-resources-list {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+  .cpane-head-sheet .cpane-menu-title {
+    white-space: normal;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -626,8 +643,11 @@
     box-shadow: 0 -12px 40px var(--shadow-color);
     animation: chat-over-rise 260ms var(--ease-out) both;
   }
+  .is-chat-over .chat-main {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
   .is-chat-over .chat-body {
-    border-radius: 16px 16px 0 0;
+    mask-image: linear-gradient(to bottom, transparent, #000 16px);
   }
 }
 @media (min-width: 641px) and (max-width: 1023px) {

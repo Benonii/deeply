@@ -64,7 +64,14 @@ export const termOrderThresholds = {
     'INNER',
     'NULL',
     'TRUE',
-    'FALSE'
+    'FALSE',
+    'NONE',
+    'ADMIN',
+    'OWNER',
+    'USER',
+    'ROOT',
+    'READ',
+    'WRITE'
   ],
   wordCharsInMessage: 40
 };

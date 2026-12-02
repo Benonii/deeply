@@ -12,7 +12,7 @@ import { useSavePaneModule } from './chatSpotHooks';
 import { PHONE_MEDIA_QUERY, TABLET_MEDIA_QUERY } from './layout';
 import { formatPaneModuleParameter } from './paneParams';
 import { PaneControlContext, useCoursePane } from './paneControl';
-import { usePanePresence } from './paneHooks';
+import { usePanePresence, useSheetDrag } from './paneHooks';
 
 import type { ChatDiagram, ChatListRow } from '../../convex/lib/types';
 import type { ChatPage, PaneSectionRequest, PaneSectionTarget, ShownPane } from '../types';
@@ -73,6 +73,8 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
   const [isChatOverlayOpen, setIsChatOverlayOpen] = useState(false);
   if (!presence.isShown && isChatOverlayOpen) setIsChatOverlayOpen(false);
   const isChatOver = presence.isShown && isSheet && isChatOverlayOpen;
+  const chatSheetDrag = useSheetDrag(() => setIsChatOverlayOpen(false));
+  const isChatSheet = isChatOver && isPhone;
   const openPane = pane.openPane;
   const isPaneOpen = pane.moduleParameter !== null || presence.isShown;
   const closePane = pane.closePane;
@@ -150,7 +152,16 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
             onClick={() => setIsChatOverlayOpen(false)}
           />
         )}
-        <div className="chat-main" inert={(presence.isShown && isSheet && !isChatOver) || (isSplit && !isChatDocked)}>
+        <div
+          className="chat-main"
+          style={isChatSheet ? chatSheetDrag.style : undefined}
+          inert={(presence.isShown && isSheet && !isChatOver) || (isSplit && !isChatDocked)}
+        >
+          {isChatSheet && (
+            <div className="cpane-grab" {...chatSheetDrag.handlers}>
+              <span className="cpane-grab-bar" aria-hidden />
+            </div>
+          )}
           <ChatHeader isSidebarShown={isSidebarShown} onToggleSidebar={toggleSidebar} pageTitle={page?.title} />
           <div className="chat-body">{page ? <div className="chat-page">{page.content}</div> : <ChatHome />}</div>
         </div>

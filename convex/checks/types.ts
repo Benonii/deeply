@@ -16,7 +16,8 @@ export type CheckID =
   | 'teaching-quality'
   | 'quiz-placement'
   | 'quiz-transfer'
-  | 'term-order';
+  | 'term-order'
+  | 'short-names';
 
 export type CheckStage = 'code' | 'network' | 'agent';
 
@@ -136,6 +137,7 @@ export interface ReadingField {
   where: string;
   text: string;
   isKeyTerm: boolean;
+  isKeyTermDefinition?: boolean;
 }
 
 export interface TermForms {

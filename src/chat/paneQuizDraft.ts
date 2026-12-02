@@ -1,4 +1,4 @@
-import { readQuizSubjectId } from '../../convex/lib/quiz';
+import { readQuizDraftId } from '../../convex/lib/quiz';
 
 import type { QuizQuestion } from '../../convex/lib/types';
 import type { QuizDraftInput } from '../types';
@@ -6,7 +6,7 @@ import type { QuizDraftInput } from '../types';
 export function readQuizDraftChoices({ questions, answers, answeredAfter }: QuizDraftInput): Record<string, number> {
   const choices: Record<string, number> = {};
   for (const question of questions) {
-    const answer = answers.get(readQuizSubjectId(question.id));
+    const answer = answers.get(readQuizDraftId(question.id));
     if (!answer || answer.updatedAt <= answeredAfter || answer.choice >= question.options.length) continue;
     choices[question.id] = answer.choice;
   }

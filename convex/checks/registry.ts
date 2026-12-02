@@ -9,6 +9,7 @@ import { quizPlacementCheck } from './quizPlacement/check';
 import { quizQualityCheck } from './quizQuality/check';
 import { quizTransferCheck } from './quizTransfer/check';
 import { readableNamesCheck } from './readableNames/check';
+import { shortNamesCheck } from './shortNames/check';
 import { teachingQualityCheck } from './teachingQuality/check';
 import { termOrderCheck } from './termOrder/check';
 import type { CheckRegistration } from './types';
@@ -22,6 +23,7 @@ export const CHECK_REGISTRY: CheckRegistration[] = [
   { check: jargonCheck, mode: 'shadow' },
   { check: loadCheck, mode: 'on' },
   { check: readableNamesCheck, mode: 'on' },
+  { check: shortNamesCheck, mode: 'on' },
   { check: quizQualityCheck, mode: 'shadow' },
   { check: quizPlacementCheck, mode: 'on' },
   { check: quizTransferCheck, mode: 'on' },

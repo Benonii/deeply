@@ -64,12 +64,12 @@ export function listTeachingFields(pack: ModulePack): TextField[] {
 export function listReadingFields(pack: ModulePack): ReadingField[] {
   return listPlacedBlocks(pack)
     .filter((placed) => !BLOCKS_OUTSIDE_READING.has(placed.block.type))
-    .flatMap((placed) => {
+    .flatMap((placed): ReadingField[] => {
       const { block, where } = placed;
       if (block.type === 'keyterms')
         return block.terms.flatMap((entry) => [
           { where, text: entry.term, isKeyTerm: true },
-          { where, text: entry.def, isKeyTerm: false }
+          { where, text: entry.def, isKeyTerm: false, isKeyTermDefinition: true }
         ]);
       return collectStringsOutside(block, KEYS_OUTSIDE_READING).map((text) => ({ where, text, isKeyTerm: false }));
     });

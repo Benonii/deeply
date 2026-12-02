@@ -18,7 +18,7 @@ export function listModuleResources(pack: ModulePack | undefined): ModuleResourc
             kind: 'video',
             title: block.title,
             detail: block.channel,
-            href: `https://www.youtube.com/watch?v=${block.youtubeId}&t=${block.startSec}s`
+            href: `https://www.youtube.com/watch?v=${block.youtubeId}`
           }
         ];
       }

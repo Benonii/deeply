@@ -51,7 +51,7 @@ function findFirstTeaching(fields: ReadingField[], forms: TermForms): TextPlace 
 
 function findFirstUse(fields: ReadingField[], forms: TermForms): TermUse | undefined {
   for (const [index, field] of fields.entries()) {
-    if (field.isKeyTerm) continue;
+    if (field.isKeyTerm || field.isKeyTermDefinition) continue;
     const mention = findMentionOfForms(readPlainText(field.text), forms.forms);
     if (mention !== undefined) return { field: index, offset: mention.start, where: field.where, text: mention.text };
   }

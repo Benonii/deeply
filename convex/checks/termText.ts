@@ -11,6 +11,8 @@ const ACRONYM = /(?<![A-Za-z0-9_-])[A-Z][A-Z0-9]*[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*(?
 const EXPLANATION_AFTER =
   /^(?:e?s)?(?:\s*\(|\s*,\s*(?:a|an|the|which|that|or|meaning)\b|\s+(?:is|are|means|stands for)\b|\s*[—–:])/i;
 
+const ALIAS_IN_PARENTHESES = /(?<=\s)\(([^)]*[A-Za-z][^)]*)\)/g;
+
 const EXPLANATION_BEFORE = /\b(?:called|named|known as|short for)\s+$/i;
 
 function blankOut(text: string, pattern: RegExp): string {
@@ -61,8 +63,8 @@ export function isExplainedAt(text: string, mention: TermMention): boolean {
 }
 
 export function listTermForms(term: GlossaryTerm, markDisplays: string[]): TermForms {
-  const outside = term.term.replace(/\([^)]*\)/g, ' ').trim();
-  const inside = [...term.term.matchAll(/\(([^)]+)\)/g)].map((match) => match[1].trim());
+  const outside = term.term.replace(ALIAS_IN_PARENTHESES, ' ').trim();
+  const inside = [...term.term.matchAll(ALIAS_IN_PARENTHESES)].map((match) => match[1].trim());
   const forms = [outside, ...inside, ...markDisplays].filter((form) => form.length > 0);
   return { id: term.id, term: term.term, forms: [...new Set(forms)] };
 }

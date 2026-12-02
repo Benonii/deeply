@@ -1,7 +1,7 @@
 export const videoJudgementRubric = [
   'Judge each candidate from its title, description, chapters and top comments. You get no transcript.',
   'relevance 0 to 1: 1 means the video teaches this exact concept head on; 0.5 means it covers it inside a wider topic; below 0.3 means it only mentions it. Score the concept, not the production quality.',
-  'startSec and endSec: pick the chapter that teaches the concept and use its start and the next chapter start. With no chapters, pick the window the description points at, and use 0 and the full length when nothing points anywhere.',
+  'startSec and endSec: the video always plays from 0:00, so the start only marks where the concept begins. Set endSec to where the on-topic part ends, such as the start of the next off-topic chapter. Use the full length unless the rest of the video is off-topic.',
   'comments: read the top comments and count each one as praise when it says the video made the idea click, warning when it says the video is wrong, misleading or out of date, and neutral otherwise. Send the three counts.',
   'Send one judgement per candidate you would accept. Leave out the rest. Deeply scores relevance 40, comments 20, likes per view 15, views per month 10, channel 10 and freshness 5, each scaled 0 to 1, and keeps the best 2.'
 ].join('\n');

@@ -113,14 +113,14 @@ describe('scoreVideo', () => {
     assert.ok(Math.abs(base.score - vague.score - videoWeights.relevance) < 0.001);
   });
 
-  it('keeps the start and end inside the real length', () => {
+  it('always starts at the beginning and keeps the end inside the real length', () => {
     const scored = scoreVideo({
       candidate: candidate({ durationSec: 300 }),
       judgement: judgement({ startSec: 120, endSec: 9000 }),
       conceptId: 'c',
       now: NOW
     });
-    assert.deepEqual([scored.startSec, scored.endSec], [120, 300]);
+    assert.deepEqual([scored.startSec, scored.endSec], [0, 300]);
   });
 
   it('falls back to the chapter window when the agent sends an empty one', () => {
@@ -130,7 +130,7 @@ describe('scoreVideo', () => {
       conceptId: 'c',
       now: NOW
     });
-    assert.deepEqual([scored.startSec, scored.endSec], [120, 360]);
+    assert.deepEqual([scored.startSec, scored.endSec], [0, 360]);
   });
 
   it('carries the lesson video block fields through', () => {
