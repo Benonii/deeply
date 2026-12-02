@@ -85,9 +85,7 @@ export const VideoCard = ({ block, subjectId }: VideoCardProps) => {
   return (
     <figure className="video">
       <figcaption className="video-head">
-        <span className="video-kicker">
-          Video · 0:00–{formatClock(block.endSec)}
-        </span>
+        <span className="video-kicker">Video · 0:00–{formatClock(block.endSec)}</span>
         <span className="video-title">{block.title}</span>
         <span className="video-channel">{block.channel}</span>
       </figcaption>

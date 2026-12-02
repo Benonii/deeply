@@ -69,7 +69,7 @@ export function listReadingFields(pack: ModulePack): ReadingField[] {
       if (block.type === 'keyterms')
         return block.terms.flatMap((entry) => [
           { where, text: entry.term, isKeyTerm: true },
-          { where, text: entry.def, isKeyTerm: false }
+          { where, text: entry.def, isKeyTerm: false, isKeyTermDefinition: true }
         ]);
       return collectStringsOutside(block, KEYS_OUTSIDE_READING).map((text) => ({ where, text, isKeyTerm: false }));
     });

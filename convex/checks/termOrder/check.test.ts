@@ -64,4 +64,19 @@ describe('check term-order', () => {
     assert.match(hkdf?.definition ?? '', /key derivation function/);
     assert.equal((await check(termOrderExamples.passing)).pass, true);
   });
+
+  it('reads a term like GF(2) as one word, not as a bare number', async () => {
+    const galoisField: GlossaryTerm = { id: 'gf2', term: 'GF(2)', definition: 'The field with only 0 and 1.' };
+    const base = termOrderExamples.numberInText;
+    const pack = { ...base, glossary: [...(base.glossary ?? []), galoisField] };
+    assert.equal((await check(pack)).pass, true);
+  });
+
+  it('does not take an all-caps role name for an abbreviation', async () => {
+    assert.equal((await check(termOrderExamples.allCapsRoleName)).pass, true);
+  });
+
+  it('lets a key term definition name a term the module teaches later', async () => {
+    assert.equal((await check(termOrderExamples.keyTermNamesLaterTerm)).pass, true);
+  });
 });

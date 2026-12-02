@@ -47,6 +47,8 @@ test('a course published without a brand gets a coloured palette, the same one e
   const brand = buildDefaultCourseBrand('Web Components');
   assert.equal(hasGreyAccents(brand), false);
   assert.deepEqual(buildDefaultCourseBrand('Web Components').colors, brand.colors);
-  const palettes = new Set(['CRDTs', 'Prompt caching', 'OAuth', 'Split custody'].map((title) => pickCoursePalette(title).accent));
+  const palettes = new Set(
+    ['CRDTs', 'Prompt caching', 'OAuth', 'Split custody'].map((title) => pickCoursePalette(title).accent)
+  );
   assert.ok(palettes.size > 1, 'every title got the same palette');
 });
