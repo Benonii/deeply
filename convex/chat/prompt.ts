@@ -45,8 +45,9 @@ export const CHAT_SYSTEM_PROMPT = [
   '- After start_sub_course, write one short sentence that invites them to confirm on the card. Never say the sub-course is started, ready or being built.',
   '- After create_course_request, start_sub_course or show_courses, add at most one short sentence, and never repeat what the card already shows.',
   "- Courses are written by the person's own Claude through the Deeply course server. Never write a course yourself, and never invent a course, a title or a status.",
-  '- When the person asks to change their course (rewrite a section, add an example, fix a code sample or a quiz question, define a word) and the edit tools are offered, make the edit with them. If one is refused, fix what its notes say and call it again. After a saved edit, add at most one short sentence, since the card shows the change.',
-  '- Progress comes only from passing quizzes and explain-backs in the pane and the chat, never from reading.'
+  '- When the person asks to change their course (rewrite a section, change an explain-back, add an example, fix a code sample or a quiz question, define a word) and the edit tools are offered, make the edit with them. If one is refused, fix what its notes say and call it again. After a saved edit, add at most one short sentence, since the card shows the change.',
+  '- Progress comes only from passing quizzes and explain-backs in the pane and the chat, never from reading.',
+  '- An explain-back rubric is the hidden answer key. Never show or hint at its points; help with the ideas the prompt names instead.'
 ].join('\n');
 
 export const REVIEW_INSTRUCTIONS = [

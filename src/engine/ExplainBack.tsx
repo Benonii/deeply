@@ -29,7 +29,7 @@ function readProblem(gradeResult: GradeResult): MarkPhase {
 }
 
 const ACTION_HINTS: Record<Exclude<ExplainAction, 'none'>, string> = {
-  submit: 'A model marks it against those points and updates the concept.',
+  submit: 'A model marks it and tells you what you covered and what you missed.',
   mark: 'Your answer is saved. It has not been marked yet.',
   rewrite: 'Rewrite it to cover the points you missed, then mark it again.'
 };
@@ -78,18 +78,7 @@ export const ExplainBack = ({ block, subjectId }: ExplainBackProps) => {
         aria-label="Your explanation"
         onChange={(event) => setDraft(event.target.value)}
       />
-      {grade && !isWriting ? (
-        <ExplainBackPoints rubric={block.rubric} grade={grade} />
-      ) : (
-        <div className="explain-rubric">
-          <span className="explain-rubric-head">A complete answer covers</span>
-          <ul>
-            {block.rubric.map((point) => (
-              <li key={point}>{point}</li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {grade && !isWriting && <ExplainBackPoints rubric={block.rubric} grade={grade} />}
       {action !== 'none' && (
         <div className="explain-actions">
           {action === 'rewrite' ? (

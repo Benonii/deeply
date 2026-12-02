@@ -83,17 +83,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.lcard-rubric {
-  display: grid;
-  gap: 4px;
-  font-size: var(--font-size-md);
-  color: var(--text-subtle);
-}
-.lcard-rubric ul {
-  margin: 0;
-  padding-left: 18px;
-  color: var(--text-body);
-}
 .chat-reviewing {
   margin-top: 20px;
 }

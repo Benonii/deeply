@@ -50,7 +50,9 @@ it.
   with its limit stated, `rule` for something to remember, `deep` for an aside a reader can skip.
 - `check` is one quiz: `q`, 3 to 5 `options`, `answer` as a 0-based index, `explain`, and `conceptId`.
 - `explainback` is a prompt plus a `rubric` of 2 to 4 points a passing answer must make. One per
-  module, on the module's hardest concept.
+  module, on the module's hardest concept. Keep the prompt to one or two sentences. Every rubric
+  point must be something a full answer to that prompt would include. The learner never sees the
+  rubric.
 - `compare` is a table, for two things that differ along named dimensions.
 - `keyterms` is a short terms block, worth it only when the reader is new to the whole area.
 - `flow` is a diagram with at least 3 steps, for a process with real moving parts. Skip it otherwise.

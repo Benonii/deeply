@@ -24,9 +24,8 @@ export const ExplainBackGradeCard = ({ result, status }: ToolCallMessagePartProp
               <span className="lcard-mark" role="img" aria-label={point.isMet ? 'Met' : 'Missed'}>
                 {point.isMet ? <Check size={14} aria-hidden /> : <X size={14} aria-hidden />}
               </span>
-              {point.point}
+              {point.note}
             </span>
-            {point.note && <span className="lcard-item-body">{point.note}</span>}
           </li>
         ))}
       </ul>
