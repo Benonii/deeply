@@ -10,26 +10,29 @@ import { ExplainBackPromptCard } from './ExplainBackPromptCard';
 import { QuizReviewCard } from './QuizReviewCard';
 import { SubCourseLine } from './SubCourseLine';
 import { SubCourseToolCard } from './SubCourseToolCard';
+import { guardToolCard } from './ToolCardGuard';
+
+const guardedEditCard = guardToolCard(CourseEditToolCard, 'The edit did not go through, so the course is unchanged.');
 
 export const ASSISTANT_PARTS = {
   Text: ChatText,
   tools: {
     by_name: {
-      create_course_request: CourseRequestToolCard,
-      show_courses: CoursesToolCard,
-      draw_diagram: DiagramToolCard,
-      draw_chart: ChartToolCard,
-      quiz_review: QuizReviewCard,
-      explain_back: ExplainBackPromptCard,
-      explain_back_grade: ExplainBackGradeCard,
-      read_module: ChatToolNote,
-      search_course: ChatToolNote,
-      rewrite_section: CourseEditToolCard,
-      add_example: CourseEditToolCard,
-      fix_code_sample: CourseEditToolCard,
-      fix_quiz_question: CourseEditToolCard,
-      add_term: CourseEditToolCard,
-      start_sub_course: SubCourseToolCard
+      create_course_request: guardToolCard(CourseRequestToolCard),
+      show_courses: guardToolCard(CoursesToolCard),
+      draw_diagram: guardToolCard(DiagramToolCard),
+      draw_chart: guardToolCard(ChartToolCard),
+      quiz_review: guardToolCard(QuizReviewCard),
+      explain_back: guardToolCard(ExplainBackPromptCard),
+      explain_back_grade: guardToolCard(ExplainBackGradeCard),
+      read_module: guardToolCard(ChatToolNote),
+      search_course: guardToolCard(ChatToolNote),
+      rewrite_section: guardedEditCard,
+      add_example: guardedEditCard,
+      fix_code_sample: guardedEditCard,
+      fix_quiz_question: guardedEditCard,
+      add_term: guardedEditCard,
+      start_sub_course: guardToolCard(SubCourseToolCard)
     }
   },
   data: { by_name: { 'sub-course': SubCourseLine } }
