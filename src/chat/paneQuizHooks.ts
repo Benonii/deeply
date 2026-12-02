@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useMutation } from 'convex/react';
 import { anyApi } from 'convex/server';
 
-import { listModuleQuestions, readQuizSubjectId } from '../../convex/lib/quiz';
+import { listModuleQuestions, readQuizDraftId } from '../../convex/lib/quiz';
 import { useLesson } from '../engine/lesson';
 import { deviceId } from '../platform/convexClient';
 import { readFirstOpenIndex, readQuizDraftChoices } from './paneQuizDraft';
@@ -31,7 +31,7 @@ export function usePaneQuiz({ chatId, courseId, pack, latestResult, onSent }: Pa
     setPickedChoices((current) => ({ ...current, [questionId]: choice }));
     const question = questions.find((candidate) => candidate.id === questionId);
     if (!courseId || !question) return;
-    saveQuickCheckAnswer({ checkId: readQuizSubjectId(questionId), choice, isCorrect: choice === question.answer });
+    saveQuickCheckAnswer({ checkId: readQuizDraftId(questionId), choice, isCorrect: choice === question.answer });
   };
   const goTo = (nextIndex: number) => setChosenIndex(nextIndex);
   const restart = () => {

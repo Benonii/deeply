@@ -1,5 +1,5 @@
 import { ModulePack } from '../lib/courseSchema';
-import { readQuizSubjectId, sumConceptScores } from '../lib/quiz';
+import { readQuizDraftId, readQuizSubjectId, sumConceptScores } from '../lib/quiz';
 import { listChangedQuestionIds } from './answers';
 
 import type { MutationCtx } from '../_generated/server';
@@ -12,14 +12,12 @@ interface ChangedModule {
 }
 
 async function deleteQuickCheckAnswers(context: MutationCtx, change: ChangedModule, questionIds: string[]) {
-  for (const questionId of questionIds) {
+  const checkIds = questionIds.flatMap((questionId) => [readQuizSubjectId(questionId), readQuizDraftId(questionId)]);
+  for (const checkId of checkIds) {
     const rows = await context.db
       .query('quickCheckAnswers')
       .withIndex('by_user', (indexRange) =>
-        indexRange
-          .eq('userId', change.ownerId)
-          .eq('courseId', change.learnerCourseId)
-          .eq('checkId', readQuizSubjectId(questionId))
+        indexRange.eq('userId', change.ownerId).eq('courseId', change.learnerCourseId).eq('checkId', checkId)
       )
       .collect();
     for (const row of rows) await context.db.delete(row._id);

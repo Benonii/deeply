@@ -58,6 +58,10 @@ export function readQuizSubjectId(questionId: string): string {
   return `check:${questionId}`;
 }
 
+export function readQuizDraftId(questionId: string): string {
+  return `quiz:${questionId}`;
+}
+
 export function readOptionLetter(index: number): string {
   return OPTION_LETTERS[index] ?? '?';
 }
