@@ -82,6 +82,65 @@ describe('rewrite_section', () => {
     assert.match(problem, /block 1 \(p\): An iterator has no length/);
   });
 
+  it('rewrites an explain-back in place and keeps its concept', () => {
+    const original = findSectionBlocks(iteratorProtocolModule, 'running-out')[2];
+    const build = expectBuilt(
+      rewriteSection(openRunningOut, {
+        blocks: [
+          { type: 'keep', block: 1 },
+          { type: 'keep', block: 2 },
+          {
+            type: 'explainback',
+            block: 3,
+            prompt: 'Say what next() does once the stream is used up.',
+            rubric: ['It raises StopIteration.', 'Later calls raise it again.']
+          }
+        ],
+        reason
+      })
+    );
+    const explainBack = findSectionBlocks(build.pack, 'running-out')[2];
+    assert.equal(explainBack?.type, 'explainback');
+    if (explainBack?.type !== 'explainback' || original?.type !== 'explainback') return;
+    assert.equal(explainBack.prompt, 'Say what next() does once the stream is used up.');
+    assert.deepEqual(explainBack.rubric, ['It raises StopIteration.', 'Later calls raise it again.']);
+    assert.equal(explainBack.conceptId, original.conceptId);
+    const change = build.change;
+    assert.match(change.kind === 'section' ? (change.after[2]?.text ?? '') : '', /once the stream is used up/);
+    assert.equal(change.location.blockIndex, 2);
+  });
+
+  it('keeps the rubric when only the explain-back prompt changes', () => {
+    const original = findSectionBlocks(iteratorProtocolModule, 'running-out')[2];
+    const build = expectBuilt(
+      rewriteSection(openRunningOut, {
+        blocks: [
+          { type: 'keep', block: 1 },
+          { type: 'keep', block: 2 },
+          { type: 'explainback', block: 3, prompt: 'Explain how an iterator signals its end.' }
+        ],
+        reason
+      })
+    );
+    const explainBack = findSectionBlocks(build.pack, 'running-out')[2];
+    if (explainBack?.type !== 'explainback' || original?.type !== 'explainback') throw new Error('No explain-back');
+    assert.deepEqual(explainBack.rubric, original.rubric);
+  });
+
+  it('refuses an explain-back rewrite that points at a block that is not an explain-back', () => {
+    const problem = expectRefused(
+      rewriteSection(openRunningOut, {
+        blocks: [
+          { type: 'keep', block: 1 },
+          { type: 'explainback', block: 2, prompt: 'Explain it.' },
+          { type: 'keep', block: 3 }
+        ],
+        reason
+      })
+    );
+    assert.match(problem, /Block 2 is a check, not an explain-back/);
+  });
+
   it('refuses a section that is not in the open module', () => {
     const problem = expectRefused(
       rewriteSection(openRunningOut, { section: 'closures', blocks: [{ type: 'p', text: 'Text.' }], reason })

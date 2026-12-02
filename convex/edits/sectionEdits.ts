@@ -20,11 +20,25 @@ function refuseWithOutline(problem: string, section: Section): PackEditBuild {
   };
 }
 
+type ReferencedBlockInput = Extract<SectionBlockInput, { type: 'keep' | 'explainback' }>;
+
+type ResolvedBlock = { kind: 'resolved'; block: Block } | { kind: 'refused'; problem: string };
+
+function resolveReferencedBlock(kept: Block, input: ReferencedBlockInput): ResolvedBlock {
+  if (input.type === 'keep') return { kind: 'resolved', block: kept };
+  if (kept.type !== 'explainback')
+    return { kind: 'refused', problem: `Block ${input.block} is a ${kept.type}, not an explain-back.` };
+  return {
+    kind: 'resolved',
+    block: { ...kept, prompt: input.prompt ?? kept.prompt, rubric: input.rubric ?? kept.rubric }
+  };
+}
+
 function resolveSectionBlocks(section: Section, blocks: SectionBlockInput[]): ResolvedBlocks {
   const keptIndexes = new Set<number>();
   const resolved: Block[] = [];
   for (const block of blocks) {
-    if (block.type !== 'keep') {
+    if (block.type !== 'keep' && block.type !== 'explainback') {
       resolved.push(block);
       continue;
     }
@@ -32,8 +46,10 @@ function resolveSectionBlocks(section: Section, blocks: SectionBlockInput[]): Re
     const kept = section.blocks[index];
     if (!kept) return { kind: 'refused', problem: `The section has no block ${block.block} to keep.` };
     if (keptIndexes.has(index)) return { kind: 'refused', problem: `Block ${block.block} is kept twice.` };
+    const referenced = resolveReferencedBlock(kept, block);
+    if (referenced.kind === 'refused') return referenced;
     keptIndexes.add(index);
-    resolved.push(kept);
+    resolved.push(referenced.block);
   }
   return { kind: 'resolved', blocks: resolved, keptIndexes };
 }
