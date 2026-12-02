@@ -2,6 +2,7 @@ import { ArrowRight, Check, ChevronRight } from 'lucide-react';
 import { useRef } from 'react';
 import { Link } from '@farm.js/core/client';
 import { AskLayer } from '../engine/AskLayer';
+import { GlassLayer } from '../engine/GlassLayer';
 import { buildPrompt, CopyButton, ModuleContext } from '../engine/kit';
 import { PackChallenges } from '../engine/PackChallenges';
 import { PackModule } from '../engine/PackModule';
@@ -222,25 +223,28 @@ export function ModulePage({ course, moduleId }: { course: ShellCourse; moduleId
           </div>
           <div className="module-foot-inner">
             <button
-              className={`btn ${progress.done[courseModule.id] ? 'ghost' : 'primary'}`}
+              className="btn glass-surface"
               onClick={() => markModule(courseModule.id, !progress.done[courseModule.id])}
             >
+              <GlassLayer />
               {progress.done[courseModule.id] ? '✓ Completed' : 'Mark module complete'}
             </button>
             {next ? (
               <Link
-                className="btn ghost"
+                className="btn glass-surface"
                 href={`${course.base}/m/${next.id}`}
                 onClick={() => markModule(courseModule.id, true)}
               >
+                <GlassLayer />
                 Next: {next.title} →
               </Link>
             ) : pages[0] ? (
               <Link
-                className="btn ghost"
+                className="btn glass-surface"
                 href={`${course.base}/p/${pages[0].id}`}
                 onClick={() => markModule(courseModule.id, true)}
               >
+                <GlassLayer />
                 Go to {pages[0].label.toLowerCase()} →
               </Link>
             ) : null}

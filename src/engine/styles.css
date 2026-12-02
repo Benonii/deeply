@@ -730,6 +730,7 @@ li {
   position: relative;
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 12px;
   padding: 48px clamp(20px, 5vw, 72px);
 }
@@ -849,8 +850,17 @@ li {
 }
 .callout.callout-insight,
 .callout.callout-warn,
-.lcard.glass-surface {
+.lcard.glass-surface,
+.btn.glass-surface {
   position: relative;
+}
+.btn.glass-surface {
+  min-height: 44px;
+  padding: 0 20px;
+  color: var(--fg);
+}
+.btn.glass-surface:hover {
+  background: color-mix(in oklab, var(--bg) 86%, transparent);
 }
 .callout.callout-insight,
 .callout.callout-warn,
@@ -858,7 +868,8 @@ li {
 .chat-selection-toolbar.glass-surface,
 .chat-selection-card.glass-surface,
 .term-ref-pop.glass-surface,
-.ask-chips.glass-surface {
+.ask-chips.glass-surface,
+.btn.glass-surface {
   isolation: isolate;
   border-width: 0;
   background: color-mix(in oklab, var(--bg) 72%, transparent);
@@ -876,7 +887,8 @@ li {
 :root[data-scheme='dark'] .chat-selection-toolbar.glass-surface,
 :root[data-scheme='dark'] .chat-selection-card.glass-surface,
 :root[data-scheme='dark'] .term-ref-pop.glass-surface,
-:root[data-scheme='dark'] .ask-chips.glass-surface {
+:root[data-scheme='dark'] .ask-chips.glass-surface,
+:root[data-scheme='dark'] .btn.glass-surface {
   box-shadow:
     0 0 0 0.5px rgb(255 255 255 / 0.14),
     inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 0.3),

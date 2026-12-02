@@ -78,7 +78,8 @@ export function GlassLayer() {
       const width = Math.round(layer.clientWidth);
       const height = Math.round(layer.clientHeight);
       if (width < 2 * RIM_DEPTH || height < 2 * RIM_DEPTH) return;
-      const cornerRadius = Number.parseFloat(getComputedStyle(layer).borderTopLeftRadius) || DEFAULT_CORNER_RADIUS;
+      const styledRadius = Number.parseFloat(getComputedStyle(layer).borderTopLeftRadius) || DEFAULT_CORNER_RADIUS;
+      const cornerRadius = Math.min(styledRadius, width / 2, height / 2);
       drawRim(canvas, width, height, cornerRadius, isDark);
       setGlassMap((current) =>
         current && current.width === width && current.height === height
