@@ -6,6 +6,7 @@ import { CheckSubmission } from '../checks/submissionSchema';
 import { codeRunsPrompt } from '../checks/codeRuns/prompt';
 import { loadThresholds } from '../checks/load/thresholds';
 import { readableNamesRule } from '../checks/readableNames/prompt';
+import { SHORT_TITLE_RULE } from '../lib/titles';
 import { ModulePack } from '../lib/courseSchema';
 import { JARGON_RULE, PLAIN_PROSE_RULE, TAUGHT_BEFORE_USE_RULE } from '../lib/writingRules';
 import { EXPLAIN_BACK_RULE, QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE } from '../lib/writingRules';
@@ -155,6 +156,7 @@ export function buildModuleBrief({ map, plan, earlierModules, parent }: BriefInp
     '- A glossary term used before its first mark, an abbreviation used with no definition, and a popover that leans on an untaught term all fail.',
     '- Every video block needs endSec greater than startSec, and every link must load.',
     `- ${readableNamesRule}`,
+    `- ${SHORT_TITLE_RULE}`,
     `- ${MAX_RETRIES} rewrites are allowed. After that the module publishes with an unverified mark, unless a runnable block still fails in the browser.`,
     '',
     codeRunsPrompt,

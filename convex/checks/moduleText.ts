@@ -64,7 +64,7 @@ export function listTeachingFields(pack: ModulePack): TextField[] {
 export function listReadingFields(pack: ModulePack): ReadingField[] {
   return listPlacedBlocks(pack)
     .filter((placed) => !BLOCKS_OUTSIDE_READING.has(placed.block.type))
-    .flatMap((placed) => {
+    .flatMap((placed): ReadingField[] => {
       const { block, where } = placed;
       if (block.type === 'keyterms')
         return block.terms.flatMap((entry) => [

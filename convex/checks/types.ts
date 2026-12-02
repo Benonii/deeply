@@ -16,7 +16,8 @@ export type CheckID =
   | 'teaching-quality'
   | 'quiz-placement'
   | 'quiz-transfer'
-  | 'term-order';
+  | 'term-order'
+  | 'short-names';
 
 export type CheckStage = 'code' | 'network' | 'agent';
 

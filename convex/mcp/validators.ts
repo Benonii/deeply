@@ -4,6 +4,7 @@ import { ArticleJudgementInput, VideoJudgementInput, YouTubeID } from '../finder
 import { Source } from '../lib/conceptMapSchema';
 import { Challenge } from '../lib/courseSchema';
 import { GOAL_MAX_LENGTH, TOPIC_MAX_LENGTH, TOPIC_MIN_LENGTH } from '../lib/courseRequests';
+import { COURSE_TITLE_MAX_LENGTH, findTitleProblem, SHORT_TITLE_RULE } from '../lib/titles';
 
 const requestId = z.string().min(1).describe('The course request id that start_course returned.');
 
@@ -106,9 +107,16 @@ export const submitChallengesInput = z.object({
 export const publishCourseInput = z.object({
   requestId,
   meta: z.object({
-    title: z.string().min(1).max(TITLE_MAX_LENGTH).describe('For example "Python generators, Deeply".'),
+    title: z
+      .string()
+      .min(1)
+      .max(TITLE_MAX_LENGTH)
+      .refine((title) => findTitleProblem(title, COURSE_TITLE_MAX_LENGTH) === null, {
+        message: SHORT_TITLE_RULE
+      })
+      .describe('A short name for one idea, for example "Python generators".'),
     tagline: z.string().min(1).max(TAGLINE_MAX_LENGTH).describe('One line under the title.'),
     summary: z.string().min(1).max(SUMMARY_MAX_LENGTH).describe('Two or three sentences on what the course covers.'),
-    brand: jsonObject.optional().describe('A Brand object. Leave it out for a quiet monochrome default.')
+    brand: jsonObject.optional().describe('A Brand object. Leave it out and Deeply picks a palette from the title.')
   })
 });
