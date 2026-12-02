@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useMediaQuery } from '../lib/hooks';
 
+import { ErrorBoundary } from '../platform/ErrorBoundary';
+
 import { CoursePaneContent } from './CoursePaneContent';
 import { PHONE_MEDIA_QUERY } from './layout';
 import { usePaneControl } from './paneControl';
@@ -63,18 +65,30 @@ export const CoursePane = ({
           <span className="cpane-grab-bar" aria-hidden />
         </div>
       )}
-      <CoursePaneContent
-        chatId={row.id}
-        course={course}
-        moduleParameter={moduleParameter}
-        isSheet={isSheet}
-        quizModuleId={quizModuleId}
-        sectionTarget={sectionTarget}
-        onSectionShown={onSectionShown}
-        onSelectModule={onSelectModule}
-        onOpenQuiz={setQuizModuleId}
-        onClose={onClose}
-      />
+      <ErrorBoundary
+        resetKey={moduleParameter}
+        fallback={
+          <div className="cpane-message">
+            <p>This module can't be shown right now.</p>
+            <button className="btn ghost" type="button" onClick={onClose}>
+              Back to the chat
+            </button>
+          </div>
+        }
+      >
+        <CoursePaneContent
+          chatId={row.id}
+          course={course}
+          moduleParameter={moduleParameter}
+          isSheet={isSheet}
+          quizModuleId={quizModuleId}
+          sectionTarget={sectionTarget}
+          onSectionShown={onSectionShown}
+          onSelectModule={onSelectModule}
+          onOpenQuiz={setQuizModuleId}
+          onClose={onClose}
+        />
+      </ErrorBoundary>
       {isSheet && isPhone && !isChatDocked && course && (
         <button className="cpane-ask" type="button" onClick={toggleChatDock}>
           <MessageSquare size={16} strokeWidth={1.75} aria-hidden />

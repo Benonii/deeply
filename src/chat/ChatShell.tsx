@@ -1,9 +1,11 @@
+import { ChatCrashed } from './ChatCrashed';
 import { ChatOffline } from './ChatOffline';
 import { ChatWorkspace } from './ChatWorkspace';
 import { CodeDrawer } from '../engine/CodeDrawer';
 import { Toaster } from '../engine/kit';
 import { DEEPLY_BRAND } from '../engine/theme';
 import { useConvexClient } from '../platform/convexClient';
+import { ErrorBoundary } from '../platform/ErrorBoundary';
 import { PlatformScreen, Themed } from '../platform/Shell';
 import type { ChatPage } from '../types';
 import './chat.css';
@@ -28,7 +30,16 @@ export const ChatShell = ({ routeChatId, page }: ChatShellProps) => {
   }
   return (
     <Themed brand={DEEPLY_BRAND}>
-      <ChatWorkspace routeChatId={routeChatId} page={page} />
+      <ErrorBoundary
+        resetKey={routeChatId}
+        fallback={
+          <PlatformScreen>
+            <ChatCrashed />
+          </PlatformScreen>
+        }
+      >
+        <ChatWorkspace routeChatId={routeChatId} page={page} />
+      </ErrorBoundary>
       <CodeDrawer />
       <Toaster />
     </Themed>
