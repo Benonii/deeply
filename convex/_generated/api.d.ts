@@ -91,6 +91,7 @@ import type * as checks_readableNames_prompt from "../checks/readableNames/promp
 import type * as checks_readableNames_thresholds from "../checks/readableNames/thresholds.js";
 import type * as checks_registry from "../checks/registry.js";
 import type * as checks_runner from "../checks/runner.js";
+import type * as checks_shortNames_check from "../checks/shortNames/check.js";
 import type * as checks_submissionSchema from "../checks/submissionSchema.js";
 import type * as checks_teachingQuality_check from "../checks/teachingQuality/check.js";
 import type * as checks_teachingQuality_examples from "../checks/teachingQuality/examples.js";
@@ -240,6 +241,7 @@ import type * as lib_slug from "../lib/slug.js";
 import type * as lib_subCourseParents from "../lib/subCourseParents.js";
 import type * as lib_subCourses from "../lib/subCourses.js";
 import type * as lib_textBudget from "../lib/textBudget.js";
+import type * as lib_titles from "../lib/titles.js";
 import type * as lib_types from "../lib/types.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as lib_voice from "../lib/voice.js";
@@ -379,6 +381,7 @@ declare const fullApi: ApiFromModules<{
   "checks/readableNames/thresholds": typeof checks_readableNames_thresholds;
   "checks/registry": typeof checks_registry;
   "checks/runner": typeof checks_runner;
+  "checks/shortNames/check": typeof checks_shortNames_check;
   "checks/submissionSchema": typeof checks_submissionSchema;
   "checks/teachingQuality/check": typeof checks_teachingQuality_check;
   "checks/teachingQuality/examples": typeof checks_teachingQuality_examples;
@@ -528,6 +531,7 @@ declare const fullApi: ApiFromModules<{
   "lib/subCourseParents": typeof lib_subCourseParents;
   "lib/subCourses": typeof lib_subCourses;
   "lib/textBudget": typeof lib_textBudget;
+  "lib/titles": typeof lib_titles;
   "lib/types": typeof lib_types;
   "lib/validators": typeof lib_validators;
   "lib/voice": typeof lib_voice;
