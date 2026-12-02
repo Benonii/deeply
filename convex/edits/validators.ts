@@ -85,6 +85,24 @@ const keptBlock = z.object({
   block: z.number().int().min(1).describe('the number of a block of the old section, counted from 1, to keep as it is')
 });
 
+const revisedExplainBackBlock = z.object({
+  type: z.literal('explainback'),
+  block: z.number().int().min(1).describe('the number of the explain-back block of the old section, counted from 1'),
+  prompt: z
+    .string()
+    .trim()
+    .min(1)
+    .max(600)
+    .optional()
+    .describe('the new question the learner answers in their own words'),
+  rubric: z
+    .array(z.string().trim().min(1).max(300))
+    .min(1)
+    .max(5)
+    .optional()
+    .describe('the new points a passing answer must make. Leave it out to keep the old ones')
+});
+
 export const exampleBlock = z.discriminatedUnion('type', [paragraphBlock, listBlock, calloutBlock, codeBlock]);
 
 export const sectionBlock = z.discriminatedUnion('type', [
@@ -95,7 +113,8 @@ export const sectionBlock = z.discriminatedUnion('type', [
   codeBlock,
   keyTermsBlock,
   compareBlock,
-  keptBlock
+  keptBlock,
+  revisedExplainBackBlock
 ]);
 
 export const rewriteSectionInput = z.object({
@@ -106,7 +125,7 @@ export const rewriteSectionInput = z.object({
     .min(1)
     .max(24)
     .describe(
-      'the whole new section in order. Keep quiz questions, explain-backs, videos, articles and diagrams with {"type":"keep","block":N}'
+      'the whole new section in order. Keep quiz questions, explain-backs, videos, articles and diagrams with {"type":"keep","block":N}. To change an explain-back, send {"type":"explainback","block":N} with a new prompt, rubric or both'
     ),
   reason
 });

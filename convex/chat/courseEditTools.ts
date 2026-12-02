@@ -58,7 +58,7 @@ export function buildCourseEditTools(runContext: EditRunContext) {
   };
   return {
     rewrite_section: tool({
-      description: `Rewrite one section of the module open in the pane, when the person finds it confusing or wrong. Send the whole new section. ${CHECKED_NOTE}`,
+      description: `Rewrite one section of the module open in the pane, when the person finds it confusing or wrong, or change the prompt or rubric of its explain-back. Send the whole new section. ${CHECKED_NOTE}`,
       inputSchema: rewriteSectionInput,
       execute: (input) => runTool({ tool: 'rewrite_section', input }),
       toModelOutput: ({ output }) => describeOutcomeForModel(output)
