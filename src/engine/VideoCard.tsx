@@ -21,7 +21,7 @@ export const VideoCard = ({ block, subjectId }: VideoCardProps) => {
   const [sessionSec, setSessionSec] = useState(0);
   const frameReference = useRef<HTMLIFrameElement>(null);
   const recordActivityReference = useRef(recordActivity);
-  const clipSec = block.endSec - block.startSec;
+  const clipSec = block.endSec;
   const watchedSec = Math.max(savedSec, sessionSec);
 
   useEffect(() => {
@@ -66,7 +66,7 @@ export const VideoCard = ({ block, subjectId }: VideoCardProps) => {
               ticker = setInterval(() => {
                 const playedSec = player?.getCurrentTime?.();
                 if (playedSec === undefined) return;
-                collectWatchedSecond(watched, playedSec, block.startSec, block.endSec);
+                collectWatchedSecond(watched, playedSec, block.endSec);
                 setSessionSec(watched.size);
               }, POLL_MILLISECONDS);
             }
@@ -86,7 +86,7 @@ export const VideoCard = ({ block, subjectId }: VideoCardProps) => {
     <figure className="video">
       <figcaption className="video-head">
         <span className="video-kicker">
-          Video · {formatClock(block.startSec)}–{formatClock(block.endSec)}
+          Video · 0:00–{formatClock(block.endSec)}
         </span>
         <span className="video-title">{block.title}</span>
         <span className="video-channel">{block.channel}</span>
@@ -96,7 +96,7 @@ export const VideoCard = ({ block, subjectId }: VideoCardProps) => {
           <iframe
             ref={frameReference}
             className="video-frame"
-            src={buildEmbedURL({ ...block, origin: window.location.origin })}
+            src={buildEmbedURL({ youtubeId: block.youtubeId, origin: window.location.origin })}
             title={block.title}
             allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
@@ -105,14 +105,14 @@ export const VideoCard = ({ block, subjectId }: VideoCardProps) => {
           <button type="button" className="video-poster" onClick={() => setIsLoaded(true)}>
             <img className="video-thumb" src={buildThumbnailURL(block.youtubeId)} alt="" loading="lazy" />
             <span className="video-play" aria-hidden />
-            <span className="video-poster-label">{`Play ${formatClock(clipSec)} from ${formatClock(block.startSec)}`}</span>
+            <span className="video-poster-label">{`Play ${formatClock(clipSec)}`}</span>
           </button>
         )}
       </div>
       <div className="video-foot">
         {watchedSec > 0
-          ? `Watched ${formatClock(watchedSec)} of this ${formatClock(clipSec)} clip.`
-          : 'Starts and ends on the part that matters.'}
+          ? `Watched ${formatClock(watchedSec)} of the first ${formatClock(clipSec)}.`
+          : `The first ${formatClock(clipSec)} covers this. Keep watching if you like.`}
       </div>
     </figure>
   );

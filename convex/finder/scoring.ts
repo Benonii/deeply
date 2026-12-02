@@ -63,10 +63,13 @@ export function weighVideoParts(parts: VideoScoreParts): number {
 }
 
 function readTimes(candidate: VideoCandidate, judgement: VideoJudgement) {
-  const startSec = Math.min(Math.max(0, Math.round(judgement.startSec)), Math.max(0, candidate.durationSec - 1));
-  const endSec = Math.min(Math.round(judgement.endSec), candidate.durationSec);
-  if (endSec > startSec) return { startSec, endSec };
-  return findChapterWindow(candidate.chapters, candidate.durationSec, startSec);
+  const judgedStartSec = Math.min(Math.max(0, Math.round(judgement.startSec)), Math.max(0, candidate.durationSec - 1));
+  const judgedEndSec = Math.min(Math.round(judgement.endSec), candidate.durationSec);
+  const endSec =
+    judgedEndSec > judgedStartSec
+      ? judgedEndSec
+      : findChapterWindow(candidate.chapters, candidate.durationSec, judgedStartSec).endSec;
+  return { startSec: 0, endSec };
 }
 
 export function scoreVideo({

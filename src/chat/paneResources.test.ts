@@ -45,7 +45,7 @@ test('a module lists its videos and articles in reading order', () => {
       kind: 'video',
       title: 'Secret sharing explained',
       detail: 'Example Channel',
-      href: 'https://www.youtube.com/watch?v=abcdefghijk&t=42s'
+      href: 'https://www.youtube.com/watch?v=abcdefghijk'
     },
     {
       kind: 'article',

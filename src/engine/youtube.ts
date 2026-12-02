@@ -4,15 +4,11 @@ const THUMBNAIL_HOST = 'https://i.ytimg.com';
 
 interface EmbedOptions {
   youtubeId: string;
-  startSec: number;
-  endSec: number;
   origin: string;
 }
 
-export function buildEmbedURL({ youtubeId, startSec, endSec, origin }: EmbedOptions) {
+export function buildEmbedURL({ youtubeId, origin }: EmbedOptions) {
   const parameters = new URLSearchParams({
-    start: String(startSec),
-    end: String(endSec),
     autoplay: '1',
     rel: '0',
     modestbranding: '1',
@@ -32,9 +28,9 @@ export function formatClock(seconds: number) {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 
-export function collectWatchedSecond(watched: Set<number>, currentTime: number, startSec: number, endSec: number) {
+export function collectWatchedSecond(watched: Set<number>, currentTime: number, endSec: number) {
   const second = Math.floor(currentTime);
-  if (second < startSec || second >= endSec) return watched;
+  if (second < 0 || second >= endSec) return watched;
   watched.add(second);
   return watched;
 }
