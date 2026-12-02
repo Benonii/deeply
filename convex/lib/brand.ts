@@ -1,4 +1,4 @@
-import { makeBrandMonochrome, makeBrandReadable } from './brandContrast';
+import { isNeutralColor, makeBrandReadable } from './brandContrast';
 
 import type { Brand } from './courseSchema';
 
@@ -42,9 +42,35 @@ export const DEEPLY_LIGHT_BRAND: Brand = {
 
 const BRAND_NAME_MAX_LENGTH = 60;
 
+type CoursePalette = Pick<Brand['colors'], 'accent' | 'accent2' | 'accent3'>;
+
+export const COURSE_PALETTES: CoursePalette[] = [
+  { accent: '#7dd3c0', accent2: '#e9b872', accent3: '#9fb4ff' },
+  { accent: '#8fb8ff', accent2: '#f0a87c', accent3: '#b9a6ff' },
+  { accent: '#b8a6ff', accent2: '#7fd1c7', accent3: '#f2b880' },
+  { accent: '#f0c27a', accent2: '#8ccfe0', accent3: '#d9a0c8' },
+  { accent: '#f0a3b5', accent2: '#9fc9a8', accent3: '#a9b8f5' },
+  { accent: '#9fd49a', accent2: '#e8b06e', accent3: '#8fb3e8' }
+];
+
+export function pickCoursePalette(name: string): CoursePalette {
+  let hash = 0;
+  for (const character of name.trim().toLowerCase()) hash = (hash * 31 + (character.codePointAt(0) ?? 0)) >>> 0;
+  return COURSE_PALETTES[hash % COURSE_PALETTES.length];
+}
+
+export function hasGreyAccents(brand: Brand): boolean {
+  const { accent, accent2, accent3 } = brand.colors;
+  return [accent, accent2, accent3].every(isNeutralColor);
+}
+
+export function giveCoursePalette(brand: Brand): Brand {
+  return { ...brand, colors: { ...brand.colors, ...pickCoursePalette(brand.name) }, shader: undefined };
+}
+
 export function buildDefaultCourseBrand(name: string): Brand {
   const trimmedName = name.trim().slice(0, BRAND_NAME_MAX_LENGTH);
   return makeBrandReadable(
-    makeBrandMonochrome({ ...DEEPLY_BRAND, name: trimmedName.length > 0 ? trimmedName : DEEPLY_BRAND.name })
+    giveCoursePalette({ ...DEEPLY_BRAND, name: trimmedName.length > 0 ? trimmedName : DEEPLY_BRAND.name })
   );
 }
