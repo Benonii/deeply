@@ -10,14 +10,6 @@ export const ExplainBackPromptCard = ({ result }: ToolCallMessagePartProps<unkno
       <GlassLayer />
       <span className="lcard-kicker">Explain it back · Module {result.moduleNumber}</span>
       <p className="lcard-lede">{result.prompt}</p>
-      <div className="lcard-rubric">
-        <span>A complete answer covers</span>
-        <ul>
-          {result.rubric.map((point) => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
-      </div>
       <p className="lcard-hint">Write your answer in the box below, the way you would say it out loud.</p>
     </article>
   );

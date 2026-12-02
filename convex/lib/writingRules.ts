@@ -12,3 +12,6 @@ export const QUIZ_PLACEMENT_RULE =
 
 export const QUIZ_TRANSFER_RULE =
   'Quiz questions test transfer, not recall of the page. Give every question its own new scenario: different names, numbers, code and setting from every example in the lesson, testing the same idea. Never reuse a function, value, snippet or story the lesson used.';
+
+export const EXPLAIN_BACK_RULE =
+  'Keep an explain-back prompt short, one or two sentences. Grade only what it asks: every rubric point must be something a full answer to that prompt would include, and no point may need an idea the prompt does not ask about. The learner never sees the rubric, so the prompt alone must make clear what a complete answer covers.';

@@ -67,7 +67,13 @@ export const ExplainBackBlock = z.object({
   type: z.literal('explainback'),
   conceptId: ConceptID,
   prompt: z.string().min(1),
-  rubric: z.array(z.string().min(1)).min(1).max(5).describe('points a passing answer must make')
+  rubric: z
+    .array(z.string().min(1))
+    .min(1)
+    .max(5)
+    .describe(
+      'points a passing answer must make, each one something a full answer to the prompt includes. The learner never sees them'
+    )
 });
 
 export const Block = z.discriminatedUnion('type', [

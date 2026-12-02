@@ -2849,28 +2849,12 @@ li {
   font-size: var(--font-size-sm);
   color: var(--text-faint);
 }
-.explain-rubric {
-  margin-top: 12px;
-  animation: fadeUp 0.45s var(--ease-out);
-}
-.explain-rubric-head {
-  font-size: var(--font-size-2xs);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-faint);
-}
-.explain-rubric ul {
-  margin: 6px 0 0;
-  font-size: var(--font-size-md);
-  color: var(--text-subtle);
-}
 .explain-note {
   margin: 8px 0 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .article-checkin,
-  .explain-rubric {
+  .article-checkin {
     animation: none;
   }
   .video-thumb,
@@ -3118,16 +3102,12 @@ li {
   display: grid;
   gap: 2px;
 }
-.explain-point-text {
+.explain-point-note {
   font-size: var(--font-size-md);
   color: var(--text-subtle);
 }
-.explain-points .met .explain-point-text {
+.explain-points .met .explain-point-note {
   color: var(--text-body);
-}
-.explain-point-note {
-  font-size: var(--font-size-sm);
-  color: var(--text-faint);
 }
 @media (prefers-reduced-motion: reduce) {
   .ask-chips,

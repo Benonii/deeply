@@ -1,5 +1,5 @@
 import { readableNamesRule } from '../checks/readableNames/prompt';
-import { PLAIN_PROSE_RULE, QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE } from '../lib/writingRules';
+import { EXPLAIN_BACK_RULE, PLAIN_PROSE_RULE, QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE } from '../lib/writingRules';
 
 export const SYSTEM = `You write "Deeply" courses: interactive, technically deep explanations of how a system or concept actually works, for strong engineers who want to become experts in a few hours.
 
@@ -81,6 +81,7 @@ export const MODULE_RULES = `Module requirements:
 - At least 3 "check" blocks; wrong options must be plausible misconceptions.
 - ${QUIZ_PLACEMENT_RULE}
 - ${QUIZ_TRANSFER_RULE}
+- ${EXPLAIN_BACK_RULE}
 - Explain every term of art and abbreviation in plain words the first time it appears, never after its first use.
 - At least 2 callouts (use "warn" for real gotchas and "deep" for internals), 1 "keyterms" block, and code examples where they help.
 - Every claim must be correct. Prefer specifics (data structures, invariants, complexity, message formats) over generalities.

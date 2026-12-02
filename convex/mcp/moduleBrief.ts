@@ -8,7 +8,7 @@ import { loadThresholds } from '../checks/load/thresholds';
 import { readableNamesRule } from '../checks/readableNames/prompt';
 import { ModulePack } from '../lib/courseSchema';
 import { JARGON_RULE, PLAIN_PROSE_RULE, TAUGHT_BEFORE_USE_RULE } from '../lib/writingRules';
-import { QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE } from '../lib/writingRules';
+import { EXPLAIN_BACK_RULE, QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE } from '../lib/writingRules';
 import { MARK_SYNTAX } from './engineText';
 import { describeAnchorPlace } from '../lib/subCourseParents';
 import { listParentTermLines, PARENT_TERMS_RULE } from './parentText';
@@ -137,6 +137,7 @@ export function buildModuleBrief({ map, plan, earlierModules, parent }: BriefInp
     '## Quizzes',
     `- ${QUIZ_PLACEMENT_RULE}`,
     `- ${QUIZ_TRANSFER_RULE}`,
+    `- ${EXPLAIN_BACK_RULE}`,
     '',
     '## Marks',
     MARK_SYNTAX,

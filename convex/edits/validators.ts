@@ -94,13 +94,17 @@ const revisedExplainBackBlock = z.object({
     .min(1)
     .max(600)
     .optional()
-    .describe('the new question the learner answers in their own words'),
+    .describe(
+      'the new question the learner answers in their own words, one or two sentences. A full answer to it must cover every rubric point'
+    ),
   rubric: z
     .array(z.string().trim().min(1).max(300))
     .min(1)
     .max(5)
     .optional()
-    .describe('the new points a passing answer must make. Leave it out to keep the old ones')
+    .describe(
+      'the new points a passing answer must make, each one something a full answer to the prompt includes. The learner never sees them. Leave it out to keep the old ones'
+    )
 });
 
 export const exampleBlock = z.discriminatedUnion('type', [paragraphBlock, listBlock, calloutBlock, codeBlock]);
