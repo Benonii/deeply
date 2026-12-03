@@ -132,6 +132,7 @@ export function PackBlock({ block, blockPath = '' }: { block: Block; blockPath?:
           note={block.note ? <Inline text={block.note} /> : undefined}
           runnable={block.runnable}
           expectedOutput={block.expectedOutput}
+          variants={block.variants}
         />
       );
     case 'flow': {
