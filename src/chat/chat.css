@@ -612,11 +612,6 @@
   margin-bottom: calc(var(--animation-size) * -0.04);
   pointer-events: none;
 }
-.chat-loading {
-  display: grid;
-  gap: 12px;
-  padding-top: 8vh;
-}
 .chat-welcome-head {
   position: relative;
   --welcome-head-width: min(900px, max(100%, calc(100vw - 360px)));

@@ -7,6 +7,7 @@ import { useConvexClient } from '../platform/convexClient';
 import { FREE_COURSES_TEXT } from '../../convex/lib/pricing';
 import { getAuthClient } from '../lib/authClient';
 import { usePopover } from '../lib/usePopover';
+import { AccountButtonSkeleton } from './AccountButtonSkeleton';
 import { ColorSchemeChoices } from './ColorSchemeChoices';
 import { requestSignIn } from './host';
 import './account.css';
@@ -43,12 +44,7 @@ export function AccountButton({ hasMenu = false }: { hasMenu?: boolean }) {
 function AccountButtonInner({ hasMenu }: { hasMenu: boolean }) {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const me = useQuery(api.wallet.me) as AccountProfile | null | undefined;
-  if (isLoading)
-    return (
-      <div className="acc-btn acc-btn-ghost" aria-busy="true">
-        …
-      </div>
-    );
+  if (isLoading || (isAuthenticated && me === undefined)) return <AccountButtonSkeleton hasMenu={hasMenu} />;
   if (!isAuthenticated || !me) {
     return (
       <button className="acc-btn" onClick={() => openSignIn()}>

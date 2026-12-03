@@ -18,10 +18,6 @@
 .acc-btn:hover {
   border-color: var(--fg2);
 }
-.acc-btn-ghost {
-  color: var(--muted);
-  cursor: default;
-}
 .acc-btn-hint {
   margin-left: auto;
   font: var(--font-size-xs) var(--font-sans);

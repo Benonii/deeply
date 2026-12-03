@@ -580,8 +580,13 @@ export interface ChatTurnContext {
 }
 
 export interface ShownPane {
-  row: ChatListRow;
+  row: ChatListRow | undefined;
   moduleParameter: string;
+}
+
+export interface PaneRowState {
+  row: ChatListRow | undefined;
+  isRowLoading: boolean;
 }
 
 export type PaneIconName =

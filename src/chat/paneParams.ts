@@ -1,5 +1,5 @@
 import type { ChatListRow } from '../../convex/lib/types';
-import type { PaneModuleEntry } from '../types';
+import type { PaneModuleEntry, PaneRowState } from '../types';
 
 export const PANE_MODULE_PARAMETER = 'm';
 
@@ -48,6 +48,10 @@ export function readCourseLinkTarget(courseBase: string, pathname: string): { mo
 
 export function isCourseReady(row: ChatListRow | undefined): boolean {
   return Boolean(row?.courseId && row.course?.status.kind === 'ready');
+}
+
+export function canShowPane({ row, isRowLoading }: PaneRowState): boolean {
+  return isCourseReady(row) || (row === undefined && isRowLoading);
 }
 
 export function isCardForChat(card: { requestId: string | null; href: string | null }, row: ChatListRow): boolean {
