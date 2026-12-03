@@ -11,9 +11,10 @@ trailing whitespace. You do not report the runs; leave \`codeRuns\` out of the s
   else can be installed. There is no OpenSSL: hashlib has md5, sha1, the sha2 and sha3 families,
   blake2, pbkdf2_hmac and scrypt, and nothing OpenSSL-only such as ripemd160. Threads, subprocesses,
   sockets, input() and files the block did not write do not work.
-- \`javascript\` blocks run as the body of an async function in a browser Web Worker. Top-level await,
-  console.log, crypto.subtle, fetch, TextEncoder and timers work. require, process, Buffer,
-  document and window do not exist.
+- \`javascript\` blocks run as the body of an async function in a sandboxed JavaScript engine with
+  64 MB of memory. Top-level await, console, timers, TextEncoder, TextDecoder, atob, btoa,
+  performance.now, crypto.getRandomValues, crypto.randomUUID and crypto.subtle.digest work. fetch,
+  require, process, Buffer, document and window do not exist, so a block cannot reach the network.
 - Every block must finish within 10 seconds.
 
 Run each block yourself before you submit and copy exactly what it printed into \`expectedOutput\`.

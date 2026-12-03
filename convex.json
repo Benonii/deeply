@@ -1,5 +1,8 @@
 {
   "node": {
-    "externalPackages": ["pyodide"]
+    "externalPackages": [
+      "pyodide",
+      "quickjs-emscripten"
+    ]
   }
 }

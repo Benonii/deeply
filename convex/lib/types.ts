@@ -725,6 +725,11 @@ export type MarkdownSegment =
 export type CodeSegment = Extract<MarkdownSegment, { kind: 'code' }>;
 export type RunnableLanguage = NonNullable<Extract<Block, { type: 'code' }>['runnable']>;
 
+export interface SandboxHostCallbacks {
+  write: (stream: 'stdout' | 'stderr', text: string) => void;
+  schedule: (timerID: number, delay: number) => void;
+}
+
 export interface CodeSample {
   language: RunnableLanguage;
   code: string;
