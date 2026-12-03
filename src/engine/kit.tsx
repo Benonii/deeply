@@ -4,6 +4,9 @@ import React, { createContext, useContext, useEffect, useMemo, useRef, useState 
 import { readableText, SimplifiedView, SimplifyMenu, useSimplify } from './simplify';
 import { writeCodeFence } from '../../convex/lib/fencedCode';
 import { CodeRunner } from './CodeRunner';
+import { CodeLanguageTabs } from './CodeLanguageTabs';
+import { useChosenCodeLanguage } from './codeLanguage';
+import { listCodeVersions, normalizeLanguage } from '../../convex/lib/codeVersions';
 import { GlassLayer } from './GlassLayer';
 import { highlight } from './highlight';
 import { FlowEdgeLabel } from './FlowEdgeLabel';
@@ -16,6 +19,7 @@ import { registerToast, showToast } from './toast';
 
 import type { FlowEdge, FlowNode, FlowStep, RunnableLanguage } from '../types';
 import type { CodeRequest, LearningHost } from '../types';
+import type { CodeVariant } from '../../convex/lib/courseSchema';
 
 export const ModuleContext = createContext<{ title: string; course?: string; subject: string }>({
   title: 'Deeply',
@@ -246,7 +250,8 @@ export function Code({
   lang = 'ts',
   note,
   runnable,
-  expectedOutput
+  expectedOutput,
+  variants
 }: {
   code: string;
   title?: string;
@@ -254,20 +259,24 @@ export function Code({
   note?: React.ReactNode;
   runnable?: RunnableLanguage;
   expectedOutput?: string;
+  variants?: CodeVariant[];
 }) {
   const courseModule = useContext(ModuleContext);
-  const body = code.replace(/^\n/, '').replace(/\s+$/, '');
-  const highlighted = useMemo(() => highlight(body, lang), [body, lang]);
+  const chosenLanguage = useChosenCodeLanguage();
+  const versions = listCodeVersions({ type: 'code', lang, code, runnable, expectedOutput, variants });
+  const shown = versions.find((version) => normalizeLanguage(version.lang) === chosenLanguage) ?? versions[0];
+  const body = shown.code.replace(/^\n/, '').replace(/\s+$/, '');
+  const highlighted = useMemo(() => highlight(body, shown.lang), [body, shown.lang]);
   const noteReference = useRef<HTMLDivElement>(null);
   const simp = useBlockSimplify(
     title ?? 'code',
     () =>
-      `Explain what this code does.\n\n${title ? `${title}\n\n` : ''}${writeCodeFence(lang, body, runnable)}\n\n${readableText(noteReference.current)}`
+      `Explain what this code does.\n\n${title ? `${title}\n\n` : ''}${writeCodeFence(shown.lang, body, shown.runnable)}\n\n${readableText(noteReference.current)}`
   );
   return (
     <figure className="code">
       <figcaption>
-        <span className="code-title">{title ?? lang}</span>
+        <span className="code-title">{title ?? shown.lang}</span>
         <span className="code-actions">
           <SimplifyMenu onPick={simp.run} busy={simp.state.kind === 'loading'} />
           <CopyButton label="Copy raw code" icon={FileCode} get={() => body} />
@@ -278,7 +287,7 @@ export function Code({
                 courseModule.subject,
                 [courseModule.title, title ?? 'code'],
                 'Walk me through this code line by line and what happens under the hood:\n\n```' +
-                  lang +
+                  shown.lang +
                   '\n' +
                   body +
                   '\n```'
@@ -287,8 +296,15 @@ export function Code({
           />
         </span>
       </figcaption>
-      {runnable ? (
-        <CodeRunner key={body} language={runnable} lang={lang} code={body} expectedOutput={expectedOutput} />
+      {versions.length > 1 && <CodeLanguageTabs versions={versions} shownLanguage={shown.lang} />}
+      {shown.runnable ? (
+        <CodeRunner
+          key={body}
+          language={shown.runnable}
+          lang={shown.lang}
+          code={body}
+          expectedOutput={shown.expectedOutput}
+        />
       ) : (
         <pre>
           <code>{highlighted}</code>

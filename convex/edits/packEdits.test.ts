@@ -203,6 +203,44 @@ describe('fix_code_sample', () => {
     assert.notEqual(change.kind === 'code' && change.before.code, 'print(1)');
   });
 
+  it('fixes only the language version it is asked to fix', () => {
+    const bilingual: ModulePack = {
+      ...iteratorProtocolModule,
+      sections: [
+        {
+          id: 'samples',
+          title: 'Samples',
+          blocks: [
+            {
+              type: 'code',
+              lang: 'python',
+              runnable: 'python',
+              code: 'print(1)',
+              expectedOutput: '1\n',
+              variants: [{ lang: 'typescript', runnable: 'typescript', code: 'console.log(2);', expectedOutput: '2\n' }]
+            }
+          ]
+        }
+      ]
+    };
+    const build = expectBuilt(
+      fixCodeSample(
+        { pack: bilingual, sectionId: null },
+        { language: 'ts', code: 'console.log(1);', expectedOutput: '1\n', reason }
+      )
+    );
+    const [code] = findSectionBlocks(build.pack, 'samples');
+    assert.equal(code?.type === 'code' && code.code, 'print(1)');
+    assert.equal(code?.type === 'code' && code.variants?.[0].code, 'console.log(1);');
+    assert.equal(code?.type === 'code' && code.variants?.[0].runnable, 'typescript');
+    assert.equal(build.change.kind === 'code' && build.change.before.lang, 'typescript');
+    assert.equal(build.change.kind === 'code' && build.change.after.expectedOutput, '1\n');
+    const problem = expectRefused(
+      fixCodeSample({ pack: bilingual, sectionId: null }, { language: 'sql', code: 'SELECT 1;', reason })
+    );
+    assert.match(problem, /has no sql version\. It ships in python, typescript\./);
+  });
+
   it('asks for a number when the module has several samples', () => {
     const problem = expectRefused(
       fixCodeSample({ pack: writingGeneratorsModule, sectionId: null }, { code: 'print(1)', reason })

@@ -1,5 +1,6 @@
 import { TERM_MARK } from '../lib/lessonMarks';
 import { isTeachingBlock } from '../lib/quiz';
+import { listCodeVersions } from '../lib/codeVersions';
 import type { Block, ModulePack, Section } from '../lib/courseSchema';
 import type { AuthoredCodeBlock, LinkTarget, PlacedBlock, QuizQuestion } from './types';
 import type { ReadingField } from './types';
@@ -99,14 +100,18 @@ export function listRunnableCodeBlocks(pack: ModulePack): RunnableCodeBlock[] {
   const blocks: RunnableCodeBlock[] = [];
   for (const section of pack.sections)
     for (const block of section.blocks) {
-      if (block.type !== 'code' || block.runnable === undefined) continue;
-      blocks.push({
-        position: blocks.length + 1,
-        where: `${section.id}/${block.title ?? block.lang}`,
-        lang: block.runnable,
-        code: block.code,
-        expectedOutput: block.expectedOutput
-      });
+      if (block.type !== 'code') continue;
+      const versions = listCodeVersions(block);
+      for (const version of versions) {
+        if (version.runnable === undefined) continue;
+        blocks.push({
+          position: blocks.length + 1,
+          where: `${section.id}/${block.title ?? block.lang}${versions.length > 1 ? ` (${version.lang})` : ''}`,
+          lang: version.runnable,
+          code: version.code,
+          expectedOutput: version.expectedOutput
+        });
+      }
     }
   return blocks;
 }
@@ -116,13 +121,15 @@ export function listCodeBlocks(pack: ModulePack): AuthoredCodeBlock[] {
   for (const section of pack.sections)
     for (const block of section.blocks) {
       if (block.type !== 'code') continue;
-      const position = blocks.length + 1;
-      blocks.push({
-        position,
-        where: `${section.id}/${block.title ?? `code block ${position}`}`,
-        lang: block.lang,
-        code: block.code
-      });
+      for (const version of listCodeVersions(block)) {
+        const position = blocks.length + 1;
+        blocks.push({
+          position,
+          where: `${section.id}/${block.title ?? `code block ${position}`}`,
+          lang: version.lang,
+          code: version.code
+        });
+      }
     }
   return blocks;
 }

@@ -49,6 +49,21 @@ describe('running code samples in the browser runtime', () => {
     assert.equal(raised.errorLine, 'ReferenceError: process is not defined');
   });
 
+  it('runs TypeScript after stripping its types, and fails a TypeScript sample that is broken', async () => {
+    const [printed, misspelled, unparsable] = await runCodeSamples([
+      {
+        language: 'typescript',
+        code: 'interface Point { x: number }\nconst point: Point = { x: 2 };\nenum Size { Small = 1 }\nconsole.log(point.x as number, Size.Small);'
+      },
+      { language: 'typescript', code: 'const total: number = 1;\nconsole.log(totl);' },
+      { language: 'typescript', code: 'const total: = 1;' }
+    ]);
+    assert.equal(printed.errorLine, undefined);
+    assert.equal(printed.stdout, '2 1\n');
+    assert.equal(misspelled.errorLine, 'ReferenceError: totl is not defined');
+    assert.match(unparsable.errorLine ?? '', /^SyntaxError: Unexpected token/);
+  });
+
   it('pins the same Pyodide release the reader downloads', () => {
     const manifest = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
     assert.equal(manifest.dependencies.pyodide, PYODIDE_VERSION);

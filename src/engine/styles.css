@@ -1090,6 +1090,11 @@ li {
   display: flex;
   gap: 6px;
 }
+.code-tabs {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg2);
+}
 .code pre {
   margin: 0;
   padding: 16px 18px;

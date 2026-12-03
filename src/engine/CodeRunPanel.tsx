@@ -11,7 +11,8 @@ interface CodeRunPanelProps {
 
 const WAITING_LABEL: Record<RunnableLanguage, string> = {
   python: 'Loading Python',
-  javascript: 'Starting'
+  javascript: 'Starting',
+  typescript: 'Starting'
 };
 
 const trimTrailingLines = (text: string): string => text.replace(/\n+$/, '');
