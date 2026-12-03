@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { CHAT_UNAVAILABLE_MESSAGE, readMessageCapMessage } from '../../convex/lib/chat';
-import { readReplyProblem } from './replyProblem';
+import { readReplyNotice, readReplyProblem } from './replyProblem';
 
 const CUT_OFF = { kind: 'cut off', message: 'The reply was cut off.' };
 
@@ -31,5 +31,26 @@ describe('readReplyProblem', () => {
     assert.deepEqual(readReplyProblem(capped), { kind: 'server', message: capMessage });
     const unavailable = { code: 'unknown', message: CHAT_UNAVAILABLE_MESSAGE };
     assert.deepEqual(readReplyProblem(unavailable), { kind: 'server', message: CHAT_UNAVAILABLE_MESSAGE });
+  });
+});
+
+describe('readReplyNotice', () => {
+  it('marks a stored reply that was cut off when the chat is opened again', () => {
+    const storedStatus = { type: 'complete', reason: 'unknown' } as const;
+    assert.deepEqual(readReplyNotice({ status: storedStatus, custom: { isCutOff: true } }), CUT_OFF);
+  });
+
+  it('says nothing under a whole reply or one still being written', () => {
+    assert.equal(readReplyNotice({ status: { type: 'complete', reason: 'stop' }, custom: {} }), null);
+    assert.equal(readReplyNotice({ status: { type: 'running' }, custom: { isCutOff: true } }), null);
+  });
+
+  it('reads a live stream error the same way as before', () => {
+    const lostStream = {
+      type: 'incomplete',
+      reason: 'error',
+      error: { code: 'TypeError', message: 'network error' }
+    } as const;
+    assert.deepEqual(readReplyNotice({ status: lostStream, custom: undefined }), CUT_OFF);
   });
 });
