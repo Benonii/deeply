@@ -1,6 +1,6 @@
 import { isNeutralColor, makeBrandReadable } from './brandContrast';
 
-import type { Brand } from './courseSchema';
+import { Brand } from './courseSchema';
 
 export const DEEPLY_BRAND: Brand = {
   name: 'Deeply',
@@ -53,6 +53,8 @@ export const COURSE_PALETTES: CoursePalette[] = [
   { accent: '#9fd49a', accent2: '#e8b06e', accent3: '#8fb3e8' }
 ];
 
+export const COURSE_PALETTE_NAMES = ['Teal', 'Blue', 'Violet', 'Amber', 'Rose', 'Green'];
+
 export function pickCoursePalette(name: string): CoursePalette {
   let hash = 0;
   for (const character of name.trim().toLowerCase()) hash = (hash * 31 + (character.codePointAt(0) ?? 0)) >>> 0;
@@ -64,8 +66,22 @@ export function hasGreyAccents(brand: Brand): boolean {
   return [accent, accent2, accent3].every(isNeutralColor);
 }
 
-export function giveCoursePalette(brand: Brand): Brand {
-  return { ...brand, colors: { ...brand.colors, ...pickCoursePalette(brand.name) }, shader: undefined };
+export function giveCoursePalette(brand: Brand, palette: CoursePalette = pickCoursePalette(brand.name)): Brand {
+  return { ...brand, colors: { ...brand.colors, ...palette }, shader: undefined };
+}
+
+export function readCoursePaletteIndex(readableBrand: Brand): number {
+  return COURSE_PALETTES.findIndex(
+    (palette) =>
+      makeBrandReadable(giveCoursePalette(readableBrand, palette)).colors.accent === readableBrand.colors.accent
+  );
+}
+
+export function paintCourseBrand(storedBrand: unknown, title: string, paletteIndex: number): Brand | null {
+  const palette = COURSE_PALETTES[paletteIndex];
+  if (!palette) return null;
+  const parsedBrand = Brand.safeParse(storedBrand);
+  return giveCoursePalette(parsedBrand.success ? parsedBrand.data : buildDefaultCourseBrand(title), palette);
 }
 
 export function buildDefaultCourseBrand(name: string): Brand {

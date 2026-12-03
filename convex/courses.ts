@@ -4,6 +4,7 @@ import { internal } from './_generated/api';
 import { currentUser } from './auth';
 import { rateLimiter } from './rateLimits';
 import { isAdminUser } from './lib/admin';
+import { paintCourseBrand } from './lib/brand';
 import { readCourseModuleProgress } from './lib/courseCards';
 import { COST } from './lib/pricing';
 import { pickFreeCourseSlug } from './lib/slug';
@@ -219,5 +220,21 @@ export const remove = mutation({
       await context.db.delete(event._id);
     if (course.context) await context.storage.delete(course.context);
     await context.db.delete(course._id);
+  }
+});
+
+export const setPalette = mutation({
+  args: { slug: v.string(), paletteIndex: v.number() },
+  handler: async (context, { slug, paletteIndex }) => {
+    const me = await userId(context);
+    const course = await context.db
+      .query('courses')
+      .withIndex('by_slug', (indexRange) => indexRange.eq('slug', slug))
+      .unique();
+    if (!course || !me || course.ownerId !== me) throw new Error('Not your course');
+    const meta = course.meta ?? {};
+    const brand = paintCourseBrand(meta.brand, meta.title ?? course.topic, paletteIndex);
+    if (!brand) throw new Error('Pick one of the course colors');
+    await context.db.patch(course._id, { meta: { ...meta, brand } });
   }
 });
