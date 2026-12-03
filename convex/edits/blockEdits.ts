@@ -1,11 +1,9 @@
 import { shorten, stripMarks } from '../checks/moduleText';
 import { replaceSection } from './editText';
 
-import type { Block, ModulePack } from '../lib/courseSchema';
+import type { Block, CodeBlock, ModulePack } from '../lib/courseSchema';
 import type { CodeSampleFields, EditLocation, FixCodeSampleInput, FixQuizQuestionInput } from './types';
 import type { OpenModule, PackEditBuild, QuizQuestionFields } from './types';
-
-type CodeBlock = Extract<Block, { type: 'code' }>;
 
 type QuestionBlock = Extract<Block, { type: 'check' }>;
 

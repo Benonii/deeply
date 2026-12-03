@@ -1,6 +1,16 @@
 import { z } from 'zod';
 import { ConceptID, KEBAB_ID } from './conceptMapSchema';
 
+export const RunnableLanguage = z.enum(['python', 'javascript']);
+
+export const CodeVariant = z.object({
+  lang: z.string().describe('the language name, like typescript, sql or bash'),
+  code: z.string(),
+  runnable: RunnableLanguage.optional().describe('set to run this version in the browser'),
+  expectedOutput: z.string().optional().describe('exact stdout this version prints')
+});
+export type CodeVariant = z.infer<typeof CodeVariant>;
+
 export const Tone = z.enum(['yellow', 'red', 'purple', 'plain']);
 
 export const GlossaryTerm = z.object({
@@ -99,8 +109,12 @@ export const Block = z.discriminatedUnion('type', [
     lang: z.string(),
     code: z.string(),
     note: z.string().optional(),
-    runnable: z.enum(['python', 'javascript']).optional().describe('set to run this block in the browser'),
-    expectedOutput: z.string().optional().describe('exact stdout the block prints')
+    runnable: RunnableLanguage.optional().describe('set to run this block in the browser'),
+    expectedOutput: z.string().optional().describe('exact stdout the block prints'),
+    variants: z
+      .array(CodeVariant)
+      .optional()
+      .describe('the same sample in other languages, shown as language tabs; lang and code above are the first tab')
   }),
   z.object({
     type: z.literal('flow'),
@@ -124,6 +138,7 @@ export const Block = z.discriminatedUnion('type', [
   ExplainBackBlock
 ]);
 export type Block = z.infer<typeof Block>;
+export type CodeBlock = Extract<Block, { type: 'code' }>;
 
 export const Section = z.object({
   id: z.string(),
