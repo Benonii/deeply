@@ -196,6 +196,28 @@ describe('the change summary', () => {
     assert.equal(summary, 'Added 1 paragraph, changed 2 sentences');
   });
 
+  it('counts every added paragraph and changed sentence across a longer rewrite', () => {
+    const summary = summarizeSectionChange({
+      titleBefore: 'HKDF',
+      titleAfter: 'HKDF',
+      before: [
+        opening,
+        paragraph('Extract mixes the salt in. Expand stretches the key. Each label gives a new key.'),
+        paragraph('The salt can be public. The secret must stay hidden. The output length is up to you.'),
+        closing
+      ],
+      after: [
+        opening,
+        paragraph('Extract mixes the salt into one key. Expand stretches that key. Each label gives its own key.'),
+        paragraph('Salt is often public. The input secret must stay hidden. You choose the output length.'),
+        paragraph('The extract step is one HMAC call.'),
+        paragraph('The expand step is a loop of HMAC calls.'),
+        closing
+      ]
+    });
+    assert.equal(summary, 'Added 2 paragraphs, changed 6 sentences');
+  });
+
   it('says a code sample was replaced when little of it is left, and names a renamed section', () => {
     const summary = summarizeSectionChange({
       titleBefore: 'HKDF',
