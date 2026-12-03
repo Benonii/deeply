@@ -1,27 +1,57 @@
 import { PaneQuizDone } from './PaneQuizDone';
 import { PaneQuizQuestion } from './PaneQuizQuestion';
 import { usePaneQuiz } from './paneQuizHooks';
+import { readResultChoices } from './paneQuizResult';
 
 import type { ModulePack } from '../../convex/lib/courseSchema';
 import type { QuizResult } from '../../convex/lib/types';
+import type { PaneQuizNextModule } from '../types';
 
 interface PaneQuizProps {
   chatId: string;
   courseId: string;
   pack: ModulePack;
   latestResult: QuizResult | null;
+  nextModule: PaneQuizNextModule | null;
+  onOpenModule: (moduleId: string) => void;
   onSent: () => void;
   onBack: () => void;
 }
 
-export const PaneQuiz = ({ chatId, courseId, pack, latestResult, onSent, onBack }: PaneQuizProps) => {
+export const PaneQuiz = ({
+  chatId,
+  courseId,
+  pack,
+  latestResult,
+  nextModule,
+  onOpenModule,
+  onSent,
+  onBack
+}: PaneQuizProps) => {
   const quiz = usePaneQuiz({ chatId, courseId, pack, latestResult, onSent });
   const { questions, index, submitState } = quiz;
   const question = questions[index];
   const isLast = index === questions.length - 1;
-  const doneScore = submitState.kind === 'sent' ? submitState : quiz.shownResult;
+  const doneScore =
+    submitState.kind === 'sent'
+      ? submitState
+      : quiz.shownResult
+        ? { ...quiz.shownResult, choices: readResultChoices(quiz.shownResult.answers) }
+        : null;
   if (doneScore) {
-    return <PaneQuizDone correct={doneScore.correct} total={doneScore.total} onRetake={quiz.restart} onBack={onBack} />;
+    return (
+      <PaneQuizDone
+        moduleNumber={pack.n}
+        questions={questions}
+        choices={doneScore.choices}
+        correct={doneScore.correct}
+        total={doneScore.total}
+        nextModule={nextModule}
+        onOpenModule={onOpenModule}
+        onRetake={quiz.restart}
+        onBack={onBack}
+      />
+    );
   }
   if (!question) {
     return (

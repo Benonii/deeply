@@ -124,6 +124,11 @@
 .pquiz-foot {
   justify-content: space-between;
 }
+.pquiz-actions .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
 .pquiz-foot .btn:disabled,
 .pquiz-actions .btn:disabled {
   opacity: 0.45;
@@ -148,4 +153,136 @@
 .pquiz-note {
   margin: 0;
   color: var(--fg2);
+}
+.pquiz-result {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.pquiz-result-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.pquiz-result .pquiz-kicker {
+  color: var(--muted);
+}
+.pquiz-ring {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+}
+.pquiz-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.pquiz-ring circle {
+  fill: none;
+  stroke-width: 6;
+}
+.pquiz-ring-track {
+  stroke: var(--line);
+}
+.pquiz-ring-fill {
+  stroke: var(--fg2);
+  stroke-linecap: round;
+  animation: pquiz-ring-fill 1.2s var(--ease-out) 0.15s both;
+}
+.pquiz-ring-label {
+  display: flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+.pquiz-ring-correct {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--fg);
+}
+.pquiz-ring-total {
+  font-size: var(--font-size-base);
+  color: var(--muted);
+}
+.pquiz-next {
+  display: grid;
+  gap: 12px;
+}
+.pquiz-summary {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--chat-radius, 14px);
+  background: var(--bg2);
+}
+.pquiz-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  padding: 16px 18px;
+}
+.pquiz-item + .pquiz-item {
+  border-top: 1px solid var(--line);
+}
+.pquiz-item-mark {
+  padding-top: 3px;
+  color: var(--fg2);
+}
+.pquiz-item.is-wrong .pquiz-item-mark {
+  color: var(--muted);
+}
+.pquiz-item-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.pquiz-item-body p {
+  margin: 0;
+}
+.pquiz-item-question {
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+  color: var(--fg);
+}
+.pquiz-item-number {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.pquiz-item-line {
+  font-size: var(--font-size-md);
+  line-height: 1.55;
+  color: var(--fg2);
+}
+.pquiz-item-picked {
+  color: var(--muted);
+}
+.pquiz-item-explain {
+  font-size: var(--font-size-md);
+  line-height: 1.55;
+  color: var(--muted);
+}
+@keyframes pquiz-ring-fill {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+@media (max-width: 480px) {
+  .pquiz-ring {
+    width: 80px;
+    height: 80px;
+  }
+  .pquiz-item {
+    padding: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pquiz-ring-fill {
+    animation: none;
+  }
 }

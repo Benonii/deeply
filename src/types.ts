@@ -559,7 +559,7 @@ export interface QuizDraftInput {
 export type QuizSubmitState =
   | { kind: 'answering' }
   | { kind: 'sending' }
-  | { kind: 'sent'; correct: number; total: number }
+  | { kind: 'sent'; correct: number; total: number; choices: Record<string, number> }
   | { kind: 'refused'; message: string };
 
 export interface SentMessageView {
@@ -657,6 +657,12 @@ export interface PaneLearningInput {
   isSheet: boolean;
   onOpenQuiz: (moduleId: string) => void;
   onClose: () => void;
+}
+
+export interface PaneQuizNextModule {
+  id: string;
+  number: number;
+  title: string;
 }
 
 export interface PaneQuizInput {

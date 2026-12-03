@@ -36,6 +36,26 @@ function buildHost(quizResults: QuizResult[] = []): LearningHost {
   };
 }
 
+function readWrongChoice(questionIndex: number): number {
+  const question = questions[questionIndex];
+  return (question.answer + 1) % question.options.length;
+}
+
+function buildResult(choices: number[], completedAt: number): QuizResult {
+  const answers = questions.map((question, index) => ({
+    questionId: question.id,
+    conceptId: question.conceptId,
+    choice: choices[index],
+    isCorrect: choices[index] === question.answer
+  }));
+  const correct = answers.filter((answer) => answer.isCorrect).length;
+  return { moduleId: passwordsToKeysModule.id, correct, total: answers.length, completedAt, answers };
+}
+
+const perfectResult = buildResult([questions[0].answer, questions[1].answer], 20);
+
+const halfResult = buildResult([questions[0].answer, readWrongChoice(1)], 20);
+
 function buildLesson(overrides: Partial<LessonState> = {}): LessonState {
   return { ...NO_LESSON, courseId, moduleId: passwordsToKeysModule.id, ...overrides };
 }
@@ -84,6 +104,8 @@ function renderQuiz(lesson: LessonState, latestResult: QuizResult | null): strin
     courseId,
     pack: passwordsToKeysModule,
     latestResult,
+    nextModule: { id: 'next-module', number: 3, title: 'Storing derived keys' },
+    onOpenModule: () => {},
     onSent: () => {},
     onBack: () => {}
   });
@@ -137,14 +159,30 @@ describe('the module quiz in the course pane', () => {
 
   it('shows the stored result of a submitted quiz', () => {
     const answers = new Map([saveAnswer(0, 0, 10), saveAnswer(1, 0, 10)]);
-    const latestResult = { moduleId: passwordsToKeysModule.id, correct: 2, total: 2, completedAt: 20 };
+    const latestResult = perfectResult;
     const html = renderQuiz(buildLesson({ quickCheckAnswers: answers }), latestResult);
     assert.match(html, /2 of 2 right/);
   });
 
+  it('lists each question of a stored result with the right answer and the next step', () => {
+    const html = renderQuiz(buildLesson(), halfResult);
+    assert.match(html, /1 of 2 right/);
+    for (const question of questions) assert.ok(html.includes(question.question.slice(0, 30)), question.question);
+    assert.ok(html.includes(questions[1].options[questions[1].answer].slice(0, 20)));
+    assert.match(html, /Your answer:/);
+    assert.match(html, /Take it again/);
+    assert.doesNotMatch(html, /Storing derived keys/);
+  });
+
+  it('offers the next module after a perfect score', () => {
+    const html = renderQuiz(buildLesson(), perfectResult);
+    assert.match(html, /Storing derived keys/);
+    assert.doesNotMatch(html, /Your answer:/);
+  });
+
   it('resumes a retake from the answers picked after the stored result', () => {
     const answers = new Map([saveAnswer(0, 1, 10), saveAnswer(1, 0, 30)]);
-    const latestResult = { moduleId: passwordsToKeysModule.id, correct: 1, total: 2, completedAt: 20 };
+    const latestResult = halfResult;
     const html = renderQuiz(buildLesson({ quickCheckAnswers: answers }), latestResult);
     assert.doesNotMatch(html, /1 of 2 right/);
     assert.match(html, /Question 1 of 2/);
@@ -152,7 +190,7 @@ describe('the module quiz in the course pane', () => {
   });
 
   it('shows the last result beside the quiz button at the end of the module', () => {
-    const latestResult = { moduleId: passwordsToKeysModule.id, correct: 1, total: 2, completedAt: 20 };
+    const latestResult = halfResult;
     const html = renderModule(quizPlacementExamples.passing, buildLesson(), buildHost([latestResult]));
     assert.match(html, /1 of 2 right/);
   });
