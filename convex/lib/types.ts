@@ -16,7 +16,7 @@ import type { chatImageMediaType, chatMemory, conceptScore } from './validators'
 import type { quizAttemptAnswer } from './validators';
 import type { quickCheckAnswerRow, quizChoice } from './validators';
 import type { ConceptMap } from './conceptMapSchema';
-import type { Block, CoursePack } from './courseSchema';
+import type { Block, CoursePack, ModulePack } from './courseSchema';
 
 export type ModelProvider = 'openai' | 'anthropic';
 
@@ -728,6 +728,12 @@ export type RunnableLanguage = NonNullable<Extract<Block, { type: 'code' }>['run
 export interface SandboxHostCallbacks {
   write: (stream: 'stdout' | 'stderr', text: string) => void;
   schedule: (timerID: number, delay: number) => void;
+}
+
+export interface CodeSampleRulesInput {
+  pack: ModulePack;
+  earlierPacks: ModulePack[];
+  isClosingModule: boolean;
 }
 
 export interface CodeSample {

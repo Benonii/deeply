@@ -7,6 +7,8 @@ import { codeRunsPrompt } from '../checks/codeRuns/prompt';
 import { loadThresholds } from '../checks/load/thresholds';
 import { readableNamesRule } from '../checks/readableNames/prompt';
 import { SHORT_TITLE_RULE } from '../lib/titles';
+import { DEFAULT_SAMPLE_LANGUAGES, PRODUCTION_SECTION_TITLE } from '../lib/codeSampleRules';
+import { hasCodeSamples, isLastModule } from '../lib/codeSampleRules';
 import { ModulePack } from '../lib/courseSchema';
 import { JARGON_RULE, PLAIN_PROSE_RULE, TAUGHT_BEFORE_USE_RULE } from '../lib/writingRules';
 import { EXPLAIN_BACK_RULE, QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE } from '../lib/writingRules';
@@ -96,6 +98,27 @@ function listParentSection(parent: ParentCourseView | null | undefined): string[
   ];
 }
 
+function listCodeSampleRules(earlierModules: EarlierModule[], isClosingModule: boolean): string[] {
+  const hasEarlierSamples = earlierModules.some((earlier) => hasCodeSamples(earlier.pack));
+  return [
+    '## Code samples',
+    `- Every runnable code sample ships in ${DEFAULT_SAMPLE_LANGUAGES.join(' and ')}. Put the Python version in lang, code, runnable and expectedOutput, and the TypeScript version in variants as { "lang": "typescript", "code": ..., "expectedOutput": ... }. Both versions do the same thing and print the same output. The reader picks a language once and every sample follows.`,
+    '- Add another language to variants only when the topic calls for it, such as sql for a database course or bash for a shell course. Never add one by habit.',
+    '- Samples are small teaching versions, not production code. Keep them small, and explain once what they leave out instead of on every sample.',
+    ...(hasEarlierSamples
+      ? []
+      : [
+          `- If this module holds the course's first runnable sample, give that sample a note of one or two sentences saying it is a simplified version and that the closing "${PRODUCTION_SECTION_TITLE}" section shows the real thing.`
+        ]),
+    ...(isClosingModule
+      ? [
+          `- This is the last module. If the course has runnable samples, end it with a section titled "${PRODUCTION_SECTION_TITLE}". Put the course's simplified version next to a real production version: a code block of the production version, with the TypeScript version in variants and no runnable when it needs libraries the reader's runtime lacks, and a compare block with one row per gap (libraries, error handling, security, scale), naming what the simplified version does and what production does instead.`
+        ]
+      : []),
+    ''
+  ];
+}
+
 export function buildModuleBrief({ map, plan, earlierModules, parent }: BriefInput): string {
   const taughtHere = plan.conceptIds
     .map((conceptId) => map.concepts.find((concept) => concept.id === conceptId))
@@ -140,6 +163,7 @@ export function buildModuleBrief({ map, plan, earlierModules, parent }: BriefInp
     `- ${QUIZ_TRANSFER_RULE}`,
     `- ${EXPLAIN_BACK_RULE}`,
     '',
+    ...listCodeSampleRules(earlierModules, isLastModule(map, plan)),
     '## Marks',
     MARK_SYNTAX,
     '',

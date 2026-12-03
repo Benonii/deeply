@@ -4,6 +4,7 @@ import { internal } from '../_generated/api';
 import { CheckSubmission } from '../checks/submissionSchema';
 import { MAX_RETRIES } from '../checks/runner';
 import { ModulePack } from '../lib/courseSchema';
+import { isLastModule, lintCodeSamples } from '../lib/codeSampleRules';
 import { lintLessonV2 } from '../lib/lessonLint';
 import { toKnownGlossaryTerms } from '../lib/subCourseParents';
 import { describeResults, describeVerdict, listProblems } from './checkReport';
@@ -100,10 +101,17 @@ const submitModule = defineAgentTool({
     const earlierTerms = listGlossaryTerms(earlierModules);
     const parent = loaded.state.request.parent;
     const termsTaughtEarlier = [...toKnownGlossaryTerms(parent), ...earlierTerms];
-    const lintProblems = lintLessonV2(parsedPack.data, map, {
-      termIdsTaughtEarlier: new Set(earlierTerms.map((term) => term.id)),
-      parentTerms: parent?.knownTerms ?? []
-    });
+    const lintProblems = [
+      ...lintLessonV2(parsedPack.data, map, {
+        termIdsTaughtEarlier: new Set(earlierTerms.map((term) => term.id)),
+        parentTerms: parent?.knownTerms ?? []
+      }),
+      ...lintCodeSamples({
+        pack: parsedPack.data,
+        earlierPacks: earlierModules.map((earlier) => earlier.pack),
+        isClosingModule: isLastModule(map, plan)
+      })
+    ];
     if (lintProblems.length > 0)
       return {
         status: 'failed',
