@@ -477,6 +477,18 @@
   border-color: var(--line2);
   color: var(--fg);
 }
+.acc-scheme.is-compact {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-self: stretch;
+  gap: 2px;
+  margin: 2px 4px 4px;
+}
+.acc-scheme.is-compact .acc-scheme-option {
+  height: 26px;
+  padding: 0 8px;
+  font-size: var(--font-size-sm);
+}
 
 .acc-quick {
   position: relative;

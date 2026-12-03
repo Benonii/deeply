@@ -7,6 +7,7 @@ import { useConvexClient } from '../platform/convexClient';
 import { FREE_COURSES_TEXT } from '../../convex/lib/pricing';
 import { getAuthClient } from '../lib/authClient';
 import { usePopover } from '../lib/usePopover';
+import { ColorSchemeChoices } from './ColorSchemeChoices';
 import { requestSignIn } from './host';
 import './account.css';
 
@@ -96,6 +97,7 @@ function AccountQuickMenu({ me }: { me: AccountProfile }) {
       {isOpen && (
         <div id={menuID} className="acc-quick-menu" role="menu">
           <p className="acc-quick-email">{me.email}</p>
+          <ColorSchemeChoices isInMenu />
           <Link className="acc-quick-item" role="menuitem" href="/account" onClick={() => setIsOpen(false)}>
             <CreditCard size={15} strokeWidth={1.75} aria-hidden />
             Credits and plan
