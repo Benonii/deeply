@@ -160,7 +160,6 @@ import type * as generate_prompts from "../generate/prompts.js";
 import type * as generate_shapes from "../generate/shapes.js";
 import type * as generate_state from "../generate/state.js";
 import type * as http from "../http.js";
-import type * as lab from "../lab.js";
 import type * as lib_admin from "../lib/admin.js";
 import type * as lib_agentKeys from "../lib/agentKeys.js";
 import type * as lib_brand from "../lib/brand.js";
@@ -450,7 +449,6 @@ declare const fullApi: ApiFromModules<{
   "generate/shapes": typeof generate_shapes;
   "generate/state": typeof generate_state;
   http: typeof http;
-  lab: typeof lab;
   "lib/admin": typeof lib_admin;
   "lib/agentKeys": typeof lib_agentKeys;
   "lib/brand": typeof lib_brand;

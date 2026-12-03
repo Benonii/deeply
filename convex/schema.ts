@@ -243,8 +243,5 @@ export default defineSchema({
     call: v.union(v.literal('search'), v.literal('videos'), v.literal('commentThreads'), v.literal('channels')),
     calls: v.number(),
     units: v.number()
-  }).index('by_day', ['day']),
-
-  messages: defineTable({ room: v.string(), author: v.string(), body: v.string() }).index('by_room', ['room']),
-  counters: defineTable({ name: v.string(), value: v.number() }).index('by_name', ['name'])
+  }).index('by_day', ['day'])
 });
