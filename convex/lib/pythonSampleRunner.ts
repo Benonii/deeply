@@ -4,99 +4,102 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Worker } from 'node:worker_threads';
-import { loadPyodide } from 'pyodide';
+import 'pyodide';
 
-import { preparePythonRun } from './pythonRuntime';
+import { OPENSSL_KEY_DERIVATION_SOURCE, SCRYPT_MENTION } from './pythonRuntime';
+import { PYTHON_LOCKDOWN_SOURCE, PYTHON_SANDBOX_WORKER_SOURCE } from './pythonSandboxWorker';
 import { PYTHON_LOAD_FAILED_LINE, RUN_TIMEOUT_LINE, RUN_TIMEOUT_MILLISECONDS } from './runnerOutput';
-import { appendRunnerOutput, readErrorMessage, readPythonFailure } from './runnerOutput';
+import { appendRunnerOutput, readPythonFailure } from './runnerOutput';
 
-import type { PyodideAPI } from 'pyodide';
-import type { CodeSampleRun, PythonSession } from './types';
+import type { CodeSampleRun, PythonSession, PythonWorkerMessage } from './types';
 
+const LOAD_TIMEOUT_MILLISECONDS = 120000;
+const INTERRUPT_GRACE_MILLISECONDS = 2000;
 const ALARM_SIGNAL = 14;
-const PACKAGE_CACHE_DIRECTORY = join(tmpdir(), 'deeply-pyodide-packages');
-const PYODIDE_DIRECTORY = `${dirname(fileURLToPath(import.meta.resolve('pyodide')))}/`;
+const WORKER_LOST_LINE = 'The Python runner stopped unexpectedly.';
+
 const STOP_ON_ALARM_SOURCE = `
 import signal
 def stop_on_alarm(signal_number, frame):
     raise TimeoutError(${JSON.stringify(RUN_TIMEOUT_LINE)})
 signal.signal(signal.SIGALRM, stop_on_alarm)
 `;
-const ALARM_WORKER_SOURCE = `
-const { workerData } = require('node:worker_threads');
-setTimeout(() => Atomics.store(new Uint8Array(workerData.buffer), 0, workerData.signal), workerData.milliseconds);
-`;
 
-interface LoadedPython {
-  runtime: PyodideAPI;
-  interrupt: Uint8Array;
-  printed: { stdout: string; stderr: string };
-}
-
-const loadPython = async (): Promise<LoadedPython> => {
-  const printed = { stdout: '', stderr: '' };
-  const runtime = await loadPyodide({ indexURL: PYODIDE_DIRECTORY, packageCacheDir: PACKAGE_CACHE_DIRECTORY });
-  const interrupt = new Uint8Array(new SharedArrayBuffer(1));
-  runtime.setInterruptBuffer(interrupt);
-  runtime.setStdin({ error: true });
-  runtime.setStdout({ batched: (text) => (printed.stdout = appendRunnerOutput(printed.stdout, `${text}\n`)) });
-  runtime.setStderr({ batched: (text) => (printed.stderr = appendRunnerOutput(printed.stderr, `${text}\n`)) });
-  runtime.runPython(STOP_ON_ALARM_SOURCE, { globals: runtime.toPy({}) });
-  return { runtime, interrupt, printed };
-};
-
-const startAlarm = (interrupt: Uint8Array): Worker => {
-  interrupt[0] = 0;
-  const workerData = { buffer: interrupt.buffer, signal: ALARM_SIGNAL, milliseconds: RUN_TIMEOUT_MILLISECONDS };
-  return new Worker(ALARM_WORKER_SOURCE, { eval: true, workerData });
-};
-
-const waitForStuckRun = (): Promise<'stuck'> =>
-  new Promise((resolve) => setTimeout(() => resolve('stuck'), RUN_TIMEOUT_MILLISECONDS + 1000).unref());
-
-const describeRaise = (error: unknown, printed: LoadedPython['printed']): CodeSampleRun => {
-  const { traceback, errorLine } = readPythonFailure(error);
-  return { stdout: printed.stdout, stderr: appendRunnerOutput(printed.stderr, traceback), errorLine };
-};
-
-const runInPython = async (python: LoadedPython, code: string): Promise<CodeSampleRun | 'stuck'> => {
-  const { runtime, interrupt, printed } = python;
-  printed.stdout = '';
-  printed.stderr = '';
-  try {
-    await preparePythonRun(runtime, code);
-  } catch (error) {
-    return describeRaise(error, printed);
-  }
-  const alarm = startAlarm(interrupt);
-  try {
-    const finished = runtime.runPythonAsync(code, { globals: runtime.toPy({}) }).then(() => 'finished' as const);
-    const outcome = await Promise.race([finished, waitForStuckRun()]);
-    if (outcome === 'stuck') return 'stuck';
-    return { stdout: printed.stdout, stderr: printed.stderr };
-  } catch (error) {
-    return describeRaise(error, printed);
-  } finally {
-    await alarm.terminate();
-    interrupt[0] = 0;
-  }
-};
+const startWorker = (interrupt: Uint8Array, pyodideURL = import.meta.resolve('pyodide')): Worker =>
+  new Worker(PYTHON_SANDBOX_WORKER_SOURCE, {
+    eval: true,
+    env: {},
+    stdout: true,
+    stderr: true,
+    workerData: {
+      pyodideURL,
+      indexURL: `${dirname(fileURLToPath(pyodideURL))}/`,
+      packageCacheDirectory: join(tmpdir(), 'deeply-pyodide-packages'),
+      lockdownSource: `${PYTHON_LOCKDOWN_SOURCE}\n${STOP_ON_ALARM_SOURCE}`,
+      preparationSource: OPENSSL_KEY_DERIVATION_SOURCE,
+      scryptPattern: SCRYPT_MENTION.source,
+      interruptBuffer: interrupt.buffer
+    }
+  });
 
 export function openPythonSession(): PythonSession {
-  let loading: Promise<LoadedPython> | null = null;
-  const run = async (code: string): Promise<CodeSampleRun> => {
-    loading ??= loadPython();
-    let python: LoadedPython;
-    try {
-      python = await loading;
-    } catch (error) {
-      loading = null;
-      return { stdout: '', stderr: readErrorMessage(error), errorLine: PYTHON_LOAD_FAILED_LINE };
-    }
-    const outcome = await runInPython(python, code);
-    if (outcome !== 'stuck') return outcome;
-    loading = null;
-    return { stdout: python.printed.stdout, stderr: python.printed.stderr, errorLine: RUN_TIMEOUT_LINE };
-  };
+  let worker: Worker | null = null;
+  const interrupt = new Uint8Array(new SharedArrayBuffer(1));
+  const run = (code: string): Promise<CodeSampleRun> =>
+    new Promise((resolve) => {
+      worker ??= startWorker(interrupt);
+      const active = worker;
+      const printed = { stdout: '', stderr: '' };
+      interrupt[0] = 0;
+      const finish = (outcome: CodeSampleRun) => {
+        clearTimeout(timer);
+        active.off('message', readMessage);
+        active.off('error', loseWorker);
+        active.off('exit', loseWorker);
+        active.unref();
+        resolve(outcome);
+      };
+      const discard = (outcome: CodeSampleRun) => {
+        worker = null;
+        void active.terminate();
+        finish(outcome);
+      };
+      const loseWorker = () => discard({ ...printed, errorLine: WORKER_LOST_LINE });
+      const readMessage = (message: PythonWorkerMessage) => {
+        if (message.kind === 'output') {
+          printed[message.stream] = appendRunnerOutput(printed[message.stream], message.text);
+          return;
+        }
+        if (message.kind === 'started') {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            interrupt[0] = ALARM_SIGNAL;
+            timer = setTimeout(
+              () => discard({ ...printed, errorLine: RUN_TIMEOUT_LINE }),
+              INTERRUPT_GRACE_MILLISECONDS
+            );
+          }, RUN_TIMEOUT_MILLISECONDS);
+          return;
+        }
+        if (message.kind === 'loadFailed')
+          return discard({ stdout: '', stderr: message.message, errorLine: PYTHON_LOAD_FAILED_LINE });
+        if (message.kind === 'finished') return finish({ ...printed });
+        const { traceback, errorLine } = readPythonFailure(message.message);
+        finish({
+          stdout: printed.stdout,
+          stderr: appendRunnerOutput(printed.stderr, traceback),
+          errorLine
+        });
+      };
+      let timer = setTimeout(
+        () => discard({ ...printed, errorLine: PYTHON_LOAD_FAILED_LINE }),
+        LOAD_TIMEOUT_MILLISECONDS
+      );
+      active.ref();
+      active.on('message', readMessage);
+      active.on('error', loseWorker);
+      active.on('exit', loseWorker);
+      active.postMessage(code);
+    });
   return { run };
 }

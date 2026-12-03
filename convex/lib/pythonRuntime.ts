@@ -6,9 +6,9 @@ export const PYODIDE_CDN_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERS
 
 const QUIET_LOADING: PyodideLoadOptions = { messageCallback: () => {}, errorCallback: () => {} };
 
-const SCRYPT_MENTION = /\bscrypt\b/;
+export const SCRYPT_MENTION = /\bscrypt\b/;
 
-const OPENSSL_KEY_DERIVATION_SOURCE = `
+export const OPENSSL_KEY_DERIVATION_SOURCE = `
 import hashlib
 
 def install_pbkdf2_hmac():

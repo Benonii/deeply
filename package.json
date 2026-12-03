@@ -40,6 +40,7 @@
     "convex": "^1.51.0",
     "lucide-react": "^1.85.0",
     "pyodide": "314.0.8",
+    "quickjs-emscripten": "0.32.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "ts-fsrs": "^6.0.1",

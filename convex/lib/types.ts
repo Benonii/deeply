@@ -725,6 +725,11 @@ export type MarkdownSegment =
 export type CodeSegment = Extract<MarkdownSegment, { kind: 'code' }>;
 export type RunnableLanguage = NonNullable<Extract<Block, { type: 'code' }>['runnable']>;
 
+export interface SandboxHostCallbacks {
+  write: (stream: 'stdout' | 'stderr', text: string) => void;
+  schedule: (timerID: number, delay: number) => void;
+}
+
 export interface CodeSample {
   language: RunnableLanguage;
   code: string;
@@ -759,6 +764,13 @@ export interface PyodideRuntime {
 export interface PyodideModule {
   loadPyodide: (options: { indexURL: string }) => Promise<PyodideRuntime>;
 }
+
+export type PythonWorkerMessage =
+  | { kind: 'output'; stream: 'stdout' | 'stderr'; text: string }
+  | { kind: 'started' }
+  | { kind: 'finished' }
+  | { kind: 'raised'; message: string }
+  | { kind: 'loadFailed'; message: string };
 
 export interface PythonSession {
   run: (code: string) => Promise<CodeSampleRun>;
