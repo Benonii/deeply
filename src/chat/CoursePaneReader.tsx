@@ -7,6 +7,7 @@ import { readThemedStyle, useBrandFonts } from '../engine/theme';
 import { deviceId } from '../platform/convexClient';
 import { ModulePage } from '../platform/CoursePages';
 import { PaneQuiz } from './PaneQuiz';
+import { readNextModule } from './paneQuizResult';
 import { useChatSpotScroll } from './chatSpotHooks';
 import { openCourseLinkInPane } from './paneDom';
 import { useParentCourseLinks } from './paneHooks';
@@ -83,6 +84,8 @@ export const CoursePaneReader = ({
               courseId={course.id}
               pack={pack}
               latestResult={host.quiz?.readResult(pack.id) ?? null}
+              nextModule={readNextModule(course.modules, moduleId)}
+              onOpenModule={onOpenModule}
               onSent={() => (isSheet ? onClose() : undefined)}
               onBack={() => onOpenQuiz(null)}
             />

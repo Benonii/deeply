@@ -47,7 +47,8 @@ export function readLatestQuizResults(attempts: CompletedQuizAttempt[]): QuizRes
       moduleId: attempt.moduleId,
       correct,
       total: attempt.answers.length,
-      completedAt: attempt.completedAt
+      completedAt: attempt.completedAt,
+      answers: attempt.answers
     };
     latestByModule.set(attempt.moduleId, quizResult);
   }

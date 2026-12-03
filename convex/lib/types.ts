@@ -599,6 +599,7 @@ export interface QuizResult {
   correct: number;
   total: number;
   completedAt: number;
+  answers: QuizAttemptAnswer[];
 }
 
 export interface ExplainBackPrompt {

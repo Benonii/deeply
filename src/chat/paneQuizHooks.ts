@@ -59,7 +59,7 @@ export function usePaneQuiz({ chatId, courseId, pack, latestResult, onSent }: Pa
         setPickedChoices({});
         setIsRetaking(false);
         setChosenIndex(null);
-        setSubmitState({ kind: 'sent', correct: submission.correct, total: submission.total });
+        setSubmitState({ kind: 'sent', correct: submission.correct, total: submission.total, choices });
         onSent();
       } else {
         setSubmitState({

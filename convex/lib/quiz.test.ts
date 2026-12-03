@@ -10,15 +10,16 @@ const questions = listModuleQuestions(writingGeneratorsModule);
 describe('readLatestQuizResults', () => {
   const answer = (isCorrect: boolean) => ({ questionId: 'q', conceptId: 'c', choice: 0, isCorrect });
 
-  it('keeps the newest attempt of each module with its score', () => {
+  it('keeps the newest attempt of each module with its score and answers', () => {
+    const newestAnswers = [answer(true), answer(false)];
     const latestResults = readLatestQuizResults([
-      { moduleId: 'encryption-primitives', answers: [answer(true), answer(false)], completedAt: 30 },
+      { moduleId: 'encryption-primitives', answers: newestAnswers, completedAt: 30 },
       { moduleId: 'encryption-primitives', answers: [answer(false), answer(false)], completedAt: 10 },
       { moduleId: 'passwords-to-keys', answers: [answer(true)], completedAt: 20 }
     ]);
     assert.deepEqual(latestResults, [
-      { moduleId: 'encryption-primitives', correct: 1, total: 2, completedAt: 30 },
-      { moduleId: 'passwords-to-keys', correct: 1, total: 1, completedAt: 20 }
+      { moduleId: 'encryption-primitives', correct: 1, total: 2, completedAt: 30, answers: newestAnswers },
+      { moduleId: 'passwords-to-keys', correct: 1, total: 1, completedAt: 20, answers: [answer(true)] }
     ]);
   });
 
