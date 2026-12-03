@@ -192,6 +192,8 @@ import type * as lib_fixtures_secretStorageMap from "../lib/fixtures/secretStora
 import type * as lib_fixtures_secretStorageModules from "../lib/fixtures/secretStorageModules.js";
 import type * as lib_javascriptRuntime from "../lib/javascriptRuntime.js";
 import type * as lib_javascriptSampleRunner from "../lib/javascriptSampleRunner.js";
+import type * as lib_javascriptSandboxHost from "../lib/javascriptSandboxHost.js";
+import type * as lib_javascriptSandboxPrelude from "../lib/javascriptSandboxPrelude.js";
 import type * as lib_lessonLint from "../lib/lessonLint.js";
 import type * as lib_lessonMarks from "../lib/lessonMarks.js";
 import type * as lib_mastery from "../lib/mastery.js";
@@ -204,6 +206,7 @@ import type * as lib_polarWebhook from "../lib/polarWebhook.js";
 import type * as lib_pricing from "../lib/pricing.js";
 import type * as lib_pythonRuntime from "../lib/pythonRuntime.js";
 import type * as lib_pythonSampleRunner from "../lib/pythonSampleRunner.js";
+import type * as lib_pythonSandboxWorker from "../lib/pythonSandboxWorker.js";
 import type * as lib_quiz from "../lib/quiz.js";
 import type * as lib_quizReview from "../lib/quizReview.js";
 import type * as lib_readableNames from "../lib/readableNames.js";
@@ -481,6 +484,8 @@ declare const fullApi: ApiFromModules<{
   "lib/fixtures/secretStorageModules": typeof lib_fixtures_secretStorageModules;
   "lib/javascriptRuntime": typeof lib_javascriptRuntime;
   "lib/javascriptSampleRunner": typeof lib_javascriptSampleRunner;
+  "lib/javascriptSandboxHost": typeof lib_javascriptSandboxHost;
+  "lib/javascriptSandboxPrelude": typeof lib_javascriptSandboxPrelude;
   "lib/lessonLint": typeof lib_lessonLint;
   "lib/lessonMarks": typeof lib_lessonMarks;
   "lib/mastery": typeof lib_mastery;
@@ -493,6 +498,7 @@ declare const fullApi: ApiFromModules<{
   "lib/pricing": typeof lib_pricing;
   "lib/pythonRuntime": typeof lib_pythonRuntime;
   "lib/pythonSampleRunner": typeof lib_pythonSampleRunner;
+  "lib/pythonSandboxWorker": typeof lib_pythonSandboxWorker;
   "lib/quiz": typeof lib_quiz;
   "lib/quizReview": typeof lib_quizReview;
   "lib/readableNames": typeof lib_readableNames;

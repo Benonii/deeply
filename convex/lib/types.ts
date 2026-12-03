@@ -765,6 +765,13 @@ export interface PyodideModule {
   loadPyodide: (options: { indexURL: string }) => Promise<PyodideRuntime>;
 }
 
+export type PythonWorkerMessage =
+  | { kind: 'output'; stream: 'stdout' | 'stderr'; text: string }
+  | { kind: 'started' }
+  | { kind: 'finished' }
+  | { kind: 'raised'; message: string }
+  | { kind: 'loadFailed'; message: string };
+
 export interface PythonSession {
   run: (code: string) => Promise<CodeSampleRun>;
 }
