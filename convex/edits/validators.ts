@@ -155,6 +155,12 @@ export const fixCodeSampleInput = z.object({
     .min(1)
     .optional()
     .describe('which code block of the open module, counted from 1 in reading order. Leave it out when there is one'),
+  language: z
+    .string()
+    .min(1)
+    .max(30)
+    .optional()
+    .describe('which language version of the sample to fix, like python or typescript. Leave it out for the first one'),
   code: z.string().min(1).max(CODE_LIMIT),
   expectedOutput: z
     .string()

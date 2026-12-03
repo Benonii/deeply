@@ -1,7 +1,9 @@
 import { shorten, stripMarks } from '../checks/moduleText';
 import { replaceSection } from './editText';
 
-import type { Block, CodeBlock, ModulePack } from '../lib/courseSchema';
+import { listCodeVersions, normalizeLanguage } from '../lib/codeVersions';
+
+import type { Block, CodeBlock, CodeVariant, ModulePack } from '../lib/courseSchema';
 import type { CodeSampleFields, EditLocation, FixCodeSampleInput, FixQuizQuestionInput } from './types';
 import type { OpenModule, PackEditBuild, QuizQuestionFields } from './types';
 
@@ -32,8 +34,42 @@ function locateBlock(pack: ModulePack, placed: PlacedBlock<Block>): EditLocation
   return { moduleId: pack.id, sectionId: placed.sectionId, blockIndex: placed.index };
 }
 
-function readCodeSampleFields(block: CodeBlock): CodeSampleFields {
-  return { lang: block.lang, code: block.code, expectedOutput: block.expectedOutput ?? null, note: block.note ?? null };
+function readCodeSampleFields(block: CodeBlock, versionIndex: number): CodeSampleFields {
+  const version = listCodeVersions(block)[versionIndex] ?? block;
+  return {
+    lang: version.lang,
+    code: version.code,
+    expectedOutput: version.expectedOutput ?? null,
+    note: block.note ?? null
+  };
+}
+
+function findVersionIndex(block: CodeBlock, language: string | undefined): number {
+  if (language === undefined) return 0;
+  return listCodeVersions(block).findIndex(
+    (version) => normalizeLanguage(version.lang) === normalizeLanguage(language)
+  );
+}
+
+function replaceCodeVersion(block: CodeBlock, versionIndex: number, input: FixCodeSampleInput): CodeBlock {
+  const version = listCodeVersions(block)[versionIndex];
+  const fixedVersion: CodeVariant = {
+    ...version,
+    code: input.code,
+    ...(input.expectedOutput === undefined ? {} : { expectedOutput: input.expectedOutput })
+  };
+  const note = input.note === undefined ? {} : { note: input.note };
+  if (versionIndex === 0) return { ...block, ...fixedVersion, ...note };
+  const variants = (block.variants ?? []).map((variant, index) =>
+    index === versionIndex - 1 ? fixedVersion : variant
+  );
+  return { ...block, variants, ...note };
+}
+
+function listLanguages(block: CodeBlock): string {
+  return listCodeVersions(block)
+    .map((version) => version.lang)
+    .join(', ');
 }
 
 function readQuizQuestionFields(block: QuestionBlock): QuizQuestionFields {
@@ -48,7 +84,8 @@ function readQuizQuestionFields(block: QuestionBlock): QuizQuestionFields {
 function describeCodeSamples(samples: PlacedBlock<CodeBlock>[]): string {
   if (samples.length === 0) return 'The open module has no code samples.';
   const lines = samples.map(
-    (sample, index) => `${index + 1}. ${sample.block.title ?? sample.block.lang}: ${shorten(sample.block.code, 60)}`
+    (sample, index) =>
+      `${index + 1}. ${sample.block.title ?? sample.block.lang} (${listLanguages(sample.block)}): ${shorten(sample.block.code, 60)}`
   );
   return `The open module's code samples:\n${lines.join('\n')}`;
 }
@@ -63,12 +100,13 @@ export function fixCodeSample(open: OpenModule, input: FixCodeSampleInput): Pack
   const placed = pickCodeSample(samples, input.sample);
   if (!placed)
     return { kind: 'refused', problem: `Name the code sample by its number. ${describeCodeSamples(samples)}` };
-  const fixed: CodeBlock = {
-    ...placed.block,
-    code: input.code,
-    ...(input.expectedOutput === undefined ? {} : { expectedOutput: input.expectedOutput }),
-    ...(input.note === undefined ? {} : { note: input.note })
-  };
+  const versionIndex = findVersionIndex(placed.block, input.language);
+  if (versionIndex === -1)
+    return {
+      kind: 'refused',
+      problem: `Code sample ${samples.indexOf(placed) + 1} has no ${input.language} version. It ships in ${listLanguages(placed.block)}.`
+    };
+  const fixed = replaceCodeVersion(placed.block, versionIndex, input);
   return {
     kind: 'built',
     pack: replaceBlock(open.pack, placed, fixed),
@@ -76,8 +114,8 @@ export function fixCodeSample(open: OpenModule, input: FixCodeSampleInput): Pack
       kind: 'code',
       where: `${open.pack.title} · code sample ${samples.indexOf(placed) + 1}`,
       location: locateBlock(open.pack, placed),
-      before: readCodeSampleFields(placed.block),
-      after: readCodeSampleFields(fixed)
+      before: readCodeSampleFields(placed.block, versionIndex),
+      after: readCodeSampleFields(fixed, versionIndex)
     }
   };
 }
