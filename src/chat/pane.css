@@ -479,11 +479,6 @@
 .cpane-read .module-foot-inner {
   padding: 36px clamp(18px, 5cqi, 56px);
 }
-@container (max-width: 1100px) {
-  .lab-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 
 @keyframes chat-item-pulse {
   50% {
