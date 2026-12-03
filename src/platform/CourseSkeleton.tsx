@@ -1,24 +1,41 @@
-import { ExpandedFrame } from '../expanded/ExpandedFrame';
+import { SkeletonText } from '../components/SkeletonText';
+import { DEEPLY_BRAND } from '../engine/theme';
+import { ExpandedBackLink } from '../expanded/ExpandedBackLink';
+import { CourseHomeSkeleton } from './CourseHomeSkeleton';
+import { CourseTocSkeleton } from './CourseTocSkeleton';
+import { ModuleSkeleton } from './ModuleSkeleton';
+import { Themed } from './Shell';
+import '../chat/chat.css';
+import '../chat/pane.css';
+import '../expanded/expanded.css';
 
-const PARAGRAPH_LINE_WIDTHS = ['96%', '91%', '94%', '58%', '93%', '88%', '72%'];
+import type { CourseSection } from '../types';
 
-export function CourseSkeleton() {
-  return (
-    <ExpandedFrame title="">
-      <article className="module" aria-busy="true" aria-label="Loading course">
-        <header className="module-head">
-          <div className="module-head-inner">
-            <span className="skel skel-eyebrow" />
-            <span className="skel skel-heading" />
-            <span className="skel skel-lede" />
+interface CourseSkeletonProps {
+  section?: CourseSection;
+}
+
+export const CourseSkeleton = ({ section }: CourseSkeletonProps) => (
+  <Themed brand={DEEPLY_BRAND}>
+    <div className="xwin is-push">
+      <div className="xwin-page">
+        <header className="xwin-head">
+          <ExpandedBackLink href="/" />
+          <p className="xwin-title">
+            <SkeletonText width="12em" />
+          </p>
+          <div className="xwin-module-menu">
+            <SkeletonText width="6em" />
+          </div>
+          <div className="xwin-actions">
+            <span className="btn ghost xwin-chat-toggle skel-fill">Chat</span>
           </div>
         </header>
-        <div className="module-body">
-          {PARAGRAPH_LINE_WIDTHS.map((width) => (
-            <span key={width} className="skel skel-line" style={{ width }} />
-          ))}
+        <div className="xwin-body">
+          <CourseTocSkeleton />
+          <main className="xwin-read">{section?.kind === 'm' ? <ModuleSkeleton /> : <CourseHomeSkeleton />}</main>
         </div>
-      </article>
-    </ExpandedFrame>
-  );
-}
+      </div>
+    </div>
+  </Themed>
+);

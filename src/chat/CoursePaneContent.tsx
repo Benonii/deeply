@@ -1,4 +1,5 @@
 import { CoursePaneHeader } from './CoursePaneHeader';
+import { CoursePaneLoading } from './CoursePaneLoading';
 import { CoursePaneReader } from './CoursePaneReader';
 import { CoursePaneSheetHeader } from './CoursePaneSheetHeader';
 import { formatPaneModuleParameter, resolvePaneModuleIndex } from './paneParams';
@@ -32,12 +33,7 @@ export const CoursePaneContent = ({
   onClose
 }: CoursePaneContentProps) => {
   if (course === undefined) {
-    return (
-      <div className="cpane-message" aria-busy>
-        <span className="skel skel-heading" />
-        <span className="skel skel-lede" />
-      </div>
-    );
+    return <CoursePaneLoading isSheet={isSheet} />;
   }
   const index = course ? resolvePaneModuleIndex(course.modules, moduleParameter) : null;
   const courseModule = index === null ? undefined : course?.modules[index];

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useConvexAuth } from 'convex/react';
 import { navigateTo } from '@farm.js/core/client';
 
 import { useMediaQuery } from '../lib/hooks';
@@ -22,8 +23,8 @@ interface ChatLayoutProps {
   page?: ChatPage;
 }
 
-function isSamePane(shownPane: ShownPane | null, row: ChatListRow, moduleParameter: string): boolean {
-  return shownPane?.row === row && shownPane.moduleParameter === moduleParameter;
+function isSamePane(shownPane: ShownPane | null, row: ChatListRow | undefined, moduleParameter: string): boolean {
+  return shownPane !== null && shownPane.row === row && shownPane.moduleParameter === moduleParameter;
 }
 
 function readPaneClass(isShown: boolean, isSheet: boolean): string {
@@ -36,9 +37,11 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
   const isTablet = useMediaQuery(TABLET_MEDIA_QUERY);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const { rowsByID } = useChatRows();
+  const { rows, rowsByID } = useChatRows();
+  const { isLoading: isAuthLoading, isAuthenticated } = useConvexAuth();
   const activeRow = routeChatId ? rowsByID.get(routeChatId) : undefined;
-  const pane = useCoursePane(routeChatId, activeRow);
+  const isRowLoading = isAuthLoading || (isAuthenticated && rows === undefined);
+  const pane = useCoursePane(routeChatId, activeRow, isRowLoading);
   const [openedDiagram, setOpenedDiagram] = useState<ChatDiagram | null>(null);
   const [diagramChatId, setDiagramChatId] = useState(routeChatId);
   if (diagramChatId !== routeChatId) {
@@ -54,7 +57,7 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
   const presence = usePanePresence(pane.moduleParameter !== null || openedDiagram !== null);
   useSavePaneModule(routeChatId, activeRow !== undefined, pane.moduleParameter);
   const [shownPane, setShownPane] = useState<ShownPane | null>(null);
-  if (pane.moduleParameter !== null && activeRow && !isSamePane(shownPane, activeRow, pane.moduleParameter)) {
+  if (pane.moduleParameter !== null && !isSamePane(shownPane, activeRow, pane.moduleParameter)) {
     setShownPane({ row: activeRow, moduleParameter: pane.moduleParameter });
   }
   const isSheet = isPhone || isTablet;

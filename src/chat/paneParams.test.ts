@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { formatPaneModuleParameter, isCardForChat, isCourseReady } from './paneParams';
+import { canShowPane, formatPaneModuleParameter, isCardForChat } from './paneParams';
+import { isCourseReady } from './paneParams';
 import { readAdjacentModuleIndex, readCourseLinkTarget, readPaneModuleValue } from './paneParams';
 import { readExpandedModulePath, resolvePaneModuleIndex } from './paneParams';
 
@@ -102,6 +103,18 @@ describe('isCourseReady', () => {
     } as ChatListRow;
     assert.equal(isCourseReady(building), false);
     assert.equal(isCourseReady({ ...readyRow, courseId: null, course: null }), false);
+  });
+});
+
+describe('canShowPane', () => {
+  it('holds the pane open while the chat list loads, so the layout does not jump when it arrives', () => {
+    assert.equal(canShowPane({ row: undefined, isRowLoading: true }), true);
+    assert.equal(canShowPane({ row: readyRow, isRowLoading: false }), true);
+  });
+
+  it('keeps the pane closed for a missing chat or a course that is not ready', () => {
+    assert.equal(canShowPane({ row: undefined, isRowLoading: false }), false);
+    assert.equal(canShowPane({ row: { ...readyRow, courseId: null, course: null }, isRowLoading: false }), false);
   });
 });
 

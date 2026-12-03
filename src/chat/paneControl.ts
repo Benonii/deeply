@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect } from 'react';
 
 import { usePaneModuleParameter } from './paneHooks';
-import { isCourseReady } from './paneParams';
+import { canShowPane } from './paneParams';
 
 import type { ChatListRow } from '../../convex/lib/types';
 import type { PaneControl } from '../types';
@@ -26,13 +26,17 @@ export function usePaneControl(): PaneControl {
   return useContext(PaneControlContext);
 }
 
-export function useCoursePane(routeChatId: string | undefined, activeRow: ChatListRow | undefined) {
+export function useCoursePane(
+  routeChatId: string | undefined,
+  activeRow: ChatListRow | undefined,
+  isRowLoading: boolean
+) {
   const {
     moduleParameter: shownModuleParameter,
     pushModuleParameter,
     replaceModuleParameter
   } = usePaneModuleParameter(routeChatId);
-  const isReady = isCourseReady(activeRow);
+  const isShowable = canShowPane({ row: activeRow, isRowLoading });
   const showModule = useCallback(
     (moduleParameter: string | null, shouldReplace = false) =>
       (shouldReplace ? replaceModuleParameter : pushModuleParameter)(moduleParameter),
@@ -48,7 +52,7 @@ export function useCoursePane(routeChatId: string | undefined, activeRow: ChatLi
     lastModuleByChat.set(routeChatId, shownModuleParameter);
   }, [routeChatId, shownModuleParameter]);
   return {
-    moduleParameter: isReady ? shownModuleParameter : null,
+    moduleParameter: isShowable ? shownModuleParameter : null,
     openPane,
     closePane: () => showModule(null),
     selectModule: (moduleParameter: string) => showModule(moduleParameter)

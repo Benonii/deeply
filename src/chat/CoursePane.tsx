@@ -6,6 +6,7 @@ import { useMediaQuery } from '../lib/hooks';
 import { ErrorBoundary } from '../platform/ErrorBoundary';
 
 import { CoursePaneContent } from './CoursePaneContent';
+import { CoursePaneLoading } from './CoursePaneLoading';
 import { PHONE_MEDIA_QUERY } from './layout';
 import { usePaneControl } from './paneControl';
 import { focusChatComposer } from './paneDom';
@@ -15,7 +16,7 @@ import type { ChatListRow } from '../../convex/lib/types';
 import type { PaneSectionTarget } from '../types';
 
 interface CoursePaneProps {
-  row: ChatListRow;
+  row: ChatListRow | undefined;
   moduleParameter: string;
   isSheet: boolean;
   isClosing: boolean;
@@ -76,18 +77,22 @@ export const CoursePane = ({
           </div>
         }
       >
-        <CoursePaneContent
-          chatId={row.id}
-          course={course}
-          moduleParameter={moduleParameter}
-          isSheet={isSheet}
-          quizModuleId={quizModuleId}
-          sectionTarget={sectionTarget}
-          onSectionShown={onSectionShown}
-          onSelectModule={onSelectModule}
-          onOpenQuiz={setQuizModuleId}
-          onClose={onClose}
-        />
+        {row ? (
+          <CoursePaneContent
+            chatId={row.id}
+            course={course}
+            moduleParameter={moduleParameter}
+            isSheet={isSheet}
+            quizModuleId={quizModuleId}
+            sectionTarget={sectionTarget}
+            onSectionShown={onSectionShown}
+            onSelectModule={onSelectModule}
+            onOpenQuiz={setQuizModuleId}
+            onClose={onClose}
+          />
+        ) : (
+          <CoursePaneLoading isSheet={isSheet} />
+        )}
       </ErrorBoundary>
       {isSheet && isPhone && !isChatDocked && course && (
         <button className="cpane-ask" type="button" onClick={toggleChatDock}>

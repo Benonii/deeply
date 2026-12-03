@@ -2385,7 +2385,8 @@ li {
   }
   .spinner,
   .live-dot,
-  .skel {
+  .skel,
+  .skel-fill {
     animation: none;
   }
   .cc:hover {
@@ -3022,28 +3023,18 @@ li {
   background: var(--panel);
   animation: shimmer 2s ease-in-out infinite;
 }
-.skel-eyebrow {
-  width: 180px;
-  height: 12px;
+.skel-text {
+  display: inline-block;
+  max-width: 100%;
+  height: 0.8em;
+  vertical-align: middle;
 }
-.skel-heading {
-  width: min(520px, 80%);
-  height: 34px;
-  margin-top: 16px;
-}
-.skel-lede {
-  width: min(640px, 92%);
-  height: 16px;
-  margin-top: 18px;
-}
-.skel-line {
-  max-width: 760px;
-  height: 14px;
-  margin-top: 16px;
-}
-.skel-nav {
-  height: 14px;
-  margin: 12px 8px;
+.skel-fill,
+.btn.skel-fill {
+  border-color: transparent;
+  background: var(--panel);
+  color: transparent;
+  animation: shimmer 2s ease-in-out infinite;
 }
 @keyframes shimmer {
   0%,

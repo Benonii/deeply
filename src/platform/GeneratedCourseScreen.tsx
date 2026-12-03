@@ -25,7 +25,7 @@ function CourseMessage({ title, lede }: { title: string; lede: string }) {
 
 function GeneratedCourse({ slug, section }: { slug: string; section?: CourseSection }) {
   const generatedCourse = useQuery(anyApi.courses.getBySlug, { slug }) as GeneratedCourseDocument | null | undefined;
-  if (generatedCourse === undefined) return <CourseSkeleton />;
+  if (generatedCourse === undefined) return <CourseSkeleton section={section} />;
   if (generatedCourse === null)
     return (
       <ExpandedFrame title="Course">
