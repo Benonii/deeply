@@ -1,6 +1,6 @@
 import { CHAT_UNAVAILABLE_MESSAGE } from '../../convex/lib/chat';
 
-import type { ReplyErrorView, ReplyProblem } from '../types';
+import type { ReplyErrorView, ReplyNoticeInput, ReplyProblem } from '../types';
 
 export const REPLY_CUT_OFF_MESSAGE = 'The reply was cut off.';
 
@@ -17,4 +17,10 @@ export function readReplyProblem(error: unknown): ReplyProblem {
   if (isServerRefusal(statusCode)) return { kind: 'server', message };
   if (code === 'unknown' && message === CHAT_UNAVAILABLE_MESSAGE) return { kind: 'server', message };
   return CUT_OFF;
+}
+
+export function readReplyNotice({ status, custom }: ReplyNoticeInput): ReplyProblem | null {
+  if (status?.type === 'running') return null;
+  if (status?.type === 'incomplete' && status.reason === 'error') return readReplyProblem(status.error);
+  return custom?.isCutOff === true ? CUT_OFF : null;
 }

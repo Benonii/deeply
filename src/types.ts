@@ -1,6 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react';
 import type { z } from 'zod';
 import type { Attachment, CreateAttachment, RemoteThreadListAdapter } from '@assistant-ui/react';
+import type { MessageStatus } from '@assistant-ui/react';
 import type { convexBetterAuth } from '@farm.js/convex/better-auth';
 import type { Block, Challenge, ModulePack } from '../convex/lib/courseSchema';
 import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/types';
@@ -882,6 +883,11 @@ export interface ReplyErrorView {
 
 export interface StoredReplyMetadata {
   isCutOff?: unknown;
+}
+
+export interface ReplyNoticeInput {
+  status: MessageStatus | undefined;
+  custom: StoredReplyMetadata | undefined;
 }
 
 export type ReplyProblem = { kind: 'cut off'; message: string } | { kind: 'server'; message: string };

@@ -11,6 +11,7 @@ interface PaneModuleMenuProps {
   label: ReactNode;
   className: string;
   onSelect: (index: number) => void;
+  footer?: ReactNode;
 }
 
 const MODULE_STATUS_LABELS: Record<ShellModule['status'], string> = {
@@ -20,17 +21,19 @@ const MODULE_STATUS_LABELS: Record<ShellModule['status'], string> = {
   failed: 'failed'
 };
 
+const MENU_ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"]';
+
 function focusMenuItem(list: HTMLElement | null, position: number) {
-  const menuItems = [...(list?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+  const menuItems = [...(list?.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR) ?? [])];
   if (menuItems.length === 0) return;
   menuItems[(position + menuItems.length) % menuItems.length]?.focus();
 }
 
 function readFocusedPosition(list: HTMLElement): number {
-  return [...list.querySelectorAll('[role="menuitem"]')].indexOf(document.activeElement as Element);
+  return [...list.querySelectorAll(MENU_ITEM_SELECTOR)].indexOf(document.activeElement as Element);
 }
 
-export const PaneModuleMenu = ({ modules, index, label, className, onSelect }: PaneModuleMenuProps) => {
+export const PaneModuleMenu = ({ modules, index, label, className, onSelect, footer }: PaneModuleMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const menuID = useId();
   const rootReference = useRef<HTMLDivElement>(null);
@@ -105,6 +108,7 @@ export const PaneModuleMenu = ({ modules, index, label, className, onSelect }: P
               )}
             </button>
           ))}
+          {footer}
         </div>
       )}
     </div>

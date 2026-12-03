@@ -8,9 +8,7 @@ export const AssistantMessage = () => (
   <MessagePrimitive.Root className="chat-row chat-row-assistant">
     <div className="chat-reply">
       <MessagePrimitive.Parts components={ASSISTANT_PARTS} />
-      <MessagePrimitive.Error>
-        <ChatReplyError />
-      </MessagePrimitive.Error>
+      <ChatReplyError />
       <ActionBarPrimitive.Root className="chat-actions" hideWhenRunning>
         <ActionBarPrimitive.Copy className="chat-action" aria-label="Copy reply" title="Copy reply">
           <Copy className="chat-action-copy" size={14} aria-hidden />
