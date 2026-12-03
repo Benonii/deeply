@@ -1,6 +1,7 @@
 import { usePaneControl } from './paneControl';
 import { QuizReviewItemRow } from './QuizReviewItemRow';
 import { GlassLayer } from '../engine/GlassLayer';
+import { Inline } from '../engine/md';
 
 import type { ToolCallMessagePartProps } from '@assistant-ui/react';
 import type { QuizReview } from '../../convex/lib/types';
@@ -16,7 +17,9 @@ export const QuizReviewCard = ({ result }: ToolCallMessagePartProps<unknown, Qui
       <span className="lcard-kicker">
         Quiz done · Module {result.moduleNumber} · {result.correct} of {result.total}
       </span>
-      <p className="lcard-lede">{result.summary}</p>
+      <p className="lcard-lede">
+        <Inline text={result.summary} />
+      </p>
       <ol className="lcard-items">
         {result.items.map((reviewItem, index) => (
           <QuizReviewItemRow
