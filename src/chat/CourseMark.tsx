@@ -1,4 +1,4 @@
-import { MessageSquare } from 'lucide-react';
+import { CornerDownRight, MessageSquare } from 'lucide-react';
 
 import { readCourseIcon } from './courseIcons';
 import { readChatInitials } from './chatRows';
@@ -9,10 +9,10 @@ import type { ChatCourseState } from '../../convex/lib/types';
 interface CourseMarkProps {
   title: string;
   course: ChatCourseState | null;
-  parentTitle?: string | null;
+  isSubCourse?: boolean;
 }
 
-export const CourseMark = ({ title, course, parentTitle = null }: CourseMarkProps) => {
+export const CourseMark = ({ title, course, isSubCourse = false }: CourseMarkProps) => {
   if (!course) {
     return (
       <span className="chat-item-mark is-chat" aria-hidden>
@@ -20,7 +20,7 @@ export const CourseMark = ({ title, course, parentTitle = null }: CourseMarkProp
       </span>
     );
   }
-  const CourseIcon = readCourseIcon(title, parentTitle);
+  const CourseIcon = isSubCourse ? CornerDownRight : readCourseIcon(title);
   return (
     <span className="chat-item-mark" aria-hidden>
       {CourseIcon ? (
@@ -28,7 +28,7 @@ export const CourseMark = ({ title, course, parentTitle = null }: CourseMarkProp
       ) : (
         <span className="chat-item-mark-letter">{readChatInitials(title).slice(0, 1)}</span>
       )}
-      <span className={`chat-item-dot is-${course.status.kind}`} />
+      {course.status.kind !== 'ready' && <span className={`chat-item-dot is-${course.status.kind}`} />}
     </span>
   );
 };

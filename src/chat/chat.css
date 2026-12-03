@@ -416,7 +416,7 @@
   padding: 6px 6px 6px 10px;
   border: 1px solid var(--line);
   border-radius: var(--chat-radius);
-  background: var(--bg);
+  background: var(--bg2);
   transition: border-color 0.35s var(--ease-out);
 }
 .chat-composer-box:focus-within {
@@ -444,7 +444,7 @@
   height: 36px;
   min-height: 0;
   padding: 0;
-  border-radius: 50%;
+  border-radius: 999px;
 }
 .btn.primary.chat-send:hover {
   color: var(--on-accent);
