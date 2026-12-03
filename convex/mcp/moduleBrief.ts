@@ -102,7 +102,7 @@ function listCodeSampleRules(earlierModules: EarlierModule[], isClosingModule: b
   const hasEarlierSamples = earlierModules.some((earlier) => hasCodeSamples(earlier.pack));
   return [
     '## Code samples',
-    `- Every runnable code sample ships in ${DEFAULT_SAMPLE_LANGUAGES.join(' and ')}. Put the Python version in lang, code, runnable and expectedOutput, and the TypeScript version in variants as { "lang": "typescript", "code": ..., "expectedOutput": ... }. Both versions do the same thing and print the same output. The reader picks a language once and every sample follows.`,
+    `- Every runnable code sample ships in ${DEFAULT_SAMPLE_LANGUAGES.join(' and ')}. Put the Python version in lang, code, runnable and expectedOutput, and the TypeScript version in variants as { "lang": "typescript", "runnable": "typescript", "code": ..., "expectedOutput": ... }. Both versions do the same thing and print the same output. The reader picks a language once and every sample follows.`,
     '- Add another language to variants only when the topic calls for it, such as sql for a database course or bash for a shell course. Never add one by habit.',
     '- Samples are small teaching versions, not production code. Keep them small, and explain once what they leave out instead of on every sample.',
     ...(hasEarlierSamples

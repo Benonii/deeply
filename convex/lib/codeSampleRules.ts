@@ -37,6 +37,13 @@ function lintSampleLanguages(pack: ModulePack, block: CodeBlock): string[] {
   const errors: string[] = [];
   const repeated = languages.filter((language, index) => languages.indexOf(language) !== index);
   if (repeated.length > 0) errors.push(`${describeSample(pack, block)} has two ${repeated[0]} versions`);
+  const unchecked = listCodeVersions(block).filter(
+    (version) => DEFAULT_SAMPLE_LANGUAGES.includes(normalizeLanguage(version.lang)) && version.runnable === undefined
+  );
+  for (const version of unchecked)
+    errors.push(
+      `${describeSample(pack, block)}: the ${normalizeLanguage(version.lang)} version has no runnable, so nothing checks that it runs; set runnable to "${normalizeLanguage(version.lang)}"`
+    );
   const missing = DEFAULT_SAMPLE_LANGUAGES.filter((language) => !languages.includes(language));
   if (missing.length > 0)
     errors.push(

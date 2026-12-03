@@ -15,7 +15,8 @@ interface CodeRunnerProps {
 
 const LANGUAGE_COPY: Record<RunnableLanguage, { label: string; hint: string }> = {
   python: { label: 'Editable Python code', hint: 'Runs in your browser. The first run downloads Python.' },
-  javascript: { label: 'Editable JavaScript code', hint: 'Runs in your browser.' }
+  javascript: { label: 'Editable JavaScript code', hint: 'Runs in your browser.' },
+  typescript: { label: 'Editable TypeScript code', hint: 'Runs in your browser. Types are not checked.' }
 };
 
 const MINIMUM_ROWS = 3;

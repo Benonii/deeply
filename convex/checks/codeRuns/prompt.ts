@@ -16,8 +16,8 @@ trailing whitespace. You do not report the runs; leave \`codeRuns\` out of the s
   performance.now, crypto.getRandomValues, crypto.randomUUID and crypto.subtle.digest work. fetch,
   require, process, Buffer, document and window do not exist, so a block cannot reach the network.
 - A version in \`variants\` with its own \`runnable\` runs and is compared the same way.
-- \`typescript\` versions have no runner yet. Leave \`runnable\` off on them and keep them doing exactly
-  what the Python version does.
+- \`typescript\` blocks have their types stripped, without type checking, and then run exactly like
+  \`javascript\` blocks.
 - Every block must finish within 10 seconds.
 
 Run each block yourself before you submit and copy exactly what it printed into \`expectedOutput\`.

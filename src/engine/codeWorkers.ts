@@ -13,7 +13,8 @@ interface LanguageRunner {
 
 const startWorker: Record<RunnableLanguage, () => Worker> = {
   python: () => new Worker(new URL('./pythonWorker.ts', import.meta.url), { type: 'module' }),
-  javascript: () => new Worker(new URL('./javascriptWorker.ts', import.meta.url), { type: 'module' })
+  javascript: () => new Worker(new URL('./javascriptWorker.ts', import.meta.url), { type: 'module' }),
+  typescript: () => new Worker(new URL('./typescriptWorker.ts', import.meta.url), { type: 'module' })
 };
 
 const runners = new Map<RunnableLanguage, LanguageRunner>();

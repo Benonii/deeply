@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ConceptID, KEBAB_ID } from './conceptMapSchema';
 
-export const RunnableLanguage = z.enum(['python', 'javascript']);
+export const RunnableLanguage = z.enum(['python', 'javascript', 'typescript']);
 
 export const CodeVariant = z.object({
   lang: z.string().describe('the language name, like typescript, sql or bash'),

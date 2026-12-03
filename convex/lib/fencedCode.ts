@@ -2,7 +2,7 @@ import type { MarkdownSegment, RunnableCodeLanguage } from './types';
 
 const FENCED_CODE = /```([\w+-]*)((?:[ \t]+[\w=+-]+)*)[ \t]*\n?([\s\S]*?)(```|$)/g;
 
-const RUNNABLE_LANGUAGES: RunnableCodeLanguage[] = ['python', 'javascript'];
+const RUNNABLE_LANGUAGES: RunnableCodeLanguage[] = ['python', 'javascript', 'typescript'];
 
 function readRunnableLanguage(attributes: string): RunnableCodeLanguage | undefined {
   const runAttribute = /(?:^|\s)run=([\w-]+)/.exec(attributes)?.[1];

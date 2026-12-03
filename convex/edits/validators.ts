@@ -1,5 +1,6 @@
 import { v } from 'convex/values';
 import { z } from 'zod';
+import { RunnableLanguage } from '../lib/courseSchema';
 
 export const COURSE_EDIT_TOOLS = [
   'rewrite_section',
@@ -55,10 +56,9 @@ const codeBlock = z.object({
   lang: z.string().min(1).max(30).describe('the language name, like python or javascript'),
   code: z.string().min(1).max(CODE_LIMIT),
   note: z.string().max(600).optional(),
-  runnable: z
-    .enum(['python', 'javascript'])
-    .optional()
-    .describe('set it to run the block in the reader; then expectedOutput must be its exact output'),
+  runnable: RunnableLanguage.optional().describe(
+    'set it to run the block in the reader; then expectedOutput must be its exact output'
+  ),
   expectedOutput: z.string().max(CODE_LIMIT).optional().describe('the exact text the block prints')
 });
 

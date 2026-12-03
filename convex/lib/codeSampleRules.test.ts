@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { lintCodeSamples } from './codeSampleRules';
 import { iteratorProtocolModule, writingGeneratorsModule } from './fixtures/pythonGeneratorsModules';
 
-import type { Block, CodeBlock, ModulePack, Section } from './courseSchema';
+import type { Block, CodeBlock, CodeVariant, ModulePack, Section } from './courseSchema';
 
 const pythonSample: CodeBlock = {
   type: 'code',
@@ -16,8 +16,9 @@ const pythonSample: CodeBlock = {
   note: 'A simplified version. The closing In production section shows the real thing.'
 };
 
-const typescriptVersion = {
+const typescriptVersion: CodeVariant = {
   lang: 'typescript',
+  runnable: 'typescript',
   code: 'for (let number = 3; number > 0; number -= 1) console.log(number);',
   expectedOutput: '3\n2\n1\n'
 };
@@ -59,15 +60,23 @@ describe('code sample languages', () => {
     const withSql: CodeBlock = {
       ...pythonSample,
       variants: [
-        { lang: 'ts', code: typescriptVersion.code },
+        { lang: 'ts', runnable: 'typescript', code: typescriptVersion.code },
         { lang: 'sql', code: 'SELECT 3;' }
       ]
     };
     assert.deepEqual(lintAlone(moduleWith([withSql])), []);
   });
 
+  it('fails a TypeScript version that is not runnable, since nothing would check it', () => {
+    const unchecked: CodeBlock = { ...pythonSample, variants: [{ lang: 'typescript', code: typescriptVersion.code }] };
+    assert.match(lintAlone(moduleWith([unchecked])).join('\n'), /the typescript version has no runnable/);
+  });
+
   it('fails a sample with the same language twice', () => {
-    const doubled: CodeBlock = { ...bilingualSample, variants: [typescriptVersion, { lang: 'ts', code: '1' }] };
+    const doubled: CodeBlock = {
+      ...bilingualSample,
+      variants: [typescriptVersion, { lang: 'ts', runnable: 'typescript', code: '1' }]
+    };
     assert.match(lintAlone(moduleWith([doubled])).join('\n'), /has two typescript versions/);
   });
 

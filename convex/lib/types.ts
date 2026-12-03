@@ -709,7 +709,7 @@ export interface ExplainBackAnswer {
   imageIds: string[];
 }
 
-export type RunnableCodeLanguage = 'python' | 'javascript';
+export type RunnableCodeLanguage = 'python' | 'javascript' | 'typescript';
 
 export type MarkdownSegment =
   | { kind: 'prose'; text: string }

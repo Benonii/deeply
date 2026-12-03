@@ -7,7 +7,12 @@ import { runCodeSamples } from '../lib/codeSampleRunner';
 
 export const runCodeBlocks = internalAction({
   args: {
-    samples: v.array(v.object({ language: v.union(v.literal('python'), v.literal('javascript')), code: v.string() }))
+    samples: v.array(
+      v.object({
+        language: v.union(v.literal('python'), v.literal('javascript'), v.literal('typescript')),
+        code: v.string()
+      })
+    )
   },
   handler: (_context, { samples }) => runCodeSamples(samples)
 });

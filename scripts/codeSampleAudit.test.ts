@@ -49,6 +49,37 @@ describe('audit:code-samples', () => {
     assert.deepEqual(failures, []);
   });
 
+  it('blocks a sample whose TypeScript version raises', async () => {
+    const failures = await auditPack(
+      sampleIn([
+        {
+          lang: 'typescript',
+          runnable: 'typescript',
+          code: 'const limit: number = 2;\nfor (let number = limit; number > 0; number -= 1) console.log(numbr);',
+          expectedOutput: '2\n1\n'
+        }
+      ])
+    );
+    assert.equal(failures.length, 1);
+    assert.equal(failures[0].where, 'samples/Count down (typescript)');
+    assert.equal(failures[0].shouldBlockPublishing, true);
+    assert.match(failures[0].message, /ReferenceError: numbr is not defined/);
+  });
+
+  it('passes a sample whose TypeScript version prints what the Python one does', async () => {
+    const failures = await auditPack(
+      sampleIn([
+        {
+          lang: 'typescript',
+          runnable: 'typescript',
+          code: 'const limit: number = 2;\nfor (let number = limit; number > 0; number -= 1) console.log(number);',
+          expectedOutput: '2\n1\n'
+        }
+      ])
+    );
+    assert.deepEqual(failures, []);
+  });
+
   it('blocks a sample whose second language raises, and names that language', async () => {
     const failures = await auditPack(
       sampleIn([{ lang: 'javascript', runnable: 'javascript', code: 'undefinedCounter.next();', expectedOutput: '' }])

@@ -247,6 +247,7 @@ import type * as lib_subCourses from "../lib/subCourses.js";
 import type * as lib_textBudget from "../lib/textBudget.js";
 import type * as lib_titles from "../lib/titles.js";
 import type * as lib_types from "../lib/types.js";
+import type * as lib_typescriptRuntime from "../lib/typescriptRuntime.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as lib_voice from "../lib/voice.js";
 import type * as lib_webFetch from "../lib/webFetch.js";
@@ -541,6 +542,7 @@ declare const fullApi: ApiFromModules<{
   "lib/textBudget": typeof lib_textBudget;
   "lib/titles": typeof lib_titles;
   "lib/types": typeof lib_types;
+  "lib/typescriptRuntime": typeof lib_typescriptRuntime;
   "lib/validators": typeof lib_validators;
   "lib/voice": typeof lib_voice;
   "lib/webFetch": typeof lib_webFetch;
