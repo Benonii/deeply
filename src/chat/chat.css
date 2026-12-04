@@ -1398,3 +1398,15 @@
 .cbrief-module.is-done .cbrief-module-state {
   color: var(--ok);
 }
+@media (max-width: 640px) {
+  .chat-head-actions .cpane-menu {
+    position: static;
+  }
+  .chat-head-actions .cpane-menu-list.cpane-resources-list {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+}
