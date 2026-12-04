@@ -112,14 +112,14 @@
   color: var(--fg);
 }
 .ai-trace-steps .is-failed {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .ai-step-icon {
   flex: none;
   color: var(--muted);
 }
 .is-failed .ai-step-icon {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .ai-step-spinner,
 .ai-step-pending {

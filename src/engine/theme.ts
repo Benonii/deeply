@@ -1,7 +1,14 @@
 import { useEffect } from 'react';
 import type React from 'react';
 import { DEEPLY_BRAND, DEEPLY_LIGHT_BRAND, giveCoursePalette, hasGreyAccents } from '../../convex/lib/brand';
-import { listShaderColors, makeBrandLight, makeBrandReadable } from '../../convex/lib/brandContrast';
+import {
+  ensureContrast,
+  listShaderColors,
+  makeBrandLight,
+  makeBrandReadable,
+  softenButtonAccent,
+  softenBrandAccents
+} from '../../convex/lib/brandContrast';
 import type { Brand } from '../../convex/lib/courseSchema';
 import type { UntrustedBrand } from '../types';
 import type { ColorScheme } from './colorScheme';
@@ -10,6 +17,7 @@ export { DEEPLY_BRAND };
 
 const MONO_FALLBACK = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 
+const INK_CONTRAST = 4.5;
 const RAISED_SURFACE_SHARE: Record<ColorScheme, string> = { light: '96%', dark: '82%' };
 const STRONG_LINE_SHARE: Record<ColorScheme, string> = { light: '88%', dark: '75%' };
 
@@ -28,6 +36,9 @@ function brandVariables(brand: Brand, scheme: ColorScheme): Record<string, strin
     accent: colors.accent,
     accent2: colors.accent2,
     accent3: colors.accent3,
+    'accent-ink': ensureContrast(colors.accent, colors.bg, INK_CONTRAST),
+    'accent2-ink': ensureContrast(colors.accent2, colors.bg, INK_CONTRAST),
+    'accent3-ink': ensureContrast(colors.accent3, colors.bg, INK_CONTRAST),
     'on-accent': colors.onAccent,
     'color-scheme': isLight(colors.bg) ? 'light' : 'dark'
   };
@@ -35,17 +46,25 @@ function brandVariables(brand: Brand, scheme: ColorScheme): Record<string, strin
 }
 
 export function readLightBrand(brand: Brand): Brand {
-  return brand === DEEPLY_BRAND ? DEEPLY_LIGHT_BRAND : makeBrandLight(brand);
+  return brand === DEEPLY_BRAND ? DEEPLY_LIGHT_BRAND : softenBrandAccents(makeBrandLight(brand), brand, 'light');
+}
+
+function readDarkBrand(brand: Brand): Brand {
+  return brand === DEEPLY_BRAND ? brand : softenBrandAccents(brand, brand, 'dark');
+}
+
+export function readCourseMarkColor(accent: string): string {
+  return softenButtonAccent(accent, 'dark');
 }
 
 export function readSchemeBrand(brand: Brand, scheme: ColorScheme): Brand {
-  return scheme === 'dark' ? brand : readLightBrand(brand);
+  return scheme === 'dark' ? readDarkBrand(brand) : readLightBrand(brand);
 }
 
 export function readThemedStyle(brand: Brand): React.CSSProperties {
   return {
     ...brandVariables(readLightBrand(brand), 'light'),
-    ...brandVariables(brand, 'dark'),
+    ...brandVariables(readDarkBrand(brand), 'dark'),
     '--font-mono': `'${brand.fonts.mono}', ${MONO_FALLBACK}`
   } as React.CSSProperties;
 }

@@ -159,7 +159,7 @@
   border: 0;
   border-radius: inherit;
   background: none;
-  color: var(--accent2);
+  color: var(--accent2-ink);
   font: var(--font-weight-medium) var(--font-size-xs) var(--font-sans);
   cursor: pointer;
 }
@@ -195,7 +195,7 @@
   display: none;
 }
 .chat-composer-note.is-error {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 @media (max-width: 640px) {
   .chat-attachments {

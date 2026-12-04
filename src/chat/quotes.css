@@ -225,7 +225,7 @@
   display: grid;
   place-items: center;
   padding-top: 2px;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .chat-quote-mark .cpane-icon {
   width: 13px;

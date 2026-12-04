@@ -176,3 +176,81 @@ export function makeBrandLight(brand: Brand): Brand {
     }
   };
 }
+
+function readHue(hex: string): number | null {
+  const channels = readChannels(hex);
+  if (!channels) return null;
+  const [red, green, blue] = channels.map((channel) => channel / 255);
+  const highest = Math.max(red, green, blue);
+  const spread = highest - Math.min(red, green, blue);
+  if (spread === 0) return 0;
+  const sector =
+    highest === red
+      ? ((green - blue) / spread + 6) % 6
+      : highest === green
+        ? (blue - red) / spread + 2
+        : (red - green) / spread + 4;
+  return sector * 60;
+}
+
+function writeHsl(hue: number, saturation: number, lightness: number): string {
+  const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+  const readChannel = (offset: number) => {
+    const position = (offset + hue / 30) % 12;
+    return lightness - (chroma / 2) * Math.max(-1, Math.min(position - 3, 9 - position, 1));
+  };
+  return writeHex([readChannel(0), readChannel(8), readChannel(4)].map((channel) => channel * 255));
+}
+
+export type SoftScheme = 'light' | 'dark';
+
+const SOFT_ACCENT_SATURATION = 0.55;
+const SOFT_ACCENT_MAX_LIGHTNESS: Record<SoftScheme, number> = { light: 0.6, dark: 0.62 };
+const WHITE_TEXT_CONTRAST = 3.5;
+const LIGHTNESS_STEP = 0.01;
+const ORANGE_HUE_RANGE = { from: 15, to: 35 };
+const ORANGE_HUE_REPLACEMENT = 325;
+const YELLOW_HUE_RANGE = { from: 36, to: 65 };
+const BUTTON_YELLOW = { hue: 46, saturation: 0.85, lightness: 0.62 };
+const DARK_BUTTON_TEXT = '#111113';
+
+function isHueWithin(hue: number, range: { from: number; to: number }): boolean {
+  return hue >= range.from && hue <= range.to;
+}
+
+export function softenAccent(hex: string, scheme: SoftScheme): string {
+  const hue = readHue(hex);
+  if (hue === null) return hex;
+  return writeSoftTint(hue, scheme);
+}
+
+export function softenButtonAccent(hex: string, scheme: SoftScheme): string {
+  const hue = readHue(hex);
+  if (hue === null) return hex;
+  if (isHueWithin(hue, YELLOW_HUE_RANGE)) {
+    return writeHsl(BUTTON_YELLOW.hue, BUTTON_YELLOW.saturation, BUTTON_YELLOW.lightness);
+  }
+  return writeSoftTint(isHueWithin(hue, ORANGE_HUE_RANGE) ? ORANGE_HUE_REPLACEMENT : hue, scheme);
+}
+
+function writeSoftTint(hue: number, scheme: SoftScheme): string {
+  for (let lightness = SOFT_ACCENT_MAX_LIGHTNESS[scheme]; lightness > 0; lightness -= LIGHTNESS_STEP) {
+    const candidate = writeHsl(hue, SOFT_ACCENT_SATURATION, lightness);
+    if ((measureContrast(WHITE, candidate) ?? 0) >= WHITE_TEXT_CONTRAST) return candidate;
+  }
+  return writeHsl(hue, SOFT_ACCENT_SATURATION, 0);
+}
+
+export function softenBrandAccents(brand: Brand, accentSource: Brand, scheme: SoftScheme): Brand {
+  const accent = softenButtonAccent(accentSource.colors.accent, scheme);
+  return {
+    ...brand,
+    colors: {
+      ...brand.colors,
+      accent,
+      accent2: softenAccent(accentSource.colors.accent2, scheme),
+      accent3: softenAccent(accentSource.colors.accent3, scheme),
+      onAccent: (measureContrast(WHITE, accent) ?? 0) >= WHITE_TEXT_CONTRAST ? WHITE : DARK_BUTTON_TEXT
+    }
+  };
+}

@@ -84,7 +84,7 @@
   font-size: var(--font-size-2xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--purple-hi, var(--accent3));
+  color: var(--ok);
   font-weight: var(--font-weight-medium);
 }
 .pquiz-count {
@@ -190,7 +190,7 @@
   stroke: var(--line);
 }
 .pquiz-ring-fill {
-  stroke: var(--fg2);
+  stroke: var(--ok);
   stroke-linecap: round;
   animation: pquiz-ring-fill 1.2s var(--ease-out) 0.15s both;
 }

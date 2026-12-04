@@ -5,11 +5,11 @@
   margin-left: 2px;
 }
 .chat-voice-button[data-phase='recording'] {
-  color: var(--accent2);
+  color: var(--accent2-ink);
   animation: chat-voice-breathe 1.8s ease-in-out infinite;
 }
 .chat-voice-button[data-phase='recording']:hover:not(:disabled) {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .chat-voice-button[data-phase='starting'],
 .chat-voice-button[data-phase='connecting'],

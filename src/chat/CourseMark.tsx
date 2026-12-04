@@ -2,6 +2,7 @@ import { CornerDownRight, MessageSquare } from 'lucide-react';
 
 import { readCourseIcon } from './courseIcons';
 import { readChatInitials } from './chatRows';
+import { readCourseMarkColor } from '../engine/theme';
 
 import type { CSSProperties } from 'react';
 import type { ChatCourseState } from '../../convex/lib/types';
@@ -34,5 +35,5 @@ export const CourseMark = ({ title, course, isSubCourse = false }: CourseMarkPro
 };
 
 export function readCourseColorStyle(course: ChatCourseState | null): CSSProperties | undefined {
-  return course?.accent ? ({ '--course-color': course.accent } as CSSProperties) : undefined;
+  return course?.accent ? ({ '--course-color': readCourseMarkColor(course.accent) } as CSSProperties) : undefined;
 }

@@ -700,6 +700,6 @@
   outline-offset: 2px;
 }
 .course-color-error {
-  color: var(--accent2);
+  color: var(--accent2-ink);
   font-size: var(--font-size-xs);
 }

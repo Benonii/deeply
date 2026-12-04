@@ -1,7 +1,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildDefaultCourseBrand, DEEPLY_BRAND, hasGreyAccents, pickCoursePalette } from './brand';
-import { makeBrandLight, makeBrandReadable, measureContrast, measureLuminance } from './brandContrast';
+import {
+  buildDefaultCourseBrand,
+  COURSE_PALETTES,
+  DEEPLY_BRAND,
+  giveCoursePalette,
+  hasGreyAccents,
+  pickCoursePalette
+} from './brand';
+import {
+  makeBrandLight,
+  makeBrandReadable,
+  measureContrast,
+  measureLuminance,
+  softenAccent,
+  softenBrandAccents,
+  softenButtonAccent
+} from './brandContrast';
 
 import type { Brand } from './courseSchema';
 
@@ -51,4 +66,41 @@ test('a course published without a brand gets a coloured palette, the same one e
     ['CRDTs', 'Prompt caching', 'OAuth', 'Split custody'].map((title) => pickCoursePalette(title).accent)
   );
   assert.ok(palettes.size > 1, 'every title got the same palette');
+});
+
+test('a course color becomes a saturated tint of its own hue', () => {
+  assert.equal(softenAccent('#ff00ff', 'light'), '#cf59cf');
+  assert.equal(softenAccent('#7dd3c0', 'light'), '#2c967f');
+});
+
+test('white text stays readable on every course color in both schemes', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    for (const palette of COURSE_PALETTES) {
+      for (const color of [palette.accent, palette.accent2, palette.accent3]) {
+        const tint = softenAccent(color, scheme);
+        assert.ok((measureContrast('#ffffff', tint) ?? 0) >= 3.5, `white on ${tint} is readable`);
+      }
+    }
+  }
+});
+
+test('softening a colour is stable', () => {
+  const once = softenAccent('#7dd3c0', 'light');
+  assert.equal(softenAccent(once, 'light'), once);
+});
+
+test('text on a course-colored button is white, except dark text on yellow', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    const blueBrand = giveCoursePalette(DEEPLY_BRAND, COURSE_PALETTES[1]);
+    const yellowBrand = giveCoursePalette(DEEPLY_BRAND, COURSE_PALETTES[3]);
+    assert.equal(softenBrandAccents(blueBrand, blueBrand, scheme).colors.onAccent, '#ffffff');
+    assert.equal(softenBrandAccents(yellowBrand, yellowBrand, scheme).colors.onAccent, '#111113');
+  }
+});
+
+test('a button color is never brown: orange turns pink and amber turns bright yellow', () => {
+  assert.equal(softenButtonAccent('#f0a87c', 'light'), softenAccent('#ff0095', 'light'));
+  assert.equal(softenButtonAccent('#f0c27a', 'light'), '#f0ca4c');
+  assert.notEqual(softenAccent('#f0c27a', 'light'), softenButtonAccent('#f0c27a', 'light'));
+  assert.equal(softenButtonAccent('#8fb8ff', 'light'), softenAccent('#8fb8ff', 'light'));
 });

@@ -18,7 +18,7 @@
   color: var(--fg2);
 }
 .cr a {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* form */
@@ -163,13 +163,13 @@
   font-size: var(--font-size-xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .cr-status.s-ready {
   color: var(--ok);
 }
 .cr-status.s-failed {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .cr-mods {
   list-style: none;
@@ -200,10 +200,10 @@
   color: var(--ok);
 }
 .cr-mods .m-writing .cr-mod-n {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .cr-mods .m-failed .cr-mod-n {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .cr-mod-body {
   display: grid;
@@ -220,7 +220,7 @@
   font-family: var(--font-mono);
 }
 .cr-mods .m-writing .cr-mod-state {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .cr-log summary {
@@ -252,10 +252,10 @@
   color: var(--muted);
 }
 .cr-log .lv-warn {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .cr-log .lv-error {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 
 /* my courses */

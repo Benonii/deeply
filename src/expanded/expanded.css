@@ -154,17 +154,17 @@
   white-space: nowrap;
 }
 .xwin-toc-item[aria-current='page'] .xwin-toc-n {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .xwin-toc-item.is-passed .xwin-toc-n,
 .xwin-toc-item.is-passed .xwin-toc-state {
   color: var(--ok);
 }
 .xwin-toc-item.is-started .xwin-toc-state {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .xwin-toc-item.is-failed .xwin-toc-state {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .xwin-toc-item.is-pending,
 .xwin-toc-item.is-writing {

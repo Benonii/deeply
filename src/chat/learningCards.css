@@ -43,7 +43,7 @@
   line-height: 1.5;
 }
 .lcard-item.is-wrong {
-  border-color: color-mix(in oklab, var(--accent2) 55%, var(--line));
+  border-color: color-mix(in oklab, var(--no) 55%, var(--line));
 }
 .lcard-item-head {
   display: flex;
@@ -55,7 +55,7 @@
   color: var(--ok);
 }
 .is-wrong .lcard-mark {
-  color: var(--accent2);
+  color: var(--no);
 }
 .lcard-item-body,
 .lcard-reread,
@@ -73,7 +73,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--accent-ink);
   font: inherit;
   font-weight: var(--font-weight-medium);
   text-align: left;
@@ -110,7 +110,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--accent-ink);
   font: inherit;
   cursor: pointer;
 }
