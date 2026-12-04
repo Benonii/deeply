@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildDefaultCourseBrand, COURSE_PALETTES, DEEPLY_BRAND, hasGreyAccents, pickCoursePalette } from './brand';
-import { makeBrandLight, makeBrandReadable, measureContrast, measureLuminance, softenAccent } from './brandContrast';
+import {
+  makeBrandLight,
+  makeBrandReadable,
+  measureContrast,
+  measureLuminance,
+  softenAccent,
+  softenBrandAccents
+} from './brandContrast';
 
 import type { Brand } from './courseSchema';
 
@@ -53,9 +60,9 @@ test('a course published without a brand gets a coloured palette, the same one e
   assert.ok(palettes.size > 1, 'every title got the same palette');
 });
 
-test('a course color softens to 30% saturation and 60% lightness in light mode, keeping its hue', () => {
-  assert.equal(softenAccent('#ff00ff', 'light'), '#b87ab8');
-  assert.equal(softenAccent('#7dd3c0', 'light'), '#7ab8aa');
+test('a course color softens to 38% saturation and 68% lightness in light mode, keeping its hue', () => {
+  assert.equal(softenAccent('#ff00ff', 'light'), '#cc8ecc');
+  assert.equal(softenAccent('#7dd3c0', 'light'), '#8eccbf');
 });
 
 test('dark mode uses the same muted tint, a little lighter', () => {
@@ -69,4 +76,11 @@ test('dark mode uses the same muted tint, a little lighter', () => {
 test('softening a colour is stable', () => {
   const once = softenAccent('#7dd3c0', 'light');
   assert.equal(softenAccent(once, 'light'), once);
+});
+
+test('text on a course-colored button is always white', () => {
+  const brand = buildDefaultCourseBrand('Any course');
+  for (const scheme of ['light', 'dark'] as const) {
+    assert.equal(softenBrandAccents(brand, brand, scheme).colors.onAccent, '#ffffff');
+  }
 });

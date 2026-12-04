@@ -204,8 +204,8 @@ function writeHsl(hue: number, saturation: number, lightness: number): string {
 
 export type SoftScheme = 'light' | 'dark';
 
-const SOFT_ACCENT_SATURATION = 0.3;
-const SOFT_ACCENT_LIGHTNESS: Record<SoftScheme, number> = { light: 0.6, dark: 0.65 };
+const SOFT_ACCENT_SATURATION = 0.38;
+const SOFT_ACCENT_LIGHTNESS: Record<SoftScheme, number> = { light: 0.68, dark: 0.7 };
 
 export function softenAccent(hex: string, scheme: SoftScheme): string {
   const hue = readHue(hex);
@@ -222,7 +222,7 @@ export function softenBrandAccents(brand: Brand, accentSource: Brand, scheme: So
       accent,
       accent2: softenAccent(accentSource.colors.accent2, scheme),
       accent3: softenAccent(accentSource.colors.accent3, scheme),
-      onAccent: pickTextOn(accent)
+      onAccent: WHITE
     }
   };
 }
