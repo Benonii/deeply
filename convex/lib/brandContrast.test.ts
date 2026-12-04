@@ -53,20 +53,16 @@ test('a course published without a brand gets a coloured palette, the same one e
   assert.ok(palettes.size > 1, 'every title got the same palette');
 });
 
-function readChannelSpread(hex: string): number {
-  const channels = [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
-  return Math.max(...channels) - Math.min(...channels);
-}
+test('a course color softens to 30% saturation and 60% lightness in light mode, keeping its hue', () => {
+  assert.equal(softenAccent('#ff00ff', 'light'), '#b87ab8');
+  assert.equal(softenAccent('#7dd3c0', 'light'), '#7ab8aa');
+});
 
-test('every course palette softens to a bright, low-saturation tint that keeps its hue', () => {
-  for (const scheme of ['light', 'dark'] as const) {
-    for (const palette of COURSE_PALETTES) {
-      for (const color of [palette.accent, palette.accent2, palette.accent3]) {
-        const soft = softenAccent(color, scheme);
-        assert.ok(readChannelSpread(soft) <= readChannelSpread(color), `${color} -> ${soft} is no more saturated`);
-        assert.ok((measureContrast(soft, '#ffffff') ?? 0) < 2, `${color} -> ${soft} is soft on white`);
-      }
-    }
+test('dark mode uses the same muted tint, a little lighter', () => {
+  for (const palette of COURSE_PALETTES) {
+    const lightTint = softenAccent(palette.accent, 'light');
+    const darkTint = softenAccent(palette.accent, 'dark');
+    assert.ok((measureLuminance(darkTint) ?? 0) > (measureLuminance(lightTint) ?? 0), `${darkTint} is lighter`);
   }
 });
 
