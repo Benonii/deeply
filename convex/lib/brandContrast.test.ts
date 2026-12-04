@@ -60,16 +60,19 @@ test('a course published without a brand gets a coloured palette, the same one e
   assert.ok(palettes.size > 1, 'every title got the same palette');
 });
 
-test('a course color softens to 38% saturation and 68% lightness in light mode, keeping its hue', () => {
-  assert.equal(softenAccent('#ff00ff', 'light'), '#cc8ecc');
-  assert.equal(softenAccent('#7dd3c0', 'light'), '#8eccbf');
+test('a course color becomes a saturated tint of its own hue', () => {
+  assert.equal(softenAccent('#ff00ff', 'light'), '#cf59cf');
+  assert.equal(softenAccent('#7dd3c0', 'light'), '#2c967f');
 });
 
-test('dark mode uses the same muted tint, a little lighter', () => {
-  for (const palette of COURSE_PALETTES) {
-    const lightTint = softenAccent(palette.accent, 'light');
-    const darkTint = softenAccent(palette.accent, 'dark');
-    assert.ok((measureLuminance(darkTint) ?? 0) > (measureLuminance(lightTint) ?? 0), `${darkTint} is lighter`);
+test('white text stays readable on every course color in both schemes', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    for (const palette of COURSE_PALETTES) {
+      for (const color of [palette.accent, palette.accent2, palette.accent3]) {
+        const tint = softenAccent(color, scheme);
+        assert.ok((measureContrast('#ffffff', tint) ?? 0) >= 3.5, `white on ${tint} is readable`);
+      }
+    }
   }
 });
 
