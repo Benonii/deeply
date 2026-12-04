@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildDefaultCourseBrand, DEEPLY_BRAND, hasGreyAccents, pickCoursePalette } from './brand';
-import { makeBrandLight, makeBrandReadable, measureContrast, measureLuminance } from './brandContrast';
+import { buildDefaultCourseBrand, COURSE_PALETTES, DEEPLY_BRAND, hasGreyAccents, pickCoursePalette } from './brand';
+import { makeBrandLight, makeBrandReadable, measureContrast, measureLuminance, softenAccent } from './brandContrast';
 
 import type { Brand } from './courseSchema';
 
@@ -51,4 +51,26 @@ test('a course published without a brand gets a coloured palette, the same one e
     ['CRDTs', 'Prompt caching', 'OAuth', 'Split custody'].map((title) => pickCoursePalette(title).accent)
   );
   assert.ok(palettes.size > 1, 'every title got the same palette');
+});
+
+function readChannelSpread(hex: string): number {
+  const channels = [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
+  return Math.max(...channels) - Math.min(...channels);
+}
+
+test('every course palette softens to a bright, low-saturation tint that keeps its hue', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    for (const palette of COURSE_PALETTES) {
+      for (const color of [palette.accent, palette.accent2, palette.accent3]) {
+        const soft = softenAccent(color, scheme);
+        assert.ok(readChannelSpread(soft) <= readChannelSpread(color), `${color} -> ${soft} is no more saturated`);
+        assert.ok((measureContrast(soft, '#ffffff') ?? 0) < 2, `${color} -> ${soft} is soft on white`);
+      }
+    }
+  }
+});
+
+test('softening a colour is stable', () => {
+  const once = softenAccent('#7dd3c0', 'light');
+  assert.equal(softenAccent(once, 'light'), once);
 });

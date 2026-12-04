@@ -11,6 +11,7 @@ import { PaneResources } from './PaneResources';
 import { usePaneControl } from './paneControl';
 import { readExpandedModulePath } from './paneParams';
 import { CourseColorPicker } from './CourseColorPicker';
+import { readCourseMarkColor } from '../engine/theme';
 
 import type { CSSProperties } from 'react';
 import type { ShellCourse } from '../platform/model';
@@ -31,7 +32,7 @@ export const CoursePaneHeader = ({ course, index, onSelect, onClose }: CoursePan
     <header className="cpane-head">
       <span
         className="cpane-mark"
-        style={{ '--course-color': course.brand.colors.accent } as CSSProperties}
+        style={{ '--course-color': readCourseMarkColor(course.brand.colors.accent) } as CSSProperties}
         aria-hidden
       >
         {CourseIcon ? <CourseIcon size={16} strokeWidth={1.75} /> : course.title.slice(0, 1)}

@@ -3,6 +3,9 @@
   --accent2: #e0533d;
   --accent3: #6d5bd0;
   --on-accent: #ffffff;
+  --accent-ink: var(--accent);
+  --accent2-ink: var(--accent2);
+  --accent3-ink: var(--accent3);
   --bg: #ffffff;
   --bg2: #fafafa;
   --panel: #f4f4f5;
@@ -13,6 +16,7 @@
   --line: #e4e4e7;
   --line2: #d4d4d8;
   --ok: #2f8a3e;
+  --no: #c4655a;
   --progress-low: #d9772b;
   --progress-middle: #2f6fed;
   --progress-high: #2f8a3e;
@@ -64,6 +68,7 @@
   --line: #262626;
   --line2: #363636;
   --ok: #7fc98a;
+  --no: #e39a90;
   --progress-low: #f0a35e;
   --progress-middle: #6f9bff;
   --progress-high: #7fc98a;
@@ -93,6 +98,9 @@
   --accent2: var(--light-accent2);
   --accent3: var(--light-accent3);
   --on-accent: var(--light-on-accent);
+  --accent-ink: var(--light-accent-ink);
+  --accent2-ink: var(--light-accent2-ink);
+  --accent3-ink: var(--light-accent3-ink);
   color-scheme: var(--light-color-scheme);
 }
 :root[data-scheme='dark'] .themed {
@@ -109,6 +117,9 @@
   --accent2: var(--dark-accent2);
   --accent3: var(--dark-accent3);
   --on-accent: var(--dark-on-accent);
+  --accent-ink: var(--dark-accent-ink);
+  --accent2-ink: var(--dark-accent2-ink);
+  --accent3-ink: var(--dark-accent3-ink);
   color-scheme: var(--dark-color-scheme);
 }
 /* Derived tokens and legacy aliases. Declared wherever brand tokens are set so they resolve against them. */
@@ -117,11 +128,11 @@
   --yellow: var(--accent);
   --red: var(--accent2);
   --purple: var(--accent3);
-  --purple-hi: color-mix(in oklab, var(--accent3) 70%, var(--fg));
+  --purple-hi: var(--accent3-ink);
   --code-bg: var(--bg);
   --code-fg: color-mix(in oklab, var(--fg) 92%, var(--bg));
   --ok-bg: color-mix(in oklab, var(--ok) 14%, var(--bg2));
-  --no-bg: color-mix(in oklab, var(--accent2) 14%, var(--bg2));
+  --no-bg: color-mix(in oklab, var(--no) 14%, var(--bg2));
   --text-strong: var(--fg);
   --text-body: color-mix(in oklab, var(--fg) 72%, var(--bg));
   --text-subtle: color-mix(in oklab, var(--fg) 54%, var(--bg));
@@ -973,7 +984,7 @@ li {
   border-color: color-mix(in oklab, var(--red) 40%, var(--line));
 }
 .callout-warn .callout-kicker {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .callout-deep {
   border-color: color-mix(in oklab, var(--purple-hi) 40%, var(--line));
@@ -1130,7 +1141,7 @@ li {
   color: var(--syntax-function);
 }
 .tk-ctx {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* flow / diagram */
@@ -1391,7 +1402,7 @@ li {
   margin: 28px 0;
   padding: 18px 20px;
   border-radius: 14px;
-  border: 1px dashed var(--line2);
+  border: 1px dashed color-mix(in oklab, var(--ok) 40%, var(--line2));
   background: none;
   overflow-wrap: anywhere;
 }
@@ -1406,7 +1417,7 @@ li {
   font-size: var(--font-size-2xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--purple-hi);
+  color: var(--ok);
   font-weight: var(--font-weight-medium);
 }
 .check-q {
@@ -1436,7 +1447,7 @@ li {
     background 0.15s;
 }
 .check-opts button:not(:disabled):hover {
-  border-color: var(--yellow);
+  border-color: color-mix(in oklab, var(--ok) 60%, var(--line));
   color: var(--fg);
 }
 .check-opts button:disabled {
@@ -1448,7 +1459,7 @@ li {
   color: var(--fg);
 }
 .check-opts button.wrong {
-  border-color: var(--red);
+  border-color: var(--no);
   background: var(--no-bg);
 }
 .check-opts button.dim {
@@ -2061,7 +2072,7 @@ li {
   font-size: var(--font-size-2xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: var(--font-weight-medium);
 }
 .simplified-actions {
@@ -2097,7 +2108,7 @@ li {
   font-size: var(--font-size-md);
 }
 .simplified-msg a {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .simplified-loading {
   padding: 4px 0;
@@ -2168,7 +2179,7 @@ li {
 }
 .hero-platform .hl {
   font-style: normal;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .platform-section {
   padding: 48px clamp(20px, 5vw, 72px) 8px;
@@ -2297,7 +2308,7 @@ li {
   content: counter(how, decimal-leading-zero);
   font-family: var(--font-mono);
   font-size: var(--font-size-xs);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .how-steps b {
   font-size: var(--font-size-base);

@@ -164,7 +164,7 @@
   font-variant-numeric: tabular-nums;
 }
 .chat-item-failed .chat-item-state {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .chat-item-bar {
   display: block;
@@ -256,7 +256,7 @@
 }
 .chat-head-menu-item.is-danger:hover,
 .chat-head-menu-item.is-danger:focus-visible {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .chat-head-open:hover,
 .chat-head-close:hover,
