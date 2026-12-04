@@ -53,7 +53,7 @@ export const COURSE_PALETTES: CoursePalette[] = [
   { accent: '#9fd49a', accent2: '#e8b06e', accent3: '#8fb3e8' }
 ];
 
-export const COURSE_PALETTE_NAMES = ['Teal', 'Blue', 'Violet', 'Pink', 'Rose', 'Green'];
+export const COURSE_PALETTE_NAMES = ['Teal', 'Blue', 'Violet', 'Yellow', 'Rose', 'Green'];
 
 export function pickCoursePalette(name: string): CoursePalette {
   let hash = 0;

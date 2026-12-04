@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildDefaultCourseBrand, COURSE_PALETTES, DEEPLY_BRAND, hasGreyAccents, pickCoursePalette } from './brand';
+import {
+  buildDefaultCourseBrand,
+  COURSE_PALETTES,
+  DEEPLY_BRAND,
+  giveCoursePalette,
+  hasGreyAccents,
+  pickCoursePalette
+} from './brand';
 import {
   makeBrandLight,
   makeBrandReadable,
@@ -82,15 +89,18 @@ test('softening a colour is stable', () => {
   assert.equal(softenAccent(once, 'light'), once);
 });
 
-test('text on a course-colored button is always white', () => {
-  const brand = buildDefaultCourseBrand('Any course');
+test('text on a course-colored button is white, except dark text on yellow', () => {
   for (const scheme of ['light', 'dark'] as const) {
-    assert.equal(softenBrandAccents(brand, brand, scheme).colors.onAccent, '#ffffff');
+    const blueBrand = giveCoursePalette(DEEPLY_BRAND, COURSE_PALETTES[1]);
+    const yellowBrand = giveCoursePalette(DEEPLY_BRAND, COURSE_PALETTES[3]);
+    assert.equal(softenBrandAccents(blueBrand, blueBrand, scheme).colors.onAccent, '#ffffff');
+    assert.equal(softenBrandAccents(yellowBrand, yellowBrand, scheme).colors.onAccent, '#111113');
   }
 });
 
-test('a button color never turns amber or brown, other accents keep their hue', () => {
-  assert.equal(softenButtonAccent('#f0c27a', 'light'), softenAccent('#ff0095', 'light'));
+test('a button color is never brown: orange turns pink and amber turns bright yellow', () => {
+  assert.equal(softenButtonAccent('#f0a87c', 'light'), softenAccent('#ff0095', 'light'));
+  assert.equal(softenButtonAccent('#f0c27a', 'light'), '#f0ca4c');
   assert.notEqual(softenAccent('#f0c27a', 'light'), softenButtonAccent('#f0c27a', 'light'));
   assert.equal(softenButtonAccent('#8fb8ff', 'light'), softenAccent('#8fb8ff', 'light'));
 });
