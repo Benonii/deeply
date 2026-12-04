@@ -4,7 +4,7 @@ import React, { createContext, useContext, useEffect, useMemo, useRef, useState 
 import { readableText, SimplifiedView, SimplifyMenu, useSimplify } from './simplify';
 import { writeCodeFence } from '../../convex/lib/fencedCode';
 import { CodeRunner } from './CodeRunner';
-import { CodeLanguageTabs } from './CodeLanguageTabs';
+import { CodeLanguageSwitch } from './CodeLanguageSwitch';
 import { useChosenCodeLanguage } from './codeLanguage';
 import { listCodeVersions, normalizeLanguage } from '../../convex/lib/codeVersions';
 import { GlassLayer } from './GlassLayer';
@@ -278,6 +278,7 @@ export function Code({
       <figcaption>
         <span className="code-title">{title ?? shown.lang}</span>
         <span className="code-actions">
+          {versions.length > 1 && <CodeLanguageSwitch versions={versions} shownLanguage={shown.lang} />}
           <SimplifyMenu onPick={simp.run} busy={simp.state.kind === 'loading'} />
           <CopyButton label="Copy raw code" icon={FileCode} get={() => body} />
           <CopyButton
@@ -296,7 +297,6 @@ export function Code({
           />
         </span>
       </figcaption>
-      {versions.length > 1 && <CodeLanguageTabs versions={versions} shownLanguage={shown.lang} />}
       {shown.runnable ? (
         <CodeRunner
           key={body}
