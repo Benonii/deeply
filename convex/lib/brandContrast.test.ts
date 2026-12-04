@@ -7,7 +7,8 @@ import {
   measureContrast,
   measureLuminance,
   softenAccent,
-  softenBrandAccents
+  softenBrandAccents,
+  softenButtonAccent
 } from './brandContrast';
 
 import type { Brand } from './courseSchema';
@@ -86,4 +87,10 @@ test('text on a course-colored button is always white', () => {
   for (const scheme of ['light', 'dark'] as const) {
     assert.equal(softenBrandAccents(brand, brand, scheme).colors.onAccent, '#ffffff');
   }
+});
+
+test('a button color never turns amber or brown, other accents keep their hue', () => {
+  assert.equal(softenButtonAccent('#f0c27a', 'light'), softenAccent('#ff0095', 'light'));
+  assert.notEqual(softenAccent('#f0c27a', 'light'), softenButtonAccent('#f0c27a', 'light'));
+  assert.equal(softenButtonAccent('#8fb8ff', 'light'), softenAccent('#8fb8ff', 'light'));
 });

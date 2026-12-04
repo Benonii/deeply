@@ -208,10 +208,26 @@ const SOFT_ACCENT_SATURATION = 0.55;
 const SOFT_ACCENT_MAX_LIGHTNESS: Record<SoftScheme, number> = { light: 0.6, dark: 0.62 };
 const WHITE_TEXT_CONTRAST = 3.5;
 const LIGHTNESS_STEP = 0.01;
+const MUDDY_HUE_RANGE = { from: 15, to: 65 };
+const MUDDY_HUE_REPLACEMENT = 325;
+
+function avoidMuddyHue(hue: number): number {
+  return hue >= MUDDY_HUE_RANGE.from && hue <= MUDDY_HUE_RANGE.to ? MUDDY_HUE_REPLACEMENT : hue;
+}
 
 export function softenAccent(hex: string, scheme: SoftScheme): string {
   const hue = readHue(hex);
   if (hue === null) return hex;
+  return writeSoftTint(hue, scheme);
+}
+
+export function softenButtonAccent(hex: string, scheme: SoftScheme): string {
+  const hue = readHue(hex);
+  if (hue === null) return hex;
+  return writeSoftTint(avoidMuddyHue(hue), scheme);
+}
+
+function writeSoftTint(hue: number, scheme: SoftScheme): string {
   for (let lightness = SOFT_ACCENT_MAX_LIGHTNESS[scheme]; lightness > 0; lightness -= LIGHTNESS_STEP) {
     const candidate = writeHsl(hue, SOFT_ACCENT_SATURATION, lightness);
     if ((measureContrast(WHITE, candidate) ?? 0) >= WHITE_TEXT_CONTRAST) return candidate;
@@ -220,7 +236,7 @@ export function softenAccent(hex: string, scheme: SoftScheme): string {
 }
 
 export function softenBrandAccents(brand: Brand, accentSource: Brand, scheme: SoftScheme): Brand {
-  const accent = softenAccent(accentSource.colors.accent, scheme);
+  const accent = softenButtonAccent(accentSource.colors.accent, scheme);
   return {
     ...brand,
     colors: {

@@ -6,7 +6,7 @@ import {
   listShaderColors,
   makeBrandLight,
   makeBrandReadable,
-  softenAccent,
+  softenButtonAccent,
   softenBrandAccents
 } from '../../convex/lib/brandContrast';
 import type { Brand } from '../../convex/lib/courseSchema';
@@ -54,7 +54,7 @@ function readDarkBrand(brand: Brand): Brand {
 }
 
 export function readCourseMarkColor(accent: string): string {
-  return softenAccent(accent, 'dark');
+  return softenButtonAccent(accent, 'dark');
 }
 
 export function readSchemeBrand(brand: Brand, scheme: ColorScheme): Brand {
