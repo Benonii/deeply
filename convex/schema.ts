@@ -8,6 +8,7 @@ import { courseRequestParent } from './lib/courseRequests';
 import { chatImageMediaType, chatMemory, chatMessageRole } from './lib/validators';
 import { conceptActivityRow, quickCheckAnswerRow } from './lib/validators';
 import { conceptScore, masteryRow, quizAttemptAnswer } from './lib/validators';
+import { billingStatus, usageRow } from './lib/validators';
 
 export default defineSchema({
   progress: defineTable({
@@ -35,8 +36,19 @@ export default defineSchema({
   wallets: defineTable({
     userId: v.string(),
     credits: v.number(),
-    lifetimePurchased: v.number()
+    lifetimePurchased: v.number(),
+    freeStartLeftMicros: v.optional(v.number()),
+    monthlyCapMicros: v.optional(v.number()),
+    billingStatus: v.optional(billingStatus),
+    periodStartAt: v.optional(v.number()),
+    periodSpentMicros: v.optional(v.number()),
+    polarSubscriptionId: v.optional(v.string())
   }).index('by_user', ['userId']),
+
+  usage: defineTable(usageRow)
+    .index('by_user', ['userId'])
+    .index('by_ref', ['ref'])
+    .index('by_payer_reported', ['payer', 'reportedAt']),
 
   ledger: defineTable({
     userId: v.string(),

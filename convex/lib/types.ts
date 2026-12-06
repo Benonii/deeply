@@ -14,6 +14,8 @@ import type { conceptActivityRow, masteryCard, masteryRow } from './validators';
 import type { chatCourseKind, courseChatOpening } from './validators';
 import type { chatImageMediaType, chatMemory, conceptScore } from './validators';
 import type { quizAttemptAnswer } from './validators';
+import type { billingStatus, meteredUsage, usageKind } from './validators';
+import type { recordUsageInput, usagePayer } from './validators';
 import type { quickCheckAnswerRow, quizChoice } from './validators';
 import type { ConceptMap } from './conceptMapSchema';
 import type { Block, CodeLogic, CoursePack } from './courseSchema';
@@ -1077,3 +1079,45 @@ export type CodeDiagramMessage = CodeDiagram['messages'][number];
 export type CodeDiagramPartyCode = NonNullable<CodeDiagramParty['code']>[number];
 
 export type ReaderQuestion = NonNullable<FlowBlock['readerQuestions']>[number];
+
+export type MeteredUsage = Infer<typeof meteredUsage>;
+
+export type UsageRowKind = Infer<typeof usageKind>;
+
+export type UsagePayer = Infer<typeof usagePayer>;
+
+export type BillingStatus = Infer<typeof billingStatus>;
+
+export interface ModelPrice {
+  inputMicrosPerMillion: number;
+  cachedInputMicrosPerMillion: number;
+  cacheWriteMicrosPerMillion: number;
+  outputMicrosPerMillion: number;
+}
+
+export interface UsageCharge {
+  modelCostMicros: number;
+  retailMicros: number;
+}
+
+export type SpendWallet = Pick<
+  Doc<'wallets'>,
+  'freeStartLeftMicros' | 'monthlyCapMicros' | 'billingStatus' | 'periodStartAt' | 'periodSpentMicros'
+>;
+
+export type SpendDecision =
+  | { kind: 'allowed'; payer: UsagePayer }
+  | { kind: 'needs_card' }
+  | { kind: 'cap_reached'; capMicros: number }
+  | { kind: 'past_due' };
+
+export interface UsagePortion extends UsageCharge {
+  payer: UsagePayer;
+}
+
+export interface RecordedUsage {
+  isDuplicate: boolean;
+  rows: UsagePortion[];
+}
+
+export type RecordUsageInput = Infer<typeof recordUsageInput>;

@@ -1,24 +1,30 @@
 import { v } from 'convex/values';
-import { internalMutation, mutation, query, type MutationCtx } from './_generated/server';
+import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
 import { currentUser } from './auth';
 import { isAdminEmail, isAdminUser } from './lib/admin';
+import { FREE_START_MICROS } from './lib/billingPolicy';
 import { COST, FREE_CREDITS_ON_SIGNUP } from './lib/pricing';
 import { rateLimiter } from './rateLimits';
 
 const usageKind = v.union(v.literal('simplify'), v.literal('generateCourse'));
 
-async function getWallet(context: MutationCtx, userId: string) {
+export async function getWallet(context: QueryCtx, userId: string) {
   return await context.db
     .query('wallets')
     .withIndex('by_user', (indexRange) => indexRange.eq('userId', userId))
     .unique();
 }
 
-async function ensureWallet(context: MutationCtx, userId: string) {
+export async function ensureWallet(context: MutationCtx, userId: string) {
   const existing = await getWallet(context, userId);
   if (existing) return existing;
   await rateLimiter.limit(context, 'walletCreateGlobal', { throws: true });
-  const id = await context.db.insert('wallets', { userId, credits: FREE_CREDITS_ON_SIGNUP, lifetimePurchased: 0 });
+  const id = await context.db.insert('wallets', {
+    userId,
+    credits: FREE_CREDITS_ON_SIGNUP,
+    lifetimePurchased: 0,
+    freeStartLeftMicros: FREE_START_MICROS
+  });
   await context.db.insert('ledger', { userId, delta: FREE_CREDITS_ON_SIGNUP, reason: 'signup' });
   return (await context.db.get(id))!;
 }

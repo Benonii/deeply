@@ -125,3 +125,52 @@ export const chatQuote = v.object({
   messageId: v.optional(v.string()),
   label: v.optional(v.string())
 });
+
+export const usageKind = v.union(
+  v.literal('chat'),
+  v.literal('ask'),
+  v.literal('explainBack'),
+  v.literal('quizReview'),
+  v.literal('chatMemory'),
+  v.literal('imageCaption'),
+  v.literal('voice'),
+  v.literal('simplify'),
+  v.literal('serverCourseBuild')
+);
+
+export const usagePayer = v.union(v.literal('free'), v.literal('card'));
+
+export const billingStatus = v.union(
+  v.literal('free'),
+  v.literal('active'),
+  v.literal('past_due'),
+  v.literal('canceled')
+);
+
+export const meteredUsage = v.object({
+  inputTokens: v.optional(v.number()),
+  inputTokenDetails: v.optional(
+    v.object({ cacheReadTokens: v.optional(v.number()), cacheWriteTokens: v.optional(v.number()) })
+  ),
+  outputTokens: v.optional(v.number())
+});
+
+export const usageRow = v.object({
+  userId: v.string(),
+  kind: usageKind,
+  ref: v.string(),
+  retailMicros: v.number(),
+  modelCostMicros: v.number(),
+  payer: usagePayer,
+  reportedAt: v.optional(v.number())
+});
+
+export const recordUsageInput = v.object({
+  userId: v.string(),
+  kind: usageKind,
+  ref: v.string(),
+  modelId: v.optional(v.string()),
+  usage: v.optional(meteredUsage),
+  transcriptionSeconds: v.optional(v.number()),
+  flatMicros: v.optional(v.number())
+});
