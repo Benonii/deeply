@@ -30,6 +30,7 @@
   --syntax-comment: #6e6e76;
   --syntax-number: #a3359a;
   --syntax-function: #1f6fb2;
+  --syntax-type: #0f7a68;
   --font-sans: 'Lexend', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-size-2xs: 10px;
@@ -82,6 +83,7 @@
   --syntax-comment: #7a7a7a;
   --syntax-number: #d68ad0;
   --syntax-function: #9fd3ff;
+  --syntax-type: #6fd8c0;
   color-scheme: dark;
 }
 .themed {
@@ -1179,6 +1181,9 @@ li {
 }
 .tk-ctx {
   color: var(--accent-ink);
+}
+.tk-type {
+  color: var(--syntax-type);
 }
 
 /* flow / diagram */

@@ -24,9 +24,15 @@ const readPattern = (language: HighlightLanguage): RegExp => {
 const isKeyword = (language: HighlightLanguage, text: string): boolean =>
   language.keywords.has(language.isCaseInsensitive ? text.toLowerCase() : text);
 
+const CAPITALIZED_NAME = /^[A-Z][A-Z\d]*[a-z][\w$]*$/;
+
+const isTypeName = (language: HighlightLanguage, text: string): boolean =>
+  language.typeNames.has(text) || (language.colorsCapitalizedNamesAsTypes && CAPITALIZED_NAME.test(text));
+
 const classifyWord = (language: HighlightLanguage, text: string): TokenClass | null => {
   if (isKeyword(language, text)) return 'tk-kw';
   if (language.builtins.has(text)) return 'tk-fn';
+  if (isTypeName(language, text)) return 'tk-type';
   return language.contextNames.has(text) ? 'tk-ctx' : null;
 };
 

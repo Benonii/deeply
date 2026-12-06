@@ -89,6 +89,27 @@ describe('tokenize', () => {
     ]);
   });
 
+  it('colors TypeScript types apart from keywords, functions and names', () => {
+    const code =
+      'function intToBytes(integer: bigint, length: number): Uint8Array {\n  const items: Array<bigint> = [0x1Fn, 10n];\n}';
+    assert.deepEqual(readColored(code, 'ts'), [
+      'tk-kw function',
+      'tk-fn intToBytes',
+      'tk-type bigint',
+      'tk-type number',
+      'tk-type Uint8Array',
+      'tk-kw const',
+      'tk-type Array',
+      'tk-type bigint',
+      'tk-num 0x1Fn',
+      'tk-num 10n'
+    ]);
+  });
+
+  it('leaves constants in capitals uncolored', () => {
+    assert.deepEqual(readColored('const FIELD_PRIME = 7n;', 'ts'), ['tk-kw const', 'tk-num 7n']);
+  });
+
   it('finishes quickly on an unclosed string full of backslashes', () => {
     const startedAt = Date.now();
     tokenize(`const pattern = "${'\\\\'.repeat(40)}x`, 'ts');

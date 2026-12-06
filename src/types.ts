@@ -241,7 +241,7 @@ export type CodeRunState =
 export type CodeRunOutcome = Extract<CodeRunState, { kind: 'printed' | 'raised' }>;
 export type ActiveCodeRunState = Exclude<CodeRunState, { kind: 'idle' }>;
 
-export type TokenClass = 'tk-com' | 'tk-str' | 'tk-num' | 'tk-fn' | 'tk-kw' | 'tk-ctx';
+export type TokenClass = 'tk-com' | 'tk-str' | 'tk-num' | 'tk-fn' | 'tk-kw' | 'tk-ctx' | 'tk-type';
 
 export type TokenRuleKind =
   | 'comment'
@@ -264,6 +264,8 @@ export interface HighlightLanguage {
   keywords: Set<string>;
   builtins: Set<string>;
   contextNames: Set<string>;
+  typeNames: Set<string>;
+  colorsCapitalizedNamesAsTypes: boolean;
   isCaseInsensitive: boolean;
 }
 
