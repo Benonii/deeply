@@ -56,6 +56,8 @@ it.
 - `compare` is a table, for two things that differ along named dimensions.
 - `keyterms` is a short terms block, worth it only when the reader is new to the whole area.
 - `flow` is a diagram with at least 3 steps, for a process with real moving parts. Skip it otherwise.
+  Give it 3 to 5 `readerQuestions`: a question and a 1 to 5 word answer that a reader can work out
+  from the boxes, arrows and step text alone. A judge answers them without seeing the lesson.
 - `video` and `article` are the media cards, below.
 
 Give every section a stable kebab-case `id`; the checks report problems by section id.

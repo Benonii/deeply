@@ -18,6 +18,11 @@ function describeDisagreement(caseResult: CaseResult): string[] {
   ];
 }
 
+function describeTokens({ tokens, score }: EvalReport): string {
+  const perCase = (count: number) => Math.round(count / Math.max(1, score.total));
+  return `tokens          ${tokens.inputTokens} in, ${tokens.outputTokens} out (${perCase(tokens.inputTokens)} in, ${perCase(tokens.outputTokens)} out per case)`;
+}
+
 export function formatReport(report: EvalReport): string {
   const { score } = report;
   const { confusion } = score;
@@ -31,6 +36,7 @@ export function formatReport(report: EvalReport): string {
     `borderline      ${score.accuracyByKind.borderline.correct} of ${score.accuracyByKind.borderline.total} agree`,
     `errors          ${score.errors}`,
     `cost            $${report.costUSD.toFixed(4)}`,
+    ...(report.tokens.inputTokens + report.tokens.outputTokens === 0 ? [] : [describeTokens(report)]),
     ...(report.knownLimit === undefined ? [] : [`known limit     ${report.knownLimit}`]),
     '',
     '              got fail  got pass     error',

@@ -1,7 +1,9 @@
 import type { Block, Challenge, GlossaryTerm, ModulePack } from '../lib/courseSchema';
 import type { ConceptMap } from '../lib/conceptMapSchema';
-import type { CodeLogicTrace, CodeLogicVersion, RunnableLanguage } from '../lib/types';
+import type { CodeLogicTrace, CodeLogicVersion, ReaderQuestion } from '../lib/types';
+import type { RunnableLanguage } from '../lib/types';
 import type { CheckSubmission, CodeRunReport } from './submissionSchema';
+import type { DiagramRubric } from './validators';
 
 export type CheckID =
   | 'code-runs'
@@ -19,7 +21,8 @@ export type CheckID =
   | 'term-order'
   | 'short-names'
   | 'code-logic'
-  | 'diagram-layout';
+  | 'diagram-layout'
+  | 'diagram-helps';
 
 export type CheckStage = 'code' | 'network' | 'agent';
 
@@ -51,6 +54,7 @@ export interface CheckInput {
   submission?: CheckSubmission;
   codeRunsInBrowserRuntime?: CodeRunReport[];
   codeLogicTraces?: CodeLogicTrace[];
+  diagramJudgments?: DiagramJudgment[];
 }
 
 export interface CheckModule {
@@ -173,4 +177,49 @@ export interface CodeLogicSubject {
 export interface StepRange {
   step: number;
   range: [number, number];
+}
+
+export type DiagramKind = 'code' | 'flow';
+
+export interface JudgedDiagram {
+  where: string;
+  kind: DiagramKind;
+  text: string;
+  readerQuestions: ReaderQuestion[];
+}
+
+export interface ModelReply {
+  text: string;
+  inputTokens: number;
+  outputTokens: number;
+}
+
+export type AskModel = (prompt: string) => Promise<ModelReply>;
+
+export interface DiagramJudgment {
+  where: string;
+  answers: string[];
+  scores?: DiagramRubric;
+  note?: string;
+  error?: string;
+  inputTokens?: number;
+  outputTokens?: number;
+}
+
+export interface MissedQuestion {
+  question: string;
+  expected: string;
+  answered: string;
+}
+
+export interface AnswerGrade {
+  correct: number;
+  total: number;
+  missed: MissedQuestion[];
+}
+
+export interface DiagramCriterion {
+  key: keyof DiagramRubric;
+  label: string;
+  fix: string;
 }

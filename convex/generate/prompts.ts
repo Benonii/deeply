@@ -54,10 +54,12 @@ const BLOCK_SHAPE = `Block (one of):
     "nodes": [{ "id": string, "label": string (2-3 words), "sub"?: string (<= 26 chars), "col": 0-4, "row": 0-4,
                 "tone"?: "yellow"|"red"|"purple"|"plain", "code"?: string[] }],      // 3-8 nodes, each in its own grid cell
     "edges": [{ "id": string, "from": nodeId, "to": nodeId, "label"?: string (<= 3 words), "code"?: string[] }],
-    "steps": [{ "title": string, "text": string (2-4 sentences), "nodes"?: nodeId[], "edges"?: edgeId[] }] }  // 5-8 steps
+    "steps": [{ "title": string, "text": string (2-4 sentences), "nodes"?: nodeId[], "edges"?: edgeId[] }],  // 5-8 steps
+    "readerQuestions"?: [{ "question": string, "answer": string (1-5 words) }] }  // 3-5
        // An animated, step-through diagram of a real data flow or process. Each step highlights the parts involved.
        // Tones map to the brand's accent colours: yellow = accent, red = accent2, purple = accent3.
        // Lay nodes out left-to-right in the direction data flows; keep crossing edges to a minimum.
+       // readerQuestions: questions a reader can answer from the boxes, arrows and step text alone. Answers use the box names.
   { "type": "check", "q": string, "options": string[] (3-4), "answer": index, "explain": string }  // a quick check; put it right after the content it tests, never grouped at the end`;
 
 export const MODULE_SHAPE = `{

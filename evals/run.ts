@@ -63,7 +63,7 @@ async function main() {
   const report = await runEval({
     target,
     cases,
-    judge: createClaudeJudge(options.model),
+    judge: target.createJudge?.(options.model) ?? createClaudeJudge(options.model),
     concurrency: options.concurrency,
     onResult: createProgressPrinter(cases.length)
   });

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { GlossaryTerm, Section } from '../convex/lib/courseSchema';
+import { Block, GlossaryTerm, Section } from '../convex/lib/courseSchema';
 import { KEBAB_ID } from '../convex/lib/conceptMapSchema';
 
 const BaseCase = z.object({
@@ -48,3 +48,11 @@ export const ClaudePrintOutput = z.object({
   is_error: z.boolean().optional(),
   total_cost_usd: z.number().optional()
 });
+
+export const DiagramHelpsCase = BaseCase.extend({
+  block: Block.refine(
+    (block) => block.type === 'flow' || (block.type === 'code' && block.logic?.diagram !== undefined),
+    'the block must be a flow block or a code block with a diagram'
+  )
+});
+export type DiagramHelpsCase = z.infer<typeof DiagramHelpsCase>;

@@ -19,7 +19,7 @@ const checkLabelWords = (kind: string, labels: string[]): string[] =>
     return [`${kind} label "${label}" has ${words} words; use 1 to ${maximumLabelWords}`];
   });
 
-const listUsedBoxes = (shape: DiagramShape): Set<string> => {
+export const listUsedBoxes = (shape: DiagramShape): Set<string> => {
   const edges = new Map(shape.edges.map((edge) => [edge.id, edge]));
   return new Set(
     shape.steps.flatMap((step) => [
@@ -41,7 +41,7 @@ const listUnusedParts = (shape: DiagramShape, describeBox: (id: string) => strin
   ];
 };
 
-const toSequenceShape = (logic: CodeLogic, diagram: CodeDiagram): DiagramShape => ({
+export const toSequenceShape = (logic: CodeLogic, diagram: CodeDiagram): DiagramShape => ({
   nodes: diagram.parties,
   edges: diagram.messages,
   steps: logic.steps.map((_, index) => ({

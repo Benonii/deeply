@@ -47,6 +47,17 @@ export const FlowEdge = z.object({
   code: z.array(z.string()).optional()
 });
 
+export const ReaderQuestion = z.object({
+  question: z.string().min(1).describe('a question the code answers, like which part never sees the key unlocked'),
+  answer: z.string().min(1).describe('1 to 5 words, using the names the diagram shows')
+});
+
+export const ReaderQuestions = z
+  .array(ReaderQuestion)
+  .min(3)
+  .max(5)
+  .describe('3 to 5 questions a reader who sees only the diagram and its step text can answer');
+
 export const FlowStep = z.object({
   title: z.string(),
   text: z.string().describe('2-4 sentences explaining exactly what happens at this step'),
@@ -148,7 +159,13 @@ export const CodeLogic = z.object({
   goal: z.string().min(1).describe('one sentence: what the sample proves'),
   names: z.array(LogicName),
   steps: z.array(LogicStep).min(3).max(7).describe('in run order'),
-  diagram: z.object({ parties: z.array(LogicParty).min(2).max(4), messages: z.array(LogicMessage) }).optional()
+  diagram: z
+    .object({
+      parties: z.array(LogicParty).min(2).max(4),
+      messages: z.array(LogicMessage),
+      readerQuestions: ReaderQuestions.optional()
+    })
+    .optional()
 });
 export type CodeLogic = z.infer<typeof CodeLogic>;
 
@@ -190,7 +207,8 @@ export const Block = z.discriminatedUnion('type', [
     caption: z.string().optional(),
     nodes: z.array(FlowNode).min(2).max(9),
     edges: z.array(FlowEdge),
-    steps: z.array(FlowStep).min(3).max(9)
+    steps: z.array(FlowStep).min(3).max(9),
+    readerQuestions: ReaderQuestions.optional()
   }),
   z.object({
     type: z.literal('check'),

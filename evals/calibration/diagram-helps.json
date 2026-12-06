@@ -1,0 +1,3947 @@
+{
+  "checkId": "diagram-helps",
+  "cases": [
+    {
+      "id": "dh-flow-oauth-code",
+      "expected": "pass",
+      "kind": "clear",
+      "reason": "one hop per step, plain labels, every step text names the arrow it lights",
+      "topic": "OAuth authorization code flow",
+      "block": {
+        "edges": [
+          {
+            "from": "app",
+            "id": "e1",
+            "label": "302 redirect",
+            "to": "browser"
+          },
+          {
+            "from": "browser",
+            "id": "e2",
+            "label": "login + consent",
+            "to": "authz"
+          },
+          {
+            "from": "authz",
+            "id": "e3",
+            "label": "302 with code",
+            "to": "browser"
+          },
+          {
+            "from": "browser",
+            "id": "e4",
+            "label": "code + state",
+            "to": "app"
+          },
+          {
+            "from": "app",
+            "id": "e5",
+            "label": "code + secret",
+            "to": "token"
+          },
+          {
+            "from": "token",
+            "id": "e6",
+            "label": "access token",
+            "to": "app"
+          }
+        ],
+        "nodes": [
+          {
+            "col": 0.0,
+            "id": "browser",
+            "label": "Your browser",
+            "row": 1.0,
+            "sub": "user-agent"
+          },
+          {
+            "col": 1.0,
+            "id": "app",
+            "label": "PhotoPrint",
+            "row": 0.0,
+            "sub": "client (server)",
+            "tone": "yellow"
+          },
+          {
+            "col": 2.0,
+            "id": "authz",
+            "label": "Example ID /authorize",
+            "row": 1.0,
+            "sub": "authorization endpoint"
+          },
+          {
+            "col": 2.0,
+            "id": "token",
+            "label": "Example ID /token",
+            "row": 2.0,
+            "sub": "token endpoint"
+          }
+        ],
+        "steps": [
+          {
+            "edges": ["e1"],
+            "nodes": ["app", "browser"],
+            "text": "You click Connect. PhotoPrint makes a random state value, stores it in your session, and redirects your browser to Example ID's authorization endpoint with client_id, redirect_uri, response_type=code and state.",
+            "title": "1. Send the user away"
+          },
+          {
+            "edges": ["e2"],
+            "nodes": ["browser", "authz"],
+            "text": "Your browser loads Example ID's page. You log in to Example ID, not to PhotoPrint, and click Allow. PhotoPrint never sees your password.",
+            "title": "2. Log in and approve"
+          },
+          {
+            "edges": ["e3"],
+            "nodes": ["authz", "browser"],
+            "text": "Example ID checks that redirect_uri exactly matches one PhotoPrint registered, then redirects your browser there with ?code=...&state=... in the URL.",
+            "title": "3. Come back with a code"
+          },
+          {
+            "edges": ["e4"],
+            "nodes": ["browser", "app"],
+            "text": "Your browser hits PhotoPrint's callback. PhotoPrint compares the returned state with the one in your session. If they differ, it stops here.",
+            "title": "4. Check state"
+          },
+          {
+            "edges": ["e5", "e6"],
+            "nodes": ["app", "token"],
+            "text": "PhotoPrint's server calls Example ID's token endpoint directly, sending the code, its client_id and client_secret, and the same redirect_uri. Example ID returns an access token in the response body.",
+            "title": "5. Exchange the code"
+          }
+        ],
+        "title": "Authorization code flow for PhotoPrint",
+        "type": "flow",
+        "readerQuestions": [
+          {
+            "question": "Which part checks that the returned state matches?",
+            "answer": "PhotoPrint"
+          },
+          {
+            "question": "Where does the user type their Example ID password?",
+            "answer": "Example ID /authorize"
+          },
+          {
+            "question": "What does Example ID send back to the browser after consent?",
+            "answer": "code"
+          },
+          {
+            "question": "Which part sends the code and secret to Example ID /token?",
+            "answer": "PhotoPrint"
+          },
+          {
+            "question": "Which part receives the access token?",
+            "answer": "PhotoPrint"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dh-flow-split-custody",
+      "expected": "pass",
+      "kind": "clear",
+      "reason": "each step is one stage of the request and its text names the parts that light up",
+      "topic": "Split custody of an API key",
+      "block": {
+        "edges": [
+          {
+            "from": "user",
+            "id": "e1",
+            "label": "approves request",
+            "to": "app"
+          },
+          {
+            "from": "app",
+            "id": "e2",
+            "label": "forwards sealed",
+            "to": "enc"
+          },
+          {
+            "from": "pkms",
+            "id": "e3",
+            "label": "releases share",
+            "to": "enc"
+          },
+          {
+            "from": "skms",
+            "id": "e4",
+            "label": "releases share",
+            "to": "enc"
+          },
+          {
+            "from": "enc",
+            "id": "e5",
+            "label": "TLS from enclave",
+            "to": "up"
+          }
+        ],
+        "nodes": [
+          {
+            "col": 0.0,
+            "id": "user",
+            "label": "User passkey",
+            "row": 0.0,
+            "sub": "PRF + approval",
+            "tone": "yellow"
+          },
+          {
+            "col": 1.0,
+            "id": "app",
+            "label": "Provider app",
+            "row": 0.0,
+            "sub": "ciphertext, wrapped share",
+            "tone": "plain"
+          },
+          {
+            "col": 2.0,
+            "id": "enc",
+            "label": "Attested enclave",
+            "row": 0.0,
+            "sub": "pinned measurement",
+            "tone": "purple"
+          },
+          {
+            "col": 2.0,
+            "id": "pkms",
+            "label": "Provider KMS",
+            "row": 1.0,
+            "sub": "provider share"
+          },
+          {
+            "col": 3.0,
+            "id": "skms",
+            "label": "Storage KMS",
+            "row": 1.0,
+            "sub": "storage share, other org"
+          },
+          {
+            "col": 3.0,
+            "id": "up",
+            "label": "Upstream API",
+            "row": 0.0,
+            "sub": "bearer key",
+            "tone": "red"
+          }
+        ],
+        "steps": [
+          {
+            "nodes": ["user"],
+            "text": "The user touches their passkey. The PRF output unwraps the user share, and the assertion signs this exact request plus a fresh nonce.",
+            "title": "Approve"
+          },
+          {
+            "edges": ["e1", "e2"],
+            "nodes": ["user", "app", "enc"],
+            "text": "The browser checks the enclave's attestation, then encrypts the user share to the enclave's attested key. The provider app forwards a [[sealed-box|sealed box]] it cannot open.",
+            "title": "Seal and forward"
+          },
+          {
+            "edges": ["e3", "e4"],
+            "nodes": ["pkms", "skms", "enc"],
+            "text": "Each KMS checks the attestation measurement against its own policy and the user's signature over the request and nonce. Only then does it release its share, encrypted to the enclave.",
+            "title": "Release"
+          },
+          {
+            "edges": ["e5"],
+            "nodes": ["enc", "up"],
+            "text": "Inside the enclave the three shares XOR to the data key, the [[aead|AEAD]] ciphertext opens, and the enclave calls the upstream API over TLS that ends inside it.",
+            "title": "Combine and call"
+          },
+          {
+            "nodes": ["enc"],
+            "text": "The enclave returns the result and erases the key, the data key and all three shares. Nothing persists, because the enclave has no storage.",
+            "title": "Erase"
+          }
+        ],
+        "title": "Using one stored API key",
+        "type": "flow",
+        "readerQuestions": [
+          {
+            "question": "What does the user touch to approve the request?",
+            "answer": "passkey"
+          },
+          {
+            "question": "Which part combines the three shares?",
+            "answer": "enclave"
+          },
+          {
+            "question": "What does each KMS check before it releases its share?",
+            "answer": "attestation"
+          },
+          {
+            "question": "Which part calls the upstream API?",
+            "answer": "enclave"
+          },
+          {
+            "question": "Can the provider app open the sealed box?",
+            "answer": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dh-flow-key-hierarchy",
+      "expected": "pass",
+      "kind": "borderline",
+      "reason": "clear four-step story; the row subtitle wrapped_dk + ct is code shorthand, a small label cost",
+      "topic": "Envelope encryption key hierarchy",
+      "block": {
+        "edges": [
+          {
+            "from": "api",
+            "id": "e1",
+            "label": "sealed by",
+            "to": "dk"
+          },
+          {
+            "from": "dk",
+            "id": "e2",
+            "label": "wrapped by",
+            "to": "root"
+          },
+          {
+            "from": "dk",
+            "id": "e3",
+            "label": "stored wrapped",
+            "to": "row"
+          }
+        ],
+        "nodes": [
+          {
+            "col": 0.0,
+            "id": "api",
+            "label": "API key",
+            "row": 0.0,
+            "sub": "sk_live_bb22",
+            "tone": "yellow"
+          },
+          {
+            "col": 1.0,
+            "id": "dk",
+            "label": "Data key",
+            "row": 0.0,
+            "sub": "32 random bytes"
+          },
+          {
+            "col": 2.0,
+            "id": "row",
+            "label": "Database row",
+            "row": 0.0,
+            "sub": "wrapped_dk + ct",
+            "tone": "plain"
+          },
+          {
+            "col": 1.0,
+            "id": "root",
+            "label": "Root key",
+            "row": 1.0,
+            "sub": "inside KMS / HSM",
+            "tone": "purple"
+          }
+        ],
+        "steps": [
+          {
+            "edges": ["e2"],
+            "nodes": ["dk", "root"],
+            "text": "Ask the KMS for a new data key. It returns a plaintext copy and a copy wrapped under the root key.",
+            "title": "Generate"
+          },
+          {
+            "edges": ["e1"],
+            "nodes": ["api", "dk"],
+            "text": "Encrypt the API key with the plaintext data key using an AEAD and a fresh nonce, then erase the plaintext data key.",
+            "title": "Seal"
+          },
+          {
+            "edges": ["e3"],
+            "nodes": ["row"],
+            "text": "Write the ciphertext and the wrapped data key to the row. Nothing in the row can be opened without the KMS.",
+            "title": "Store"
+          },
+          {
+            "edges": ["e2", "e1"],
+            "nodes": ["root", "dk", "api"],
+            "text": "To use the API key, send the wrapped data key to the KMS, get the plaintext data key back, and decrypt the row locally.",
+            "title": "Open"
+          }
+        ],
+        "title": "One user's API key in a three-level hierarchy",
+        "type": "flow",
+        "readerQuestions": [
+          {
+            "question": "What locks the API key?",
+            "answer": "data key"
+          },
+          {
+            "question": "What wraps the data key?",
+            "answer": "root key"
+          },
+          {
+            "question": "What does the database row store besides the ciphertext?",
+            "answer": "wrapped data key"
+          },
+          {
+            "question": "Where does the root key live?",
+            "answer": "KMS"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dh-flow-password-manager",
+      "expected": "pass",
+      "kind": "clear",
+      "reason": "a four-hop chain, one hop per step, labels are plain verbs",
+      "topic": "The password manager 2022 breach",
+      "block": {
+        "edges": [
+          {
+            "from": "home",
+            "id": "e1",
+            "label": "captures",
+            "to": "mp"
+          },
+          {
+            "from": "mp",
+            "id": "e2",
+            "label": "unlocks",
+            "to": "vault"
+          },
+          {
+            "from": "vault",
+            "id": "e3",
+            "label": "grants access",
+            "to": "store"
+          },
+          {
+            "from": "store",
+            "id": "e4",
+            "label": "decrypts",
+            "to": "s3"
+          }
+        ],
+        "nodes": [
+          {
+            "col": 0.0,
+            "id": "home",
+            "label": "Home computer",
+            "row": 0.0,
+            "sub": "keylogger installed",
+            "tone": "red"
+          },
+          {
+            "col": 1.0,
+            "id": "mp",
+            "label": "Master password",
+            "row": 0.0,
+            "sub": "typed after MFA",
+            "tone": "red"
+          },
+          {
+            "col": 2.0,
+            "id": "vault",
+            "label": "Corporate vault",
+            "row": 0.0,
+            "sub": "devops engineer's"
+          },
+          {
+            "col": 2.0,
+            "id": "store",
+            "label": "Shared storage",
+            "row": 1.0,
+            "sub": "backup decryption keys",
+            "tone": "purple"
+          },
+          {
+            "col": 1.0,
+            "id": "s3",
+            "label": "Vault backups",
+            "row": 1.0,
+            "sub": "Amazon S3",
+            "tone": "yellow"
+          }
+        ],
+        "steps": [
+          {
+            "nodes": ["home"],
+            "text": "One of the few engineers with access to the backup keys worked from a home computer. Malware there recorded keystrokes.",
+            "title": "Personal device"
+          },
+          {
+            "edges": ["e1"],
+            "nodes": ["home", "mp"],
+            "text": "The [[keylogger]] captured the master password as it was typed, after the MFA step had already passed. MFA did its job; the password was stolen downstream of it.",
+            "title": "Password after MFA"
+          },
+          {
+            "edges": ["e2"],
+            "nodes": ["mp", "vault"],
+            "text": "With the master password the attacker opened the engineer's corporate password manager vault, which held credentials to a shared cloud-storage environment.",
+            "title": "Vault opens"
+          },
+          {
+            "edges": ["e3", "e4"],
+            "nodes": ["vault", "store", "s3"],
+            "text": "That storage held the encryption keys for customer vault backups in S3. One person's laptop now led to everyone's backups.",
+            "title": "Backup keys"
+          }
+        ],
+        "title": "password manager, 2022: from a home computer to every customer's vault backup",
+        "type": "flow",
+        "readerQuestions": [
+          {
+            "question": "What kind of malware recorded the keystrokes?",
+            "answer": "keylogger"
+          },
+          {
+            "question": "Did MFA stop the attack?",
+            "answer": "no"
+          },
+          {
+            "question": "What did the master password unlock?",
+            "answer": "corporate vault"
+          },
+          {
+            "question": "Where were the vault backups stored?",
+            "answer": "S3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dh-flow-tutoring-request",
+      "expected": "pass",
+      "kind": "clear",
+      "reason": "a straight pipeline, one stage per step, step text says what each stage does",
+      "topic": "How a model reads a prompt",
+      "block": {
+        "caption": "Step through to follow the question from send to finished answer.",
+        "edges": [
+          {
+            "from": "app",
+            "id": "e1",
+            "label": "prompt text",
+            "to": "tokenize"
+          },
+          {
+            "from": "tokenize",
+            "id": "e2",
+            "label": "token IDs",
+            "to": "prefill"
+          },
+          {
+            "from": "prefill",
+            "id": "e3",
+            "label": "first token",
+            "to": "decode"
+          },
+          {
+            "from": "decode",
+            "id": "e4",
+            "label": "append, repeat",
+            "to": "decode"
+          },
+          {
+            "from": "decode",
+            "id": "e5",
+            "label": "each token",
+            "to": "stream"
+          }
+        ],
+        "nodes": [
+          {
+            "col": 0.0,
+            "id": "app",
+            "label": "Tutoring app",
+            "row": 0.0,
+            "sub": "builds the prompt"
+          },
+          {
+            "col": 1.0,
+            "id": "tokenize",
+            "label": "Tokenizer",
+            "row": 0.0,
+            "sub": "text to token IDs"
+          },
+          {
+            "col": 2.0,
+            "id": "prefill",
+            "label": "Prefill",
+            "row": 0.0,
+            "sub": "all prompt tokens at once",
+            "tone": "yellow"
+          },
+          {
+            "col": 3.0,
+            "id": "decode",
+            "label": "Decode",
+            "row": 0.0,
+            "sub": "one new token per step",
+            "tone": "purple"
+          },
+          {
+            "col": 4.0,
+            "id": "stream",
+            "label": "Student's screen",
+            "row": 0.0,
+            "sub": "words stream in"
+          }
+        ],
+        "steps": [
+          {
+            "edges": ["e1"],
+            "nodes": ["app"],
+            "text": "The app joins the system prompt, the lesson material, the chat so far and the new question into one prompt. Say it is 2,000 tokens.",
+            "title": "Build and send"
+          },
+          {
+            "edges": ["e2"],
+            "nodes": ["tokenize"],
+            "text": "The tokenizer turns the text into 2,000 token IDs. This is quick.",
+            "title": "Tokenize"
+          },
+          {
+            "edges": ["e3"],
+            "nodes": ["prefill"],
+            "text": "The model runs attention over all 2,000 tokens in one parallel pass, in every layer. This is the pause the student sees. A longer prompt means a longer pause.",
+            "title": "Prefill"
+          },
+          {
+            "edges": ["e4"],
+            "nodes": ["decode"],
+            "text": "The model predicts one token, appends it, and runs again for the next. The steps cannot run side by side, because each one needs the token before it.",
+            "title": "Decode"
+          },
+          {
+            "edges": ["e5"],
+            "nodes": ["stream"],
+            "text": "Each new token is sent to the student's screen as soon as it exists. Decode stops when the model predicts a special end token or hits a length limit.",
+            "title": "Stream"
+          }
+        ],
+        "title": "One tutoring request",
+        "type": "flow",
+        "readerQuestions": [
+          {
+            "question": "Which phase reads all prompt tokens at once?",
+            "answer": "prefill"
+          },
+          {
+            "question": "How many tokens does decode add per step?",
+            "answer": "one"
+          },
+          {
+            "question": "What turns the prompt text into token IDs?",
+            "answer": "tokenizer"
+          },
+          {
+            "question": "Which phase causes the pause before the first word?",
+            "answer": "prefill"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dh-flow-abstract-oauth",
+      "expected": "pass",
+      "kind": "clear",
+      "reason": "four roles, four steps, arrows named for what they carry",
+      "topic": "OAuth roles and tokens",
+      "block": {
+        "edges": [
+          {
+            "from": "app",
+            "id": "e1",
+            "label": "asks approval",
+            "to": "you"
+          },
+          {
+            "from": "you",
+            "id": "e2",
+            "label": "grant",
+            "to": "app"
+          },
+          {
+            "from": "app",
+            "id": "e3",
+            "label": "grant",
+            "to": "as"
+          },
+          {
+            "from": "as",
+            "id": "e4",
+            "label": "access token",
+            "to": "app"
+          },
+          {
+            "from": "app",
+            "id": "e5",
+            "label": "access token",
+            "to": "rs"
+          },
+          {
+            "from": "rs",
+            "id": "e6",
+            "label": "photos",
+            "to": "app"
+          }
+        ],
+        "nodes": [
+          {
+            "col": 0.0,
+            "id": "you",
+            "label": "You",
+            "row": 0.0,
+            "sub": "resource owner"
+          },
+          {
+            "col": 1.0,
+            "id": "app",
+            "label": "PhotoPrint",
+            "row": 1.0,
+            "sub": "client",
+            "tone": "yellow"
+          },
+          {
+            "col": 2.0,
+            "id": "as",
+            "label": "Example ID login",
+            "row": 0.0,
+            "sub": "authorization server"
+          },
+          {
+            "col": 2.0,
+            "id": "rs",
+            "label": "Photos API",
+            "row": 2.0,
+            "sub": "resource server"
+          }
+        ],
+        "steps": [
+          {
+            "edges": ["e1"],
+            "nodes": ["app", "you"],
+            "text": "PhotoPrint asks you to approve access to your photos. In practice this happens on Example ID's own login page, not inside PhotoPrint.",
+            "title": "Ask"
+          },
+          {
+            "edges": ["e2"],
+            "nodes": ["you", "app"],
+            "text": "You approve, and PhotoPrint receives an authorization grant: a credential that represents your yes. It is not yet usable against the API.",
+            "title": "Approve"
+          },
+          {
+            "edges": ["e3", "e4"],
+            "nodes": ["app", "as"],
+            "text": "PhotoPrint authenticates itself to Example ID's authorization server and presents the grant. If both check out, the server issues an access token.",
+            "title": "Trade"
+          },
+          {
+            "edges": ["e5", "e6"],
+            "nodes": ["app", "rs"],
+            "text": "PhotoPrint calls the Photos API with the access token. The API validates the token and returns the photos. PhotoPrint never saw your password.",
+            "title": "Use"
+          }
+        ],
+        "title": "The abstract OAuth flow for PhotoPrint",
+        "type": "flow",
+        "readerQuestions": [
+          {
+            "question": "Who issues the access token?",
+            "answer": "Example ID login"
+          },
+          {
+            "question": "What does PhotoPrint send to the Photos API?",
+            "answer": "access token"
+          },
+          {
+            "question": "What does PhotoPrint receive when you approve?",
+            "answer": "grant"
+          },
+          {
+            "question": "Does PhotoPrint ever see your password?",
+            "answer": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dh-code-envelope-fixture",
+      "expected": "pass",
+      "kind": "clear",
+      "reason": "the hand-written envelope diagram: three parties, a few short arrows per step, step text matches the arrows",
+      "topic": "Envelope encryption",
+      "block": {
+        "type": "code",
+        "title": "Envelope encryption with a per-row data key and root key rotation",
+        "lang": "python",
+        "code": "import hashlib, hmac, secrets\n\ndef seal(key, plaintext):                      # toy AEAD from module 1\n    nonce = secrets.token_bytes(12)            # fresh nonce every call\n    stream = hashlib.sha256(key + nonce).digest()\n    ct = bytes(a ^ b for a, b in zip(plaintext, stream))\n    tag = hmac.new(key, nonce + ct, hashlib.sha256).digest()[:16]\n    return nonce + ct + tag\n\ndef open_(key, blob):\n    nonce, ct, tag = blob[:12], blob[12:-16], blob[-16:]\n    if not hmac.compare_digest(tag, hmac.new(key, nonce + ct, hashlib.sha256).digest()[:16]):\n        raise ValueError(\"tag mismatch\")\n    stream = hashlib.sha256(key + nonce).digest()\n    return bytes(a ^ b for a, b in zip(ct, stream))\n\nclass ToyKMS:\n    \"\"\"Stands in for an HSM-backed KMS: the root key never leaves this object.\"\"\"\n    def __init__(self):\n        self._root = secrets.token_bytes(32)\n        self.calls = 0\n    def generate_data_key(self):\n        self.calls += 1\n        dk = secrets.token_bytes(32)\n        return dk, seal(self._root, dk)        # plaintext copy, wrapped copy\n    def decrypt(self, wrapped):\n        self.calls += 1\n        return open_(self._root, wrapped)\n    def rotate(self, wrapped_keys):\n        old, self._root = self._root, secrets.token_bytes(32)\n        return [seal(self._root, open_(old, w)) for w in wrapped_keys]\n\nkms = ToyKMS()\nrows = {}\nfor user, api_key in [(\"u1\", b\"sk_live_aa11\"), (\"u2\", b\"sk_live_bb22\"), (\"u3\", b\"sk_live_cc33\")]:\n    dk, wrapped = kms.generate_data_key()      # one data key per row\n    rows[user] = {\"wrapped_dk\": wrapped, \"ct\": seal(dk, api_key)}\n    del dk                                     # never stored in plaintext\n\n# Read u2: ask the KMS to unwrap the data key, then decrypt locally.\ndk = kms.decrypt(rows[\"u2\"][\"wrapped_dk\"])\nprint(\"u2 ->\", open_(dk, rows[\"u2\"][\"ct\"]).decode())\n\n# Rotate the root key: only the 32-byte wrapped keys change, API key ciphertexts do not.\nbefore = [r[\"ct\"] for r in rows.values()]\nfor r, new in zip(rows.values(), kms.rotate([r[\"wrapped_dk\"] for r in rows.values()])):\n    r[\"wrapped_dk\"] = new\nprint(\"ciphertexts unchanged:\", before == [r[\"ct\"] for r in rows.values()])\nprint(\"u3 after rotation ->\", open_(kms.decrypt(rows[\"u3\"][\"wrapped_dk\"]), rows[\"u3\"][\"ct\"]).decode())\nprint(\"KMS calls:\", kms.calls)",
+        "runnable": "python",
+        "variants": [
+          {
+            "lang": "typescript",
+            "code": "const randomBytes = (size: number): Uint8Array => crypto.getRandomValues(new Uint8Array(size));\nconst join = (...parts: Uint8Array[]): Uint8Array => {\n  const joined = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));\n  parts.reduce((offset, part) => (joined.set(part, offset), offset + part.length), 0);\n  return joined;\n};\nconst sha256 = async (...parts: Uint8Array[]) => new Uint8Array(await crypto.subtle.digest('SHA-256', join(...parts)));\nconst xor = (data: Uint8Array, stream: Uint8Array) => data.map((byte, index) => byte ^ stream[index]);\n\nasync function seal(key: Uint8Array, plaintext: Uint8Array): Promise<Uint8Array> {\n  const nonce = randomBytes(12);                      // fresh nonce every call\n  const ciphertext = xor(plaintext, await sha256(key, nonce));\n  const tag = (await sha256(key, nonce, ciphertext)).slice(0, 16);\n  return join(nonce, ciphertext, tag);\n}\n\nasync function open(key: Uint8Array, blob: Uint8Array): Promise<Uint8Array> {\n  const [nonce, ciphertext, tag] = [blob.slice(0, 12), blob.slice(12, -16), blob.slice(-16)];\n  const expected = (await sha256(key, nonce, ciphertext)).slice(0, 16);\n  if (expected.some((byte, index) => byte !== tag[index])) throw new Error('tag mismatch');\n  return xor(ciphertext, await sha256(key, nonce));\n}\n\nclass ToyKMS {\n  #root = randomBytes(32);                            // the root key never leaves this object\n  calls = 0;\n  async generateDataKey(): Promise<[Uint8Array, Uint8Array]> {\n    this.calls += 1;\n    const dataKey = randomBytes(32);\n    return [dataKey, await seal(this.#root, dataKey)]; // plaintext copy, wrapped copy\n  }\n  async decrypt(wrapped: Uint8Array): Promise<Uint8Array> {\n    this.calls += 1;\n    return open(this.#root, wrapped);\n  }\n  async rotate(wrappedKeys: Uint8Array[]): Promise<Uint8Array[]> {\n    const old = this.#root;\n    this.#root = randomBytes(32);\n    return Promise.all(wrappedKeys.map(async (wrapped) => seal(this.#root, await open(old, wrapped))));\n  }\n}\n\nconst kms = new ToyKMS();\nconst rows: Record<string, { wrappedDataKey: Uint8Array; ciphertext: Uint8Array }> = {};\nfor (const [user, apiKey] of [['u1', 'sk_live_aa11'], ['u2', 'sk_live_bb22'], ['u3', 'sk_live_cc33']]) {\n  const [dataKey, wrapped] = await kms.generateDataKey(); // one data key per row\n  rows[user] = { wrappedDataKey: wrapped, ciphertext: await seal(dataKey, new TextEncoder().encode(apiKey)) };\n}\n\n// Read u2: ask the KMS to unwrap the data key, then decrypt locally.\nconst dataKey = await kms.decrypt(rows.u2.wrappedDataKey);\nconsole.log('u2 ->', new TextDecoder().decode(await open(dataKey, rows.u2.ciphertext)));\n\n// Rotate the root key: only the 32-byte wrapped keys change, API key ciphertexts do not.\nconst before = Object.values(rows).map((row) => row.ciphertext);\nconst rewrapped = await kms.rotate(Object.values(rows).map((row) => row.wrappedDataKey));\nObject.values(rows).forEach((row, index) => (row.wrappedDataKey = rewrapped[index]));\nconsole.log('ciphertexts unchanged:', before.every((ciphertext, index) => ciphertext === Object.values(rows)[index].ciphertext) ? 'True' : 'False');\nconst u3Key = await kms.decrypt(rows.u3.wrappedDataKey);\nconsole.log('u3 after rotation ->', new TextDecoder().decode(await open(u3Key, rows.u3.ciphertext)));\nconsole.log('KMS calls:', kms.calls);",
+            "runnable": "typescript"
+          }
+        ],
+        "logic": {
+          "goal": "Each API key is locked with its own data key, so swapping the root key only touches the small locked data keys.",
+          "names": [
+            {
+              "plain": "key service",
+              "identifier": "ToyKMS"
+            },
+            {
+              "plain": "database",
+              "identifier": "rows"
+            },
+            {
+              "plain": "lock",
+              "identifier": "seal"
+            },
+            {
+              "plain": "unlock",
+              "identifier": "open_"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Lock and unlock helpers",
+              "text": "Two small helpers lock and unlock bytes with a key.",
+              "lines": {
+                "python": [[1, 15]],
+                "typescript": [[1, 22]]
+              },
+              "skippable": true
+            },
+            {
+              "title": "The key service",
+              "text": "The key service keeps the root key and never hands it out.",
+              "lines": {
+                "python": [[17, 31]],
+                "typescript": [[24, 41]]
+              }
+            },
+            {
+              "title": "Store each user's API key",
+              "text": "For each user the app asks for a new data key, locks the API key with it and stores only locked copies.",
+              "lines": {
+                "python": [[33, 38]],
+                "typescript": [[43, 48]]
+              },
+              "holds": [
+                {
+                  "claim": "Three rows are stored",
+                  "check": {
+                    "python": "len(rows) == 3",
+                    "typescript": "Object.keys(rows).length === 3"
+                  }
+                },
+                {
+                  "claim": "No row holds an API key in plain text",
+                  "check": {
+                    "python": "all(b'sk_live' not in row['ct'] for row in rows.values())",
+                    "typescript": "Object.values(rows).every((row) => !new TextDecoder().decode(row.ciphertext).includes('sk_live'))"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Read u2's API key",
+              "text": "The key service unlocks u2's data key, and the app unlocks the API key itself.",
+              "lines": {
+                "python": [[40, 42]],
+                "typescript": [[50, 52]]
+              },
+              "prints": "u2 -> sk_live_bb22"
+            },
+            {
+              "title": "Swap the root key",
+              "text": "The key service locks every data key again under a new root key. The locked API keys stay the same.",
+              "lines": {
+                "python": [[44, 48]],
+                "typescript": [[54, 58]]
+              },
+              "prints": "ciphertexts unchanged: True",
+              "holds": [
+                {
+                  "claim": "The key service was asked 4 times so far",
+                  "check": {
+                    "python": "kms.calls == 4",
+                    "typescript": "kms.calls === 4"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Read u3 again",
+              "text": "u3's API key still unlocks after the swap.",
+              "lines": {
+                "python": [[49, 50]],
+                "typescript": [[59, 61]]
+              },
+              "prints": "u3 after rotation -> sk_live_cc33\nKMS calls: 5"
+            }
+          ],
+          "diagram": {
+            "parties": [
+              {
+                "id": "key",
+                "label": "Key service",
+                "sub": "ToyKMS",
+                "identifier": "kms",
+                "code": [
+                  {
+                    "symbol": "ToyKMS",
+                    "title": "Whole class",
+                    "summary": "Holds the root key and wraps and unwraps data keys with it.",
+                    "lines": {
+                      "python": [17, 31],
+                      "typescript": [24, 41]
+                    },
+                    "notes": {
+                      "python": [
+                        {
+                          "line": 18,
+                          "text": "The root key never leaves this object."
+                        }
+                      ],
+                      "typescript": [
+                        {
+                          "line": 25,
+                          "text": "The root key never leaves this object."
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "symbol": "generate_data_key",
+                    "title": "Make a data key",
+                    "summary": "Returns a new data key twice: in plain and locked with the root key.",
+                    "lines": {
+                      "python": [22, 25],
+                      "typescript": [27, 31]
+                    },
+                    "notes": {
+                      "python": [
+                        {
+                          "line": 25,
+                          "text": "The root key locks the copy here, but never leaves this object."
+                        }
+                      ],
+                      "typescript": [
+                        {
+                          "line": 30,
+                          "text": "The root key locks the copy here, but never leaves this object."
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "symbol": "decrypt",
+                    "title": "Unlock a data key",
+                    "summary": "Unlocks one locked data key with the root key.",
+                    "lines": {
+                      "python": [26, 28],
+                      "typescript": [32, 35]
+                    }
+                  },
+                  {
+                    "symbol": "rotate",
+                    "title": "Swap the root key",
+                    "summary": "Unlocks every data key with the old root key and locks it again with a new one.",
+                    "lines": {
+                      "python": [29, 31],
+                      "typescript": [36, 40]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "app",
+                "label": "App server",
+                "sub": "main code",
+                "identifier": "<module>"
+              },
+              {
+                "id": "database",
+                "label": "Database",
+                "sub": "rows",
+                "identifier": "rows"
+              }
+            ],
+            "messages": [
+              {
+                "id": "ask-data-key",
+                "from": "app",
+                "to": "key",
+                "label": "new data key?",
+                "step": 3,
+                "lines": {
+                  "python": [36, 36],
+                  "typescript": [46, 46]
+                },
+                "calls": "generate_data_key"
+              },
+              {
+                "id": "data-key",
+                "from": "key",
+                "to": "app",
+                "label": "plain + locked copy",
+                "step": 3,
+                "lines": {
+                  "python": [36, 36],
+                  "typescript": [46, 46]
+                }
+              },
+              {
+                "id": "store-row",
+                "from": "app",
+                "to": "database",
+                "label": "save both locked keys",
+                "step": 3,
+                "lines": {
+                  "python": [37, 37],
+                  "typescript": [47, 47]
+                }
+              },
+              {
+                "id": "unlock-u2",
+                "from": "app",
+                "to": "key",
+                "label": "unlock u2's data key",
+                "step": 4,
+                "lines": {
+                  "python": [41, 41],
+                  "typescript": [51, 51]
+                },
+                "calls": "decrypt"
+              },
+              {
+                "id": "u2-key",
+                "from": "key",
+                "to": "app",
+                "label": "plain data key",
+                "step": 4,
+                "lines": {
+                  "python": [41, 41],
+                  "typescript": [51, 51]
+                }
+              },
+              {
+                "id": "rotate",
+                "from": "app",
+                "to": "key",
+                "label": "rotate 3 locked keys",
+                "step": 5,
+                "lines": {
+                  "python": [46, 46],
+                  "typescript": [56, 56]
+                },
+                "calls": "rotate"
+              },
+              {
+                "id": "relocked",
+                "from": "key",
+                "to": "app",
+                "label": "3 re-locked keys",
+                "step": 5,
+                "lines": {
+                  "python": [46, 46],
+                  "typescript": [56, 56]
+                }
+              },
+              {
+                "id": "save-relocked",
+                "from": "app",
+                "to": "database",
+                "label": "save new locked keys",
+                "step": 5,
+                "lines": {
+                  "python": [47, 47],
+                  "typescript": [57, 57]
+                }
+              },
+              {
+                "id": "unlock-u3",
+                "from": "app",
+                "to": "key",
+                "label": "unlock u3's data key",
+                "step": 6,
+                "lines": {
+                  "python": [49, 49],
+                  "typescript": [59, 59]
+                },
+                "calls": "decrypt"
+              },
+              {
+                "id": "u3-key",
+                "from": "key",
+                "to": "app",
+                "label": "plain data key",
+                "step": 6,
+                "lines": {
+                  "python": [49, 49],
+                  "typescript": [59, 59]
+                }
+              }
+            ],
+            "readerQuestions": [
+              {
+                "question": "Which part keeps the root key?",
+                "answer": "Key service"
+              },
+              {
+                "question": "What does the database store for each user?",
+                "answer": "locked keys"
+              },
+              {
+                "question": "Which part unlocks the API key itself?",
+                "answer": "App server"
+              },
+              {
+                "question": "How many locked keys does the root key swap touch?",
+                "answer": "3"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "dh-code-envelope-dry-run",
+      "expected": "fail",
+      "kind": "borderline",
+      "reason": "step 5 packs nine arrows, rotation and a later read of u3, and several labels run to six words",
+      "topic": "Envelope encryption",
+      "block": {
+        "code": "import hashlib, hmac, secrets\n\ndef seal(key, plaintext):                      # toy AEAD from module 1\n    nonce = secrets.token_bytes(12)            # fresh nonce every call\n    stream = hashlib.sha256(key + nonce).digest()\n    ct = bytes(a ^ b for a, b in zip(plaintext, stream))\n    tag = hmac.new(key, nonce + ct, hashlib.sha256).digest()[:16]\n    return nonce + ct + tag\n\ndef open_(key, blob):\n    nonce, ct, tag = blob[:12], blob[12:-16], blob[-16:]\n    if not hmac.compare_digest(tag, hmac.new(key, nonce + ct, hashlib.sha256).digest()[:16]):\n        raise ValueError(\"tag mismatch\")\n    stream = hashlib.sha256(key + nonce).digest()\n    return bytes(a ^ b for a, b in zip(ct, stream))\n\nclass ToyKMS:\n    \"\"\"Stands in for an HSM-backed KMS: the root key never leaves this object.\"\"\"\n    def __init__(self):\n        self._root = secrets.token_bytes(32)\n        self.calls = 0\n    def generate_data_key(self):\n        self.calls += 1\n        dk = secrets.token_bytes(32)\n        return dk, seal(self._root, dk)        # plaintext copy, wrapped copy\n    def decrypt(self, wrapped):\n        self.calls += 1\n        return open_(self._root, wrapped)\n    def rotate(self, wrapped_keys):\n        old, self._root = self._root, secrets.token_bytes(32)\n        return [seal(self._root, open_(old, w)) for w in wrapped_keys]\n\nkms = ToyKMS()\nrows = {}\nfor user, api_key in [(\"u1\", b\"sk_live_aa11\"), (\"u2\", b\"sk_live_bb22\"), (\"u3\", b\"sk_live_cc33\")]:\n    dk, wrapped = kms.generate_data_key()      # one data key per row\n    rows[user] = {\"wrapped_dk\": wrapped, \"ct\": seal(dk, api_key)}\n    del dk                                     # never stored in plaintext\n\n# Read u2: ask the KMS to unwrap the data key, then decrypt locally.\ndk = kms.decrypt(rows[\"u2\"][\"wrapped_dk\"])\nprint(\"u2 ->\", open_(dk, rows[\"u2\"][\"ct\"]).decode())\n\n# Rotate the root key: only the 32-byte wrapped keys change, API key ciphertexts do not.\nbefore = [r[\"ct\"] for r in rows.values()]\nfor r, new in zip(rows.values(), kms.rotate([r[\"wrapped_dk\"] for r in rows.values()])):\n    r[\"wrapped_dk\"] = new\nprint(\"ciphertexts unchanged:\", before == [r[\"ct\"] for r in rows.values()])\nprint(\"u3 after rotation ->\", open_(kms.decrypt(rows[\"u3\"][\"wrapped_dk\"]), rows[\"u3\"][\"ct\"]).decode())\nprint(\"KMS calls:\", kms.calls)\n",
+        "expectedOutput": "u2 -> sk_live_bb22\nciphertexts unchanged: True\nu3 after rotation -> sk_live_cc33\nKMS calls: 5\n",
+        "lang": "python",
+        "runnable": "python",
+        "title": "Envelope encryption with a per-row data key and root key rotation",
+        "type": "code",
+        "logic": {
+          "goal": "The sample shows that each row's API key uses its own data key, so rotating the root key requires rewrapping data keys rather than re-encrypting API keys.",
+          "names": [
+            {
+              "plain": "key service",
+              "identifier": "ToyKMS"
+            },
+            {
+              "plain": "key service handle",
+              "identifier": "kms"
+            },
+            {
+              "plain": "database rows",
+              "identifier": "rows"
+            },
+            {
+              "plain": "data key",
+              "identifier": "dk"
+            },
+            {
+              "plain": "wrapped data key",
+              "identifier": "wrapped_dk"
+            },
+            {
+              "plain": "API-key ciphertext",
+              "identifier": "ct"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Lock and unlock helpers",
+              "text": "The helpers add a nonce and tag when locking bytes, then check the tag before unlocking. This is toy cryptography, not production AEAD.",
+              "lines": {
+                "python": [[1, 15]]
+              },
+              "skippable": true
+            },
+            {
+              "title": "The key service",
+              "text": "The root key stays in a private-by-convention field of the key service. Rotation unwraps each data key with the old root key, then wraps it with the new one.",
+              "lines": {
+                "python": [[17, 31]]
+              }
+            },
+            {
+              "title": "Store one key per row",
+              "text": "For each user, the app gets a fresh data key, encrypts the API key with it, and stores the ciphertext and wrapped data key. The plaintext data key exists briefly in app memory, but is not put in the row.",
+              "lines": {
+                "python": [[33, 38]]
+              },
+              "holds": [
+                {
+                  "claim": "Three user rows are stored",
+                  "check": {
+                    "python": "len(rows) == 3"
+                  }
+                },
+                {
+                  "claim": "No row's ciphertext contains the API keys' plain-text prefix",
+                  "check": {
+                    "python": "all(b'sk_live' not in row['ct'] for row in rows.values())"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Read u2's API key",
+              "text": "The app asks the key service to unwrap u2's data key, then uses that key to decrypt the API key.",
+              "lines": {
+                "python": [[40, 42]]
+              },
+              "prints": "u2 -> sk_live_bb22"
+            },
+            {
+              "title": "Rotate the root key",
+              "text": "The key service rewraps each data key under a new root key, and the app replaces only the wrapped copies in the rows. The API-key ciphertexts stay unchanged; the later read succeeds with the new root key.",
+              "lines": {
+                "python": [[44, 50]]
+              },
+              "prints": "ciphertexts unchanged: True\nu3 after rotation -> sk_live_cc33\nKMS calls: 5",
+              "holds": [
+                {
+                  "claim": "API-key ciphertexts are unchanged",
+                  "check": {
+                    "python": "before == [r['ct'] for r in rows.values()]"
+                  }
+                },
+                {
+                  "claim": "The key service recorded three data-key generations and two decryptions",
+                  "check": {
+                    "python": "kms.calls == 5"
+                  }
+                }
+              ]
+            }
+          ],
+          "diagram": {
+            "parties": [
+              {
+                "id": "app",
+                "label": "App server",
+                "sub": "top-level code",
+                "identifier": "<module>"
+              },
+              {
+                "id": "key",
+                "label": "Key service",
+                "sub": "ToyKMS",
+                "identifier": "kms",
+                "code": [
+                  {
+                    "symbol": "generate_data_key",
+                    "title": "Generate a data key",
+                    "summary": "Creates a data key and returns it with a copy wrapped by the root key.",
+                    "lines": {
+                      "python": [22, 25]
+                    }
+                  },
+                  {
+                    "symbol": "decrypt",
+                    "title": "Unwrap a data key",
+                    "summary": "Uses the root key to unwrap one data key.",
+                    "lines": {
+                      "python": [26, 28]
+                    }
+                  },
+                  {
+                    "symbol": "rotate",
+                    "title": "Rewrap data keys",
+                    "summary": "Wraps the supplied data keys with a new root key.",
+                    "lines": {
+                      "python": [29, 31]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "database",
+                "label": "Database",
+                "sub": "rows",
+                "identifier": "rows"
+              }
+            ],
+            "messages": [
+              {
+                "id": "generate-data-key",
+                "from": "app",
+                "to": "key",
+                "label": "Generate a row's data key",
+                "step": 3,
+                "lines": {
+                  "python": [36, 36]
+                },
+                "calls": "generate_data_key"
+              },
+              {
+                "id": "generated-key",
+                "from": "key",
+                "to": "app",
+                "label": "Plain and wrapped data key",
+                "step": 3,
+                "lines": {
+                  "python": [36, 36]
+                }
+              },
+              {
+                "id": "store-row",
+                "from": "app",
+                "to": "database",
+                "label": "Wrapped data key and API-key ciphertext",
+                "step": 3,
+                "lines": {
+                  "python": [37, 37]
+                }
+              },
+              {
+                "id": "read-u2-wrapped-key",
+                "from": "database",
+                "to": "app",
+                "label": "u2's wrapped data key",
+                "step": 4,
+                "lines": {
+                  "python": [41, 41]
+                }
+              },
+              {
+                "id": "unwrap-u2-key",
+                "from": "app",
+                "to": "key",
+                "label": "Unwrap u2's data key",
+                "step": 4,
+                "lines": {
+                  "python": [41, 41]
+                },
+                "calls": "decrypt"
+              },
+              {
+                "id": "u2-plain-data-key",
+                "from": "key",
+                "to": "app",
+                "label": "Plain data key",
+                "step": 4,
+                "lines": {
+                  "python": [41, 41]
+                }
+              },
+              {
+                "id": "read-u2-ciphertext",
+                "from": "database",
+                "to": "app",
+                "label": "u2's API-key ciphertext",
+                "step": 4,
+                "lines": {
+                  "python": [42, 42]
+                }
+              },
+              {
+                "id": "read-ciphertexts-for-comparison",
+                "from": "database",
+                "to": "app",
+                "label": "API-key ciphertexts before rotation",
+                "step": 5,
+                "lines": {
+                  "python": [45, 45]
+                }
+              },
+              {
+                "id": "read-wrapped-keys-for-rotation",
+                "from": "database",
+                "to": "app",
+                "label": "Wrapped data keys",
+                "step": 5,
+                "lines": {
+                  "python": [46, 46]
+                }
+              },
+              {
+                "id": "rotate-wrapped-keys",
+                "from": "app",
+                "to": "key",
+                "label": "Rewrap all data keys",
+                "step": 5,
+                "lines": {
+                  "python": [46, 46]
+                },
+                "calls": "rotate"
+              },
+              {
+                "id": "return-rotated-keys",
+                "from": "key",
+                "to": "app",
+                "label": "Data keys wrapped by the new root key",
+                "step": 5,
+                "lines": {
+                  "python": [46, 46]
+                }
+              },
+              {
+                "id": "update-wrapped-keys",
+                "from": "app",
+                "to": "database",
+                "label": "Replace wrapped data keys",
+                "step": 5,
+                "lines": {
+                  "python": [47, 47]
+                }
+              },
+              {
+                "id": "read-u3-wrapped-key",
+                "from": "database",
+                "to": "app",
+                "label": "u3's wrapped data key",
+                "step": 5,
+                "lines": {
+                  "python": [49, 49]
+                }
+              },
+              {
+                "id": "unwrap-u3-key",
+                "from": "app",
+                "to": "key",
+                "label": "Unwrap u3's data key",
+                "step": 5,
+                "lines": {
+                  "python": [49, 49]
+                },
+                "calls": "decrypt"
+              },
+              {
+                "id": "u3-plain-data-key",
+                "from": "key",
+                "to": "app",
+                "label": "Plain data key",
+                "step": 5,
+                "lines": {
+                  "python": [49, 49]
+                }
+              },
+              {
+                "id": "read-u3-ciphertext",
+                "from": "database",
+                "to": "app",
+                "label": "u3's API-key ciphertext",
+                "step": 5,
+                "lines": {
+                  "python": [49, 49]
+                }
+              }
+            ],
+            "readerQuestions": [
+              {
+                "question": "Which part keeps the root key?",
+                "answer": "Key service"
+              },
+              {
+                "question": "What does the app store in each row besides the ciphertext?",
+                "answer": "wrapped data key"
+              },
+              {
+                "question": "During rotation, do the API key ciphertexts change?",
+                "answer": "no"
+              },
+              {
+                "question": "Which part does the app ask to rewrap the data keys?",
+                "answer": "Key service"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "dh-code-har-replay",
+      "expected": "pass",
+      "kind": "borderline",
+      "reason": "each step has one arrow and plain text, though the attacker is not a party and two arrows only say HAR text",
+      "topic": "Session cookies in HAR files",
+      "block": {
+        "code": "import json, secrets\n\n# ---- a toy web app: password + MFA once, then a session cookie ----\nsessions = {}\n\ndef login(user, password, mfa_code):\n    if password == \"correct horse\" and mfa_code == \"492817\":\n        sid = secrets.token_hex(16)\n        sessions[sid] = user\n        return sid\n    return None\n\ndef get_cases(cookie):                    # every later request checks only the cookie\n    return f\"200 cases for {sessions[cookie]}\" if cookie in sessions else \"401\"\n\nsid = login(\"support-admin\", \"correct horse\", \"492817\")\n\n# ---- the admin records a HAR file to debug a page and uploads it to a ticket ----\nhar = {\"log\": {\"entries\": [{\"request\": {\"url\": \"https://admin.example/cases\",\n        \"headers\": [{\"name\": \"Cookie\", \"value\": f\"sid={sid}\"},\n                    {\"name\": \"Accept\", \"value\": \"text/html\"}]}}]}}\nuploaded = json.dumps(har)\n\n# ---- an attacker who can read uploaded tickets replays the cookie ----\nstolen = json.loads(uploaded)[\"log\"][\"entries\"][0][\"request\"][\"headers\"][0][\"value\"][4:]\nprint(\"attacker, no password, no MFA:\", get_cases(stolen))\n\n# ---- the fix at the point of upload: strip credentials before the file is stored ----\ndef scrub(har_text):\n    h = json.loads(har_text)\n    for e in h[\"log\"][\"entries\"]:\n        for hd in e[\"request\"][\"headers\"]:\n            if hd[\"name\"].lower() in (\"cookie\", \"authorization\"):\n                hd[\"value\"] = \"REDACTED\"\n    return json.dumps(h)\n\nprint(\"cookie left after scrub:\", sid in scrub(uploaded))\n\n# ---- and the fix after the fact: kill the session server-side ----\nsessions.pop(sid)\nprint(\"replay after revoke:\", get_cases(stolen))\n",
+        "expectedOutput": "attacker, no password, no MFA: 200 cases for support-admin\ncookie left after scrub: False\nreplay after revoke: 401\n",
+        "lang": "python",
+        "runnable": "python",
+        "title": "Replaying a session cookie from an uploaded HAR file",
+        "type": "code",
+        "logic": {
+          "goal": "The sample shows that an uploaded HAR file can expose a live session cookie, while stripping credentials or revoking the session stops the cookie from working.",
+          "names": [
+            {
+              "plain": "session table",
+              "identifier": "sessions"
+            },
+            {
+              "plain": "session ID",
+              "identifier": "sid"
+            },
+            {
+              "plain": "HAR object",
+              "identifier": "har"
+            },
+            {
+              "plain": "uploaded HAR text",
+              "identifier": "uploaded"
+            },
+            {
+              "plain": "stolen cookie value",
+              "identifier": "stolen"
+            },
+            {
+              "plain": "case handler",
+              "identifier": "get_cases"
+            },
+            {
+              "plain": "HAR scrubber",
+              "identifier": "scrub"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Create a live session",
+              "text": "The login helper checks the password and MFA code, creates a random session ID, and stores its user in the session table. The case handler trusts that ID on later requests.",
+              "lines": {
+                "python": [[1, 16]]
+              },
+              "holds": [
+                {
+                  "claim": "The session belongs to support-admin.",
+                  "check": {
+                    "python": "sessions[sid] == \"support-admin\""
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Record and upload the HAR",
+              "text": "The HAR object includes the session cookie in a request header. The sample serializes the HAR into the uploaded text.",
+              "lines": {
+                "python": [[18, 22]]
+              },
+              "holds": [
+                {
+                  "claim": "The uploaded HAR contains the session cookie.",
+                  "check": {
+                    "python": "json.loads(uploaded)[\"log\"][\"entries\"][0][\"request\"][\"headers\"][0][\"value\"] == f\"sid={sid}\""
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Replay the uploaded cookie",
+              "text": "The attacker extracts the cookie value from the uploaded HAR and sends it to the case handler. The handler returns cases without asking for the password or MFA code again.",
+              "lines": {
+                "python": [[24, 26]]
+              },
+              "prints": "attacker, no password, no MFA: 200 cases for support-admin",
+              "holds": [
+                {
+                  "claim": "The extracted cookie is the live session ID.",
+                  "check": {
+                    "python": "stolen == sid"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Strip credentials at upload",
+              "text": "The scrubber replaces Cookie and Authorization header values, then serializes the HAR again. The check shows the session ID is absent from that scrubbed copy.",
+              "lines": {
+                "python": [[28, 37]]
+              },
+              "prints": "cookie left after scrub: False",
+              "holds": [
+                {
+                  "claim": "The scrubbed HAR does not contain the session ID.",
+                  "check": {
+                    "python": "sid not in scrub(uploaded)"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Revoke the server session",
+              "text": "The sample removes the session from the server-side table. Replaying the same cookie then gets a 401 response.",
+              "lines": {
+                "python": [[39, 41]]
+              },
+              "prints": "replay after revoke: 401",
+              "holds": [
+                {
+                  "claim": "The revoked session ID is no longer in the table.",
+                  "check": {
+                    "python": "sid not in sessions"
+                  }
+                }
+              ]
+            }
+          ],
+          "diagram": {
+            "parties": [
+              {
+                "id": "app",
+                "label": "App",
+                "sub": "top-level code",
+                "identifier": "<module>",
+                "code": [
+                  {
+                    "symbol": "login",
+                    "title": "Create a session",
+                    "summary": "Checks the credentials and adds a session to the table.",
+                    "lines": {
+                      "python": [6, 11]
+                    }
+                  },
+                  {
+                    "symbol": "get_cases",
+                    "title": "Check a cookie",
+                    "summary": "Uses the cookie to look up the session user.",
+                    "lines": {
+                      "python": [13, 14]
+                    }
+                  },
+                  {
+                    "symbol": "scrub",
+                    "title": "Scrub HAR headers",
+                    "summary": "Redacts Cookie and Authorization headers in serialized HAR data.",
+                    "lines": {
+                      "python": [29, 35]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "sessions",
+                "label": "Session table",
+                "sub": "in-memory mapping",
+                "identifier": "sessions"
+              },
+              {
+                "id": "uploaded",
+                "label": "Uploaded HAR",
+                "sub": "serialized text",
+                "identifier": "uploaded"
+              }
+            ],
+            "messages": [
+              {
+                "id": "store-session",
+                "from": "app",
+                "to": "sessions",
+                "label": "session ID mapped to user",
+                "step": 1,
+                "lines": {
+                  "python": [9, 9]
+                }
+              },
+              {
+                "id": "store-har",
+                "from": "app",
+                "to": "uploaded",
+                "label": "serialized HAR",
+                "step": 2,
+                "lines": {
+                  "python": [22, 22]
+                }
+              },
+              {
+                "id": "read-har",
+                "from": "uploaded",
+                "to": "app",
+                "label": "HAR text for cookie extraction",
+                "step": 3,
+                "lines": {
+                  "python": [25, 25]
+                }
+              },
+              {
+                "id": "read-har-for-scrub",
+                "from": "uploaded",
+                "to": "app",
+                "label": "HAR text passed to the scrubber",
+                "step": 4,
+                "lines": {
+                  "python": [37, 37]
+                }
+              },
+              {
+                "id": "revoke-session",
+                "from": "app",
+                "to": "sessions",
+                "label": "remove the session ID",
+                "step": 5,
+                "lines": {
+                  "python": [40, 40]
+                }
+              }
+            ],
+            "readerQuestions": [
+              {
+                "question": "Where does the server keep the session ID?",
+                "answer": "session table"
+              },
+              {
+                "question": "What leaks the session cookie?",
+                "answer": "uploaded HAR"
+              },
+              {
+                "question": "Does the handler ask for the MFA code again on replay?",
+                "answer": "no"
+              },
+              {
+                "question": "What response does the replay get after the session is revoked?",
+                "answer": "401"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "dh-code-passkey-prf",
+      "expected": "pass",
+      "kind": "borderline",
+      "reason": "two parties and short arrows; step 6 has four arrows but they show one idea, two salts compared",
+      "topic": "Passkey PRF as a wrapping key",
+      "block": {
+        "code": "import hashlib, hmac, secrets\n\nclass Authenticator:\n    \"\"\"A passkey on a security key or phone: the internal secret never leaves it.\"\"\"\n    def __init__(self):\n        self._cred_secret = secrets.token_bytes(32)\n    def get_assertion(self, prf_salt, user_touched):\n        if not user_touched:\n            raise PermissionError(\"no user presence\")\n        return hmac.new(self._cred_secret, prf_salt, hashlib.sha256).digest()  # PRF output\n\ndef hkdf(key, info):\n    prk = hmac.new(b\"\", key, hashlib.sha256).digest()\n    return hmac.new(prk, info + b\"\\x01\", hashlib.sha256).digest()\n\ndef xor(a, b):\n    return bytes(x ^ y for x, y in zip(a, b))\n\npasskey = Authenticator()\nsalt = secrets.token_bytes(32)                         # chosen and stored by the service\n\n# Enrolment: the PRF output becomes the user's wrapping key. Only salt and blob are stored.\nuser_key = hkdf(passkey.get_assertion(salt, user_touched=True), b\"api-key-wrap\")\nserver_db = {\"prf_salt\": salt, \"blob\": xor(b\"sk_live_7Qx2\", user_key)}\n\n# Attacker with the whole database, no authenticator: the salt is useless on its own.\nguess = xor(server_db[\"blob\"], hkdf(server_db[\"prf_salt\"], b\"api-key-wrap\"))\nprint(\"server data alone opens it:\", guess == b\"sk_live_7Qx2\")\n\n# Malware on the laptop asks the authenticator without a touch.\ntry:\n    passkey.get_assertion(server_db[\"prf_salt\"], user_touched=False)\nexcept PermissionError as e:\n    print(\"silent request:\", e)\n\n# The real user touches the key.\nk = hkdf(passkey.get_assertion(server_db[\"prf_salt\"], user_touched=True), b\"api-key-wrap\")\nprint(\"after a touch:\", xor(server_db[\"blob\"], k).decode())\n\n# A different salt gives an unrelated output, so one passkey can serve many purposes.\nprint(\"same output for another salt:\", passkey.get_assertion(b\"other\", True) == passkey.get_assertion(salt, True))\n",
+        "expectedOutput": "server data alone opens it: False\nsilent request: no user presence\nafter a touch: sk_live_7Qx2\nsame output for another salt: False\n",
+        "lang": "python",
+        "runnable": "python",
+        "title": "A passkey's PRF output as the user's wrapping key",
+        "type": "code",
+        "logic": {
+          "goal": "The sample shows that a passkey PRF output can derive a wrapping key, so the stored salt alone cannot open the blob but a user-presence-gated assertion can.",
+          "names": [
+            {
+              "plain": "passkey simulator",
+              "identifier": "Authenticator"
+            },
+            {
+              "plain": "passkey",
+              "identifier": "passkey"
+            },
+            {
+              "plain": "stored PRF salt",
+              "identifier": "salt"
+            },
+            {
+              "plain": "wrapping key",
+              "identifier": "user_key"
+            },
+            {
+              "plain": "server database",
+              "identifier": "server_db"
+            },
+            {
+              "plain": "attacker's guess",
+              "identifier": "guess"
+            },
+            {
+              "plain": "key derivation helper",
+              "identifier": "hkdf"
+            },
+            {
+              "plain": "toy XOR wrapper",
+              "identifier": "xor"
+            },
+            {
+              "plain": "unwrapped wrapping key",
+              "identifier": "k"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Passkey and byte helpers",
+              "text": "The `Authenticator` simulates a passkey: it keeps a private credential secret and computes an HMAC output from the salt only after user presence. `hkdf` derives a wrapping key, and `xor` is a toy reversible wrapper, not production encryption.",
+              "lines": {
+                "python": [[1, 17]]
+              }
+            },
+            {
+              "title": "Wrap the API key",
+              "text": "The passkey's assertion output supplies key material, which `hkdf` derives into a wrapping key. The sample stores the salt and a blob made by XORing the API key with that key.",
+              "lines": {
+                "python": [[19, 24]]
+              },
+              "holds": [
+                {
+                  "claim": "The database stores only the salt and blob",
+                  "check": {
+                    "python": "set(server_db) == {'prf_salt', 'blob'}"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Try the stored salt",
+              "text": "The attacker derives a key from the public salt instead of the passkey's PRF output. That key does not recover the API key.",
+              "lines": {
+                "python": [[26, 28]]
+              },
+              "prints": "server data alone opens it: False",
+              "holds": [
+                {
+                  "claim": "The attacker's guess is not the API key",
+                  "check": {
+                    "python": "guess != b'sk_live_7Qx2'"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Deny the silent request",
+              "text": "The laptop requests an assertion without user presence. The passkey simulator raises `PermissionError`, which the code catches and prints.",
+              "lines": {
+                "python": [[30, 34]]
+              },
+              "prints": "silent request: no user presence"
+            },
+            {
+              "title": "Unlock after a touch",
+              "text": "After the user touches the key, the assertion output derives the same wrapping key used at enrolment. XOR with that key recovers and prints the API key.",
+              "lines": {
+                "python": [[36, 38]]
+              },
+              "prints": "after a touch: sk_live_7Qx2",
+              "holds": [
+                {
+                  "claim": "The stored blob opens with the derived wrapping key",
+                  "check": {
+                    "python": "xor(server_db['blob'], k).decode() == 'sk_live_7Qx2'"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Compare different salts",
+              "text": "The sample compares assertions for two different salts. Their outputs differ, so the same passkey can produce distinct outputs for different purposes.",
+              "lines": {
+                "python": [[40, 41]]
+              },
+              "prints": "same output for another salt: False"
+            }
+          ],
+          "diagram": {
+            "parties": [
+              {
+                "id": "app",
+                "label": "Top-level code",
+                "sub": "enrolment and recovery",
+                "identifier": "<module>"
+              },
+              {
+                "id": "passkey",
+                "label": "Passkey",
+                "sub": "Authenticator instance",
+                "identifier": "passkey",
+                "code": [
+                  {
+                    "symbol": "get_assertion",
+                    "title": "Produce PRF output",
+                    "summary": "Checks user presence, then computes an HMAC output from the private credential secret and salt.",
+                    "lines": {
+                      "python": [7, 10]
+                    }
+                  }
+                ]
+              }
+            ],
+            "messages": [
+              {
+                "id": "enrolment-request",
+                "from": "app",
+                "to": "passkey",
+                "label": "Request assertion for stored salt",
+                "step": 2,
+                "lines": {
+                  "python": [23, 23]
+                },
+                "calls": "get_assertion"
+              },
+              {
+                "id": "enrolment-output",
+                "from": "passkey",
+                "to": "app",
+                "label": "PRF output",
+                "step": 2,
+                "lines": {
+                  "python": [23, 23]
+                }
+              },
+              {
+                "id": "silent-request",
+                "from": "app",
+                "to": "passkey",
+                "label": "Request assertion without a touch",
+                "step": 4,
+                "lines": {
+                  "python": [32, 32]
+                },
+                "calls": "get_assertion"
+              },
+              {
+                "id": "presence-error",
+                "from": "passkey",
+                "to": "app",
+                "label": "User presence required",
+                "step": 4,
+                "lines": {
+                  "python": [32, 32]
+                }
+              },
+              {
+                "id": "touched-request",
+                "from": "app",
+                "to": "passkey",
+                "label": "Request assertion after a touch",
+                "step": 5,
+                "lines": {
+                  "python": [37, 37]
+                },
+                "calls": "get_assertion"
+              },
+              {
+                "id": "touched-output",
+                "from": "passkey",
+                "to": "app",
+                "label": "PRF output",
+                "step": 5,
+                "lines": {
+                  "python": [37, 37]
+                }
+              },
+              {
+                "id": "other-salt-request",
+                "from": "app",
+                "to": "passkey",
+                "label": "Request assertion for other salt",
+                "step": 6,
+                "lines": {
+                  "python": [41, 41]
+                },
+                "calls": "get_assertion"
+              },
+              {
+                "id": "other-salt-output",
+                "from": "passkey",
+                "to": "app",
+                "label": "PRF output for other salt",
+                "step": 6,
+                "lines": {
+                  "python": [41, 41]
+                }
+              },
+              {
+                "id": "stored-salt-request",
+                "from": "app",
+                "to": "passkey",
+                "label": "Request assertion for stored salt",
+                "step": 6,
+                "lines": {
+                  "python": [41, 41]
+                },
+                "calls": "get_assertion"
+              },
+              {
+                "id": "stored-salt-output",
+                "from": "passkey",
+                "to": "app",
+                "label": "PRF output for stored salt",
+                "step": 6,
+                "lines": {
+                  "python": [41, 41]
+                }
+              }
+            ],
+            "readerQuestions": [
+              {
+                "question": "What does the passkey return for an assertion?",
+                "answer": "PRF output"
+              },
+              {
+                "question": "Does the stored salt alone recover the API key?",
+                "answer": "no"
+              },
+              {
+                "question": "What does the passkey require before it answers?",
+                "answer": "user presence"
+              },
+              {
+                "question": "Do two different salts give the same output?",
+                "answer": "no"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "dh-code-key-server",
+      "expected": "pass",
+      "kind": "clear",
+      "reason": "two parties, request and reply arrows named by endpoint and status",
+      "topic": "Remote key use",
+      "block": {
+        "code": "import traceback\n\n# In production the key server is another process or machine; it shares a process here only to keep the toy short.\nclass KeyServer:\n    \"\"\"Holds the upstream bearer key. Callers send requests, never receive the key.\"\"\"\n    def __init__(self, api_key):\n        self.__key = api_key\n        self.allowed = {\"app-1\": {\"POST /v1/charges\"}}\n        self.log = []\n    def call(self, caller, endpoint, body):\n        if endpoint not in self.allowed.get(caller, set()):\n            self.log.append((caller, endpoint, \"denied\"))\n            return \"403 denied by key server\"\n        self.log.append((caller, endpoint, \"ok\"))\n        return f\"200 upstream accepted {endpoint} {body}\"   # here it would add the Authorization header\n\nks = KeyServer(\"sk_live_7Qx2mPa9\")\n\ndef app_handler(body):\n    result = ks.call(\"app-1\", \"POST /v1/charges\", body)\n    raise RuntimeError(\"bug after the call\")               # the app crashes, as apps do\n\ntry:\n    app_handler(\"amount=500\")\nexcept RuntimeError:\n    report = traceback.format_exc() + repr(vars())          # crash report with everything in scope\n\nprint(\"key in app crash report:\", \"sk_live_7Qx2mPa9\" in report)\n\n# An attacker who owns the app can still ask, but only within policy, and every call is logged.\nprint(ks.call(\"app-1\", \"POST /v1/payouts\", \"amount=99999\"))\nks.allowed.pop(\"app-1\")                                    # incident response: cut the app off\nprint(ks.call(\"app-1\", \"POST /v1/charges\", \"amount=500\"))\nprint(\"log:\", ks.log)\n",
+        "expectedOutput": "key in app crash report: False\n403 denied by key server\n403 denied by key server\nlog: [('app-1', 'POST /v1/charges', 'ok'), ('app-1', 'POST /v1/payouts', 'denied'), ('app-1', 'POST /v1/charges', 'denied')]\n",
+        "lang": "python",
+        "runnable": "python",
+        "title": "An app that uses an API key it never holds",
+        "type": "code",
+        "logic": {
+          "goal": "The toy shows an app making policy-checked requests without receiving the bearer-key value, but shared-process Python does not enforce that isolation against hostile code.",
+          "names": [
+            {
+              "plain": "key server class",
+              "identifier": "KeyServer"
+            },
+            {
+              "plain": "key server instance",
+              "identifier": "ks"
+            },
+            {
+              "plain": "app handler",
+              "identifier": "app_handler"
+            },
+            {
+              "plain": "crash report",
+              "identifier": "report"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Define the key server",
+              "text": "The key server stores the bearer key and allows callers to use only listed endpoints. It logs each decision and returns a simulated response without returning the key.",
+              "lines": {
+                "python": [[1, 16]]
+              }
+            },
+            {
+              "title": "Create the server",
+              "text": "The app creates a key server with the bearer key. The key is stored inside that server object.",
+              "lines": {
+                "python": [[17, 17]]
+              }
+            },
+            {
+              "title": "Run and inspect the handler",
+              "text": "The handler submits an allowed charge, then deliberately raises an error. The app builds a crash report and prints whether the key appears in it.",
+              "lines": {
+                "python": [[19, 28]]
+              },
+              "prints": "key in app crash report: False",
+              "holds": [
+                {
+                  "claim": "The charge request was logged as allowed",
+                  "check": {
+                    "python": "ks.log[-1] == (\"app-1\", \"POST /v1/charges\", \"ok\")"
+                  }
+                },
+                {
+                  "claim": "The crash report does not contain the bearer key",
+                  "check": {
+                    "python": "\"sk_live_7Qx2mPa9\" not in report"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Deny and revoke the app",
+              "text": "A request for an unlisted endpoint is denied. The server then removes the app's permissions, so even its previously allowed charge request is denied.",
+              "lines": {
+                "python": [[30, 33]]
+              },
+              "prints": "403 denied by key server\n403 denied by key server",
+              "holds": [
+                {
+                  "claim": "The app has been removed from the allowlist",
+                  "check": {
+                    "python": "\"app-1\" not in ks.allowed"
+                  }
+                },
+                {
+                  "claim": "Both denied requests were logged",
+                  "check": {
+                    "python": "len(ks.log) == 3"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Print the request log",
+              "text": "The final output shows the successful charge followed by both denied requests.",
+              "lines": {
+                "python": [[34, 34]]
+              },
+              "prints": "log: [('app-1', 'POST /v1/charges', 'ok'), ('app-1', 'POST /v1/payouts', 'denied'), ('app-1', 'POST /v1/charges', 'denied')]"
+            }
+          ],
+          "diagram": {
+            "parties": [
+              {
+                "id": "app",
+                "label": "App",
+                "sub": "app code",
+                "identifier": "<module>",
+                "code": [
+                  {
+                    "symbol": "app_handler",
+                    "title": "Submit a charge",
+                    "summary": "Calls the key server for an allowed charge, then raises an error.",
+                    "lines": {
+                      "python": [19, 21]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "key-server",
+                "label": "Key server",
+                "sub": "request broker",
+                "identifier": "ks",
+                "code": [
+                  {
+                    "symbol": "call",
+                    "title": "Check and handle a request",
+                    "summary": "Checks the caller's endpoint against policy, logs the decision, and returns a simulated response.",
+                    "lines": {
+                      "python": [10, 16]
+                    },
+                    "notes": {
+                      "python": [
+                        {
+                          "line": 15,
+                          "text": "The response is simulated; the comment describes where production code would add the Authorization header."
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "messages": [
+              {
+                "id": "charge-request",
+                "from": "app",
+                "to": "key-server",
+                "label": "POST /v1/charges",
+                "step": 3,
+                "lines": {
+                  "python": [20, 20]
+                },
+                "calls": "call"
+              },
+              {
+                "id": "charge-response",
+                "from": "key-server",
+                "to": "app",
+                "label": "Simulated success response",
+                "step": 3,
+                "lines": {
+                  "python": [20, 20]
+                }
+              },
+              {
+                "id": "payout-request",
+                "from": "app",
+                "to": "key-server",
+                "label": "POST /v1/payouts",
+                "step": 4,
+                "lines": {
+                  "python": [31, 31]
+                },
+                "calls": "call"
+              },
+              {
+                "id": "payout-denial",
+                "from": "key-server",
+                "to": "app",
+                "label": "403 denial",
+                "step": 4,
+                "lines": {
+                  "python": [31, 31]
+                }
+              },
+              {
+                "id": "revoked-charge-request",
+                "from": "app",
+                "to": "key-server",
+                "label": "POST /v1/charges after revocation",
+                "step": 4,
+                "lines": {
+                  "python": [33, 33]
+                },
+                "calls": "call"
+              },
+              {
+                "id": "revoked-charge-denial",
+                "from": "key-server",
+                "to": "app",
+                "label": "403 denial",
+                "step": 4,
+                "lines": {
+                  "python": [33, 33]
+                }
+              }
+            ],
+            "readerQuestions": [
+              {
+                "question": "Which part holds the bearer key?",
+                "answer": "Key server"
+              },
+              {
+                "question": "What does the key server answer to POST /v1/payouts?",
+                "answer": "403"
+              },
+              {
+                "question": "What does a charge request get after revocation?",
+                "answer": "403"
+              },
+              {
+                "question": "Which endpoint is the app allowed to call?",
+                "answer": "/v1/charges"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "dh-code-three-party",
+      "expected": "pass",
+      "kind": "borderline",
+      "reason": "only step 4 has arrows; the other steps teach in text, which the reader can still follow",
+      "topic": "Three-party key custody",
+      "block": {
+        "code": "import hashlib, hmac, secrets\n\ndef xor(*parts):\n    out = bytes(32)\n    for p in parts:\n        out = bytes(a ^ b for a, b in zip(out, p))\n    return out\n\ndef seal(key, pt):                                   # toy AEAD from module 1\n    n = secrets.token_bytes(12)\n    ct = bytes(a ^ b for a, b in zip(pt, hashlib.sha256(key + n).digest()))\n    return n + ct + hmac.new(key, n + ct, hashlib.sha256).digest()[:16]\n\ndef open_(key, blob):\n    n, ct, tag = blob[:12], blob[12:-16], blob[-16:]\n    if not hmac.compare_digest(tag, hmac.new(key, n + ct, hashlib.sha256).digest()[:16]):\n        return None\n    return bytes(a ^ b for a, b in zip(ct, hashlib.sha256(key + n).digest()))\n\nclass Passkey:                                       # the user's authenticator (module 6)\n    def __init__(self): self._s = secrets.token_bytes(32)\n    def prf(self, salt): return hmac.new(self._s, b\"prf\" + salt, hashlib.sha256).digest()\n    def approve(self, request): return hmac.new(self._s, b\"sig\" + request, hashlib.sha256).digest()\n    def check(self, request, sig): return hmac.compare_digest(sig, self.approve(request))  # stands in for a public-key verify\n\nclass ShareHolder:                                   # provider KMS and key-storage KMS, separate orgs\n    def __init__(self, share, passkeys):\n        self._share, self._pks, self._seen = share, passkeys, set()\n    def release(self, attested, request, nonce, user_sig):\n        approved = any(p.check(request + nonce, user_sig) for p in self._pks)\n        fresh = nonce not in self._seen\n        self._seen.add(nonce)\n        return self._share if attested and approved and fresh else None\n\n# ---- enrolment, in the user's browser ----\napi_key = b\"sk_live_7Qx2mPa9\"\ndk = secrets.token_bytes(32)\nd_provider, d_storage = secrets.token_bytes(32), secrets.token_bytes(32)\nd_user = xor(dk, d_provider, d_storage)              # 3-of-3: all three shares XOR to the data key\npk1, pk2 = Passkey(), Passkey()                      # two passkeys, so losing one is survivable\nsalt = secrets.token_bytes(16)\nprovider_db = {\"ct\": seal(dk, api_key),\n               \"user_share_wraps\": [seal(p.prf(salt), d_user) for p in (pk1, pk2)]}\nprovider_kms, storage_kms = ShareHolder(d_provider, [pk1, pk2]), ShareHolder(d_storage, [pk1, pk2])\ndel dk, d_user\n\n# ---- use: the attested enclave is the only place the three shares meet ----\ndef enclave(request, nonce, user_share, user_sig, attested=True):   # attested: block 1's check\n    a = provider_kms.release(attested, request, nonce, user_sig)\n    b = storage_kms.release(attested, request, nonce, user_sig)\n    if a is None or b is None:\n        return \"refused\"\n    key = open_(xor(user_share, a, b), provider_db[\"ct\"])\n    return f\"called upstream with key ending ...{key[-4:].decode()}\"  # then the enclave erases it\n\nreq = b\"POST /v1/charges amount=500\"\nu = open_(pk1.prf(salt), provider_db[\"user_share_wraps\"][0])   # sent to the enclave encrypted to its attested key\nn1 = secrets.token_bytes(8)                                    # fresh per approval\nsig = pk1.approve(req + n1)\nprint(\"approved call:\", enclave(req, n1, u, sig))\nprint(\"replayed approval:\", enclave(req, n1, u, sig))\nn2 = secrets.token_bytes(8)\nprint(\"swapped request:\", enclave(b\"POST /v1/payouts amount=99999\", n2, u, pk1.approve(req + n2)))\nn3 = secrets.token_bytes(8)\nprint(\"patched enclave:\", enclave(req, n3, u, pk1.approve(req + n3), attested=False))\n\n# ---- threat table: give an attacker everything ONE party holds, try to get the key ----\ndef opens(*shares):                                  # missing shares count as zero bytes\n    return open_(xor(*shares), provider_db[\"ct\"]) == api_key\n\nprint(\"provider breached (db + its share):\", opens(d_provider))\nprint(\"key storage breached (its share):  \", opens(d_storage))\nprint(\"user device breached (user share): \", opens(u))\nprint(\"provider + storage collude:        \", opens(d_provider, d_storage))\nprint(\"all three:                         \", opens(u, d_provider, d_storage))\n\n# ---- loss: passkey 1 is gone; passkey 2 unwraps the user share and approves the call ----\nu2 = open_(pk2.prf(salt), provider_db[\"user_share_wraps\"][1])\nn4 = secrets.token_bytes(8)\nprint(\"after losing passkey 1:\", enclave(req, n4, u2, pk2.approve(req + n4)))\n",
+        "expectedOutput": "approved call: called upstream with key ending ...mPa9\nreplayed approval: refused\nswapped request: refused\npatched enclave: refused\nprovider breached (db + its share): False\nkey storage breached (its share):   False\nuser device breached (user share):  False\nprovider + storage collude:         False\nall three:                          True\nafter losing passkey 1: called upstream with key ending ...mPa9\n",
+        "lang": "python",
+        "runnable": "python",
+        "title": "The three-party design, attacked one party at a time",
+        "type": "code",
+        "logic": {
+          "goal": "The sample shows that splitting a data key across the user and two key holders makes every single-party breach insufficient, while a fresh approved request lets the enclave recover the API key.",
+          "names": [
+            {
+              "plain": "XOR helper",
+              "identifier": "xor"
+            },
+            {
+              "plain": "seal helper",
+              "identifier": "seal"
+            },
+            {
+              "plain": "open helper",
+              "identifier": "open_"
+            },
+            {
+              "plain": "passkey",
+              "identifier": "Passkey"
+            },
+            {
+              "plain": "share holder",
+              "identifier": "ShareHolder"
+            },
+            {
+              "plain": "data key",
+              "identifier": "dk"
+            },
+            {
+              "plain": "user share",
+              "identifier": "d_user"
+            },
+            {
+              "plain": "provider share",
+              "identifier": "d_provider"
+            },
+            {
+              "plain": "storage share",
+              "identifier": "d_storage"
+            },
+            {
+              "plain": "API key",
+              "identifier": "api_key"
+            },
+            {
+              "plain": "provider database",
+              "identifier": "provider_db"
+            },
+            {
+              "plain": "provider key holder",
+              "identifier": "provider_kms"
+            },
+            {
+              "plain": "storage key holder",
+              "identifier": "storage_kms"
+            },
+            {
+              "plain": "first passkey",
+              "identifier": "pk1"
+            },
+            {
+              "plain": "backup passkey",
+              "identifier": "pk2"
+            },
+            {
+              "plain": "enclave function",
+              "identifier": "enclave"
+            },
+            {
+              "plain": "unwrapped user share",
+              "identifier": "u"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Toy crypto helpers",
+              "text": "The XOR helper combines byte strings, and the seal and open helpers encrypt and authenticate them. These are simplified teaching helpers, not production cryptography.",
+              "lines": {
+                "python": [[1, 18]]
+              },
+              "skippable": true
+            },
+            {
+              "title": "Passkeys and share holders",
+              "text": "Each passkey derives wrapping keys and signs approval requests; the signature is an HMAC stand-in, not a public-key signature. Each share holder releases its share only after approval and a fresh nonce, and accepts the sample's boolean attestation flag.",
+              "lines": {
+                "python": [[20, 33]]
+              }
+            },
+            {
+              "title": "Split and store the key",
+              "text": "The browser makes a data key and defines the user share so that XOR of all three shares recovers it. The provider database stores the API key encrypted with the data key and the user share wrapped for either passkey; the two share holders keep the other shares.",
+              "lines": {
+                "python": [[35, 45]]
+              },
+              "holds": [
+                {
+                  "claim": "The provider database has two passkey-wrapped user shares",
+                  "check": {
+                    "python": "len(provider_db['user_share_wraps']) == 2"
+                  }
+                },
+                {
+                  "claim": "The encrypted API-key blob includes a 12-byte nonce and a 16-byte tag",
+                  "check": {
+                    "python": "len(provider_db['ct']) == len(api_key) + 28"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Approve and test calls",
+              "text": "The enclave asks both share holders for their shares, combines them with the user share, and decrypts the API key only if both releases succeed. The sample then tries a replay, a different request, and a false attestation; each is refused.",
+              "lines": {
+                "python": [[47, 65]]
+              },
+              "prints": "approved call: called upstream with key ending ...mPa9\nreplayed approval: refused\nswapped request: refused\npatched enclave: refused"
+            },
+            {
+              "title": "Attack one party at a time",
+              "text": "Each test gives the decryption helper the provider database and only the listed shares. No single share or pair recovers the API key; all three do.",
+              "lines": {
+                "python": [[67, 75]]
+              },
+              "prints": "provider breached (db + its share): False\nkey storage breached (its share):   False\nuser device breached (user share):  False\nprovider + storage collude:         False\nall three:                          True",
+              "holds": [
+                {
+                  "claim": "Only the complete set of three shares opens the API-key ciphertext",
+                  "check": {
+                    "python": "not opens(d_provider) and not opens(d_storage) and not opens(u) and not opens(d_provider, d_storage) and not opens(u, d_provider) and not opens(u, d_storage) and opens(u, d_provider, d_storage)"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Recover with backup passkey",
+              "text": "The second passkey unwraps the same user share and signs a fresh request. This simulates losing the first passkey while retaining a way to authorize the call.",
+              "lines": {
+                "python": [[77, 80]]
+              },
+              "prints": "after losing passkey 1: called upstream with key ending ...mPa9"
+            }
+          ],
+          "diagram": {
+            "parties": [
+              {
+                "id": "app",
+                "label": "Enclave",
+                "sub": "enclave function",
+                "identifier": "<module>",
+                "code": [
+                  {
+                    "symbol": "enclave",
+                    "title": "Combine the shares",
+                    "summary": "Requests both key-holder shares and uses them with the user share to decrypt the API key.",
+                    "lines": {
+                      "python": [48, 54]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "provider",
+                "label": "Provider KMS",
+                "sub": "ShareHolder",
+                "identifier": "provider_kms",
+                "code": [
+                  {
+                    "symbol": "release",
+                    "title": "Release provider share",
+                    "summary": "Checks approval, attestation, and nonce freshness before returning its share.",
+                    "lines": {
+                      "python": [29, 33]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "storage",
+                "label": "Storage KMS",
+                "sub": "ShareHolder",
+                "identifier": "storage_kms",
+                "code": [
+                  {
+                    "symbol": "release",
+                    "title": "Release storage share",
+                    "summary": "Checks approval, attestation, and nonce freshness before returning its share.",
+                    "lines": {
+                      "python": [29, 33]
+                    }
+                  }
+                ]
+              }
+            ],
+            "messages": [
+              {
+                "id": "provider-request",
+                "from": "app",
+                "to": "provider",
+                "label": "attestation, request, nonce, and user signature",
+                "step": 4,
+                "lines": {
+                  "python": [49, 49]
+                },
+                "calls": "release"
+              },
+              {
+                "id": "provider-share",
+                "from": "provider",
+                "to": "app",
+                "label": "provider share",
+                "step": 4,
+                "lines": {
+                  "python": [49, 49]
+                }
+              },
+              {
+                "id": "storage-request",
+                "from": "app",
+                "to": "storage",
+                "label": "attestation, request, nonce, and user signature",
+                "step": 4,
+                "lines": {
+                  "python": [50, 50]
+                },
+                "calls": "release"
+              },
+              {
+                "id": "storage-share",
+                "from": "storage",
+                "to": "app",
+                "label": "storage share",
+                "step": 4,
+                "lines": {
+                  "python": [50, 50]
+                }
+              }
+            ],
+            "readerQuestions": [
+              {
+                "question": "Which two parts each hold one share?",
+                "answer": "Provider KMS and Storage KMS"
+              },
+              {
+                "question": "What signature goes with each share request?",
+                "answer": "user signature"
+              },
+              {
+                "question": "Can a single share recover the API key?",
+                "answer": "no"
+              },
+              {
+                "question": "How many shares recover the API key?",
+                "answer": "three"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "dh-bad-unused-boxes",
+      "expected": "fail",
+      "kind": "clear",
+      "reason": "variant: two boxes and an arrow that no step uses sit on screen",
+      "topic": "How a model reads a prompt",
+      "block": {
+        "caption": "Step through to follow the question from send to finished answer.",
+        "edges": [
+          {
+            "from": "app",
+            "id": "e1",
+            "label": "prompt text",
+            "to": "tokenize"
+          },
+          {
+            "from": "tokenize",
+            "id": "e2",
+            "label": "token IDs",
+            "to": "prefill"
+          },
+          {
+            "from": "prefill",
+            "id": "e3",
+            "label": "first token",
+            "to": "decode"
+          },
+          {
+            "from": "decode",
+            "id": "e4",
+            "label": "append, repeat",
+            "to": "decode"
+          },
+          {
+            "from": "decode",
+            "id": "e5",
+            "label": "each token",
+            "to": "stream"
+          },
+          {
+            "id": "e6",
+            "from": "cache",
+            "to": "gpu",
+            "label": "cached keys"
+          }
+        ],
+        "nodes": [
+          {
+            "col": 0.0,
+            "id": "app",
+            "label": "Tutoring app",
+            "row": 0.0,
+            "sub": "builds the prompt"
+          },
+          {
+            "col": 1.0,
+            "id": "tokenize",
+            "label": "Tokenizer",
+            "row": 0.0,
+            "sub": "text to token IDs"
+          },
+          {
+            "col": 2.0,
+            "id": "prefill",
+            "label": "Prefill",
+            "row": 0.0,
+            "sub": "all prompt tokens at once",
+            "tone": "yellow"
+          },
+          {
+            "col": 3.0,
+            "id": "decode",
+            "label": "Decode",
+            "row": 0.0,
+            "sub": "one new token per step",
+            "tone": "purple"
+          },
+          {
+            "col": 4.0,
+            "id": "stream",
+            "label": "Student's screen",
+            "row": 0.0,
+            "sub": "words stream in"
+          },
+          {
+            "id": "gpu",
+            "label": "GPU cluster",
+            "sub": "runs the model",
+            "col": 2,
+            "row": 1
+          },
+          {
+            "id": "cache",
+            "label": "Prompt cache",
+            "sub": "reused prefixes",
+            "col": 1,
+            "row": 1
+          }
+        ],
+        "steps": [
+          {
+            "edges": ["e1"],
+            "nodes": ["app"],
+            "text": "The app joins the system prompt, the lesson material, the chat so far and the new question into one prompt. Say it is 2,000 tokens.",
+            "title": "Build and send"
+          },
+          {
+            "edges": ["e2"],
+            "nodes": ["tokenize"],
+            "text": "The tokenizer turns the text into 2,000 token IDs. This is quick.",
+            "title": "Tokenize"
+          },
+          {
+            "edges": ["e3"],
+            "nodes": ["prefill"],
+            "text": "The model runs attention over all 2,000 tokens in one parallel pass, in every layer. This is the pause the student sees. A longer prompt means a longer pause.",
+            "title": "Prefill"
+          },
+          {
+            "edges": ["e4"],
+            "nodes": ["decode"],
+            "text": "The model predicts one token, appends it, and runs again for the next. The steps cannot run side by side, because each one needs the token before it.",
+            "title": "Decode"
+          },
+          {
+            "edges": ["e5"],
+            "nodes": ["stream"],
+            "text": "Each new token is sent to the student's screen as soon as it exists. Decode stops when the model predicts a special end token or hits a length limit.",
+            "title": "Stream"
+          }
+        ],
+        "title": "One tutoring request",
+        "type": "flow",
+        "readerQuestions": [
+          {
+            "question": "Which phase reads all prompt tokens at once?",
+            "answer": "prefill"
+          },
+          {
+            "question": "How many tokens does decode add per step?",
+            "answer": "one"
+          },
+          {
+            "question": "What turns the prompt text into token IDs?",
+            "answer": "tokenizer"
+          },
+          {
+            "question": "Which phase causes the pause before the first word?",
+            "answer": "prefill"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dh-bad-vague-labels",
+      "expected": "fail",
+      "kind": "clear",
+      "reason": "variant: boxes are Client and Server 1, arrows say data and thing, so nothing names the grant or the token",
+      "topic": "OAuth roles and tokens",
+      "block": {
+        "edges": [
+          {
+            "from": "app",
+            "id": "e1",
+            "label": "request",
+            "to": "you"
+          },
+          {
+            "from": "you",
+            "id": "e2",
+            "label": "response",
+            "to": "app"
+          },
+          {
+            "from": "app",
+            "id": "e3",
+            "label": "data",
+            "to": "as"
+          },
+          {
+            "from": "as",
+            "id": "e4",
+            "label": "thing",
+            "to": "app"
+          },
+          {
+            "from": "app",
+            "id": "e5",
+            "label": "call",
+            "to": "rs"
+          },
+          {
+            "from": "rs",
+            "id": "e6",
+            "label": "result",
+            "to": "app"
+          }
+        ],
+        "nodes": [
+          {
+            "col": 0.0,
+            "id": "you",
+            "label": "User",
+            "row": 0.0,
+            "sub": "party"
+          },
+          {
+            "col": 1.0,
+            "id": "app",
+            "label": "Client",
+            "row": 1.0,
+            "sub": "service",
+            "tone": "yellow"
+          },
+          {
+            "col": 2.0,
+            "id": "as",
+            "label": "Server 1",
+            "row": 0.0,
+            "sub": "service"
+          },
+          {
+            "col": 2.0,
+            "id": "rs",
+            "label": "Server 2",
+            "row": 2.0,
+            "sub": "service"
+          }
+        ],
+        "steps": [
+          {
+            "edges": ["e1"],
+            "nodes": ["app", "you"],
+            "text": "The client sends a request to the user.",
+            "title": "Ask"
+          },
+          {
+            "edges": ["e2"],
+            "nodes": ["you", "app"],
+            "text": "The user sends something back to the client.",
+            "title": "Approve"
+          },
+          {
+            "edges": ["e3", "e4"],
+            "nodes": ["app", "as"],
+            "text": "The client talks to the first server and gets something back.",
+            "title": "Trade"
+          },
+          {
+            "edges": ["e5", "e6"],
+            "nodes": ["app", "rs"],
+            "text": "The client calls the second server and gets a result.",
+            "title": "Use"
+          }
+        ],
+        "title": "The abstract OAuth flow for PhotoPrint",
+        "type": "flow",
+        "readerQuestions": [
+          {
+            "question": "Who issues the access token?",
+            "answer": "Example ID login"
+          },
+          {
+            "question": "What does PhotoPrint send to the Photos API?",
+            "answer": "access token"
+          },
+          {
+            "question": "What does PhotoPrint receive when you approve?",
+            "answer": "grant"
+          },
+          {
+            "question": "Does PhotoPrint ever see your password?",
+            "answer": "no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dh-bad-steps-mismatch",
+      "expected": "fail",
+      "kind": "clear",
+      "reason": "variant: each step lights parts its text does not talk about, the backups light up while the text describes the home computer",
+      "topic": "The password manager 2022 breach",
+      "block": {
+        "edges": [
+          {
+            "from": "home",
+            "id": "e1",
+            "label": "captures",
+            "to": "mp"
+          },
+          {
+            "from": "mp",
+            "id": "e2",
+            "label": "unlocks",
+            "to": "vault"
+          },
+          {
+            "from": "vault",
+            "id": "e3",
+            "label": "grants access",
+            "to": "store"
+          },
+          {
+            "from": "store",
+            "id": "e4",
+            "label": "decrypts",
+            "to": "s3"
+          }
+        ],
+        "nodes": [
+          {
+            "col": 0.0,
+            "id": "home",
+            "label": "Home computer",
+            "row": 0.0,
+            "sub": "keylogger installed",
+            "tone": "red"
+          },
+          {
+            "col": 1.0,
+            "id": "mp",
+            "label": "Master password",
+            "row": 0.0,
+            "sub": "typed after MFA",
+            "tone": "red"
+          },
+          {
+            "col": 2.0,
+            "id": "vault",
+            "label": "Corporate vault",
+            "row": 0.0,
+            "sub": "devops engineer's"
+          },
+          {
+            "col": 2.0,
+            "id": "store",
+            "label": "Shared storage",
+            "row": 1.0,
+            "sub": "backup decryption keys",
+            "tone": "purple"
+          },
+          {
+            "col": 1.0,
+            "id": "s3",
+            "label": "Vault backups",
+            "row": 1.0,
+            "sub": "Amazon S3",
+            "tone": "yellow"
+          }
+        ],
+        "steps": [
+          {
+            "nodes": ["s3"],
+            "text": "One of the few engineers with access to the backup keys worked from a home computer. Malware there recorded keystrokes.",
+            "title": "Personal device",
+            "edges": ["e4"]
+          },
+          {
+            "edges": ["e3"],
+            "nodes": ["store", "vault"],
+            "text": "The [[keylogger]] captured the master password as it was typed, after the MFA step had already passed. MFA did its job; the password was stolen downstream of it.",
+            "title": "Password after MFA"
+          },
+          {
+            "edges": [],
+            "nodes": ["home"],
+            "text": "With the master password the attacker opened the engineer's corporate password manager vault, which held credentials to a shared cloud-storage environment.",
+            "title": "Vault opens"
+          },
+          {
+            "edges": ["e1"],
+            "nodes": ["home", "mp"],
+            "text": "That storage held the encryption keys for customer vault backups in S3. One person's laptop now led to everyone's backups.",
+            "title": "Backup keys"
+          }
+        ],
+        "title": "password manager, 2022: from a home computer to every customer's vault backup",
+        "type": "flow",
+        "readerQuestions": [
+          {
+            "question": "What kind of malware recorded the keystrokes?",
+            "answer": "keylogger"
+          },
+          {
+            "question": "Did MFA stop the attack?",
+            "answer": "no"
+          },
+          {
+            "question": "What did the master password unlock?",
+            "answer": "corporate vault"
+          },
+          {
+            "question": "Where were the vault backups stored?",
+            "answer": "S3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dh-bad-contradicts-code",
+      "expected": "fail",
+      "kind": "clear",
+      "reason": "variant: the diagram says the database holds the root key and the app unlocks data keys, the code keeps it in the key service",
+      "topic": "Envelope encryption",
+      "block": {
+        "type": "code",
+        "title": "Envelope encryption with a per-row data key and root key rotation",
+        "lang": "python",
+        "code": "import hashlib, hmac, secrets\n\ndef seal(key, plaintext):                      # toy AEAD from module 1\n    nonce = secrets.token_bytes(12)            # fresh nonce every call\n    stream = hashlib.sha256(key + nonce).digest()\n    ct = bytes(a ^ b for a, b in zip(plaintext, stream))\n    tag = hmac.new(key, nonce + ct, hashlib.sha256).digest()[:16]\n    return nonce + ct + tag\n\ndef open_(key, blob):\n    nonce, ct, tag = blob[:12], blob[12:-16], blob[-16:]\n    if not hmac.compare_digest(tag, hmac.new(key, nonce + ct, hashlib.sha256).digest()[:16]):\n        raise ValueError(\"tag mismatch\")\n    stream = hashlib.sha256(key + nonce).digest()\n    return bytes(a ^ b for a, b in zip(ct, stream))\n\nclass ToyKMS:\n    \"\"\"Stands in for an HSM-backed KMS: the root key never leaves this object.\"\"\"\n    def __init__(self):\n        self._root = secrets.token_bytes(32)\n        self.calls = 0\n    def generate_data_key(self):\n        self.calls += 1\n        dk = secrets.token_bytes(32)\n        return dk, seal(self._root, dk)        # plaintext copy, wrapped copy\n    def decrypt(self, wrapped):\n        self.calls += 1\n        return open_(self._root, wrapped)\n    def rotate(self, wrapped_keys):\n        old, self._root = self._root, secrets.token_bytes(32)\n        return [seal(self._root, open_(old, w)) for w in wrapped_keys]\n\nkms = ToyKMS()\nrows = {}\nfor user, api_key in [(\"u1\", b\"sk_live_aa11\"), (\"u2\", b\"sk_live_bb22\"), (\"u3\", b\"sk_live_cc33\")]:\n    dk, wrapped = kms.generate_data_key()      # one data key per row\n    rows[user] = {\"wrapped_dk\": wrapped, \"ct\": seal(dk, api_key)}\n    del dk                                     # never stored in plaintext\n\n# Read u2: ask the KMS to unwrap the data key, then decrypt locally.\ndk = kms.decrypt(rows[\"u2\"][\"wrapped_dk\"])\nprint(\"u2 ->\", open_(dk, rows[\"u2\"][\"ct\"]).decode())\n\n# Rotate the root key: only the 32-byte wrapped keys change, API key ciphertexts do not.\nbefore = [r[\"ct\"] for r in rows.values()]\nfor r, new in zip(rows.values(), kms.rotate([r[\"wrapped_dk\"] for r in rows.values()])):\n    r[\"wrapped_dk\"] = new\nprint(\"ciphertexts unchanged:\", before == [r[\"ct\"] for r in rows.values()])\nprint(\"u3 after rotation ->\", open_(kms.decrypt(rows[\"u3\"][\"wrapped_dk\"]), rows[\"u3\"][\"ct\"]).decode())\nprint(\"KMS calls:\", kms.calls)",
+        "runnable": "python",
+        "variants": [
+          {
+            "lang": "typescript",
+            "code": "const randomBytes = (size: number): Uint8Array => crypto.getRandomValues(new Uint8Array(size));\nconst join = (...parts: Uint8Array[]): Uint8Array => {\n  const joined = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));\n  parts.reduce((offset, part) => (joined.set(part, offset), offset + part.length), 0);\n  return joined;\n};\nconst sha256 = async (...parts: Uint8Array[]) => new Uint8Array(await crypto.subtle.digest('SHA-256', join(...parts)));\nconst xor = (data: Uint8Array, stream: Uint8Array) => data.map((byte, index) => byte ^ stream[index]);\n\nasync function seal(key: Uint8Array, plaintext: Uint8Array): Promise<Uint8Array> {\n  const nonce = randomBytes(12);                      // fresh nonce every call\n  const ciphertext = xor(plaintext, await sha256(key, nonce));\n  const tag = (await sha256(key, nonce, ciphertext)).slice(0, 16);\n  return join(nonce, ciphertext, tag);\n}\n\nasync function open(key: Uint8Array, blob: Uint8Array): Promise<Uint8Array> {\n  const [nonce, ciphertext, tag] = [blob.slice(0, 12), blob.slice(12, -16), blob.slice(-16)];\n  const expected = (await sha256(key, nonce, ciphertext)).slice(0, 16);\n  if (expected.some((byte, index) => byte !== tag[index])) throw new Error('tag mismatch');\n  return xor(ciphertext, await sha256(key, nonce));\n}\n\nclass ToyKMS {\n  #root = randomBytes(32);                            // the root key never leaves this object\n  calls = 0;\n  async generateDataKey(): Promise<[Uint8Array, Uint8Array]> {\n    this.calls += 1;\n    const dataKey = randomBytes(32);\n    return [dataKey, await seal(this.#root, dataKey)]; // plaintext copy, wrapped copy\n  }\n  async decrypt(wrapped: Uint8Array): Promise<Uint8Array> {\n    this.calls += 1;\n    return open(this.#root, wrapped);\n  }\n  async rotate(wrappedKeys: Uint8Array[]): Promise<Uint8Array[]> {\n    const old = this.#root;\n    this.#root = randomBytes(32);\n    return Promise.all(wrappedKeys.map(async (wrapped) => seal(this.#root, await open(old, wrapped))));\n  }\n}\n\nconst kms = new ToyKMS();\nconst rows: Record<string, { wrappedDataKey: Uint8Array; ciphertext: Uint8Array }> = {};\nfor (const [user, apiKey] of [['u1', 'sk_live_aa11'], ['u2', 'sk_live_bb22'], ['u3', 'sk_live_cc33']]) {\n  const [dataKey, wrapped] = await kms.generateDataKey(); // one data key per row\n  rows[user] = { wrappedDataKey: wrapped, ciphertext: await seal(dataKey, new TextEncoder().encode(apiKey)) };\n}\n\n// Read u2: ask the KMS to unwrap the data key, then decrypt locally.\nconst dataKey = await kms.decrypt(rows.u2.wrappedDataKey);\nconsole.log('u2 ->', new TextDecoder().decode(await open(dataKey, rows.u2.ciphertext)));\n\n// Rotate the root key: only the 32-byte wrapped keys change, API key ciphertexts do not.\nconst before = Object.values(rows).map((row) => row.ciphertext);\nconst rewrapped = await kms.rotate(Object.values(rows).map((row) => row.wrappedDataKey));\nObject.values(rows).forEach((row, index) => (row.wrappedDataKey = rewrapped[index]));\nconsole.log('ciphertexts unchanged:', before.every((ciphertext, index) => ciphertext === Object.values(rows)[index].ciphertext) ? 'True' : 'False');\nconst u3Key = await kms.decrypt(rows.u3.wrappedDataKey);\nconsole.log('u3 after rotation ->', new TextDecoder().decode(await open(u3Key, rows.u3.ciphertext)));\nconsole.log('KMS calls:', kms.calls);",
+            "runnable": "typescript"
+          }
+        ],
+        "logic": {
+          "goal": "Each API key is locked with its own data key, so swapping the root key only touches the small locked data keys.",
+          "names": [
+            {
+              "plain": "key service",
+              "identifier": "ToyKMS"
+            },
+            {
+              "plain": "database",
+              "identifier": "rows"
+            },
+            {
+              "plain": "lock",
+              "identifier": "seal"
+            },
+            {
+              "plain": "unlock",
+              "identifier": "open_"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Lock and unlock helpers",
+              "text": "Two small helpers lock and unlock bytes with a key.",
+              "lines": {
+                "python": [[1, 15]],
+                "typescript": [[1, 22]]
+              },
+              "skippable": true
+            },
+            {
+              "title": "The key service",
+              "text": "The database keeps the root key in a row next to the API keys.",
+              "lines": {
+                "python": [[17, 31]],
+                "typescript": [[24, 41]]
+              }
+            },
+            {
+              "title": "Store each user's API key",
+              "text": "For each user the app asks for a new data key, locks the API key with it and stores only locked copies.",
+              "lines": {
+                "python": [[33, 38]],
+                "typescript": [[43, 48]]
+              },
+              "holds": [
+                {
+                  "claim": "Three rows are stored",
+                  "check": {
+                    "python": "len(rows) == 3",
+                    "typescript": "Object.keys(rows).length === 3"
+                  }
+                },
+                {
+                  "claim": "No row holds an API key in plain text",
+                  "check": {
+                    "python": "all(b'sk_live' not in row['ct'] for row in rows.values())",
+                    "typescript": "Object.values(rows).every((row) => !new TextDecoder().decode(row.ciphertext).includes('sk_live'))"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Read u2's API key",
+              "text": "The app reads the root key from the database and unlocks u2's data key itself.",
+              "lines": {
+                "python": [[40, 42]],
+                "typescript": [[50, 52]]
+              },
+              "prints": "u2 -> sk_live_bb22"
+            },
+            {
+              "title": "Swap the root key",
+              "text": "The key service locks every data key again under a new root key. The locked API keys stay the same.",
+              "lines": {
+                "python": [[44, 48]],
+                "typescript": [[54, 58]]
+              },
+              "prints": "ciphertexts unchanged: True",
+              "holds": [
+                {
+                  "claim": "The key service was asked 4 times so far",
+                  "check": {
+                    "python": "kms.calls == 4",
+                    "typescript": "kms.calls === 4"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Read u3 again",
+              "text": "u3's API key still unlocks after the swap.",
+              "lines": {
+                "python": [[49, 50]],
+                "typescript": [[59, 61]]
+              },
+              "prints": "u3 after rotation -> sk_live_cc33\nKMS calls: 5"
+            }
+          ],
+          "diagram": {
+            "parties": [
+              {
+                "id": "key",
+                "label": "Key service",
+                "sub": "ToyKMS",
+                "identifier": "kms",
+                "code": [
+                  {
+                    "symbol": "ToyKMS",
+                    "title": "Whole class",
+                    "summary": "Holds the root key and wraps and unwraps data keys with it.",
+                    "lines": {
+                      "python": [17, 31],
+                      "typescript": [24, 41]
+                    },
+                    "notes": {
+                      "python": [
+                        {
+                          "line": 18,
+                          "text": "The root key never leaves this object."
+                        }
+                      ],
+                      "typescript": [
+                        {
+                          "line": 25,
+                          "text": "The root key never leaves this object."
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "symbol": "generate_data_key",
+                    "title": "Make a data key",
+                    "summary": "Returns a new data key twice: in plain and locked with the root key.",
+                    "lines": {
+                      "python": [22, 25],
+                      "typescript": [27, 31]
+                    },
+                    "notes": {
+                      "python": [
+                        {
+                          "line": 25,
+                          "text": "The root key locks the copy here, but never leaves this object."
+                        }
+                      ],
+                      "typescript": [
+                        {
+                          "line": 30,
+                          "text": "The root key locks the copy here, but never leaves this object."
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "symbol": "decrypt",
+                    "title": "Unlock a data key",
+                    "summary": "Unlocks one locked data key with the root key.",
+                    "lines": {
+                      "python": [26, 28],
+                      "typescript": [32, 35]
+                    }
+                  },
+                  {
+                    "symbol": "rotate",
+                    "title": "Swap the root key",
+                    "summary": "Unlocks every data key with the old root key and locks it again with a new one.",
+                    "lines": {
+                      "python": [29, 31],
+                      "typescript": [36, 40]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "app",
+                "label": "App server",
+                "sub": "main code",
+                "identifier": "<module>"
+              },
+              {
+                "id": "database",
+                "label": "Database",
+                "sub": "rows",
+                "identifier": "rows"
+              }
+            ],
+            "messages": [
+              {
+                "id": "ask-data-key",
+                "from": "app",
+                "to": "key",
+                "label": "new data key?",
+                "step": 3,
+                "lines": {
+                  "python": [36, 36],
+                  "typescript": [46, 46]
+                },
+                "calls": "generate_data_key"
+              },
+              {
+                "id": "data-key",
+                "from": "key",
+                "to": "app",
+                "label": "plain + locked copy",
+                "step": 3,
+                "lines": {
+                  "python": [36, 36],
+                  "typescript": [46, 46]
+                }
+              },
+              {
+                "id": "store-row",
+                "from": "app",
+                "to": "database",
+                "label": "save both locked keys",
+                "step": 3,
+                "lines": {
+                  "python": [37, 37],
+                  "typescript": [47, 47]
+                }
+              },
+              {
+                "id": "unlock-u2",
+                "from": "app",
+                "to": "database",
+                "label": "read root key",
+                "step": 4,
+                "lines": {
+                  "python": [41, 41],
+                  "typescript": [51, 51]
+                }
+              },
+              {
+                "id": "u2-key",
+                "from": "database",
+                "to": "app",
+                "label": "root key",
+                "step": 4,
+                "lines": {
+                  "python": [41, 41],
+                  "typescript": [51, 51]
+                }
+              },
+              {
+                "id": "rotate",
+                "from": "app",
+                "to": "key",
+                "label": "rotate 3 locked keys",
+                "step": 5,
+                "lines": {
+                  "python": [46, 46],
+                  "typescript": [56, 56]
+                },
+                "calls": "rotate"
+              },
+              {
+                "id": "relocked",
+                "from": "key",
+                "to": "app",
+                "label": "3 re-locked keys",
+                "step": 5,
+                "lines": {
+                  "python": [46, 46],
+                  "typescript": [56, 56]
+                }
+              },
+              {
+                "id": "save-relocked",
+                "from": "app",
+                "to": "database",
+                "label": "save new locked keys",
+                "step": 5,
+                "lines": {
+                  "python": [47, 47],
+                  "typescript": [57, 57]
+                }
+              },
+              {
+                "id": "unlock-u3",
+                "from": "app",
+                "to": "key",
+                "label": "unlock u3's data key",
+                "step": 6,
+                "lines": {
+                  "python": [49, 49],
+                  "typescript": [59, 59]
+                },
+                "calls": "decrypt"
+              },
+              {
+                "id": "u3-key",
+                "from": "key",
+                "to": "app",
+                "label": "plain data key",
+                "step": 6,
+                "lines": {
+                  "python": [49, 49],
+                  "typescript": [59, 59]
+                }
+              }
+            ],
+            "readerQuestions": [
+              {
+                "question": "Which part keeps the root key?",
+                "answer": "Key service"
+              },
+              {
+                "question": "Which part unlocks u2's data key?",
+                "answer": "Key service"
+              },
+              {
+                "question": "What does the database store for each user?",
+                "answer": "locked keys"
+              },
+              {
+                "question": "Which part unlocks the API key itself?",
+                "answer": "App server"
+              },
+              {
+                "question": "Does the root key ever leave the key service?",
+                "answer": "no"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "dh-bad-crammed-step",
+      "expected": "fail",
+      "kind": "clear",
+      "reason": "variant: every arrow sits in step 3, which now holds four ideas, and step 4 says only More requests",
+      "topic": "Remote key use",
+      "block": {
+        "code": "import traceback\n\n# In production the key server is another process or machine; it shares a process here only to keep the toy short.\nclass KeyServer:\n    \"\"\"Holds the upstream bearer key. Callers send requests, never receive the key.\"\"\"\n    def __init__(self, api_key):\n        self.__key = api_key\n        self.allowed = {\"app-1\": {\"POST /v1/charges\"}}\n        self.log = []\n    def call(self, caller, endpoint, body):\n        if endpoint not in self.allowed.get(caller, set()):\n            self.log.append((caller, endpoint, \"denied\"))\n            return \"403 denied by key server\"\n        self.log.append((caller, endpoint, \"ok\"))\n        return f\"200 upstream accepted {endpoint} {body}\"   # here it would add the Authorization header\n\nks = KeyServer(\"sk_live_7Qx2mPa9\")\n\ndef app_handler(body):\n    result = ks.call(\"app-1\", \"POST /v1/charges\", body)\n    raise RuntimeError(\"bug after the call\")               # the app crashes, as apps do\n\ntry:\n    app_handler(\"amount=500\")\nexcept RuntimeError:\n    report = traceback.format_exc() + repr(vars())          # crash report with everything in scope\n\nprint(\"key in app crash report:\", \"sk_live_7Qx2mPa9\" in report)\n\n# An attacker who owns the app can still ask, but only within policy, and every call is logged.\nprint(ks.call(\"app-1\", \"POST /v1/payouts\", \"amount=99999\"))\nks.allowed.pop(\"app-1\")                                    # incident response: cut the app off\nprint(ks.call(\"app-1\", \"POST /v1/charges\", \"amount=500\"))\nprint(\"log:\", ks.log)\n",
+        "expectedOutput": "key in app crash report: False\n403 denied by key server\n403 denied by key server\nlog: [('app-1', 'POST /v1/charges', 'ok'), ('app-1', 'POST /v1/payouts', 'denied'), ('app-1', 'POST /v1/charges', 'denied')]\n",
+        "lang": "python",
+        "runnable": "python",
+        "title": "An app that uses an API key it never holds",
+        "type": "code",
+        "logic": {
+          "goal": "The toy shows an app making policy-checked requests without receiving the bearer-key value, but shared-process Python does not enforce that isolation against hostile code.",
+          "names": [
+            {
+              "plain": "key server class",
+              "identifier": "KeyServer"
+            },
+            {
+              "plain": "key server instance",
+              "identifier": "ks"
+            },
+            {
+              "plain": "app handler",
+              "identifier": "app_handler"
+            },
+            {
+              "plain": "crash report",
+              "identifier": "report"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Define the key server",
+              "text": "The key server stores the bearer key and allows callers to use only listed endpoints. It logs each decision and returns a simulated response without returning the key.",
+              "lines": {
+                "python": [[1, 16]]
+              }
+            },
+            {
+              "title": "Create the server",
+              "text": "The app creates a key server with the bearer key. The key is stored inside that server object.",
+              "lines": {
+                "python": [[17, 17]]
+              }
+            },
+            {
+              "title": "Run and inspect the handler",
+              "text": "The handler charges, raises an error and builds a crash report. A payout is denied, the app is revoked, and a second charge is denied too.",
+              "lines": {
+                "python": [[19, 28]]
+              },
+              "prints": "key in app crash report: False",
+              "holds": [
+                {
+                  "claim": "The charge request was logged as allowed",
+                  "check": {
+                    "python": "ks.log[-1] == (\"app-1\", \"POST /v1/charges\", \"ok\")"
+                  }
+                },
+                {
+                  "claim": "The crash report does not contain the bearer key",
+                  "check": {
+                    "python": "\"sk_live_7Qx2mPa9\" not in report"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Deny and revoke the app",
+              "text": "More requests.",
+              "lines": {
+                "python": [[30, 33]]
+              },
+              "prints": "403 denied by key server\n403 denied by key server",
+              "holds": [
+                {
+                  "claim": "The app has been removed from the allowlist",
+                  "check": {
+                    "python": "\"app-1\" not in ks.allowed"
+                  }
+                },
+                {
+                  "claim": "Both denied requests were logged",
+                  "check": {
+                    "python": "len(ks.log) == 3"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Print the request log",
+              "text": "The final output shows the successful charge followed by both denied requests.",
+              "lines": {
+                "python": [[34, 34]]
+              },
+              "prints": "log: [('app-1', 'POST /v1/charges', 'ok'), ('app-1', 'POST /v1/payouts', 'denied'), ('app-1', 'POST /v1/charges', 'denied')]"
+            }
+          ],
+          "diagram": {
+            "parties": [
+              {
+                "id": "app",
+                "label": "App",
+                "sub": "app code",
+                "identifier": "<module>",
+                "code": [
+                  {
+                    "symbol": "app_handler",
+                    "title": "Submit a charge",
+                    "summary": "Calls the key server for an allowed charge, then raises an error.",
+                    "lines": {
+                      "python": [19, 21]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "key-server",
+                "label": "Key server",
+                "sub": "request broker",
+                "identifier": "ks",
+                "code": [
+                  {
+                    "symbol": "call",
+                    "title": "Check and handle a request",
+                    "summary": "Checks the caller's endpoint against policy, logs the decision, and returns a simulated response.",
+                    "lines": {
+                      "python": [10, 16]
+                    },
+                    "notes": {
+                      "python": [
+                        {
+                          "line": 15,
+                          "text": "The response is simulated; the comment describes where production code would add the Authorization header."
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "messages": [
+              {
+                "id": "charge-request",
+                "from": "app",
+                "to": "key-server",
+                "label": "POST /v1/charges",
+                "step": 3,
+                "lines": {
+                  "python": [20, 20]
+                },
+                "calls": "call"
+              },
+              {
+                "id": "charge-response",
+                "from": "key-server",
+                "to": "app",
+                "label": "Simulated success response",
+                "step": 3,
+                "lines": {
+                  "python": [20, 20]
+                }
+              },
+              {
+                "id": "payout-request",
+                "from": "app",
+                "to": "key-server",
+                "label": "POST /v1/payouts",
+                "step": 3,
+                "lines": {
+                  "python": [31, 31]
+                },
+                "calls": "call"
+              },
+              {
+                "id": "payout-denial",
+                "from": "key-server",
+                "to": "app",
+                "label": "403 denial",
+                "step": 3,
+                "lines": {
+                  "python": [31, 31]
+                }
+              },
+              {
+                "id": "revoked-charge-request",
+                "from": "app",
+                "to": "key-server",
+                "label": "POST /v1/charges after revocation",
+                "step": 3,
+                "lines": {
+                  "python": [33, 33]
+                },
+                "calls": "call"
+              },
+              {
+                "id": "revoked-charge-denial",
+                "from": "key-server",
+                "to": "app",
+                "label": "403 denial",
+                "step": 3,
+                "lines": {
+                  "python": [33, 33]
+                }
+              }
+            ],
+            "readerQuestions": [
+              {
+                "question": "Which part holds the bearer key?",
+                "answer": "Key server"
+              },
+              {
+                "question": "What does the key server answer to POST /v1/payouts?",
+                "answer": "403"
+              },
+              {
+                "question": "What does a charge request get after revocation?",
+                "answer": "403"
+              },
+              {
+                "question": "Which endpoint is the app allowed to call?",
+                "answer": "/v1/charges"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "dh-bad-empty-step-text",
+      "expected": "fail",
+      "kind": "clear",
+      "reason": "variant: every step text says only that the next part runs, so the reader cannot tell what happens",
+      "topic": "Session cookies in HAR files",
+      "block": {
+        "code": "import json, secrets\n\n# ---- a toy web app: password + MFA once, then a session cookie ----\nsessions = {}\n\ndef login(user, password, mfa_code):\n    if password == \"correct horse\" and mfa_code == \"492817\":\n        sid = secrets.token_hex(16)\n        sessions[sid] = user\n        return sid\n    return None\n\ndef get_cases(cookie):                    # every later request checks only the cookie\n    return f\"200 cases for {sessions[cookie]}\" if cookie in sessions else \"401\"\n\nsid = login(\"support-admin\", \"correct horse\", \"492817\")\n\n# ---- the admin records a HAR file to debug a page and uploads it to a ticket ----\nhar = {\"log\": {\"entries\": [{\"request\": {\"url\": \"https://admin.example/cases\",\n        \"headers\": [{\"name\": \"Cookie\", \"value\": f\"sid={sid}\"},\n                    {\"name\": \"Accept\", \"value\": \"text/html\"}]}}]}}\nuploaded = json.dumps(har)\n\n# ---- an attacker who can read uploaded tickets replays the cookie ----\nstolen = json.loads(uploaded)[\"log\"][\"entries\"][0][\"request\"][\"headers\"][0][\"value\"][4:]\nprint(\"attacker, no password, no MFA:\", get_cases(stolen))\n\n# ---- the fix at the point of upload: strip credentials before the file is stored ----\ndef scrub(har_text):\n    h = json.loads(har_text)\n    for e in h[\"log\"][\"entries\"]:\n        for hd in e[\"request\"][\"headers\"]:\n            if hd[\"name\"].lower() in (\"cookie\", \"authorization\"):\n                hd[\"value\"] = \"REDACTED\"\n    return json.dumps(h)\n\nprint(\"cookie left after scrub:\", sid in scrub(uploaded))\n\n# ---- and the fix after the fact: kill the session server-side ----\nsessions.pop(sid)\nprint(\"replay after revoke:\", get_cases(stolen))\n",
+        "expectedOutput": "attacker, no password, no MFA: 200 cases for support-admin\ncookie left after scrub: False\nreplay after revoke: 401\n",
+        "lang": "python",
+        "runnable": "python",
+        "title": "Replaying a session cookie from an uploaded HAR file",
+        "type": "code",
+        "logic": {
+          "goal": "The sample shows that an uploaded HAR file can expose a live session cookie, while stripping credentials or revoking the session stops the cookie from working.",
+          "names": [
+            {
+              "plain": "session table",
+              "identifier": "sessions"
+            },
+            {
+              "plain": "session ID",
+              "identifier": "sid"
+            },
+            {
+              "plain": "HAR object",
+              "identifier": "har"
+            },
+            {
+              "plain": "uploaded HAR text",
+              "identifier": "uploaded"
+            },
+            {
+              "plain": "stolen cookie value",
+              "identifier": "stolen"
+            },
+            {
+              "plain": "case handler",
+              "identifier": "get_cases"
+            },
+            {
+              "plain": "HAR scrubber",
+              "identifier": "scrub"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Create a live session",
+              "text": "This step runs the next part of the code.",
+              "lines": {
+                "python": [[1, 16]]
+              },
+              "holds": [
+                {
+                  "claim": "The session belongs to support-admin.",
+                  "check": {
+                    "python": "sessions[sid] == \"support-admin\""
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Record and upload the HAR",
+              "text": "This step runs the next part of the code.",
+              "lines": {
+                "python": [[18, 22]]
+              },
+              "holds": [
+                {
+                  "claim": "The uploaded HAR contains the session cookie.",
+                  "check": {
+                    "python": "json.loads(uploaded)[\"log\"][\"entries\"][0][\"request\"][\"headers\"][0][\"value\"] == f\"sid={sid}\""
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Replay the uploaded cookie",
+              "text": "This step runs the next part of the code.",
+              "lines": {
+                "python": [[24, 26]]
+              },
+              "prints": "attacker, no password, no MFA: 200 cases for support-admin",
+              "holds": [
+                {
+                  "claim": "The extracted cookie is the live session ID.",
+                  "check": {
+                    "python": "stolen == sid"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Strip credentials at upload",
+              "text": "This step runs the next part of the code.",
+              "lines": {
+                "python": [[28, 37]]
+              },
+              "prints": "cookie left after scrub: False",
+              "holds": [
+                {
+                  "claim": "The scrubbed HAR does not contain the session ID.",
+                  "check": {
+                    "python": "sid not in scrub(uploaded)"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Revoke the server session",
+              "text": "This step runs the next part of the code.",
+              "lines": {
+                "python": [[39, 41]]
+              },
+              "prints": "replay after revoke: 401",
+              "holds": [
+                {
+                  "claim": "The revoked session ID is no longer in the table.",
+                  "check": {
+                    "python": "sid not in sessions"
+                  }
+                }
+              ]
+            }
+          ],
+          "diagram": {
+            "parties": [
+              {
+                "id": "app",
+                "label": "App",
+                "sub": "top-level code",
+                "identifier": "<module>",
+                "code": [
+                  {
+                    "symbol": "login",
+                    "title": "Create a session",
+                    "summary": "Checks the credentials and adds a session to the table.",
+                    "lines": {
+                      "python": [6, 11]
+                    }
+                  },
+                  {
+                    "symbol": "get_cases",
+                    "title": "Check a cookie",
+                    "summary": "Uses the cookie to look up the session user.",
+                    "lines": {
+                      "python": [13, 14]
+                    }
+                  },
+                  {
+                    "symbol": "scrub",
+                    "title": "Scrub HAR headers",
+                    "summary": "Redacts Cookie and Authorization headers in serialized HAR data.",
+                    "lines": {
+                      "python": [29, 35]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "sessions",
+                "label": "Session table",
+                "sub": "in-memory mapping",
+                "identifier": "sessions"
+              },
+              {
+                "id": "uploaded",
+                "label": "Uploaded HAR",
+                "sub": "serialized text",
+                "identifier": "uploaded"
+              }
+            ],
+            "messages": [
+              {
+                "id": "store-session",
+                "from": "app",
+                "to": "sessions",
+                "label": "session ID mapped to user",
+                "step": 1,
+                "lines": {
+                  "python": [9, 9]
+                }
+              },
+              {
+                "id": "store-har",
+                "from": "app",
+                "to": "uploaded",
+                "label": "serialized HAR",
+                "step": 2,
+                "lines": {
+                  "python": [22, 22]
+                }
+              },
+              {
+                "id": "read-har",
+                "from": "uploaded",
+                "to": "app",
+                "label": "HAR text for cookie extraction",
+                "step": 3,
+                "lines": {
+                  "python": [25, 25]
+                }
+              },
+              {
+                "id": "read-har-for-scrub",
+                "from": "uploaded",
+                "to": "app",
+                "label": "HAR text passed to the scrubber",
+                "step": 4,
+                "lines": {
+                  "python": [37, 37]
+                }
+              },
+              {
+                "id": "revoke-session",
+                "from": "app",
+                "to": "sessions",
+                "label": "remove the session ID",
+                "step": 5,
+                "lines": {
+                  "python": [40, 40]
+                }
+              }
+            ],
+            "readerQuestions": [
+              {
+                "question": "Where does the server keep the session ID?",
+                "answer": "session table"
+              },
+              {
+                "question": "What leaks the session cookie?",
+                "answer": "uploaded HAR"
+              },
+              {
+                "question": "Does the handler ask for the MFA code again on replay?",
+                "answer": "no"
+              },
+              {
+                "question": "What response does the replay get after the session is revoked?",
+                "answer": "401"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "dh-bad-wrong-exchange",
+      "expected": "fail",
+      "kind": "clear",
+      "reason": "variant: the browser trades the code with the client secret, the real flow and its questions say PhotoPrint does",
+      "topic": "OAuth authorization code flow",
+      "block": {
+        "edges": [
+          {
+            "from": "app",
+            "id": "e1",
+            "label": "302 redirect",
+            "to": "browser"
+          },
+          {
+            "from": "browser",
+            "id": "e2",
+            "label": "login + consent",
+            "to": "authz"
+          },
+          {
+            "from": "authz",
+            "id": "e3",
+            "label": "302 with code",
+            "to": "browser"
+          },
+          {
+            "from": "browser",
+            "id": "e4",
+            "label": "code + state",
+            "to": "app"
+          },
+          {
+            "from": "browser",
+            "id": "e5",
+            "label": "code + secret",
+            "to": "token"
+          },
+          {
+            "from": "token",
+            "id": "e6",
+            "label": "access token",
+            "to": "browser"
+          }
+        ],
+        "nodes": [
+          {
+            "col": 0.0,
+            "id": "browser",
+            "label": "Your browser",
+            "row": 1.0,
+            "sub": "user-agent"
+          },
+          {
+            "col": 1.0,
+            "id": "app",
+            "label": "PhotoPrint",
+            "row": 0.0,
+            "sub": "client (server)",
+            "tone": "yellow"
+          },
+          {
+            "col": 2.0,
+            "id": "authz",
+            "label": "Example ID /authorize",
+            "row": 1.0,
+            "sub": "authorization endpoint"
+          },
+          {
+            "col": 2.0,
+            "id": "token",
+            "label": "Example ID /token",
+            "row": 2.0,
+            "sub": "token endpoint"
+          }
+        ],
+        "steps": [
+          {
+            "edges": ["e1"],
+            "nodes": ["app", "browser"],
+            "text": "You click Connect. PhotoPrint makes a random state value, stores it in your session, and redirects your browser to Example ID's authorization endpoint with client_id, redirect_uri, response_type=code and state.",
+            "title": "1. Send the user away"
+          },
+          {
+            "edges": ["e2"],
+            "nodes": ["browser", "authz"],
+            "text": "Your browser loads Example ID's page. You log in to Example ID, not to PhotoPrint, and click Allow. PhotoPrint never sees your password.",
+            "title": "2. Log in and approve"
+          },
+          {
+            "edges": ["e3"],
+            "nodes": ["authz", "browser"],
+            "text": "Example ID checks that redirect_uri exactly matches one PhotoPrint registered, then redirects your browser there with ?code=...&state=... in the URL.",
+            "title": "3. Come back with a code"
+          },
+          {
+            "edges": ["e4"],
+            "nodes": ["browser", "app"],
+            "text": "Your browser hits PhotoPrint's callback. PhotoPrint compares the returned state with the one in your session. If they differ, it stops here.",
+            "title": "4. Check state"
+          },
+          {
+            "edges": ["e5", "e6"],
+            "nodes": ["browser", "token"],
+            "text": "Your browser sends the code and PhotoPrint's client secret to Example ID's token endpoint and gets the access token back.",
+            "title": "5. Exchange the code"
+          }
+        ],
+        "title": "Authorization code flow for PhotoPrint",
+        "type": "flow",
+        "readerQuestions": [
+          {
+            "question": "Which part checks that the returned state matches?",
+            "answer": "PhotoPrint"
+          },
+          {
+            "question": "Where does the user type their Example ID password?",
+            "answer": "Example ID /authorize"
+          },
+          {
+            "question": "What does Example ID send back to the browser after consent?",
+            "answer": "code"
+          },
+          {
+            "question": "Which part sends the code and secret to Example ID /token?",
+            "answer": "PhotoPrint"
+          },
+          {
+            "question": "Which part receives the access token?",
+            "answer": "PhotoPrint"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dh-bad-jargon-labels",
+      "expected": "fail",
+      "kind": "clear",
+      "reason": "variant: labels and step text are acronyms and API names, a newcomer cannot tell the data key from the root key",
+      "topic": "Envelope encryption key hierarchy",
+      "block": {
+        "edges": [
+          {
+            "from": "api",
+            "id": "e1",
+            "label": "AES-GCM(k_d)",
+            "to": "dk"
+          },
+          {
+            "from": "dk",
+            "id": "e2",
+            "label": "Encrypt(CMK)",
+            "to": "root"
+          },
+          {
+            "from": "dk",
+            "id": "e3",
+            "label": "PUT",
+            "to": "row"
+          }
+        ],
+        "nodes": [
+          {
+            "col": 0.0,
+            "id": "api",
+            "label": "PT",
+            "row": 0.0,
+            "sub": "sk_*",
+            "tone": "yellow"
+          },
+          {
+            "col": 1.0,
+            "id": "dk",
+            "label": "DEK",
+            "row": 0.0,
+            "sub": "k_d"
+          },
+          {
+            "col": 2.0,
+            "id": "row",
+            "label": "wrapped_dk||ct",
+            "row": 0.0,
+            "sub": "tbl",
+            "tone": "plain"
+          },
+          {
+            "col": 1.0,
+            "id": "root",
+            "label": "CMK",
+            "row": 1.0,
+            "sub": "HSM-backed",
+            "tone": "purple"
+          }
+        ],
+        "steps": [
+          {
+            "edges": ["e2"],
+            "nodes": ["dk", "root"],
+            "text": "GenerateDataKey returns DEK plus CiphertextBlob under CMK.",
+            "title": "Generate"
+          },
+          {
+            "edges": ["e1"],
+            "nodes": ["api", "dk"],
+            "text": "AES-GCM(PT, DEK, n), then zeroize.",
+            "title": "Seal"
+          },
+          {
+            "edges": ["e3"],
+            "nodes": ["row"],
+            "text": "PUT wrapped_dk||ct.",
+            "title": "Store"
+          },
+          {
+            "edges": ["e2", "e1"],
+            "nodes": ["root", "dk", "api"],
+            "text": "Decrypt(CiphertextBlob) then AES-GCM open.",
+            "title": "Open"
+          }
+        ],
+        "title": "One user's API key in a three-level hierarchy",
+        "type": "flow",
+        "readerQuestions": [
+          {
+            "question": "What locks the API key?",
+            "answer": "data key"
+          },
+          {
+            "question": "What wraps the data key?",
+            "answer": "root key"
+          },
+          {
+            "question": "What does the database row store besides the ciphertext?",
+            "answer": "wrapped data key"
+          },
+          {
+            "question": "Where does the root key live?",
+            "answer": "KMS"
+          }
+        ]
+      }
+    }
+  ]
+}

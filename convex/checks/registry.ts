@@ -1,6 +1,7 @@
 import { answerKeysCheck } from './answerKeys/check';
 import { codeLogicCheck } from './codeLogic/check';
 import { codeRunsCheck } from './codeRuns/check';
+import { diagramHelpsCheck } from './diagramHelps/check';
 import { diagramLayoutCheck } from './diagramLayout/check';
 import { factsCitedCheck } from './factsCited/check';
 import { jargonCheck } from './jargon/check';
@@ -32,5 +33,6 @@ export const CHECK_REGISTRY: CheckRegistration[] = [
   { check: quizPlacementCheck, mode: 'on' },
   { check: quizTransferCheck, mode: 'on' },
   { check: linksAndVideosCheck, mode: 'on' },
+  { check: diagramHelpsCheck, mode: 'shadow' },
   { check: teachingQualityCheck, mode: 'on' }
 ];

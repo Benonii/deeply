@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { diagramHelpsExamples } from '../convex/checks/diagramHelps/examples';
+import { listJudgedDiagrams } from '../convex/checks/diagramHelps/render';
 import { CHECK_REGISTRY } from '../convex/checks/registry';
 import { ConceptMap } from '../convex/lib/conceptMapSchema';
 import { ModulePack } from '../convex/lib/courseSchema';
@@ -10,6 +12,8 @@ import type { CheckSubmission } from '../convex/checks/submissionSchema';
 import type { CheckID } from '../convex/checks/types';
 
 const MIN_CASES = 45;
+
+const MIN_CASES_BY_CHECK: Partial<Record<CheckID, number>> = { 'diagram-helps': 20 };
 
 const SUBMISSIONS_THAT_FIND_NOTHING: Partial<Record<CheckID, (blocks: number) => CheckSubmission>> = {
   'quiz-quality': (blocks) => ({
@@ -22,9 +26,10 @@ const SUBMISSIONS_THAT_FIND_NOTHING: Partial<Record<CheckID, (blocks: number) =>
 };
 
 describe('the calibration sets', () => {
-  it('cover exactly the five LLM checks', () => {
+  it('cover exactly the six judged checks', () => {
     assert.deepEqual(listEvalCheckIDs().sort(), [
       'answer-keys',
+      'diagram-helps',
       'facts-cited',
       'jargon',
       'quiz-quality',
@@ -33,16 +38,18 @@ describe('the calibration sets', () => {
     const agentChecks = CHECK_REGISTRY.filter((registration) => registration.check.stage === 'agent').map(
       (registration) => registration.check.checkId
     );
-    for (const checkId of listEvalCheckIDs()) assert.ok(agentChecks.includes(checkId));
+    for (const checkId of listEvalCheckIDs())
+      assert.ok(agentChecks.includes(checkId) || findTarget(checkId).judgeCase !== undefined, checkId);
   });
 
   for (const checkId of listEvalCheckIDs())
     describe(checkId, () => {
-      it('holds about fifty labelled cases with passes, fails and borderline cases', async () => {
+      it('holds enough labelled cases with passes, fails and borderline cases', async () => {
         const cases = await loadCalibration(findTarget(checkId));
+        const minimumCases = MIN_CASES_BY_CHECK[checkId] ?? MIN_CASES;
         const count = (keep: (label: (typeof cases)[number]['calibrationCase']) => boolean) =>
           cases.filter(({ calibrationCase }) => keep(calibrationCase)).length;
-        assert.ok(cases.length >= MIN_CASES, `${cases.length} cases`);
+        assert.ok(cases.length >= minimumCases, `${cases.length} cases`);
         assert.ok(count((label) => label.expected === 'fail') >= cases.length / 3);
         assert.ok(count((label) => label.expected === 'pass') >= cases.length / 3);
         assert.ok(count((label) => label.kind === 'borderline') >= 5);
@@ -80,6 +87,19 @@ describe('the calibration sets', () => {
       };
       const outcome = await target.check.run({ ...input, submission });
       assert.equal(outcome.pass, true, calibrationCase.id);
+    }
+  });
+
+  it('leave the diagram-helps verdict to the judge: answering every key with good scores passes every case', async () => {
+    const target = findTarget('diagram-helps');
+    for (const { calibrationCase, input } of await loadCalibration(target)) {
+      const diagramJudgments = listJudgedDiagrams(input.pack).map((diagram) => ({
+        where: diagram.where,
+        answers: diagram.readerQuestions.map((question) => question.answer),
+        scores: diagramHelpsExamples.goodScores
+      }));
+      const outcome = await target.check.run({ ...input, diagramJudgments });
+      assert.deepEqual(outcome.problems, [], calibrationCase.id);
     }
   });
 

@@ -5,7 +5,11 @@ import { internalAction } from '../_generated/server';
 import { listCodeLogicVersions } from '../lib/codeVersions';
 import { readErrorMessage } from '../lib/runnerOutput';
 import { listCodeSamples, toCodeRunReports } from './codeRuns/reports';
+import { diagramHelpsCheck } from './diagramHelps/check';
+import { judgeModuleDiagrams } from './diagramHelps/judge';
+import { askJudgeModel } from './diagramHelps/model';
 import { listRunnableCodeBlocks } from './moduleText';
+import { CHECK_REGISTRY } from './registry';
 import { decideModuleFate, runChecks, STAGE_ORDER } from './runner';
 import { CheckRequest } from './validators';
 
@@ -44,6 +48,10 @@ export async function traceInBrowserRuntime(context: ActionCtx, pack: ModulePack
 
 const shouldRunCode = (stages: CheckStage[] | undefined) => (stages ?? STAGE_ORDER).includes('code');
 
+const shouldJudgeDiagrams = (stages: CheckStage[] | undefined) =>
+  (stages ?? STAGE_ORDER).includes(diagramHelpsCheck.stage) &&
+  CHECK_REGISTRY.some(({ check, mode }) => check.checkId === diagramHelpsCheck.checkId && mode !== 'off');
+
 export const runModuleChecks = internalAction({
   args: { request: v.any() },
   handler: async (context, { request }) => {
@@ -54,7 +62,10 @@ export const runModuleChecks = internalAction({
     const isRunningCode = shouldRunCode(stages);
     const codeRunsInBrowserRuntime = isRunningCode ? await runInBrowserRuntime(context, input.pack) : undefined;
     const codeLogicTraces = isRunningCode ? await traceInBrowserRuntime(context, input.pack) : undefined;
-    const run = await runChecks({ ...input, codeRunsInBrowserRuntime, codeLogicTraces }, { stages });
+    const diagramJudgments = shouldJudgeDiagrams(stages)
+      ? await judgeModuleDiagrams(input.pack, (prompt) => askJudgeModel(prompt))
+      : undefined;
+    const run = await runChecks({ ...input, codeRunsInBrowserRuntime, codeLogicTraces, diagramJudgments }, { stages });
     const verdict = decideModuleFate({ checkResults: run.results, attempt });
     return {
       data: { ...run, attempt, verdict },
