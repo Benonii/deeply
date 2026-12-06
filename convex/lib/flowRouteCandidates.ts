@@ -1,6 +1,6 @@
 import { findPort, isHorizontalSide, simplifyPoints } from './flowGeometry';
 
-import type { FlowNodeBox, FlowPoint, FlowRouteCandidate, FlowSide } from '../types';
+import type { FlowNodeBox, FlowPoint, FlowRouteCandidate, FlowSide } from './types';
 
 export const MINIMUM_STUB = 16;
 export const PORT_CORNER_MARGIN = 14;

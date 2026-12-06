@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-import { describeStepPosition, findNextStep, findPreviousStep } from './codeViews';
+import { describeStepPosition, findNextListedStep, findNextStep } from './codeViews';
+import { findPreviousListedStep, findPreviousStep } from './codeViews';
 
 import type { CodeLogicStep } from '../types';
 
@@ -9,6 +10,7 @@ interface CodeStepNavigationProps {
   stepNumbers: (number | null)[];
   pickedStep: number | null;
   className: string;
+  listedSteps?: number[];
   onPickStep: (step: number | null) => void;
 }
 
@@ -17,10 +19,13 @@ export const CodeStepNavigation = ({
   stepNumbers,
   pickedStep,
   className,
+  listedSteps,
   onPickStep
 }: CodeStepNavigationProps) => {
-  const previousStep = findPreviousStep(pickedStep);
-  const nextStep = findNextStep(steps, pickedStep);
+  const previousStep =
+    listedSteps === undefined ? findPreviousStep(pickedStep) : findPreviousListedStep(listedSteps, pickedStep);
+  const nextStep =
+    listedSteps === undefined ? findNextStep(steps, pickedStep) : findNextListedStep(listedSteps, pickedStep);
   return (
     <nav className={`code-step-navigation ${className}`} aria-label="Code steps">
       <button

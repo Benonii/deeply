@@ -5,20 +5,23 @@ import type { CodeLogic } from '../../convex/lib/courseSchema';
 import type { CodeLineRow, CodeLogicStep, CodeView } from '../types';
 import type { CodeViewChoice } from '../types';
 
-export const CODE_VIEW_LABELS: Record<CodeView, string> = { logic: 'Logic', code: 'Code' };
+export const CODE_VIEW_LABELS: Record<CodeView, string> = { logic: 'Logic', diagram: 'Diagram', code: 'Code' };
 
-const LOGIC_VIEWS: CodeView[] = ['logic', 'code'];
+const MINIMUM_MESSAGES_FOR_DIAGRAM = 3;
 
 export function listCodeViews(logic: CodeLogic | undefined): CodeView[] {
-  return logic === undefined ? ['code'] : LOGIC_VIEWS;
+  if (logic === undefined) return ['code'];
+  return logic.diagram === undefined ? ['logic', 'code'] : ['logic', 'diagram', 'code'];
 }
 
 const isOfferedView = (views: CodeView[], candidate: string | null): candidate is CodeView =>
   views.some((view) => view === candidate);
 
-export function chooseCodeView({ views, rememberedView }: CodeViewChoice): CodeView {
+export function chooseCodeView({ views, rememberedView, logic }: CodeViewChoice): CodeView {
   if (isOfferedView(views, rememberedView)) return rememberedView;
-  return views.includes('logic') ? 'logic' : 'code';
+  if (!views.includes('logic')) return 'code';
+  const messageCount = logic?.diagram?.messages.length ?? 0;
+  return views.includes('diagram') && messageCount >= MINIMUM_MESSAGES_FOR_DIAGRAM ? 'diagram' : 'logic';
 }
 
 export function readStepRanges(step: CodeLogicStep, language: string): [number, number][] {
@@ -74,6 +77,15 @@ export function findNextStep(steps: CodeLogicStep[], step: number | null): numbe
 
 export function findPreviousStep(step: number | null): number | null {
   return step === null || step === 0 ? null : step - 1;
+}
+
+export function findNextListedStep(listedSteps: number[], step: number | null): number | null {
+  return listedSteps.find((candidate) => step === null || candidate > step) ?? null;
+}
+
+export function findPreviousListedStep(listedSteps: number[], step: number | null): number | null {
+  if (step === null) return null;
+  return listedSteps.filter((candidate) => candidate < step).at(-1) ?? null;
 }
 
 export function describeStepPosition(stepNumbers: (number | null)[], step: number | null): string {

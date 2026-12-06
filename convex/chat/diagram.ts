@@ -1,4 +1,5 @@
 import type { ChatChart, ChatDiagram, DrawDiagramOutcome } from '../lib/types';
+import type { DiagramShape } from '../lib/types';
 
 function listDuplicates(ids: string[]): string[] {
   const seen = new Set<string>();
@@ -10,7 +11,7 @@ function listDuplicates(ids: string[]): string[] {
   return [...duplicates];
 }
 
-function listEdgeProblems(diagram: ChatDiagram, nodeIds: Set<string>): string[] {
+function listEdgeProblems(diagram: DiagramShape, nodeIds: Set<string>): string[] {
   return diagram.edges.flatMap((edge) => {
     const missingEnds = [edge.from, edge.to].filter((end) => !nodeIds.has(end));
     const unknownEnds = missingEnds.map((end) => `arrow ${edge.id} points at unknown box ${end}`);
@@ -18,7 +19,7 @@ function listEdgeProblems(diagram: ChatDiagram, nodeIds: Set<string>): string[] 
   });
 }
 
-function listStepProblems(diagram: ChatDiagram, nodeIds: Set<string>, edgeIds: Set<string>): string[] {
+function listStepProblems(diagram: DiagramShape, nodeIds: Set<string>, edgeIds: Set<string>): string[] {
   return diagram.steps.flatMap((step, stepIndex) => [
     ...(step.nodes ?? [])
       .filter((nodeId) => !nodeIds.has(nodeId))
@@ -29,7 +30,7 @@ function listStepProblems(diagram: ChatDiagram, nodeIds: Set<string>, edgeIds: S
   ]);
 }
 
-export function listDiagramProblems(diagram: ChatDiagram): string[] {
+export function listDiagramProblems(diagram: DiagramShape): string[] {
   const nodeIds = new Set(diagram.nodes.map((node) => node.id));
   const edgeIds = new Set(diagram.edges.map((edge) => edge.id));
   return [

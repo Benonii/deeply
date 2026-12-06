@@ -5,9 +5,9 @@ import { placeLabels } from './flowLabels';
 import { PORT_CORNER_MARGIN, buildRoutePoints, listRouteCandidates, MINIMUM_STUB } from './flowRouteCandidates';
 import { spreadPorts } from './flowPorts';
 
-import type { FlowBounds, FlowEdge, FlowNode, FlowNodeBox } from '../types';
-import type { FlowPoint, FlowRouteCandidate, FlowSegment } from '../types';
-import type { RoutedFlowEdge } from '../types';
+import type { FlowBounds, FlowEdge, FlowNode, FlowNodeBox } from './types';
+import type { FlowPoint, FlowRouteCandidate, FlowSegment } from './types';
+import type { RoutedFlowEdge } from './types';
 
 const OBSTACLE_PADDING = 8;
 const BEND_COST = 36;
@@ -36,7 +36,7 @@ function segmentsShareLine(first: FlowSegment, second: FlowSegment): boolean {
   return Math.min(firstEnd, secondEnd) - Math.max(firstStart, secondStart) > 2;
 }
 
-function segmentsCross(first: FlowSegment, second: FlowSegment): boolean {
+export function segmentsCross(first: FlowSegment, second: FlowSegment): boolean {
   if (isHorizontalSegment(first) === isHorizontalSegment(second)) return false;
   const [horizontal, vertical] = isHorizontalSegment(first) ? [first, second] : [second, first];
   const [horizontalStart, horizontalEnd] = readRange(horizontal, true);
@@ -129,6 +129,7 @@ export function routeFlowEdges(nodes: FlowNode[], edges: FlowEdge[], bounds: Flo
   const labels = placeLabels(edges, routes, [...boxes.values()], bounds);
   return edges.map((edge, index) => ({
     edge,
+    points: routes[index],
     path: buildRoundedPath(pullBackEnd(routes[index], ARROW_GAP)),
     label: labels[index]
   }));

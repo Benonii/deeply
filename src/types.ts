@@ -12,6 +12,8 @@ import type { QuizQuestion, QuizResult } from '../convex/lib/types';
 import type { SubCourseProposal } from '../convex/lib/types';
 import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
 import type { CodeSegment } from '../convex/lib/types';
+import type { FlowEdge, FlowNode } from '../convex/lib/types';
+import type { CodeDiagram, CodeDiagramMessage } from '../convex/lib/types';
 import type { RunnableLanguage } from '../convex/lib/types';
 import type { GradeResult } from '../convex/player/types';
 import type { realtimeServerEventSchema } from './lib/validators';
@@ -92,101 +94,12 @@ export interface CourseRouteParameters {
   page?: string;
 }
 
-export interface FlowNode {
-  id: string;
-  label: string;
-  sub?: string;
-  x: number;
-  y: number;
-  w?: number;
-  h?: number;
-  tone?: 'yellow' | 'red' | 'purple' | 'plain';
-  code?: string[];
-}
-
-export interface FlowEdge {
-  id: string;
-  from: string;
-  to: string;
-  label?: string;
-  code?: string[];
-}
-
-export interface FlowStep {
-  title: string;
-  text: string;
-  nodes?: string[];
-  edges?: string[];
-}
-
-export type FlowSide = 'left' | 'right' | 'top' | 'bottom';
-
-export type FlowLabelAnchor = 'start' | 'middle' | 'end';
-
-export interface FlowPoint {
-  x: number;
-  y: number;
-}
-
-export interface FlowSegment {
-  start: FlowPoint;
-  end: FlowPoint;
-}
-
-export interface FlowBox {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-}
-
-export interface FlowNodeBox extends FlowBox {
-  centerX: number;
-  centerY: number;
-}
-
-export interface FlowBounds {
-  width: number;
-  height: number;
-}
-
-export interface FlowRouteCandidate {
-  startSide: FlowSide;
-  endSide: FlowSide;
-  shape: 'elbow' | 'channel';
-  channel: number;
-  startOffset: number;
-  endOffset: number;
-}
-
-export interface FlowPortRequest {
-  key: string;
-  side: FlowSide;
-  farBox: FlowNodeBox;
-  baseOffset: number;
-  order: number;
-}
-
-export interface FlowLabelPlacement {
-  x: number;
-  y: number;
-  anchor: FlowLabelAnchor;
-  lines: string[];
-}
-
-export interface FlowLabelCandidate {
-  placement: FlowLabelPlacement;
-  box: FlowBox;
-  baseCost: number;
-}
-
-export interface RoutedFlowEdge {
-  edge: FlowEdge;
-  path: string;
-  label: FlowLabelPlacement | null;
-}
-
 export type { CodeSegment };
+export type { FlowBounds, FlowBox, FlowEdge } from '../convex/lib/types';
+export type { FlowLabelAnchor, FlowLabelCandidate, FlowLabelPlacement } from '../convex/lib/types';
+export type { FlowNode, FlowNodeBox, FlowPoint } from '../convex/lib/types';
+export type { FlowPortRequest, FlowRouteCandidate, FlowSegment } from '../convex/lib/types';
+export type { FlowSide, FlowStep, RoutedFlowEdge } from '../convex/lib/types';
 
 export type ProseBlock =
   | { kind: 'heading'; text: string }
@@ -206,7 +119,7 @@ export type InlineToken =
 
 export type CodeBlockData = Extract<Block, { type: 'code' }>;
 
-export type CodeView = 'logic' | 'code';
+export type CodeView = 'logic' | 'diagram' | 'code';
 
 export type CodeLogicStep = CodeLogic['steps'][number];
 
@@ -217,6 +130,43 @@ export type CodeLineRow =
 export interface CodeViewChoice {
   views: CodeView[];
   rememberedView: string | null;
+  logic: CodeLogic | undefined;
+}
+
+export interface CodeDiagramStep {
+  step: number;
+  messages: CodeDiagramMessage[];
+}
+
+export interface CodeDiagramSource {
+  logic: CodeLogic;
+  diagram: CodeDiagram;
+  language: string;
+  code: string;
+}
+
+export interface SampleCodeLine {
+  number: number;
+  text: string;
+}
+
+export interface SampleCodeUsage {
+  step: number;
+  stepNumber: number | null;
+  line: number;
+}
+
+export interface SampleCodeTab {
+  key: string;
+  label: string;
+  title: string;
+  symbol: string;
+  range: [number, number];
+  summary: string;
+  lang: string;
+  lines: SampleCodeLine[];
+  notes: { line: number; text: string }[];
+  usages: SampleCodeUsage[];
 }
 
 export interface CodeStepPick {
@@ -553,11 +503,24 @@ export interface SelectionCard {
   mode: SelectionCardMode;
 }
 
-export interface CodeRequest {
+export interface RegistryCodeRequest {
+  kind: 'registry';
   ids: string[];
   context: string;
   askInChat: ((selection: AskSelection) => void) | null;
 }
+
+export interface SampleCodeRequest {
+  kind: 'sample';
+  context: string;
+  subject: string;
+  path: string[];
+  tabs: SampleCodeTab[];
+  askInChat: ((selection: AskSelection) => void) | null;
+  onShowStep: (step: number) => void;
+}
+
+export type CodeRequest = RegistryCodeRequest | SampleCodeRequest;
 
 export interface QuizHost {
   questionCount: (moduleId: string) => number;

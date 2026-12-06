@@ -38,10 +38,11 @@ export const EXCLUDED_PATHS = [
 
 const STORED_COURSE_FIELDS: Record<string, string[]> = {
   'convex/generate/fake.ts': ['q'],
+  'convex/checks/diagramLayout/check.test.ts': ['col'],
   'convex/courseRemoval.test.ts': ['n'],
   'convex/edits/editRows.test.ts': ['q'],
   'convex/lib/courseSchema.test.ts': ['n', 'q'],
-  'convex/lib/types.ts': ['n'],
+  'convex/lib/types.ts': ['n', 'w', 'h', 'col'],
   'convex/mcp/researchTools.ts': ['n'],
   'convex/subCourses.test.ts': ['n'],
   'scripts/types.ts': ['n'],
@@ -52,7 +53,7 @@ const STORED_COURSE_FIELDS: Record<string, string[]> = {
   'src/engine/lesson.ts': ['n'],
   'src/engine/lessonIndex.test.ts': ['n'],
   'src/engine/lessonIndex.ts': ['n'],
-  'src/engine/PackModule.tsx': ['col'],
+  'convex/lib/flowLayout.ts': ['col'],
   'src/platform/model.ts': ['n'],
   'src/types.ts': ['w', 'h', 'col']
 };

@@ -18,7 +18,8 @@ export type CheckID =
   | 'quiz-transfer'
   | 'term-order'
   | 'short-names'
-  | 'code-logic';
+  | 'code-logic'
+  | 'diagram-layout';
 
 export type CheckStage = 'code' | 'network' | 'agent';
 
