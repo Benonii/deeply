@@ -66,7 +66,7 @@ function CreateConnected() {
 type CreateResult =
   | { status: 'ok'; slug: string }
   | { status: 'auth' }
-  | { status: 'credits' }
+  | { status: 'spend'; message: string }
   | { status: 'rate'; retryAfterMs: number }
   | { status: 'invalid'; message: string };
 
@@ -99,10 +99,10 @@ function Form() {
       })) as CreateResult;
       if (creation.status === 'ok') navigateTo(`/create/${creation.slug}`);
       else if (creation.status === 'auth') openSignIn('Sign in to create a course.');
-      else if (creation.status === 'credits')
+      else if (creation.status === 'spend')
         setProblem(
           <>
-            Add a card to keep going. <Link href="/account">Open your account</Link>
+            {creation.message} <Link href="/account">Open your account</Link>
           </>
         );
       else if (creation.status === 'rate')

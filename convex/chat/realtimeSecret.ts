@@ -3,7 +3,7 @@ import { CHAT_ID_HEADER } from '../lib/chat';
 import { buildRealtimeSecretRequest, VOICE_SIGNED_OUT_MESSAGE, VOICE_UNAVAILABLE_MESSAGE } from '../lib/voice';
 import { readUserId, textResponse } from './endpoint';
 import { realtimeClientSecretSchema } from './validators';
-import { readVoiceHints, readVoiceLimitProblem, refundVoiceUse } from './voiceAccess';
+import { readVoiceHints, readVoiceLimitProblem } from './voiceAccess';
 
 import type { TranscriptionHints } from '../lib/types';
 
@@ -33,7 +33,6 @@ export const handleRealtimeSecretRequest = httpAction(async (actionContext, requ
     return Response.json({ secret: secret.value, expiresAt: secret.expires_at });
   } catch (error) {
     console.error(`realtime secret failed: ${error instanceof Error ? error.message : String(error)}`);
-    await refundVoiceUse(actionContext, userId);
     return textResponse(502, VOICE_UNAVAILABLE_MESSAGE);
   }
 });

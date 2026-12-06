@@ -9,7 +9,7 @@ export type SimplifyLevel = 1 | 2 | 3;
 export type SimplifyResult =
   | { status: 'ok'; text: string; cached: boolean }
   | { status: 'auth' }
-  | { status: 'credits' }
+  | { status: 'spend'; message: string }
   | { status: 'rate'; retryAfterMs: number }
   | { status: 'error'; message: string };
 type Simplifier = (request: { text: string; level: SimplifyLevel; context: string }) => Promise<SimplifyResult>;
@@ -74,13 +74,13 @@ export function useSimplify(getText: () => string, context: () => string) {
           message: `Sign in to simplify explanations. New accounts get ${FREE_START_TEXT}.`
         });
         handlers.onAuth();
-      } else if (simplified.status === 'credits')
+      } else if (simplified.status === 'spend')
         setState({
           kind: 'msg',
           level,
           message: (
             <>
-              Add a card to keep going. <Link href="/account">Open your account</Link>
+              {simplified.message} <Link href="/account">Open your account</Link>
             </>
           )
         });

@@ -2,7 +2,6 @@ import { v } from 'convex/values';
 
 import { internalMutation, query } from '../_generated/server';
 import { currentUser } from '../auth';
-import { ASK_DAILY_LIMIT, rateLimiter } from '../rateLimits';
 import { askStatus } from './validators';
 
 import type { Doc } from '../_generated/dataModel';
@@ -27,7 +26,7 @@ export const listForModule = query({
   args: { courseId: v.string(), moduleId: v.string() },
   handler: async (context, { courseId, moduleId }): Promise<AskPanelView> => {
     const user = await currentUser(context);
-    if (!user) return { isSignedIn: false, remainingToday: ASK_DAILY_LIMIT, dailyLimit: ASK_DAILY_LIMIT, asks: [] };
+    if (!user) return { isSignedIn: false, asks: [] };
     const rows = await context.db
       .query('asks')
       .withIndex('by_user_module', (indexRange) =>
@@ -35,13 +34,7 @@ export const listForModule = query({
       )
       .order('desc')
       .take(MAXIMUM_ASKS_SHOWN);
-    const limit = await rateLimiter.getValue(context, 'askDaily', { key: user._id });
-    return {
-      isSignedIn: true,
-      remainingToday: Math.max(0, Math.floor(limit.value)),
-      dailyLimit: limit.config.rate,
-      asks: rows.map(toAskView)
-    };
+    return { isSignedIn: true, asks: rows.map(toAskView) };
   }
 });
 

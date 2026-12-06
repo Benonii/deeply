@@ -234,11 +234,6 @@ export interface CourseCardView {
   updatedAt: number;
 }
 
-export interface ChatMessageAllowance {
-  isAllowed: boolean;
-  retryAfterMs: number;
-}
-
 export type CreateCourseRequestOutcome =
   | { kind: 'created'; requestId: string; topic: string; chatId: string; isInNewChat: boolean }
   | { kind: 'rejected'; problem: string };
@@ -1121,3 +1116,22 @@ export interface RecordedUsage {
 }
 
 export type RecordUsageInput = Infer<typeof recordUsageInput>;
+
+export type BlockedSpendKind = Exclude<SpendDecision['kind'], 'allowed'>;
+
+export interface ChatTurnAllowance {
+  decision: SpendDecision;
+}
+
+export type TurnAdmission =
+  | { kind: 'admitted' }
+  | { kind: 'spend'; message: string }
+  | { kind: 'rate'; retryAfterMs: number };
+
+export interface RewriteRequest {
+  userId: string;
+  key: string;
+  source: string;
+  level: 1 | 2 | 3;
+  context: string;
+}
