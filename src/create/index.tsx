@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { useMutation, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 import { Link, navigateTo } from '@farm.js/core/client';
@@ -301,7 +302,8 @@ function Progress({ slug }: { slug: string }) {
         <div className="cr-actions">
           {ready > 0 && (
             <Link className="btn primary" href={`/g/${slug}`}>
-              {status === 'ready' ? 'Open course' : 'Start reading'} →
+              <span>{status === 'ready' ? 'Open course' : 'Start reading'}</span>
+              <ArrowRight size={16} aria-hidden />
             </Link>
           )}
           <Link className="btn ghost" href="/create">

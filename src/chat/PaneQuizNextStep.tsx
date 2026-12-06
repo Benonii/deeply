@@ -15,7 +15,9 @@ export const PaneQuizNextStep = ({ isPerfect, nextModule, onOpenModule, onRetake
     return (
       <div className="pquiz-actions">
         <button type="button" className="btn primary" onClick={() => onOpenModule(nextModule.id)}>
-          Next: Module {nextModule.number}, {nextModule.title}
+          <span>
+            Next: Module {nextModule.number}, {nextModule.title}
+          </span>
           <ArrowRight size={16} aria-hidden />
         </button>
         <button type="button" className="btn ghost" onClick={onBack}>

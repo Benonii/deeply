@@ -54,7 +54,10 @@ export function CourseHome({ course }: { course: ShellCourse }) {
           <div className="hero-cta">
             {next && (
               <Link className="btn primary" href={`${course.base}/m/${next.id}`}>
-                {Object.keys(progress.done).length ? 'Continue' : 'Start'}: {next.title} →
+                <span>
+                  {Object.keys(progress.done).length ? 'Continue' : 'Start'}: {next.title}
+                </span>
+                <ArrowRight size={16} aria-hidden />
               </Link>
             )}
             {pages[0] && (
@@ -236,7 +239,8 @@ export function ModulePage({ course, moduleId }: { course: ShellCourse; moduleId
                 onClick={() => markModule(courseModule.id, true)}
               >
                 <GlassLayer />
-                Next: {next.title} →
+                <span>Next: {next.title}</span>
+                <ArrowRight size={16} aria-hidden />
               </Link>
             ) : pages[0] ? (
               <Link
@@ -245,7 +249,8 @@ export function ModulePage({ course, moduleId }: { course: ShellCourse; moduleId
                 onClick={() => markModule(courseModule.id, true)}
               >
                 <GlassLayer />
-                Go to {pages[0].label.toLowerCase()} →
+                <span>Go to {pages[0].label.toLowerCase()}</span>
+                <ArrowRight size={16} aria-hidden />
               </Link>
             ) : null}
           </div>

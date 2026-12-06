@@ -44,7 +44,9 @@ export const ChatCourseBrief = ({ row }: ChatCourseBriefProps) => {
       {course.summary && <p className="cbrief-summary">{course.summary}</p>}
       {nextModule && (
         <button className="btn primary cbrief-start" type="button" onClick={() => openModule(nextModule.id)}>
-          {hasStarted ? 'Continue' : 'Start'}: {nextModule.title}
+          <span>
+            {hasStarted ? 'Continue' : 'Start'}: {nextModule.title}
+          </span>
           <ArrowRight size={16} aria-hidden />
         </button>
       )}

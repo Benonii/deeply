@@ -409,12 +409,34 @@ li {
   align-items: center;
   line-height: 1;
 }
+:where(.btn, .copy-btn, .ask-chip, .acc-primary, .acc-secondary, .acc-scheme-option, .cpane-ask) {
+  --pill-height: 34px;
+  --pill-padding: 14px;
+  --pill-icon-size: 16px;
+  --pill-border-width: 1px;
+  --pill-radius: calc(var(--pill-height) / 2);
+  --pill-curve: calc(var(--pill-radius) * (1 - pi / 4));
+  --pill-icon-inset: calc((var(--pill-height) - var(--pill-icon-size)) / 2 - var(--pill-border-width));
+  --pill-icon-offset: calc(var(--pill-icon-inset) - var(--pill-padding) - var(--pill-curve));
+  min-height: var(--pill-height);
+  padding-block: 0;
+  padding-inline: calc(var(--pill-padding) + var(--pill-curve));
+  border-radius: var(--pill-radius);
+  & > svg:not(:only-child) {
+    flex: none;
+    width: var(--pill-icon-size);
+    height: var(--pill-icon-size);
+  }
+  & > svg:first-child:not(:only-child) {
+    margin-inline-start: var(--pill-icon-offset);
+  }
+  & > svg:last-child:not(:only-child) {
+    margin-inline-end: var(--pill-icon-offset);
+  }
+}
 .btn {
   justify-content: center;
   gap: 8px;
-  min-height: 34px;
-  padding: 0 14px;
-  border-radius: 999px;
   font-weight: var(--font-weight-semibold);
   text-decoration: none;
   border: 1px solid transparent;
@@ -457,12 +479,13 @@ li {
   justify-content: center;
   gap: 6px;
   flex: none;
-  height: 28px;
+  --pill-height: 28px;
+  --pill-padding: 10px;
+  --pill-icon-size: 14px;
+  height: var(--pill-height);
   font-size: var(--font-size-sm);
   font-family: var(--font-sans);
   font-weight: var(--font-weight-medium);
-  padding: 0 10px;
-  border-radius: 999px;
   border: 1px solid var(--line);
   background: none;
   color: var(--text-subtle);
@@ -866,8 +889,9 @@ li {
   position: relative;
 }
 .btn.glass-surface {
-  min-height: 44px;
-  padding: 0 20px;
+  --pill-height: 44px;
+  --pill-padding: 20px;
+  --pill-border-width: 0px;
   color: var(--fg);
 }
 .btn.glass-surface:hover {
@@ -2941,12 +2965,14 @@ li {
   animation-name: ask-chip-below-in;
 }
 .ask-chip {
+  --pill-height: 32px;
+  --pill-padding: 13px;
+  --pill-icon-size: 14px;
+  --pill-border-width: 0px;
   gap: 6px;
-  height: 32px;
-  padding: 0 13px;
+  height: var(--pill-height);
   white-space: nowrap;
   border: none;
-  border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
   font-size: var(--font-size-sm);
