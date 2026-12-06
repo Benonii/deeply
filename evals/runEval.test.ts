@@ -62,10 +62,10 @@ describe('a calibration run with a fake judge', () => {
 
   it('records a diagram judge that cannot answer as an error', async () => {
     const target = findTarget('diagram-helps');
-    const cases = pickCases(await loadCalibration(target), ['dh-flow-lastpass']);
+    const cases = pickCases(await loadCalibration(target), ['dh-flow-password-manager']);
     const report = await runEval({ target, cases, judge: createFakeJudge({}), concurrency: 1 });
     assert.equal(report.caseResults[0].got, 'error');
-    assert.match(report.caseResults[0].error ?? '', /no reply for dh-flow-lastpass/);
+    assert.match(report.caseResults[0].error ?? '', /no reply for dh-flow-password-manager/);
   });
 
   it('records a judge that throws as an error, not a crash', async () => {

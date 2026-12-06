@@ -65,14 +65,14 @@
           {
             "col": 2.0,
             "id": "authz",
-            "label": "Google /authorize",
+            "label": "Example ID /authorize",
             "row": 1.0,
             "sub": "authorization endpoint"
           },
           {
             "col": 2.0,
             "id": "token",
-            "label": "Google /token",
+            "label": "Example ID /token",
             "row": 2.0,
             "sub": "token endpoint"
           }
@@ -81,19 +81,19 @@
           {
             "edges": ["e1"],
             "nodes": ["app", "browser"],
-            "text": "You click Connect. PhotoPrint makes a random state value, stores it in your session, and redirects your browser to Google's authorization endpoint with client_id, redirect_uri, response_type=code and state.",
+            "text": "You click Connect. PhotoPrint makes a random state value, stores it in your session, and redirects your browser to Example ID's authorization endpoint with client_id, redirect_uri, response_type=code and state.",
             "title": "1. Send the user away"
           },
           {
             "edges": ["e2"],
             "nodes": ["browser", "authz"],
-            "text": "Your browser loads Google's page. You log in to Google, not to PhotoPrint, and click Allow. PhotoPrint never sees your password.",
+            "text": "Your browser loads Example ID's page. You log in to Example ID, not to PhotoPrint, and click Allow. PhotoPrint never sees your password.",
             "title": "2. Log in and approve"
           },
           {
             "edges": ["e3"],
             "nodes": ["authz", "browser"],
-            "text": "Google checks that redirect_uri exactly matches one PhotoPrint registered, then redirects your browser there with ?code=...&state=... in the URL.",
+            "text": "Example ID checks that redirect_uri exactly matches one PhotoPrint registered, then redirects your browser there with ?code=...&state=... in the URL.",
             "title": "3. Come back with a code"
           },
           {
@@ -105,7 +105,7 @@
           {
             "edges": ["e5", "e6"],
             "nodes": ["app", "token"],
-            "text": "PhotoPrint's server calls Google's token endpoint directly, sending the code, its client_id and client_secret, and the same redirect_uri. Google returns an access token in the response body.",
+            "text": "PhotoPrint's server calls Example ID's token endpoint directly, sending the code, its client_id and client_secret, and the same redirect_uri. Example ID returns an access token in the response body.",
             "title": "5. Exchange the code"
           }
         ],
@@ -117,15 +117,15 @@
             "answer": "PhotoPrint"
           },
           {
-            "question": "Where does the user type their Google password?",
-            "answer": "Google /authorize"
+            "question": "Where does the user type their Example ID password?",
+            "answer": "Example ID /authorize"
           },
           {
-            "question": "What does Google send back to the browser after consent?",
+            "question": "What does Example ID send back to the browser after consent?",
             "answer": "code"
           },
           {
-            "question": "Which part sends the code and secret to Google /token?",
+            "question": "Which part sends the code and secret to Example ID /token?",
             "answer": "PhotoPrint"
           },
           {
@@ -387,11 +387,11 @@
       }
     },
     {
-      "id": "dh-flow-lastpass",
+      "id": "dh-flow-password-manager",
       "expected": "pass",
       "kind": "clear",
       "reason": "a four-hop chain, one hop per step, labels are plain verbs",
-      "topic": "The LastPass 2022 breach",
+      "topic": "The password manager 2022 breach",
       "block": {
         "edges": [
           {
@@ -475,7 +475,7 @@
           {
             "edges": ["e2"],
             "nodes": ["mp", "vault"],
-            "text": "With the master password the attacker opened the engineer's corporate LastPass vault, which held credentials to a shared cloud-storage environment.",
+            "text": "With the master password the attacker opened the engineer's corporate password manager vault, which held credentials to a shared cloud-storage environment.",
             "title": "Vault opens"
           },
           {
@@ -485,7 +485,7 @@
             "title": "Backup keys"
           }
         ],
-        "title": "LastPass, 2022: from a home computer to every customer's vault backup",
+        "title": "password manager, 2022: from a home computer to every customer's vault backup",
         "type": "flow",
         "readerQuestions": [
           {
@@ -704,7 +704,7 @@
           {
             "col": 2.0,
             "id": "as",
-            "label": "Google login",
+            "label": "Example ID login",
             "row": 0.0,
             "sub": "authorization server"
           },
@@ -720,7 +720,7 @@
           {
             "edges": ["e1"],
             "nodes": ["app", "you"],
-            "text": "PhotoPrint asks you to approve access to your photos. In practice this happens on Google's own login page, not inside PhotoPrint.",
+            "text": "PhotoPrint asks you to approve access to your photos. In practice this happens on Example ID's own login page, not inside PhotoPrint.",
             "title": "Ask"
           },
           {
@@ -732,7 +732,7 @@
           {
             "edges": ["e3", "e4"],
             "nodes": ["app", "as"],
-            "text": "PhotoPrint authenticates itself to Google's authorization server and presents the grant. If both check out, the server issues an access token.",
+            "text": "PhotoPrint authenticates itself to Example ID's authorization server and presents the grant. If both check out, the server issues an access token.",
             "title": "Trade"
           },
           {
@@ -747,7 +747,7 @@
         "readerQuestions": [
           {
             "question": "Who issues the access token?",
-            "answer": "Google login"
+            "answer": "Example ID login"
           },
           {
             "question": "What does PhotoPrint send to the Photos API?",
@@ -2739,7 +2739,7 @@
         "readerQuestions": [
           {
             "question": "Who issues the access token?",
-            "answer": "Google login"
+            "answer": "Example ID login"
           },
           {
             "question": "What does PhotoPrint send to the Photos API?",
@@ -2761,7 +2761,7 @@
       "expected": "fail",
       "kind": "clear",
       "reason": "variant: each step lights parts its text does not talk about, the backups light up while the text describes the home computer",
-      "topic": "The LastPass 2022 breach",
+      "topic": "The password manager 2022 breach",
       "block": {
         "edges": [
           {
@@ -2846,7 +2846,7 @@
           {
             "edges": [],
             "nodes": ["home"],
-            "text": "With the master password the attacker opened the engineer's corporate LastPass vault, which held credentials to a shared cloud-storage environment.",
+            "text": "With the master password the attacker opened the engineer's corporate password manager vault, which held credentials to a shared cloud-storage environment.",
             "title": "Vault opens"
           },
           {
@@ -2856,7 +2856,7 @@
             "title": "Backup keys"
           }
         ],
-        "title": "LastPass, 2022: from a home computer to every customer's vault backup",
+        "title": "password manager, 2022: from a home computer to every customer's vault backup",
         "type": "flow",
         "readerQuestions": [
           {
@@ -3765,14 +3765,14 @@
           {
             "col": 2.0,
             "id": "authz",
-            "label": "Google /authorize",
+            "label": "Example ID /authorize",
             "row": 1.0,
             "sub": "authorization endpoint"
           },
           {
             "col": 2.0,
             "id": "token",
-            "label": "Google /token",
+            "label": "Example ID /token",
             "row": 2.0,
             "sub": "token endpoint"
           }
@@ -3781,19 +3781,19 @@
           {
             "edges": ["e1"],
             "nodes": ["app", "browser"],
-            "text": "You click Connect. PhotoPrint makes a random state value, stores it in your session, and redirects your browser to Google's authorization endpoint with client_id, redirect_uri, response_type=code and state.",
+            "text": "You click Connect. PhotoPrint makes a random state value, stores it in your session, and redirects your browser to Example ID's authorization endpoint with client_id, redirect_uri, response_type=code and state.",
             "title": "1. Send the user away"
           },
           {
             "edges": ["e2"],
             "nodes": ["browser", "authz"],
-            "text": "Your browser loads Google's page. You log in to Google, not to PhotoPrint, and click Allow. PhotoPrint never sees your password.",
+            "text": "Your browser loads Example ID's page. You log in to Example ID, not to PhotoPrint, and click Allow. PhotoPrint never sees your password.",
             "title": "2. Log in and approve"
           },
           {
             "edges": ["e3"],
             "nodes": ["authz", "browser"],
-            "text": "Google checks that redirect_uri exactly matches one PhotoPrint registered, then redirects your browser there with ?code=...&state=... in the URL.",
+            "text": "Example ID checks that redirect_uri exactly matches one PhotoPrint registered, then redirects your browser there with ?code=...&state=... in the URL.",
             "title": "3. Come back with a code"
           },
           {
@@ -3805,7 +3805,7 @@
           {
             "edges": ["e5", "e6"],
             "nodes": ["browser", "token"],
-            "text": "Your browser sends the code and PhotoPrint's client secret to Google's token endpoint and gets the access token back.",
+            "text": "Your browser sends the code and PhotoPrint's client secret to Example ID's token endpoint and gets the access token back.",
             "title": "5. Exchange the code"
           }
         ],
@@ -3817,15 +3817,15 @@
             "answer": "PhotoPrint"
           },
           {
-            "question": "Where does the user type their Google password?",
-            "answer": "Google /authorize"
+            "question": "Where does the user type their Example ID password?",
+            "answer": "Example ID /authorize"
           },
           {
-            "question": "What does Google send back to the browser after consent?",
+            "question": "What does Example ID send back to the browser after consent?",
             "answer": "code"
           },
           {
-            "question": "Which part sends the code and secret to Google /token?",
+            "question": "Which part sends the code and secret to Example ID /token?",
             "answer": "PhotoPrint"
           },
           {
