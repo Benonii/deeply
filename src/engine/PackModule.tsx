@@ -134,6 +134,7 @@ export function PackBlock({ block, blockPath = '' }: { block: Block; blockPath?:
           runnable={block.runnable}
           expectedOutput={block.expectedOutput}
           variants={block.variants}
+          logic={block.logic}
         />
       );
     case 'flow': {

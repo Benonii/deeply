@@ -4,6 +4,7 @@ import type { Attachment, CreateAttachment, RemoteThreadListAdapter } from '@ass
 import type { MessageStatus } from '@assistant-ui/react';
 import type { convexBetterAuth } from '@farm.js/convex/better-auth';
 import type { Block, Challenge, ModulePack } from '../convex/lib/courseSchema';
+import type { CodeLogic } from '../convex/lib/courseSchema';
 import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/types';
 import type { ConceptActivityRow, MasteryRow, QuickCheckAnswerRow } from '../convex/lib/types';
 import type { ChatDiagram, ChatListRow, PanePosition } from '../convex/lib/types';
@@ -204,6 +205,24 @@ export type InlineToken =
   | { kind: 'link'; text: string; href: string };
 
 export type CodeBlockData = Extract<Block, { type: 'code' }>;
+
+export type CodeView = 'logic' | 'code';
+
+export type CodeLogicStep = CodeLogic['steps'][number];
+
+export type CodeLineRow =
+  | { kind: 'line'; number: number; step: number | null }
+  | { kind: 'fold'; step: number; first: number; last: number };
+
+export interface CodeViewChoice {
+  views: CodeView[];
+  rememberedView: string | null;
+}
+
+export interface CodeStepPick {
+  step: number | null;
+  shouldScroll: boolean;
+}
 export type { RunnableLanguage };
 
 export interface RunCodeBlockOptions {

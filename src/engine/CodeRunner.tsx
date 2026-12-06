@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 
 import { CodeEditor } from './CodeEditor';
 import { CodeRunPanel } from './CodeRunPanel';
@@ -11,6 +12,8 @@ interface CodeRunnerProps {
   lang: string;
   code: string;
   expectedOutput?: string;
+  renderView?: (draft: string) => ReactNode;
+  controls?: ReactNode;
 }
 
 const LANGUAGE_COPY: Record<RunnableLanguage, { label: string; hint: string }> = {
@@ -24,7 +27,7 @@ const MAXIMUM_ROWS = 26;
 
 const countRows = (code: string): number => Math.min(Math.max(code.split('\n').length, MINIMUM_ROWS), MAXIMUM_ROWS);
 
-export const CodeRunner = ({ language, lang, code, expectedOutput }: CodeRunnerProps) => {
+export const CodeRunner = ({ language, lang, code, expectedOutput, renderView, controls }: CodeRunnerProps) => {
   const [draft, setDraft] = useState(code);
   const [state, setState] = useState<CodeRunState>({ kind: 'idle' });
   const isWaiting = state.kind === 'booting' || state.kind === 'running';
@@ -45,15 +48,20 @@ export const CodeRunner = ({ language, lang, code, expectedOutput }: CodeRunnerP
 
   return (
     <div className="runner">
-      <CodeEditor
-        code={draft}
-        lang={lang}
-        label={LANGUAGE_COPY[language].label}
-        rows={countRows(draft)}
-        onChange={setDraft}
-        onRun={() => void runDraft()}
-      />
+      {renderView === undefined ? (
+        <CodeEditor
+          code={draft}
+          lang={lang}
+          label={LANGUAGE_COPY[language].label}
+          rows={countRows(draft)}
+          onChange={setDraft}
+          onRun={() => void runDraft()}
+        />
+      ) : (
+        renderView(draft)
+      )}
       <div className="runner-bar">
+        {controls}
         <button
           type="button"
           className="btn primary runner-go"
