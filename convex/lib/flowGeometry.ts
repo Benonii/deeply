@@ -1,8 +1,18 @@
-import type { FlowBox, FlowNode, FlowNodeBox } from '../types';
-import type { FlowPoint, FlowSegment, FlowSide } from '../types';
+import { measureTextWidth } from './diagramText';
+
+import type { FlowBox, FlowNode, FlowNodeBox } from './types';
+import type { FlowPoint, FlowSegment, FlowSide } from './types';
 
 export const FLOW_NODE_WIDTH = 170;
 export const FLOW_NODE_HEIGHT = 64;
+export const NODE_LABEL_FONT_SIZE = 15;
+export const NODE_SUB_FONT_SIZE = 11;
+export const EDGE_LABEL_FONT_SIZE = 11;
+export const NODE_LABEL_CHARACTER_WIDTH = measureTextWidth('x', NODE_LABEL_FONT_SIZE);
+export const NODE_SUB_CHARACTER_WIDTH = 6.95;
+export const FLOW_CANVAS_PADDING = 10;
+export const FLOW_CANVAS_MINIMUM_WIDTH = 620;
+const NODE_TEXT_INSET = 14;
 const CORNER_RADIUS = 10;
 const ALIGNMENT_TOLERANCE = 0.5;
 
@@ -133,4 +143,18 @@ export function buildRoundedPath(points: FlowPoint[]): string {
   }
   commands.push(`L${formatPoint(points[points.length - 1])}`);
   return commands.join(' ');
+}
+
+export function isNodeTextSqueezed(text: string, characterWidth: number, boxWidth: number): boolean {
+  return text.length * characterWidth > boxWidth - NODE_TEXT_INSET;
+}
+
+export function fitNodeText(text: string, characterWidth: number, boxWidth: number) {
+  return isNodeTextSqueezed(text, characterWidth, boxWidth)
+    ? { textLength: boxWidth - NODE_TEXT_INSET, lengthAdjust: 'spacingAndGlyphs' as const }
+    : {};
+}
+
+export function measureFlowScale(containerWidth: number, canvasWidth: number): number {
+  return Math.max(containerWidth - 2 * FLOW_CANVAS_PADDING, FLOW_CANVAS_MINIMUM_WIDTH) / canvasWidth;
 }

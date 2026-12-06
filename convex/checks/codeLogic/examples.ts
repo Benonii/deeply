@@ -17,7 +17,11 @@ const KEY_SERVICE_CODE = [
     symbol: 'generate_data_key',
     title: 'Make a data key',
     summary: 'Returns a new data key twice: in plain and locked with the root key.',
-    lines: { python: [22, 25], typescript: [27, 31] }
+    lines: { python: [22, 25], typescript: [27, 31] },
+    notes: {
+      python: [{ line: 25, text: 'The root key locks the copy here, but never leaves this object.' }],
+      typescript: [{ line: 30, text: 'The root key locks the copy here, but never leaves this object.' }]
+    }
   },
   {
     symbol: 'decrypt',
@@ -125,7 +129,7 @@ const ENVELOPE_LOGIC: CodeLogic = {
         id: 'store-row',
         from: 'app',
         to: 'database',
-        label: 'locked data key + locked API key',
+        label: 'save both locked keys',
         step: 3,
         lines: { python: [37, 37], typescript: [47, 47] }
       },

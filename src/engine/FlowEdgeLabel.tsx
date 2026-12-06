@@ -1,4 +1,4 @@
-import { EDGE_LABEL_LINE_HEIGHT } from './flowLabels';
+import { EDGE_LABEL_LINE_HEIGHT } from '../../convex/lib/flowLabels';
 
 import type { FlowLabelPlacement } from '../types';
 

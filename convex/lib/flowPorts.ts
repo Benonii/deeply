@@ -1,7 +1,7 @@
 import { isHorizontalSide } from './flowGeometry';
 
-import type { FlowEdge, FlowNodeBox, FlowPortRequest } from '../types';
-import type { FlowRouteCandidate, FlowSide } from '../types';
+import type { FlowEdge, FlowNodeBox, FlowPortRequest } from './types';
+import type { FlowRouteCandidate, FlowSide } from './types';
 
 const PORT_SPACING = 16;
 const MINIMUM_PORT_DISTANCE = 10;
