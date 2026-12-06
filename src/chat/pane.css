@@ -631,8 +631,16 @@
   .is-chat-over .chat-main {
     grid-template-rows: auto minmax(0, 1fr);
   }
-  .is-chat-over .chat-body {
-    mask-image: linear-gradient(to bottom, transparent, #000 16px);
+  .is-chat-over .chat-body::before {
+    content: '';
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: block;
+    height: 16px;
+    margin-bottom: -16px;
+    background: linear-gradient(to bottom, var(--bg), transparent);
+    pointer-events: none;
   }
 }
 @media (min-width: 641px) and (max-width: 1023px) {

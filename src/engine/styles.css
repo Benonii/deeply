@@ -854,6 +854,20 @@ li {
     opacity: 1;
   }
 }
+.copyable-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+  margin-bottom: 10px;
+}
+.copyable-head .copyable-bar {
+  position: static;
+  opacity: 1;
+  flex: none;
+  margin-inline-start: auto;
+}
 
 .callout {
   border-radius: 12px;
@@ -1057,7 +1071,6 @@ li {
 .compare-cap {
   font-family: var(--font-sans);
   font-weight: var(--font-weight-semibold);
-  margin-bottom: 8px;
 }
 .table-scroll {
   overflow-x: auto;
