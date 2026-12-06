@@ -1,5 +1,3 @@
-import { RunnableLanguage } from './courseSchema';
-
 import type { CodeBlock, CodeVariant, ModulePack } from './courseSchema';
 import type { CodeLogicVersion } from './types';
 
@@ -32,9 +30,6 @@ export function listCodeVersions(block: CodeBlock): CodeVariant[] {
   ];
 }
 
-const findRunnableLanguage = (version: CodeVariant): CodeLogicVersion['runnable'] =>
-  version.runnable ?? RunnableLanguage.safeParse(normalizeLanguage(version.lang)).data;
-
 export function listCodeLogicVersions(pack: ModulePack): CodeLogicVersion[] {
   const versions: CodeLogicVersion[] = [];
   let position = 0;
@@ -49,7 +44,7 @@ export function listCodeLogicVersions(pack: ModulePack): CodeLogicVersion[] {
           block: position,
           where: `${section.id}/${block.title ?? `code block ${position}`}`,
           language: version.lang,
-          runnable: findRunnableLanguage(version),
+          runnable: version.runnable,
           code: version.code,
           logic
         });

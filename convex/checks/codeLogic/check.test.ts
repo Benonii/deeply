@@ -61,6 +61,23 @@ const editMessage = (logic: CodeLogic, id: string) => {
 };
 
 describe('the code logic check', () => {
+  it('only reads a sample that is not marked runnable, so library code it cannot run still passes', async () => {
+    const pack = structuredClone(buildEnvelopePack(codeLogicExamples.logic));
+    for (const section of pack.sections)
+      for (const block of section.blocks) {
+        if (block.type !== 'code') continue;
+        block.code = `import production_kms\n${block.code.split('\n').slice(1).join('\n')}`;
+        delete block.runnable;
+        delete block.expectedOutput;
+        for (const variant of block.variants ?? []) {
+          delete variant.runnable;
+          delete variant.expectedOutput;
+        }
+      }
+    const checkResult = await check(pack);
+    assert.deepEqual(checkResult.problems, []);
+  });
+
   it('passes the envelope sample whose python and typescript runs match every step, fact and arrow', async () => {
     const checkResult = await check(buildEnvelopePack(codeLogicExamples.logic));
     assert.deepEqual(checkResult.problems, []);

@@ -413,9 +413,11 @@ describe('a converted course after conversion', () => {
   });
 });
 
+const CHECKS_OLDER_THAN_CODE_LOGIC = CHECK_REGISTRY.filter(({ check }) => check.checkId !== 'code-logic');
+
 describe('the retired course packs', () => {
   for (const retiredCourse of RETIRED_COURSES)
-    it(`pass every code-stage course check: ${retiredCourse.id}`, async () => {
+    it(`pass every code-stage course check older than code logic: ${retiredCourse.id}`, async () => {
       const modules = retiredCourse.pack.modules;
       for (const [index, pack] of modules.entries()) {
         const earlier = modules.slice(0, index).map((earlierPack) => ({
@@ -429,7 +431,7 @@ describe('the retired course packs', () => {
             termsTaughtEarlier: listGlossaryTerms(earlier),
             codeRunsInBrowserRuntime: []
           },
-          { registry: CHECK_REGISTRY, stages: ['code'] }
+          { registry: CHECKS_OLDER_THAN_CODE_LOGIC, stages: ['code'] }
         );
         const failed = run.results.filter((checkResult) => !checkResult.pass && checkResult.mode === 'on');
         assert.deepEqual(

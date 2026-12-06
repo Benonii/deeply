@@ -4,9 +4,10 @@ import { describe, it } from 'node:test';
 import { CHECK_REGISTRY } from '../checks/registry';
 import { pythonGeneratorsMap } from '../lib/fixtures/pythonGeneratorsMap';
 import { iteratorProtocolModule, writingGeneratorsModule } from '../lib/fixtures/pythonGeneratorsModules';
+import { CODE_LOGIC_RULE, codeLogicPrompt } from '../checks/codeLogic/prompt';
 import { codeRunsPrompt } from '../checks/codeRuns/prompt';
 import { readableNamesRule } from '../checks/readableNames/prompt';
-import { MODULE_RULES } from '../generate/prompts';
+import { MODULE_RULES, modulePrompt } from '../generate/prompts';
 import { QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE, TAUGHT_BEFORE_USE_RULE } from '../lib/writingRules';
 import { buildModuleBrief, listGlossaryTerms } from './moduleBrief';
 
@@ -59,6 +60,38 @@ describe('the runnable code rules', () => {
     assert.ok(brief.includes(codeRunsPrompt));
     assert.match(codeRunsPrompt, /Pyodide 314\.0\.8/);
     assert.match(codeRunsPrompt, /keeps the module out of the course/);
+  });
+});
+
+describe('the code logic rules', () => {
+  it('reach the writer through the brief and the generator prompt', () => {
+    const brief = buildModuleBrief({ map: pythonGeneratorsMap, plan: firstPlan, earlierModules: [] });
+    const generatorPrompt = modulePrompt({
+      courseTitle: 'Secret storage, Deeply',
+      topic: 'secret storage',
+      kind: 'concept',
+      outline: {
+        id: 'envelope',
+        title: 'Envelope encryption',
+        kicker: 'One key per row',
+        summary: '',
+        minutes: 30,
+        plan: ''
+      },
+      moduleNumber: 1,
+      allModules: []
+    });
+    assert.ok(brief.includes(codeLogicPrompt));
+    assert.ok(generatorPrompt.includes(codeLogicPrompt));
+    assert.ok(MODULE_RULES.includes(CODE_LOGIC_RULE));
+    assert.match(CODE_LOGIC_RULE, /16 lines or more/);
+  });
+
+  it('show a cut-down example and say that fix notes come back', () => {
+    assert.match(codeLogicPrompt, /"identifier":"<module>"/);
+    assert.match(codeLogicPrompt, /"calls":"decrypt"/);
+    assert.match(codeLogicPrompt, /fix notes come back/);
+    assert.doesNotMatch(codeLogicPrompt, /\u2014/);
   });
 });
 

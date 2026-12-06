@@ -31,7 +31,7 @@ async function runInBrowserRuntime(context: ActionCtx, pack: ModulePack): Promis
   }
 }
 
-async function traceInBrowserRuntime(context: ActionCtx, pack: ModulePack): Promise<CodeLogicTrace[]> {
+export async function traceInBrowserRuntime(context: ActionCtx, pack: ModulePack): Promise<CodeLogicTrace[]> {
   const versions = listCodeLogicVersions(pack);
   if (versions.length === 0) return [];
   try {

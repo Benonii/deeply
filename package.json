@@ -14,6 +14,7 @@
     "lint": "biome lint .",
     "audit:code-samples": "node --experimental-strip-types --no-warnings --import ./scripts/resolveTsImports.mjs scripts/auditCodeSamples.ts",
     "audit:courses": "node --experimental-strip-types --no-warnings --import ./scripts/resolveTsImports.mjs scripts/auditCourses.ts",
+    "backfill:code-logic": "node --experimental-strip-types --no-warnings --import ./scripts/resolveTsImports.mjs scripts/backfillCodeLogic.ts",
     "lint:names": "node --experimental-strip-types --no-warnings --import ./scripts/resolveTsImports.mjs scripts/checkNames.ts",
     "format": "biome format --write .",
     "format:check": "biome format .",

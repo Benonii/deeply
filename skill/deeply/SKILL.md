@@ -10,7 +10,7 @@ links and videos, and renders the course. You do the parts that need a reader wi
 shell: find the sources, shape the concept map, write the lessons, run the code, and answer the
 checks that no server can answer for you.
 
-Code validates everything you send, except the six checks you run yourself, which Deeply has to take
+Code validates everything you send, except the five checks you run yourself, which Deeply has to take
 on trust. A claim with no source, a code block whose output you did not run, a quiz whose key you
 never solved: each comes back as a fix note and costs you an attempt. Doing the work properly the
 first time is the fast route.
@@ -25,7 +25,7 @@ One topic is one course request, and its id threads through every later call.
 3. **Concept map.** Nine steps from notes to a map, then `submit_concept_map`, fixing every lint
    error until it stores. See `references/concept-map.md`.
 4. **Each module, in order.** `get_module_brief`, write the pack, add a video or article card per
-   concept, run the six checks you own, then `submit_module` with the pack and the check results in
+   concept, run the five checks you own, then `submit_module` with the pack and the check results in
    one call. See `references/writing.md` and `references/checks.md`.
 5. **Publish.** `submit_challenges` if the course earns a few course-wide questions, then
    `publish_course` with a title, tagline and summary. Give the person the URL it returns.
@@ -38,7 +38,7 @@ found when it ends. The person is waiting on a URL, not on a running commentary.
 
 ## Never fake a result
 
-Six of the thirteen checks run on your side. Deeply cannot see your shell, so it takes your word. That
+Five of the fifteen checks run on your side. Deeply cannot see your shell, so it takes your word. That
 is exactly why inventing a result is worthless: a module that passes on imagined output ships broken
 code to the person who asked you for the course.
 
@@ -100,9 +100,9 @@ Read each one as you reach its step, not upfront.
 - `references/research.md` covers the query plan, tiers, quotes, cross-checking and the stop rule.
 - `references/concept-map.md` covers the nine steps, the concept test and the map's shape.
 - `references/writing.md` covers lesson shape, blocks, terms, quizzes, and video and article cards.
-- `references/checks.md` covers how to run the six checks you own and how to use a fix note.
+- `references/checks.md` covers how to run the five checks you own and how to use a fix note.
 - `scripts/pack.py` runs a pack's code blocks and prints its quizzes with the keys stripped.
 
 The module brief that `get_module_brief` returns carries the live pack schema, the submission schema,
-the current limits and the six check prompts. It is generated from the running server, so when it
+the current limits and the check prompts. It is generated from the running server, so when it
 disagrees with anything here, follow the brief.
