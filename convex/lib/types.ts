@@ -64,10 +64,6 @@ export interface CourseLearningState {
   activity: ConceptActivityRow[];
 }
 
-export interface HttpActionInternals {
-  _handler: (context: unknown, request: Request) => Promise<Response>;
-}
-
 export type CourseRequestStage = Infer<typeof courseRequestStage>;
 
 export type CourseRequestStatus = Infer<typeof courseRequestStatus>;

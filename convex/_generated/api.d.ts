@@ -295,6 +295,8 @@ import type * as player_prompts from "../player/prompts.js";
 import type * as player_rubric from "../player/rubric.js";
 import type * as player_types from "../player/types.js";
 import type * as player_validators from "../player/validators.js";
+import type * as polarUsage from "../polarUsage.js";
+import type * as polarWebhooks from "../polarWebhooks.js";
 import type * as progress from "../progress.js";
 import type * as quickChecks from "../quickChecks.js";
 import type * as quizzes from "../quizzes.js";
@@ -602,6 +604,8 @@ declare const fullApi: ApiFromModules<{
   "player/rubric": typeof player_rubric;
   "player/types": typeof player_types;
   "player/validators": typeof player_validators;
+  polarUsage: typeof polarUsage;
+  polarWebhooks: typeof polarWebhooks;
   progress: typeof progress;
   quickChecks: typeof quickChecks;
   quizzes: typeof quizzes;
