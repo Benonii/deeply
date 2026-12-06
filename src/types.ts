@@ -12,7 +12,6 @@ import type { QuizQuestion, QuizResult } from '../convex/lib/types';
 import type { SubCourseProposal } from '../convex/lib/types';
 import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
 import type { CodeSegment } from '../convex/lib/types';
-import type { FlowEdge, FlowNode } from '../convex/lib/types';
 import type { CodeDiagram, CodeDiagramMessage } from '../convex/lib/types';
 import type { RunnableLanguage } from '../convex/lib/types';
 import type { GradeResult } from '../convex/player/types';
@@ -712,8 +711,6 @@ export interface ChartSelectionProps {
   selectedIndex: number | null;
   onSelect: (categoryIndex: number) => void;
 }
-
-export type DiagramGridNode = Omit<FlowNode, 'x' | 'y'> & { col: number; row: number };
 
 export interface ImageSize {
   width: number;
