@@ -9,8 +9,8 @@ import { diagramLayoutThresholds } from './thresholds';
 
 import type { FlowBlock, FlowBounds, FlowBox, FlowNode, RoutedFlowEdge } from '../../lib/types';
 
-const listPairs = <Item>(items: Item[]): [Item, Item][] =>
-  items.flatMap((first, index) => items.slice(index + 1).map((second): [Item, Item] => [first, second]));
+const listPairs = <Part>(parts: Part[]): [Part, Part][] =>
+  parts.flatMap((first, index) => parts.slice(index + 1).map((second): [Part, Part] => [first, second]));
 
 const isOutside = (box: FlowBox, bounds: FlowBounds) =>
   box.left < 0 || box.top < 0 || box.right > bounds.width || box.bottom > bounds.height;

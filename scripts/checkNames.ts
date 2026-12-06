@@ -38,6 +38,7 @@ export const EXCLUDED_PATHS = [
 
 const STORED_COURSE_FIELDS: Record<string, string[]> = {
   'convex/generate/fake.ts': ['q'],
+  'convex/checks/diagramLayout/check.test.ts': ['col'],
   'convex/courseRemoval.test.ts': ['n'],
   'convex/edits/editRows.test.ts': ['q'],
   'convex/lib/courseSchema.test.ts': ['n', 'q'],
