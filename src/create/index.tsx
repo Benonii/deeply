@@ -4,9 +4,12 @@ import { useMutation, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 import { Link, navigateTo } from '@farm.js/core/client';
 import { usePathname } from '@farm.js/core/navigation';
-import { formatCredits, openSignIn, useCredits } from '../account';
+import { openSignIn } from '../account';
+import { useSpending } from '../account/billingHooks';
+import { SpendBlockNotice } from '../account/SpendBlockNotice';
+import { MONTHLY_CAP_ANCHOR } from '../account/spendCopy';
+import { FREE_START_TEXT, readSpendBlock, SERVER_COURSE_PRICE_TEXT } from '../lib/money';
 import { useConvexClient } from '../platform/convexClient';
-import { COST, FREE_COURSES_TEXT } from '../../convex/lib/pricing';
 import { LoadingState } from '../components/ai/LoadingState';
 import { ThinkingTrace } from '../components/ai/ThinkingTrace';
 import './create.css';
@@ -63,7 +66,7 @@ function CreateConnected() {
 type CreateResult =
   | { status: 'ok'; slug: string }
   | { status: 'auth' }
-  | { status: 'credits'; needed: number }
+  | { status: 'credits' }
   | { status: 'rate'; retryAfterMs: number }
   | { status: 'invalid'; message: string };
 
@@ -74,19 +77,19 @@ const EXAMPLES = {
 
 function Form() {
   const create = useMutation(api.courses.create);
-  const credits = useCredits();
+  const spending = useSpending();
+  const isSignedOut = spending === null;
+  const block = readSpendBlock(spending?.decision);
   const [kind, setKind] = useState<'concept' | 'repo'>('concept');
   const [topic, setTopic] = useState('');
   const [repoUrl, setRepoUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<React.ReactNode>(null);
-  const cost = COST.generateCourse;
-  const short = typeof credits === 'number' && credits < cost;
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setProblem(null);
-    if (credits === null) return openSignIn('Sign in to create a course.');
+    if (isSignedOut) return openSignIn('Sign in to create a course.');
     setBusy(true);
     try {
       const creation = (await create({
@@ -99,7 +102,7 @@ function Form() {
       else if (creation.status === 'credits')
         setProblem(
           <>
-            You need {creation.needed} credits to create a course. <Link href="/account">Get more credits</Link>
+            Add a card to keep going. <Link href="/account">Open your account</Link>
           </>
         );
       else if (creation.status === 'rate')
@@ -184,27 +187,20 @@ function Form() {
 
       <div className="cr-submit">
         <button className="btn primary" type="submit" disabled={busy}>
-          {busy ? 'Starting…' : credits === null ? 'Sign in to create' : `Create course · ${cost} credits`}
+          {busy ? 'Starting…' : isSignedOut ? 'Sign in to create' : `Create course · ${SERVER_COURSE_PRICE_TEXT}`}
         </button>
         <span className="muted small">
-          {typeof credits === 'number' ? (
-            <>
-              You have {formatCredits(credits)} credits
-              {short && (
-                <>
-                  {' '}
-                  · <Link href="/account">get more</Link>
-                </>
-              )}
-            </>
-          ) : credits === null ? (
-            `New accounts get ${FREE_COURSES_TEXT}.`
-          ) : (
-            ''
-          )}{' '}
-          Takes about 5 to 15 minutes. If generation fails, your credits are refunded.
+          {isSignedOut && `New accounts get ${FREE_START_TEXT}. `}
+          Takes about 5 to 15 minutes. Charged only when the course is ready.
         </span>
       </div>
+      {block && (
+        <SpendBlockNotice
+          block={block}
+          className="acc-spend-block"
+          onRaiseCap={() => navigateTo(`/account#${MONTHLY_CAP_ANCHOR}`)}
+        />
+      )}
       {problem && (
         <p className="cr-problem" role="alert">
           {problem}

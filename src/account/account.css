@@ -1,4 +1,3 @@
-/* Account, sign-in and credits. Pitch-black surfaces, full borders only. */
 .acc-btn {
   display: flex;
   align-items: center;
@@ -30,18 +29,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: left;
-}
-.acc-pill {
-  flex: none;
-  font: var(--font-weight-semibold) var(--font-size-2xs) var(--font-mono);
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--line2);
-  color: var(--fg2);
-}
-.acc-pill.low {
-  border-color: var(--red, #ee342f);
-  color: var(--red, #ee342f);
 }
 .acc-avatar {
   border-radius: 50%;
@@ -209,25 +196,11 @@
   padding: 12px 16px;
   color: var(--fg);
 }
-.acc-balance {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 28px 48px;
-  align-items: flex-end;
-  padding: 22px 24px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-}
 .acc-label {
   font: var(--font-size-2xs) var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--muted);
-}
-.acc-big {
-  font: var(--font-weight-semibold) var(--font-size-5xl) / 1 var(--font-sans);
-  color: var(--accent, var(--yellow));
-  font-variant-numeric: tabular-nums;
 }
 .acc-costs {
   display: grid;
@@ -246,8 +219,81 @@
 }
 .acc-costs dd {
   margin: 0;
-  font-family: var(--font-mono);
   color: var(--fg);
+  text-align: right;
+}
+.acc-spend {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.acc-spend-line {
+  margin: 0;
+  text-wrap: balance;
+  color: var(--fg2);
+  font: var(--font-weight-medium) var(--font-size-2xl) / 1.25 var(--font-sans);
+}
+.acc-spend-line strong {
+  color: var(--fg);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.acc-spend-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.acc-spend-block p {
+  margin: 0;
+  color: var(--text-body);
+  font-size: var(--font-size-md);
+}
+.acc-spend .acc-costs {
+  justify-self: stretch;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.acc-cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.acc-cap-label {
+  color: var(--fg2);
+  font-size: var(--font-size-md);
+}
+.acc-cap-field {
+  position: relative;
+  display: inline-flex;
+}
+.acc-cap-unit {
+  position: absolute;
+  inset-block: 0;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+.acc-keys-input.acc-cap-input {
+  flex: none;
+  width: 8ch;
+  padding-left: 26px;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+.acc-cap-input::-webkit-inner-spin-button,
+.acc-cap-input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.acc-cap-hint {
+  flex-basis: 100%;
 }
 .acc-section {
   display: grid;
@@ -256,33 +302,6 @@
 .acc-section h2 {
   font: var(--font-weight-semibold) var(--font-size-2xl) var(--font-sans);
   margin: 0;
-}
-.acc-packs {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
-}
-.acc-pack {
-  display: grid;
-  gap: 6px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-}
-.acc-pack-credits {
-  font: var(--font-weight-semibold) var(--font-size-xl) var(--font-sans);
-}
-.acc-pack-name {
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-}
-.acc-pack-price {
-  font: var(--font-weight-semibold) var(--font-size-lg) var(--font-mono);
-  margin-bottom: 6px;
-}
-.acc-pack-per {
-  color: var(--muted);
-  font: var(--font-weight-regular) var(--font-size-sm) var(--font-mono);
 }
 .acc-fine {
   color: var(--muted);
@@ -303,23 +322,17 @@
   font-family: var(--font-mono);
   font-size: var(--font-size-xs);
 }
-.acc-delta {
-  text-align: right;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-.acc-delta.plus {
-  color: var(--ok, #7fc98a);
-}
-.acc-delta.minus {
-  color: var(--fg2);
-}
 @media (max-width: 520px) {
   .acc-when {
     display: none;
   }
   .acc-costs div {
     min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .acc-costs dd {
+    text-align: left;
   }
 }
 .acc-code {

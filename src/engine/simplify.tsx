@@ -3,11 +3,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from '@farm.js/core/client';
 import { LoadingState } from '../components/ai/LoadingState';
 import { StreamingText } from '../components/ai/StreamingText';
-import { FREE_COURSES_TEXT } from '../../convex/lib/pricing';
+import { FREE_START_TEXT } from '../lib/money';
 
 export type SimplifyLevel = 1 | 2 | 3;
 export type SimplifyResult =
-  | { status: 'ok'; text: string; cached: boolean; credits?: number }
+  | { status: 'ok'; text: string; cached: boolean }
   | { status: 'auth' }
   | { status: 'credits' }
   | { status: 'rate'; retryAfterMs: number }
@@ -71,7 +71,7 @@ export function useSimplify(getText: () => string, context: () => string) {
         setState({
           kind: 'msg',
           level,
-          message: `Sign in to simplify explanations. New accounts get ${FREE_COURSES_TEXT}.`
+          message: `Sign in to simplify explanations. New accounts get ${FREE_START_TEXT}.`
         });
         handlers.onAuth();
       } else if (simplified.status === 'credits')
@@ -80,7 +80,7 @@ export function useSimplify(getText: () => string, context: () => string) {
           level,
           message: (
             <>
-              You're out of credits. <Link href="/account">Get more credits</Link>
+              Add a card to keep going. <Link href="/account">Open your account</Link>
             </>
           )
         });

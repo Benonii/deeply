@@ -4,8 +4,8 @@ import { useConvexAuth, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 import { Link } from '@farm.js/core/client';
 import { useConvexClient } from '../platform/convexClient';
-import { FREE_COURSES_TEXT } from '../../convex/lib/pricing';
 import { getAuthClient } from '../lib/authClient';
+import { FREE_START_TEXT } from '../lib/money';
 import { usePopover } from '../lib/usePopover';
 import { AccountButtonSkeleton } from './AccountButtonSkeleton';
 import { ColorSchemeChoices } from './ColorSchemeChoices';
@@ -18,21 +18,6 @@ const api = anyApi;
 
 export function openSignIn(reason?: string) {
   requestSignIn({ reason });
-}
-
-export function useCredits(): number | null | undefined {
-  const client = useConvexClient();
-  if (!client) return null;
-  const me = useQuery(api.wallet.me) as AccountProfile | null | undefined;
-  return me === undefined ? undefined : me ? readCredits(me) : null;
-}
-
-export function readCredits(me: AccountProfile): number {
-  return me.isUnlimited ? Number.POSITIVE_INFINITY : me.credits;
-}
-
-export function formatCredits(credits: number): string {
-  return Number.isFinite(credits) ? String(credits) : 'Unlimited';
 }
 
 export function AccountButton({ hasMenu = false }: { hasMenu?: boolean }) {
@@ -48,16 +33,15 @@ function AccountButtonInner({ hasMenu }: { hasMenu: boolean }) {
   if (!isAuthenticated || !me) {
     return (
       <button className="acc-btn" onClick={() => openSignIn()}>
-        Sign in <span className="acc-btn-hint">{FREE_COURSES_TEXT}</span>
+        Sign in <span className="acc-btn-hint">{FREE_START_TEXT}</span>
       </button>
     );
   }
   if (hasMenu) return <AccountQuickMenu me={me} />;
   return (
-    <Link className="acc-btn acc-btn-user" href="/account" title="Account and credits">
+    <Link className="acc-btn acc-btn-user" href="/account" title="Account">
       <Avatar me={me} />
       <span className="acc-btn-name">{me.name || me.email}</span>
-      <span className={`acc-pill ${readCredits(me) <= 5 ? 'low' : ''}`}>{formatCredits(readCredits(me))} cr</span>
     </Link>
   );
 }
@@ -88,7 +72,6 @@ function AccountQuickMenu({ me }: { me: AccountProfile }) {
       >
         <Avatar me={me} />
         <span className="acc-btn-name">{me.name || me.email}</span>
-        <span className={`acc-pill ${readCredits(me) <= 5 ? 'low' : ''}`}>{formatCredits(readCredits(me))} cr</span>
       </button>
       {isOpen && (
         <div id={menuID} className="acc-quick-menu" role="menu">
@@ -96,7 +79,7 @@ function AccountQuickMenu({ me }: { me: AccountProfile }) {
           <ColorSchemeChoices isInMenu />
           <Link className="acc-quick-item" role="menuitem" href="/account" onClick={() => setIsOpen(false)}>
             <CreditCard size={15} strokeWidth={1.75} aria-hidden />
-            Credits and plan
+            Usage and billing
           </Link>
           <a
             className="acc-quick-item"

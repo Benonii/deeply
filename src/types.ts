@@ -14,6 +14,7 @@ import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
 import type { CodeSegment } from '../convex/lib/types';
 import type { CodeDiagram, CodeDiagramMessage } from '../convex/lib/types';
 import type { RunnableLanguage } from '../convex/lib/types';
+import type { BillingStatus, SpendDecision } from '../convex/lib/types';
 import type { GradeResult } from '../convex/player/types';
 import type { realtimeServerEventSchema } from './lib/validators';
 import type { ShellCourse } from './platform/model';
@@ -380,24 +381,25 @@ export interface AccountProfile {
   name: string;
   email: string;
   image: string | null;
-  credits: number;
-  isUnlimited: boolean;
-  costs: Record<string, number>;
 }
 
-export interface CreditPack {
-  key: 'small' | 'large';
-  name: string;
-  credits: number;
-  priceCents: number | null;
-  currency: string;
+export interface SpendingView {
+  freeStartLeftMicros: number;
+  periodSpentMicros: number;
+  monthlyCapMicros: number;
+  billingStatus: BillingStatus;
+  decision: SpendDecision;
 }
 
-export interface CreditLedgerRow {
-  id: string;
-  at: number;
-  delta: number;
-  reason: string;
+export type BillingLinkResult = { url: string } | { error: string };
+
+export type BillingDestination = 'checkout' | 'portal';
+
+export type SpendBlock = Exclude<SpendDecision, { kind: 'allowed' }>;
+
+export interface SpendBlockCopy {
+  message: string;
+  actionLabel: string;
 }
 
 export interface AuthorizationRequestView {
