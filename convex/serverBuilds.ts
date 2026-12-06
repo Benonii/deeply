@@ -6,6 +6,7 @@ import { WATCHDOG_MS } from './generate/state';
 import { rateLimiter } from './rateLimits';
 import { isServerBuildable, isUnclaimed, readServerBuildDelay } from './lib/serverBuilds';
 import { pickFreeCourseSlug } from './lib/slug';
+import { readSpendDecisionForUser } from './usage';
 
 import type { Id } from './_generated/dataModel';
 import type { MutationCtx } from './_generated/server';
@@ -25,6 +26,8 @@ async function scheduleAfter(context: MutationCtx, requestId: Id<'courseRequests
   await context.scheduler.runAfter(delay, internal.serverBuilds.buildIfUnclaimed, { requestId });
 }
 
+const SPEND_RETRY_DELAY_MS = 60 * 60 * 1000;
+
 async function readRateLimitWait(context: MutationCtx, ownerId: string): Promise<number | null> {
   const daily = await rateLimiter.limit(context, 'generateCourseDaily', { key: ownerId });
   if (!daily.ok) return daily.retryAfter ?? 3_600_000;
@@ -41,7 +44,8 @@ export async function takeOverUnclaimedRequest(
   if (!request) return { kind: 'missing' };
   if (!isUnclaimed(request)) return { kind: 'claimed' };
 
-  const wait = await readRateLimitWait(context, request.ownerId);
+  const decision = await readSpendDecisionForUser(context, request.ownerId);
+  const wait = decision.kind === 'allowed' ? await readRateLimitWait(context, request.ownerId) : SPEND_RETRY_DELAY_MS;
   if (wait !== null) {
     await scheduleAfter(context, request._id, wait);
     return { kind: 'deferred', retryAfterMs: wait };

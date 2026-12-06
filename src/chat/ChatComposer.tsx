@@ -2,7 +2,7 @@ import { AuiIf, ComposerPrimitive } from '@assistant-ui/react';
 import { useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 
-import { readMessageCapMessage } from '../../convex/lib/chat';
+import { readSpendMessage } from '../../convex/lib/spendMessages';
 import { ChatComposerContext } from './ChatComposerContext';
 import { ComposerImageButton } from './ComposerImageButton';
 import { ComposerImageChip } from './ComposerImageChip';
@@ -22,7 +22,7 @@ import { useContainerWidth } from './useContainerWidth';
 import { useVoiceDictation } from './voiceHooks';
 
 import type { Attachment } from '@assistant-ui/react';
-import type { ChatMessageAllowance } from '../../convex/lib/types';
+import type { ChatTurnAllowance } from '../../convex/lib/types';
 
 const PLACEHOLDER = 'Ask for a course on anything…';
 
@@ -40,7 +40,7 @@ const renderChip = ({ attachment }: { attachment: Attachment }) =>
   isImageAttachment(attachment) ? <ComposerImageChip /> : null;
 
 export const ChatComposer = () => {
-  const allowance = useQuery(anyApi.chat.allowance.mine, {}) as ChatMessageAllowance | undefined;
+  const allowance = useQuery(anyApi.chat.allowance.mine, {}) as ChatTurnAllowance | undefined;
   const reading = usePaneReading(useActiveChatId());
   const explainBack = useExplainBackAnswer();
   const hasFailedImage = useHasFailedImage();
@@ -48,9 +48,8 @@ export const ChatComposer = () => {
   const { containerReference: inputReference, containerWidth: inputWidth } = useContainerWidth<HTMLTextAreaElement>();
   const voice = useVoiceDictation(inputReference);
 
-  if (allowance && !allowance.isAllowed) {
-    return <p className="chat-capped">{readMessageCapMessage(allowance.retryAfterMs)}</p>;
-  }
+  const spendMessage = allowance ? readSpendMessage(allowance.decision) : null;
+  if (spendMessage) return <p className="chat-capped">{spendMessage}</p>;
 
   const isNarrow = inputWidth !== null && inputWidth < NARROW_INPUT_WIDTH;
   const answerPlaceholder = isNarrow ? SHORT_ANSWER_PLACEHOLDER : ANSWER_PLACEHOLDER;

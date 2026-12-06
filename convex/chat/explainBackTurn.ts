@@ -28,10 +28,11 @@ function toGradeView(outcome: GradeOutcome, subject: ExplainBackSubject): Explai
   if (gradeResult.status === 'rate')
     return {
       status: 'problem',
-      message: `Marking is used up for today. It comes back in ${formatWait(gradeResult.retryAfterMs)}.`
+      message: `Marking is busy right now. Try again in ${formatWait(gradeResult.retryAfterMs)}.`
     };
   if (gradeResult.status === 'alreadyGraded') return { status: 'problem', message: 'That answer was already marked.' };
-  if (gradeResult.status === 'error') return { status: 'problem', message: gradeResult.message };
+  if (gradeResult.status === 'error' || gradeResult.status === 'spend')
+    return { status: 'problem', message: gradeResult.message };
   return { status: 'problem', message: MISSING_MESSAGE };
 }
 

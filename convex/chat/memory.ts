@@ -6,6 +6,7 @@ import { listHistoryImages, readCaptions } from '../chatImageRows';
 import { renderStoredMessage } from '../lib/chatHistory';
 import { fitText } from '../lib/textBudget';
 import { CONTEXT_BUDGETS } from './context';
+import { recordModelUsage } from './meter';
 import { generateChatText } from './model';
 import { buildSummaryPrompt, SUMMARY_SYSTEM } from './prompt';
 
@@ -36,7 +37,7 @@ export const readOlderTurns = internalQuery({
       const text = renderStoredMessage(row, captions);
       return text ? [`${row.role === 'user' ? 'Person' : 'Assistant'}: ${text}`] : [];
     });
-    return { previousSummary: chat.memory?.text ?? '', text: lines.join('\n') };
+    return { ownerId: chat.ownerId, previousSummary: chat.memory?.text ?? '', text: lines.join('\n') };
   }
 });
 
@@ -57,11 +58,13 @@ export const refresh = internalAction({
     try {
       const turns = fitText(older.text, OLDER_TURNS_CHARACTERS).text;
       const prompt = buildSummaryPrompt(older.previousSummary, turns);
-      const summary = await generateChatText({
+      const { text: summary, usage } = await generateChatText({
         instructions: SUMMARY_SYSTEM,
         messages: [{ role: 'user', content: prompt }],
         maxOutputTokens: SUMMARY_OUTPUT_TOKENS
       });
+      const reference = `chatMemory:${chatId}:${until}`;
+      await recordModelUsage(actionContext, { userId: older.ownerId, kind: 'chatMemory', reference, usage });
       if (!summary) return;
       const text = fitText(summary, CONTEXT_BUDGETS.summary).text;
       await actionContext.runMutation(internal.chat.memory.saveMemory, { chatId, text, coveredUntil: until });

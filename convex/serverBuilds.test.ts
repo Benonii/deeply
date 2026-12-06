@@ -20,6 +20,8 @@ const owner = 'user-owner';
 
 const THIRTY_MINUTES = 30 * 60 * 1000;
 
+const HOUR = 60 * 60 * 1000;
+
 type OwnedRequestHandler<Result> = (
   context: MutationCtx,
   input: { ownerId: string; requestId: string; [field: string]: unknown }
@@ -94,6 +96,20 @@ describe('the server build fallback', () => {
     assert.equal(course.topic, 'Raft consensus');
     assert.equal((await context.db.get(chatId))?.courseId, course.slug);
     assert.deepEqual(listScheduledNames(scheduledCalls).slice(1), ['generate/actions:plan', 'generate/state:watchdog']);
+  });
+
+  it('keeps a request queued and checks again in an hour when the user cannot pay for the build', async () => {
+    const { context, scheduledCalls, listRows } = createMemoryDatabase();
+    const { requestId } = await startRequest(context);
+    await context.db.insert('wallets', { userId: owner, credits: 0, lifetimePurchased: 0, freeStartLeftMicros: 0 });
+    now += THIRTY_MINUTES;
+
+    assert.deepEqual(await takeOverUnclaimedRequest(context, requestId), { kind: 'deferred', retryAfterMs: HOUR });
+    assert.deepEqual(listRows('courses'), []);
+    const request = await context.db.get(requestId);
+    assert.equal(request?.isServerBuilt, undefined);
+    assert.equal(request?.serverBuildAt, now + HOUR);
+    assert.deepEqual(listScheduledNames(scheduledCalls).slice(1), ['serverBuilds:buildIfUnclaimed']);
   });
 
   it('leaves a request alone when a Claude claimed it first', async () => {
