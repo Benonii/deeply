@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { useMutation, useQuery } from 'convex/react';
+import { useConvexAuth, useMutation, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 import { Link, navigateTo } from '@farm.js/core/client';
 import { usePathname } from '@farm.js/core/navigation';
@@ -78,7 +78,8 @@ const EXAMPLES = {
 function Form() {
   const create = useMutation(api.courses.create);
   const spending = useSpending();
-  const isSignedOut = spending === null;
+  const auth = useConvexAuth();
+  const isSignedOut = !auth.isLoading && !auth.isAuthenticated;
   const block = readSpendBlock(spending?.decision);
   const [kind, setKind] = useState<'concept' | 'repo'>('concept');
   const [topic, setTopic] = useState('');
@@ -186,7 +187,7 @@ function Form() {
       </div>
 
       <div className="cr-submit">
-        <button className="btn primary" type="submit" disabled={busy}>
+        <button className="btn primary" type="submit" disabled={busy || auth.isLoading}>
           {busy ? 'Starting…' : isSignedOut ? 'Sign in to create' : `Create course · ${SERVER_COURSE_PRICE_TEXT}`}
         </button>
         <span className="muted small">

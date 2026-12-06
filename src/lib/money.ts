@@ -18,7 +18,7 @@ const wholeDollarsFormat = new Intl.NumberFormat('en-US', {
 });
 
 export function formatDollars(micros: number): string {
-  return centsFormat.format(Math.round(micros / MICROS_PER_CENT) / 100);
+  return centsFormat.format(Math.floor(micros / MICROS_PER_CENT) / 100);
 }
 
 export function formatDollarsLeft(micros: number): string {
