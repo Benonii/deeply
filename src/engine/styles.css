@@ -409,7 +409,16 @@ li {
   align-items: center;
   line-height: 1;
 }
-:where(.btn, .copy-btn, .ask-chip, .acc-primary, .acc-secondary, .acc-scheme-option, .cpane-ask, .code-language-select) {
+:where(
+  .btn,
+  .copy-btn,
+  .ask-chip,
+  .acc-primary,
+  .acc-secondary,
+  .acc-scheme-option,
+  .cpane-ask,
+  .code-language-select
+) {
   --pill-height: 34px;
   --pill-padding: 14px;
   --pill-icon-size: 16px;
