@@ -166,7 +166,9 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
             </div>
           )}
           <ChatHeader isSidebarShown={isSidebarShown} onToggleSidebar={toggleSidebar} pageTitle={page?.title} />
-          <div className="chat-body">{page ? <div className="chat-page">{page.content}</div> : <ChatHome />}</div>
+          <div className="chat-body">
+            {page ? <div className="chat-page">{page.content}</div> : <ChatHome isHome={routeChatId === undefined} />}
+          </div>
         </div>
       </div>
     </PaneControlContext.Provider>

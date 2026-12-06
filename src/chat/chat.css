@@ -455,8 +455,11 @@
 .btn.primary.chat-send:disabled,
 .btn.primary.chat-send:disabled:hover {
   background: var(--panel2);
-  color: var(--text-faint);
+  color: var(--text-subtle);
   cursor: default;
+}
+:root[data-scheme='dark'] .btn.primary.chat-send:disabled {
+  color: var(--text-body);
 }
 .chat-send .cpane-icon {
   width: 16px;
@@ -1168,6 +1171,17 @@
   color: var(--text-subtle);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
+}
+.chat-home-card-skeleton {
+  pointer-events: none;
+}
+.chat-home-card-skeleton .chat-item-mark {
+  border-color: transparent;
+}
+.chat-home-card-ring-skeleton {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
 }
 .chat-home-card .chat-item-ring {
   width: 16px;
