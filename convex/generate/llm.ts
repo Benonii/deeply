@@ -21,7 +21,8 @@ export function extractJson(text: string): unknown {
 export async function generateJson<S extends z.ZodTypeAny>(options: {
   prompt: string;
   schema: S;
-  lint?: (parsedJson: z.infer<S>) => string[];
+  lint?: (parsedJson: z.infer<S>) => string[] | Promise<string[]>;
+  attempts?: number;
   maxTokens?: number;
   effort?: ModelEffort;
 }): Promise<{ parsedJson: z.infer<S>; usage: { input: number; outputTokens: number } }> {
@@ -30,8 +31,9 @@ export async function generateJson<S extends z.ZodTypeAny>(options: {
   const { model, providerOptions } = selectModel(options.effort ?? 'high');
   const messages: ModelMessage[] = [{ role: 'user', content: options.prompt }];
   const usage = { input: 0, outputTokens: 0 };
+  const lastAttempt = (options.attempts ?? 2) - 1;
 
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt <= lastAttempt; attempt++) {
     const stream = streamText({
       model,
       system: SYSTEM,
@@ -58,7 +60,7 @@ export async function generateJson<S extends z.ZodTypeAny>(options: {
       try {
         const parsed = options.schema.safeParse(extractJson(text));
         if (parsed.success) {
-          errors = options.lint ? options.lint(parsed.data) : [];
+          errors = options.lint ? await options.lint(parsed.data) : [];
           if (!errors.length) return { parsedJson: parsed.data, usage };
         } else {
           errors = parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
@@ -67,7 +69,8 @@ export async function generateJson<S extends z.ZodTypeAny>(options: {
         errors = [`Invalid JSON: ${error instanceof Error ? error.message : String(error)}`];
       }
     }
-    if (attempt === 1) throw new GenerationError(`Output failed validation: ${errors.slice(0, 5).join('; ')}`);
+    if (attempt === lastAttempt)
+      throw new GenerationError(`Output failed validation: ${errors.slice(0, 5).join('; ')}`);
     messages.push(...response.messages);
     messages.push({ role: 'user', content: repairPrompt(errors) });
   }

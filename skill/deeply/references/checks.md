@@ -1,9 +1,10 @@
 # Running the checks
 
-Thirteen checks run on every module. Seven need no answer from you: order, term-order, load,
-readable-names, quiz-placement and quiz-transfer are pure code, and links-and-videos probes the
-network from the server. The other six are yours, and `submit_module`
-takes the pack and all six answers in one call. So run them before you submit, not after.
+Fifteen checks run on every module. Ten need no answer from you: code-runs and code-logic run the
+samples on the server, order, term-order, load, readable-names, short-names, quiz-placement and
+quiz-transfer are pure code, and links-and-videos probes the network from the server. The other five
+are yours, and `submit_module` takes the pack and all five answers in one call. So run them before
+you submit, not after.
 
 The brief carries each check's own prompt and the exact JSON shape of the submission. What follows
 is how to do the work so the answers are real.
@@ -18,8 +19,9 @@ python3 <this skill folder>/scripts/pack.py code module-1.json
 ```
 
 It finds the runnable blocks in order, runs each one in a fresh temporary directory with the
-matching interpreter, and prints the `codeRuns` array ready to paste into the submission. Trust its
-output over your reading of the code: that is the whole point of the check.
+matching interpreter, and prints what each one printed. Copy that into `expectedOutput`. The server
+runs every block again and compares, so the runs stay out of the submission. Trust its output over
+your reading of the code: that is the whole point of the check.
 
 A block that raises is reported with its error, not dropped. If the script reports an error you did
 not expect, the lesson is wrong, so fix the code or fix the `expectedOutput`.
@@ -27,6 +29,15 @@ not expect, the lesson is wrong, so fix the code or fix the `expectedOutput`.
 Running the blocks yourself is fine too. Write each block's `code` to a file with no edits, run it
 from a clean directory, capture stdout verbatim, and number the blocks from 1 in the order they
 appear across sections, counting only blocks that have a `runnable` field.
+
+## code-logic
+
+Every code block of 16 lines or more, counted in its longest language version, carries a `logic`
+field: a goal, a names legend, 3 to 7 steps with line ranges per language, and a diagram when two or
+more parties exchange data. The brief gives the rules and an example. The server runs each version
+with a marker before every step and fails the module when a range misses a line, a step runs out of
+order, `prints` differs from what the step printed, a `holds` check is false, or an arrow does not
+match a real call. The fix note names the step, line or message to change.
 
 ## 2. answer-keys
 

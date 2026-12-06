@@ -307,8 +307,12 @@ export function resolveCodeReference(
   };
 }
 
-export function numbered(file: RepoFile, maxLines = 900): string {
-  const lines = file.text.split('\n').slice(0, maxLines);
+export function numberLines(text: string, maxLines = 900): string {
+  const lines = text.split('\n').slice(0, maxLines);
   const lineNumberWidth = String(lines.length).length;
   return lines.map((line, index) => `${String(index + 1).padStart(lineNumberWidth)}| ${line}`).join('\n');
+}
+
+export function numbered(file: RepoFile, maxLines = 900): string {
+  return numberLines(file.text, maxLines);
 }
