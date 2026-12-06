@@ -1070,3 +1070,5 @@ export type CodeDiagramParty = CodeDiagram['parties'][number];
 export type CodeDiagramMessage = CodeDiagram['messages'][number];
 
 export type CodeDiagramPartyCode = NonNullable<CodeDiagramParty['code']>[number];
+
+export type ReaderQuestion = NonNullable<FlowBlock['readerQuestions']>[number];
