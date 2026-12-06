@@ -1,15 +1,11 @@
-import { listRunnableCodeBlocks, normalizeOutput } from '../moduleText';
+import { listRunnableCodeBlocks, normalizeOutput, quoteText } from '../moduleText';
 import { codeRunsPrompt } from './prompt';
 import { codeRunsThresholds } from './thresholds';
 import type { ModulePack } from '../../lib/courseSchema';
 import type { CodeRunReport } from '../submissionSchema';
 import type { CheckInput, CheckModule, CheckOutcome, CheckProblem } from '../types';
 
-function quote(text: string): string {
-  const escaped = JSON.stringify(text);
-  const limit = codeRunsThresholds.outputCharsInFixNote;
-  return escaped.length <= limit ? escaped : `${escaped.slice(0, limit - 1)}…"`;
-}
+const quote = (text: string) => quoteText(text, codeRunsThresholds.outputCharsInFixNote);
 
 export function compareCodeRuns(pack: ModulePack, codeRunsInBrowserRuntime?: CodeRunReport[]): CheckOutcome {
   const blocks = listRunnableCodeBlocks(pack);

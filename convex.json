@@ -2,7 +2,8 @@
   "node": {
     "externalPackages": [
       "pyodide",
-      "quickjs-emscripten"
+      "quickjs-emscripten",
+      "typescript"
     ]
   }
 }

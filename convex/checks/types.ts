@@ -1,6 +1,6 @@
 import type { Block, Challenge, GlossaryTerm, ModulePack } from '../lib/courseSchema';
 import type { ConceptMap } from '../lib/conceptMapSchema';
-import type { RunnableLanguage } from '../lib/types';
+import type { CodeLogicTrace, CodeLogicVersion, RunnableLanguage } from '../lib/types';
 import type { CheckSubmission, CodeRunReport } from './submissionSchema';
 
 export type CheckID =
@@ -17,7 +17,8 @@ export type CheckID =
   | 'quiz-placement'
   | 'quiz-transfer'
   | 'term-order'
-  | 'short-names';
+  | 'short-names'
+  | 'code-logic';
 
 export type CheckStage = 'code' | 'network' | 'agent';
 
@@ -48,6 +49,7 @@ export interface CheckInput {
   termsTaughtEarlier?: GlossaryTerm[];
   submission?: CheckSubmission;
   codeRunsInBrowserRuntime?: CodeRunReport[];
+  codeLogicTraces?: CodeLogicTrace[];
 }
 
 export interface CheckModule {
@@ -160,4 +162,14 @@ export interface DefinitionContext {
   newForms: TermForms[];
   knownWords: Set<string>;
   taughtAt: Map<string, TextPlace>;
+}
+
+export interface CodeLogicSubject {
+  version: CodeLogicVersion;
+  lines: string[];
+}
+
+export interface StepRange {
+  step: number;
+  range: [number, number];
 }

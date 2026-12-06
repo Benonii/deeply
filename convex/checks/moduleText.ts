@@ -19,7 +19,14 @@ const KEYS_OUTSIDE_PROSE = new Set([
   'conceptIds',
   'type',
   'kind',
-  'id'
+  'id',
+  'identifier',
+  'symbol',
+  'calls',
+  'prints',
+  'check',
+  'from',
+  'to'
 ]);
 
 const BLOCKS_OUTSIDE_READING = new Set<Block['type']>(['h3', 'video', 'article']);
@@ -218,4 +225,9 @@ export function collapseSpaces(text: string): string {
 export function shorten(text: string, limit: number): string {
   const flat = collapseSpaces(text);
   return flat.length <= limit ? flat : `${flat.slice(0, limit - 1)}…`;
+}
+
+export function quoteText(text: string, limit: number): string {
+  const escaped = JSON.stringify(text);
+  return escaped.length <= limit ? escaped : `${escaped.slice(0, limit - 1)}…"`;
 }

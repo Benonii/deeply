@@ -2,6 +2,7 @@ import { getFunctionName } from 'convex/server';
 
 import { runModuleChecks } from '../checks/actions';
 import { runCodeSamples } from '../lib/codeSampleRunner';
+import { traceCodeLogic } from '../lib/codeLogicTrace';
 import { pythonGeneratorsMap } from '../lib/fixtures/pythonGeneratorsMap';
 import { iteratorProtocolModule, writingGeneratorsModule } from '../lib/fixtures/pythonGeneratorsModules';
 import { createMemoryDatabase } from '../lib/memoryDatabase.fixture';
@@ -10,6 +11,7 @@ import { readEditTarget, saveCourseEdit } from './editRows';
 import type { FunctionReference } from 'convex/server';
 import type { Id } from '../_generated/dataModel';
 import type { ActionCtx } from '../_generated/server';
+import type { ModulePack } from '../lib/courseSchema';
 import type { CodeSample } from '../lib/types';
 
 export const COURSE_OWNER = 'user-course-owner';
@@ -49,6 +51,7 @@ export type SeededCourse = Awaited<ReturnType<typeof seedEditableCourse>>;
 
 function runFixtureAction(name: string, input: Record<string, unknown>, actionContext: ActionCtx) {
   if (name === 'checks/browserRuntime:runCodeBlocks') return runCodeSamples(input.samples as CodeSample[]);
+  if (name === 'checks/browserRuntime:traceCodeLogicSteps') return traceCodeLogic(input.pack as ModulePack);
   const handler = (runModuleChecks as unknown as { _handler: ModuleChecksHandler })._handler;
   return handler(actionContext, input as { request: unknown });
 }

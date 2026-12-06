@@ -4,6 +4,8 @@ import { v } from 'convex/values';
 
 import { internalAction } from '../_generated/server';
 import { runCodeSamples } from '../lib/codeSampleRunner';
+import { traceCodeLogic } from '../lib/codeLogicTrace';
+import { ModulePack } from '../lib/courseSchema';
 
 export const runCodeBlocks = internalAction({
   args: {
@@ -15,4 +17,9 @@ export const runCodeBlocks = internalAction({
     )
   },
   handler: (_context, { samples }) => runCodeSamples(samples)
+});
+
+export const traceCodeLogicSteps = internalAction({
+  args: { pack: v.any() },
+  handler: (_context, { pack }) => traceCodeLogic(ModulePack.parse(pack))
 });

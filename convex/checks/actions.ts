@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 
 import { internal } from '../_generated/api';
 import { internalAction } from '../_generated/server';
+import { listCodeLogicVersions } from '../lib/codeVersions';
 import { readErrorMessage } from '../lib/runnerOutput';
 import { listCodeSamples, toCodeRunReports } from './codeRuns/reports';
 import { listRunnableCodeBlocks } from './moduleText';
@@ -10,8 +11,11 @@ import { CheckRequest } from './validators';
 
 import type { ActionCtx } from '../_generated/server';
 import type { ModulePack } from '../lib/courseSchema';
+import type { CodeLogicTrace } from '../lib/types';
 import type { CheckStage } from './types';
 import type { CodeRunReport } from './submissionSchema';
+
+const EMPTY_TRACE = { stepPrints: [], events: [], holds: [], dataParties: [], statements: [], definitions: [] };
 
 async function runInBrowserRuntime(context: ActionCtx, pack: ModulePack): Promise<CodeRunReport[]> {
   const blocks = listRunnableCodeBlocks(pack);
@@ -27,6 +31,17 @@ async function runInBrowserRuntime(context: ActionCtx, pack: ModulePack): Promis
   }
 }
 
+async function traceInBrowserRuntime(context: ActionCtx, pack: ModulePack): Promise<CodeLogicTrace[]> {
+  const versions = listCodeLogicVersions(pack);
+  if (versions.length === 0) return [];
+  try {
+    return await context.runAction(internal.checks.browserRuntime.traceCodeLogicSteps, { pack });
+  } catch (error) {
+    const message = `the browser runtime did not trace it: ${readErrorMessage(error)}`;
+    return versions.map(({ block, language }) => ({ ...EMPTY_TRACE, block, language, error: message }));
+  }
+}
+
 const shouldRunCode = (stages: CheckStage[] | undefined) => (stages ?? STAGE_ORDER).includes('code');
 
 export const runModuleChecks = internalAction({
@@ -36,8 +51,10 @@ export const runModuleChecks = internalAction({
     if (!parsed.success)
       return { data: null, message: `the check request does not match the schema: ${parsed.error.message}` };
     const { attempt, stages, ...input } = parsed.data;
-    const codeRunsInBrowserRuntime = shouldRunCode(stages) ? await runInBrowserRuntime(context, input.pack) : undefined;
-    const run = await runChecks({ ...input, codeRunsInBrowserRuntime }, { stages });
+    const isRunningCode = shouldRunCode(stages);
+    const codeRunsInBrowserRuntime = isRunningCode ? await runInBrowserRuntime(context, input.pack) : undefined;
+    const codeLogicTraces = isRunningCode ? await traceInBrowserRuntime(context, input.pack) : undefined;
+    const run = await runChecks({ ...input, codeRunsInBrowserRuntime, codeLogicTraces }, { stages });
     const verdict = decideModuleFate({ checkResults: run.results, attempt });
     return {
       data: { ...run, attempt, verdict },
