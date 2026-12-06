@@ -5,6 +5,9 @@ import { readableText, SimplifiedView, SimplifyMenu, useSimplify } from './simpl
 import { writeCodeFence } from '../../convex/lib/fencedCode';
 import { CodeRunner } from './CodeRunner';
 import { CodeLanguageSwitch } from './CodeLanguageSwitch';
+import { CodeLogicViews } from './CodeLogicViews';
+import { CodeViewSwitch } from './CodeViewSwitch';
+import { useCodeViews } from './codeViewHooks';
 import { useChosenCodeLanguage } from './codeLanguage';
 import { listCodeVersions, normalizeLanguage } from '../../convex/lib/codeVersions';
 import { GlassLayer } from './GlassLayer';
@@ -19,7 +22,7 @@ import { registerToast, showToast } from './toast';
 
 import type { FlowEdge, FlowNode, FlowStep, RunnableLanguage } from '../types';
 import type { CodeRequest, LearningHost } from '../types';
-import type { CodeVariant } from '../../convex/lib/courseSchema';
+import type { CodeLogic, CodeVariant } from '../../convex/lib/courseSchema';
 
 export const ModuleContext = createContext<{ title: string; course?: string; subject: string }>({
   title: 'Deeply',
@@ -269,7 +272,8 @@ export function Code({
   note,
   runnable,
   expectedOutput,
-  variants
+  variants,
+  logic
 }: {
   code: string;
   title?: string;
@@ -278,8 +282,10 @@ export function Code({
   runnable?: RunnableLanguage;
   expectedOutput?: string;
   variants?: CodeVariant[];
+  logic?: CodeLogic;
 }) {
   const courseModule = useContext(ModuleContext);
+  const codeViews = useCodeViews(courseModule.course ?? courseModule.title, logic);
   const chosenLanguage = useChosenCodeLanguage();
   const versions = listCodeVersions({ type: 'code', lang, code, runnable, expectedOutput, variants });
   const shown = versions.find((version) => normalizeLanguage(version.lang) === chosenLanguage) ?? versions[0];
@@ -292,9 +298,12 @@ export function Code({
       `Explain what this code does.\n\n${title ? `${title}\n\n` : ''}${writeCodeFence(shown.lang, body, shown.runnable)}\n\n${readableText(noteReference.current)}`
   );
   return (
-    <figure className="code">
+    <figure className={logic ? 'code has-logic' : 'code'}>
       <figcaption>
         <span className="code-title">{title ?? shown.lang}</span>
+        {codeViews.views.length > 1 && (
+          <CodeViewSwitch views={codeViews.views} shownView={codeViews.view} onChoose={codeViews.chooseView} />
+        )}
         <span className="code-actions">
           {versions.length > 1 && <CodeLanguageSwitch versions={versions} shownLanguage={shown.lang} />}
           <SimplifyMenu onPick={simp.run} busy={simp.state.kind === 'loading'} />
@@ -315,7 +324,17 @@ export function Code({
           />
         </span>
       </figcaption>
-      {shown.runnable ? (
+      {logic ? (
+        <CodeLogicViews
+          logic={logic}
+          view={codeViews.view}
+          version={shown}
+          code={body}
+          stepPick={codeViews.stepPick}
+          onPickStep={codeViews.pickStep}
+          onShowCode={codeViews.showStepCode}
+        />
+      ) : shown.runnable ? (
         <CodeRunner
           key={body}
           language={shown.runnable}

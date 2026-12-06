@@ -1,0 +1,84 @@
+import { describeRange } from '../../convex/checks/codeLogic/lines';
+import { readLanguageEntry } from '../../convex/lib/codeLogicRun';
+
+import type { CodeLogic } from '../../convex/lib/courseSchema';
+import type { CodeLineRow, CodeLogicStep, CodeView } from '../types';
+import type { CodeViewChoice } from '../types';
+
+export const CODE_VIEW_LABELS: Record<CodeView, string> = { logic: 'Logic', code: 'Code' };
+
+const LOGIC_VIEWS: CodeView[] = ['logic', 'code'];
+
+export function listCodeViews(logic: CodeLogic | undefined): CodeView[] {
+  return logic === undefined ? ['code'] : LOGIC_VIEWS;
+}
+
+const isOfferedView = (views: CodeView[], candidate: string | null): candidate is CodeView =>
+  views.some((view) => view === candidate);
+
+export function chooseCodeView({ views, rememberedView }: CodeViewChoice): CodeView {
+  if (isOfferedView(views, rememberedView)) return rememberedView;
+  return views.includes('logic') ? 'logic' : 'code';
+}
+
+export function readStepRanges(step: CodeLogicStep, language: string): [number, number][] {
+  return readLanguageEntry(step.lines, language) ?? [];
+}
+
+export function describeStepLines(step: CodeLogicStep, language: string): string {
+  return readStepRanges(step, language).map(describeRange).join(', ');
+}
+
+export function numberSteps(steps: CodeLogicStep[]): (number | null)[] {
+  let count = 0;
+  return steps.map((step) => {
+    if (step.skippable) return null;
+    count += 1;
+    return count;
+  });
+}
+
+export function mapLinesToSteps(steps: CodeLogicStep[], language: string, lineCount: number): (number | null)[] {
+  const lineSteps: (number | null)[] = Array.from({ length: lineCount }, () => null);
+  steps.forEach((step, stepIndex) => {
+    for (const [first, last] of readStepRanges(step, language))
+      for (let line = Math.max(first, 1); line <= Math.min(last, lineCount); line += 1)
+        lineSteps[line - 1] ??= stepIndex;
+  });
+  return lineSteps;
+}
+
+export function listCodeLineRows(lineSteps: (number | null)[], foldedSteps: ReadonlySet<number>): CodeLineRow[] {
+  const rows: CodeLineRow[] = [];
+  lineSteps.forEach((step, index) => {
+    const number = index + 1;
+    const previous = rows.at(-1);
+    if (step === null || !foldedSteps.has(step)) {
+      rows.push({ kind: 'line', number, step });
+      return;
+    }
+    if (previous?.kind === 'fold' && previous.step === step && previous.last === number - 1) previous.last = number;
+    else rows.push({ kind: 'fold', step, first: number, last: number });
+  });
+  return rows;
+}
+
+export function findNextStep(steps: CodeLogicStep[], step: number | null): number | null {
+  if (step === null)
+    return Math.max(
+      steps.findIndex((candidate) => !candidate.skippable),
+      0
+    );
+  return step + 1 < steps.length ? step + 1 : null;
+}
+
+export function findPreviousStep(step: number | null): number | null {
+  return step === null || step === 0 ? null : step - 1;
+}
+
+export function describeStepPosition(stepNumbers: (number | null)[], step: number | null): string {
+  const total = stepNumbers.filter((number) => number !== null).length;
+  if (step === null) return `${total} steps`;
+  const number = stepNumbers[step];
+  return number === null ? 'Can skip' : `Step ${number} of ${total}`;
+}
