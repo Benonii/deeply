@@ -1,3 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+
 import { chooseCodeLanguage } from './codeLanguage';
 import { normalizeLanguage } from '../../convex/lib/codeVersions';
 
@@ -39,22 +42,84 @@ const LanguageLogo = ({ lang }: { lang: string }) => {
   );
 };
 
+const CodeLanguageSelect = ({ versions, shownLanguage }: CodeLanguageSwitchProps) => {
+  const [menuPosition, setMenuPosition] = useState<{ top: number; right: number } | null>(null);
+  const isOpen = menuPosition !== null;
+  const selectReference = useRef<HTMLDivElement>(null);
+  const setIsOpen = (shouldOpen: boolean) => {
+    const triggerBounds = selectReference.current?.getBoundingClientRect();
+    if (!shouldOpen || triggerBounds === undefined) return setMenuPosition(null);
+    setMenuPosition({ top: triggerBounds.bottom + 6, right: window.innerWidth - triggerBounds.right });
+  };
+  useEffect(() => {
+    if (!isOpen) return;
+    const closeOnScroll = () => setMenuPosition(null);
+    window.addEventListener('scroll', closeOnScroll, { capture: true, once: true });
+    window.addEventListener('resize', closeOnScroll, { once: true });
+    const closeOnOutsidePress = (event: MouseEvent) => {
+      if (!selectReference.current?.contains(event.target as Node)) setIsOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+    document.addEventListener('mousedown', closeOnOutsidePress);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('mousedown', closeOnOutsidePress);
+      document.removeEventListener('keydown', closeOnEscape);
+      window.removeEventListener('scroll', closeOnScroll, { capture: true });
+      window.removeEventListener('resize', closeOnScroll);
+    };
+  }, [isOpen]);
+  return (
+    <div className="simp" ref={selectReference}>
+      <button
+        type="button"
+        className="copy-btn code-language-select"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-label={`Code language: ${nameLanguage(shownLanguage)}`}
+        title={nameLanguage(shownLanguage)}
+        onClick={(event) => {
+          event.stopPropagation();
+          setIsOpen(!isOpen);
+        }}
+      >
+        <LanguageLogo lang={shownLanguage} />
+        <ChevronDown size={14} aria-hidden />
+      </button>
+      {menuPosition !== null && (
+        <div
+          className="simp-menu code-language-menu"
+          role="listbox"
+          aria-label="Code language"
+          style={{ position: 'fixed', top: menuPosition.top, right: menuPosition.right }}
+        >
+          {versions.map((version) => (
+            <button
+              key={version.lang}
+              type="button"
+              role="option"
+              aria-selected={version.lang === shownLanguage}
+              className={version.lang === shownLanguage ? 'on' : undefined}
+              onClick={() => {
+                setIsOpen(false);
+                chooseCodeLanguage(normalizeLanguage(version.lang));
+              }}
+            >
+              <LanguageLogo lang={version.lang} />
+              <span>{nameLanguage(version.lang)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const CodeLanguageSwitch = ({ versions, shownLanguage }: CodeLanguageSwitchProps) => {
   if (versions.length > LOGO_SWITCH_LIMIT)
-    return (
-      <select
-        className="code-language-select"
-        aria-label="Code language"
-        value={shownLanguage}
-        onChange={(event) => chooseCodeLanguage(normalizeLanguage(event.target.value))}
-      >
-        {versions.map((version) => (
-          <option key={version.lang} value={version.lang}>
-            {nameLanguage(version.lang)}
-          </option>
-        ))}
-      </select>
-    );
+    return <CodeLanguageSelect versions={versions} shownLanguage={shownLanguage} />;
   return (
     <span className="code-language-switch" role="radiogroup" aria-label="Code language">
       {versions.map((version) => {
