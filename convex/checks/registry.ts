@@ -1,6 +1,7 @@
 import { answerKeysCheck } from './answerKeys/check';
 import { codeLogicCheck } from './codeLogic/check';
 import { codeRunsCheck } from './codeRuns/check';
+import { diagramLayoutCheck } from './diagramLayout/check';
 import { factsCitedCheck } from './factsCited/check';
 import { jargonCheck } from './jargon/check';
 import { linksAndVideosCheck } from './linksAndVideos/check';
@@ -18,6 +19,7 @@ import type { CheckRegistration } from './types';
 export const CHECK_REGISTRY: CheckRegistration[] = [
   { check: codeRunsCheck, mode: 'on' },
   { check: codeLogicCheck, mode: 'shadow' },
+  { check: diagramLayoutCheck, mode: 'shadow' },
   { check: answerKeysCheck, mode: 'on' },
   { check: factsCitedCheck, mode: 'shadow' },
   { check: orderCheck, mode: 'on' },

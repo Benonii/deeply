@@ -54,7 +54,7 @@ function wrapLabel(text: string, maximumWidth: number): string[] {
   return lines;
 }
 
-function boxAroundLabel(placement: FlowLabelPlacement): FlowBox {
+export function boxAroundLabel(placement: FlowLabelPlacement): FlowBox {
   const width = measureLines(placement.lines);
   const height = placement.lines.length * EDGE_LABEL_LINE_HEIGHT;
   const left =

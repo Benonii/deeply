@@ -14,6 +14,7 @@ import { GlassLayer } from './GlassLayer';
 import { highlight } from './highlight';
 import { FlowEdgeLabel } from './FlowEdgeLabel';
 import { FLOW_NODE_WIDTH, measureNode } from '../../convex/lib/flowGeometry';
+import { fitNodeText, NODE_LABEL_CHARACTER_WIDTH, NODE_SUB_CHARACTER_WIDTH } from '../../convex/lib/flowGeometry';
 import { routeFlowEdges } from '../../convex/lib/flowRouting';
 import { Inline } from './md';
 import { useQuickCheckAnswer } from './quickCheckHooks';
@@ -545,7 +546,7 @@ export function Flow({
                   y={node.sub ? nodeHeight / 2 - 4 : nodeHeight / 2 + 5}
                   textAnchor="middle"
                   className="node-label"
-                  {...fitText(node.label, 8.4, nodeWidth)}
+                  {...fitNodeText(node.label, NODE_LABEL_CHARACTER_WIDTH, nodeWidth)}
                 >
                   {node.label}
                 </text>
@@ -555,7 +556,7 @@ export function Flow({
                     y={nodeHeight / 2 + 15}
                     textAnchor="middle"
                     className="node-sub"
-                    {...fitText(node.sub, 6.95, nodeWidth)}
+                    {...fitNodeText(node.sub, NODE_SUB_CHARACTER_WIDTH, nodeWidth)}
                   >
                     {node.sub}
                   </text>
@@ -643,12 +644,6 @@ export function Flow({
       {caption && <div className="flow-caption">{caption}</div>}
     </figure>
   );
-}
-
-function fitText(text: string, characterWidth: number, maxWidth: number) {
-  return text.length * characterWidth > maxWidth - 14
-    ? { textLength: maxWidth - 14, lengthAdjust: 'spacingAndGlyphs' as const }
-    : {};
 }
 
 export function Diagram({

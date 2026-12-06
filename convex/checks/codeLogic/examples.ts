@@ -125,7 +125,7 @@ const ENVELOPE_LOGIC: CodeLogic = {
         id: 'store-row',
         from: 'app',
         to: 'database',
-        label: 'locked data key + locked API key',
+        label: 'save both locked keys',
         step: 3,
         lines: { python: [37, 37], typescript: [47, 47] }
       },

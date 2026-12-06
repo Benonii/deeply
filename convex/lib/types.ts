@@ -1050,6 +1050,23 @@ export interface FlowLabelCandidate {
 
 export interface RoutedFlowEdge {
   edge: FlowEdge;
+  points: FlowPoint[];
   path: string;
   label: FlowLabelPlacement | null;
 }
+
+export interface DiagramShape {
+  nodes: { id: string }[];
+  edges: { id: string; from: string; to: string }[];
+  steps: { nodes?: string[]; edges?: string[] }[];
+}
+
+export type FlowBlock = Extract<Block, { type: 'flow' }>;
+
+export type CodeDiagram = NonNullable<CodeLogic['diagram']>;
+
+export type CodeDiagramParty = CodeDiagram['parties'][number];
+
+export type CodeDiagramMessage = CodeDiagram['messages'][number];
+
+export type CodeDiagramPartyCode = NonNullable<CodeDiagramParty['code']>[number];
