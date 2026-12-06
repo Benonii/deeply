@@ -429,10 +429,19 @@ li {
   --pill-curve: calc(var(--pill-radius) * (1 - pi / 4));
   --pill-icon-inset: calc((var(--pill-height) - var(--pill-icon-size)) / 2 - var(--pill-border-width));
   --pill-icon-offset: calc(var(--pill-icon-inset) - var(--pill-padding) - var(--pill-curve));
+  --pill-two-icon-room: 4px;
   min-height: var(--pill-height);
   padding-block: 0;
   padding-inline: calc(var(--pill-padding) + var(--pill-curve));
   border-radius: var(--pill-radius);
+  &:has(> svg:first-child + svg:last-child) {
+    --pill-icon-offset: calc(
+      var(--pill-icon-inset) -
+      var(--pill-padding) -
+      var(--pill-curve) +
+      var(--pill-two-icon-room)
+    );
+  }
   & > svg:not(:only-child) {
     flex: none;
     width: var(--pill-icon-size);
@@ -1253,7 +1262,6 @@ li {
 .code-language-select {
   --pill-height: 28px;
   --pill-padding: 10px;
-  --pill-icon-offset: calc(var(--pill-icon-inset) - var(--pill-padding) - var(--pill-curve) + 4px);
   justify-content: center;
   gap: 6px;
 }
