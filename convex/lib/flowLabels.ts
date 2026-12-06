@@ -1,9 +1,9 @@
 import { boxesOverlap, isHorizontalSegment, listSegments } from './flowGeometry';
 import { measureSegment, pickCheapest, segmentCrossesBox } from './flowGeometry';
 
-import type { FlowBounds, FlowBox, FlowEdge } from '../types';
-import type { FlowLabelCandidate, FlowLabelPlacement, FlowPoint } from '../types';
-import type { FlowSegment } from '../types';
+import type { FlowBounds, FlowBox, FlowEdge } from './types';
+import type { FlowLabelCandidate, FlowLabelPlacement, FlowPoint } from './types';
+import type { FlowSegment } from './types';
 
 const LABEL_CHARACTER_WIDTH = 6.9;
 export const EDGE_LABEL_LINE_HEIGHT = 14;

@@ -1,5 +1,5 @@
-import type { FlowBox, FlowNode, FlowNodeBox } from '../types';
-import type { FlowPoint, FlowSegment, FlowSide } from '../types';
+import type { FlowBox, FlowNode, FlowNodeBox } from './types';
+import type { FlowPoint, FlowSegment, FlowSide } from './types';
 
 export const FLOW_NODE_WIDTH = 170;
 export const FLOW_NODE_HEIGHT = 64;

@@ -5,7 +5,7 @@ import { placeDiagramNodes } from '../../convex/chat/diagramLayout';
 import { usePaneControl } from './paneControl';
 import { useContainerWidth } from './useContainerWidth';
 import { Flow } from '../engine/kit';
-import { layoutFlow } from '../engine/PackModule';
+import { layoutFlow } from '../../convex/lib/flowLayout';
 
 import type { CSSProperties } from 'react';
 import type { ToolCallMessagePartProps } from '@assistant-ui/react';

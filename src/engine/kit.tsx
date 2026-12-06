@@ -13,8 +13,8 @@ import { listCodeVersions, normalizeLanguage } from '../../convex/lib/codeVersio
 import { GlassLayer } from './GlassLayer';
 import { highlight } from './highlight';
 import { FlowEdgeLabel } from './FlowEdgeLabel';
-import { FLOW_NODE_WIDTH, measureNode } from './flowGeometry';
-import { routeFlowEdges } from './flowRouting';
+import { FLOW_NODE_WIDTH, measureNode } from '../../convex/lib/flowGeometry';
+import { routeFlowEdges } from '../../convex/lib/flowRouting';
 import { Inline } from './md';
 import { useQuickCheckAnswer } from './quickCheckHooks';
 import { useLearningHost } from './learningHost';

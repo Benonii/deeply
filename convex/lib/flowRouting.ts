@@ -5,9 +5,9 @@ import { placeLabels } from './flowLabels';
 import { PORT_CORNER_MARGIN, buildRoutePoints, listRouteCandidates, MINIMUM_STUB } from './flowRouteCandidates';
 import { spreadPorts } from './flowPorts';
 
-import type { FlowBounds, FlowEdge, FlowNode, FlowNodeBox } from '../types';
-import type { FlowPoint, FlowRouteCandidate, FlowSegment } from '../types';
-import type { RoutedFlowEdge } from '../types';
+import type { FlowBounds, FlowEdge, FlowNode, FlowNodeBox } from './types';
+import type { FlowPoint, FlowRouteCandidate, FlowSegment } from './types';
+import type { RoutedFlowEdge } from './types';
 
 const OBSTACLE_PADDING = 8;
 const BEND_COST = 36;
