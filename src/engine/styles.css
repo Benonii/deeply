@@ -1253,6 +1253,7 @@ li {
 .code-language-select {
   --pill-height: 28px;
   --pill-padding: 10px;
+  --pill-icon-offset: calc(var(--pill-icon-inset) - var(--pill-padding) - var(--pill-curve) + 4px);
   justify-content: center;
   gap: 6px;
 }
