@@ -10,7 +10,7 @@ const DEFAULT_MODEL_IDS: Record<ModelProvider, string> = {
 
 const DEFAULT_JUDGE_MODEL_IDS: Record<ModelProvider, string> = {
   openai: 'gpt-5.4-mini',
-  anthropic: 'claude-haiku-4-5'
+  anthropic: 'claude-haiku-5-5'
 };
 
 const API_KEY_NAMES: Record<ModelProvider, string> = {
