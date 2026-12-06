@@ -1,3 +1,4 @@
+import { CODE_LOGIC_RULE, codeLogicPrompt } from '../checks/codeLogic/prompt';
 import { readableNamesRule } from '../checks/readableNames/prompt';
 import { EXPLAIN_BACK_RULE, PLAIN_PROSE_RULE, QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE } from '../lib/writingRules';
 
@@ -47,7 +48,8 @@ const BLOCK_SHAPE = `Block (one of):
        // insight = key idea; warn = gotcha; deep = under-the-hood detail; analogy = mental model; rule = rule of thumb
   { "type": "keyterms", "terms": [{ "term": string, "def": string }] }
   { "type": "compare", "caption"?: string, "head": string[], "rows": string[][] }   // every row has head.length cells
-  { "type": "code", "title"?: string, "lang": string, "code": string, "note"?: string }  // illustrative code you write; keep it correct and runnable
+  { "type": "code", "title"?: string, "lang": string, "code": string, "note"?: string, "logic"?: Logic }
+       // illustrative code you write; keep it correct and runnable. Logic is described under Code logic below
   { "type": "flow", "title": string, "caption"?: string,
     "nodes": [{ "id": string, "label": string (2-3 words), "sub"?: string (<= 26 chars), "col": 0-4, "row": 0-4,
                 "tone"?: "yellow"|"red"|"purple"|"plain", "code"?: string[] }],      // 3-8 nodes, each in its own grid cell
@@ -85,7 +87,8 @@ export const MODULE_RULES = `Module requirements:
 - Explain every term of art and abbreviation in plain words the first time it appears, never after its first use.
 - At least 2 callouts (use "warn" for real gotchas and "deep" for internals), 1 "keyterms" block, and code examples where they help.
 - Every claim must be correct. Prefer specifics (data structures, invariants, complexity, message formats) over generalities.
-- ${readableNamesRule}`;
+- ${readableNamesRule}
+- ${CODE_LOGIC_RULE}`;
 
 export function planPrompt(input: {
   topic: string;
@@ -136,6 +139,8 @@ ${
     ? `\nSource files from the repository, with line numbers. Quote real code only through codeRefs (pointers into these files) and attach their ids to the flow nodes/edges that the code implements. Aim for 3-6 codeRefs.\n\n${input.files}\n`
     : '\n"codeRefs" must be [].\n'
 }
+${codeLogicPrompt}
+
 Return JSON with exactly this shape:
 ${MODULE_SHAPE}`;
 }

@@ -2,7 +2,7 @@
 
 Start with `get_module_brief`. It gives you the objective, the concepts with every quote behind
 them, the terms earlier modules taught, the concepts you may and may not name, the pack's JSON
-schema, the current limits and the six check prompts. It comes from the running server, so where it
+schema, the current limits and the check prompts. It comes from the running server, so where it
 disagrees with this file, follow it.
 
 ## The shape of a lesson
@@ -117,6 +117,8 @@ support fails the facts check just as hard as no source.
 - Set `expectedOutput` to what the block printed when you ran it, including trailing newlines.
 - Do not add prints to make the output look tidier than the code is.
 - Keep blocks short. One idea per block, like one idea per section.
+- A block of 16 lines or more needs `logic`: plain steps whose line ranges cover every non-blank
+  line, with exact `prints`. The brief lists the rules.
 
 ## Video and article cards
 

@@ -1,6 +1,6 @@
 import type { CheckID, CheckMode, CheckProblem } from '../convex/checks/types.ts';
 import type { ConceptMap } from '../convex/lib/conceptMapSchema.ts';
-import type { ModulePack } from '../convex/lib/courseSchema.ts';
+import type { CodeBlock, CodeLogic, ModulePack } from '../convex/lib/courseSchema.ts';
 
 export interface StoredCourse {
   _id: string;
@@ -81,4 +81,62 @@ export interface AuditOptions {
   fixesDirectory?: string;
   jsonOutput?: string;
   includesBuiltins: boolean;
+}
+
+export interface BlockPlace {
+  sectionIndex: number;
+  blockIndex: number;
+}
+
+export interface BlockNeedingLogic extends BlockPlace {
+  where: string;
+  lineCount: number;
+  block: CodeBlock;
+}
+
+export interface PlacedLogic {
+  place: BlockPlace;
+  logic: CodeLogic;
+}
+
+export interface LogicAttempt {
+  logic: CodeLogic;
+  notes: string[];
+}
+
+export interface BlockLogicResult {
+  where: string;
+  sectionIndex: number;
+  blockIndex: number;
+  lineCount: number;
+  hasPassed: boolean;
+  attempts: number;
+  logic?: CodeLogic;
+  problems: string[];
+}
+
+export interface ModuleToBackfill {
+  courseId: string;
+  moduleNumber: number;
+  pack: ModulePack;
+}
+
+export interface ModuleBackfill {
+  courseId: string;
+  moduleNumber: number;
+  moduleID: string;
+  blocks: BlockLogicResult[];
+  pack: ModulePack;
+  writeStatus?: string;
+}
+
+export interface BackfillOptions {
+  source: AuditSource;
+  courseId?: string;
+  isDryRun: boolean;
+  outputDirectory: string;
+}
+
+export interface AdminAuthClient {
+  setAdminAuth: (token: string) => void;
 }

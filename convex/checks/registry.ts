@@ -18,7 +18,7 @@ import type { CheckRegistration } from './types';
 
 export const CHECK_REGISTRY: CheckRegistration[] = [
   { check: codeRunsCheck, mode: 'on' },
-  { check: codeLogicCheck, mode: 'shadow' },
+  { check: codeLogicCheck, mode: 'on' },
   { check: diagramLayoutCheck, mode: 'shadow' },
   { check: answerKeysCheck, mode: 'on' },
   { check: factsCitedCheck, mode: 'shadow' },

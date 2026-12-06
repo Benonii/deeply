@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { CHECK_REGISTRY } from '../checks/registry';
 import { MAX_RETRIES } from '../checks/runner';
 import { CheckSubmission } from '../checks/submissionSchema';
+import { codeLogicPrompt } from '../checks/codeLogic/prompt';
 import { codeRunsPrompt } from '../checks/codeRuns/prompt';
 import { loadThresholds } from '../checks/load/thresholds';
 import { readableNamesRule } from '../checks/readableNames/prompt';
@@ -184,6 +185,8 @@ export function buildModuleBrief({ map, plan, earlierModules, parent }: BriefInp
     `- ${MAX_RETRIES} rewrites are allowed. After that the module publishes with an unverified mark, unless a runnable block still fails in the browser.`,
     '',
     codeRunsPrompt,
+    '',
+    codeLogicPrompt,
     '',
     '## The pack',
     'Send it as submit_module’s `pack`, matching this JSON Schema:',

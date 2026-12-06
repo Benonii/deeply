@@ -50,6 +50,14 @@ describe('the registry', () => {
     );
   });
 
+  it('blocks a module on code-logic like on code-runs', () => {
+    const blocking = CHECK_REGISTRY.filter((registration) => registration.mode === 'on').map(
+      (registration) => registration.check.checkId
+    );
+    assert.ok(blocking.includes('code-logic'));
+    assert.ok(blocking.includes('code-runs'));
+  });
+
   it('gives every check its own version', () => {
     for (const { check } of CHECK_REGISTRY) assert.match(check.version, /^\d+\.\d+\.\d+$/);
   });

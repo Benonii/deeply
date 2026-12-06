@@ -6,6 +6,8 @@ import { lintModule, type CodeReferencePack, type ModulePack } from '../lib/cour
 import { makeBrandMonochrome } from '../lib/brandContrast';
 import { fetchRepoContext, MONOCHROME_HINT, numbered, RepoError } from './github';
 import { resolveCodeReference, type RepoContext, type RepoFile } from './github';
+import { MAX_RETRIES } from '../checks/runner';
+import { checkModuleCodeLogic } from './codeLogicNotes';
 import { GenerationError, generateJson } from './llm';
 import { fakeChallenges, fakeModule, fakePlan, isFake } from './fake';
 import { challengesPrompt, modulePrompt, planPrompt } from './prompts';
@@ -146,7 +148,11 @@ export const writeModule = internalAction({
               files: fileText
             }),
             schema: ModuleOutput,
-            lint: (pack) => lintModule(pack, new Set(pack.codeRefs.map((codeReference) => codeReference.id)))
+            lint: async (pack) => [
+              ...lintModule(pack, new Set(pack.codeRefs.map((codeReference) => codeReference.id))),
+              ...(await checkModuleCodeLogic(actionContext, pack))
+            ],
+            attempts: MAX_RETRIES + 1
           })
         ).parsedJson;
       }

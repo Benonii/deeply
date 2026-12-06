@@ -6,17 +6,29 @@ import { checkNames, checkPartyCode } from './names';
 import { checkArrows, checkHolds, checkPrints, compareStories } from './story';
 import { codeLogicThresholds } from './thresholds';
 
-import type { ModulePack } from '../../lib/courseSchema';
+import type { Block, CodeBlock, ModulePack } from '../../lib/courseSchema';
 import type { CodeLogicTrace, CodeLogicVersion } from '../../lib/types';
 import type { CheckInput, CheckModule, CheckOutcome, CheckProblem, CodeLogicSubject } from '../types';
 
 const countLines = (code: string) => code.replace(/\n+$/, '').split('\n').length;
 
+export function countLongestVersionLines(block: CodeBlock): number {
+  return Math.max(...listCodeVersions(block).map((version) => countLines(version.code)));
+}
+
+export function isMissingLogic(block: Block): block is CodeBlock {
+  if (block.type !== 'code' || block.logic !== undefined) return false;
+  return countLongestVersionLines(block) >= codeLogicThresholds.minimumLinesForLogic;
+}
+
+export function listCodeLogicFixNotes(outcome: CheckOutcome): string[] {
+  return outcome.problems.map((problem) => `${codeLogicCheck.checkId}: ${problem.where}: ${problem.message}`);
+}
+
 const listMissingLogic = (pack: ModulePack): CheckProblem[] =>
   listPlacedBlocks(pack).flatMap(({ block, where }) => {
-    if (block.type !== 'code' || block.logic !== undefined) return [];
-    const lineCount = Math.max(...listCodeVersions(block).map((version) => countLines(version.code)));
-    if (lineCount < codeLogicThresholds.minimumLinesForLogic) return [];
+    if (!isMissingLogic(block)) return [];
+    const lineCount = countLongestVersionLines(block);
     return [{ where, message: `a ${lineCount}-line code sample needs logic: its steps, names and diagram` }];
   });
 
