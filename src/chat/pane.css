@@ -588,10 +588,10 @@
   align-items: center;
   gap: 10px;
   margin: 8px 12px max(12px, env(safe-area-inset-bottom, 0px));
-  height: 46px;
-  padding: 0 16px;
+  --pill-height: 46px;
+  --pill-padding: 16px;
+  height: var(--pill-height);
   border: 1px solid var(--line2);
-  border-radius: 999px;
   background: var(--bg);
   color: var(--text-subtle);
   font: inherit;

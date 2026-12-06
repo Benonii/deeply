@@ -412,10 +412,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
+  --composer-inset: 6px;
+  --composer-border-width: 1px;
+  --composer-send-size: 36px;
   gap: 6px;
-  padding: 6px 6px 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--chat-radius);
+  padding: var(--composer-inset) var(--composer-inset) var(--composer-inset) 14px;
+  border: var(--composer-border-width) solid var(--line);
+  border-radius: calc(var(--composer-send-size) / 2 + var(--composer-inset) + var(--composer-border-width));
   background: var(--bg2);
   transition: border-color 0.35s var(--ease-out);
 }
@@ -440,8 +443,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: var(--composer-send-size, 36px);
+  height: var(--composer-send-size, 36px);
   min-height: 0;
   padding: 0;
   border-radius: 999px;

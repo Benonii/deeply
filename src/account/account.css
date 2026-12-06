@@ -181,9 +181,10 @@
   background: var(--accent, var(--yellow));
   color: var(--on-accent, #1a1205);
   border: none;
-  border-radius: 999px;
-  height: 40px;
-  padding: 0 20px;
+  --pill-height: 40px;
+  --pill-padding: 20px;
+  --pill-border-width: 0px;
+  height: var(--pill-height);
   font: var(--font-weight-semibold) var(--font-size-base) / 1 var(--font-sans);
   cursor: pointer;
   justify-self: start;
@@ -196,9 +197,9 @@
   background: var(--bg);
   color: var(--fg);
   border: 1px solid var(--line2);
-  border-radius: 999px;
-  height: 36px;
-  padding: 0 18px;
+  --pill-height: 36px;
+  --pill-padding: 18px;
+  height: var(--pill-height);
   font: var(--font-weight-medium) var(--font-size-md) / 1 var(--font-sans);
   cursor: pointer;
 }
@@ -454,11 +455,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 30px;
-  padding: 0 16px;
+  --pill-height: 30px;
+  --pill-padding: 16px;
+  height: var(--pill-height);
   line-height: 1;
   border: 1px solid transparent;
-  border-radius: 999px;
   background: none;
   color: var(--muted);
   font: var(--font-weight-medium) var(--font-size-md) var(--font-sans);
@@ -481,8 +482,8 @@
   margin: 2px 4px 4px;
 }
 .acc-scheme.is-compact .acc-scheme-option {
-  height: 26px;
-  padding: 0 8px;
+  --pill-height: 26px;
+  --pill-padding: 8px;
   font-size: var(--font-size-sm);
 }
 
