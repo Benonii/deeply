@@ -1253,12 +1253,26 @@ li {
 .code-language-select {
   --pill-height: 28px;
   --pill-padding: 10px;
-  height: var(--pill-height);
-  border: 1px solid var(--line);
-  background: none;
-  color: var(--text-subtle);
+  justify-content: center;
+  gap: 6px;
+}
+.simp-menu.code-language-menu {
+  min-width: 160px;
+}
+.simp-menu.code-language-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: var(--font-size-sm);
-  font-family: var(--font-sans);
+  color: var(--fg2);
+}
+.simp-menu.code-language-menu button.on {
+  color: var(--fg);
+  background: var(--panel2);
+}
+.simp-menu.code-language-menu button span {
+  font-size: inherit;
+  color: inherit;
 }
 .code pre {
   margin: 0;
