@@ -761,19 +761,19 @@ export interface CodeLogicDefinition {
   end: number;
 }
 
-export interface TypeScriptDeclaration extends CodeLogicDefinition {
+export interface JavaScriptDeclaration extends CodeLogicDefinition {
   kind: 'class' | 'function' | 'method' | 'variable';
   endOffset: number;
   initializer?: { startOffset: number; endOffset: number };
 }
 
-export interface TypeScriptStatement extends CodeLogicStatement {
+export interface JavaScriptStatement extends CodeLogicStatement {
   startOffset: number;
 }
 
-export interface TypeScriptSyntax {
-  statements: TypeScriptStatement[];
-  declarations: TypeScriptDeclaration[];
+export interface JavaScriptSyntax {
+  statements: JavaScriptStatement[];
+  declarations: JavaScriptDeclaration[];
 }
 
 export interface CodeLogicEvent {

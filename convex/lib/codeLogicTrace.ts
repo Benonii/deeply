@@ -5,18 +5,18 @@ import { buildPythonTracer } from './codeLogicPython';
 import { buildCodeLogicPlan, readTracedOutput } from './codeLogicRun';
 import { listCodeLogicVersions } from './codeVersions';
 import { runJavaScriptSample } from './javascriptSampleRunner';
+import { readJavaScriptSyntax } from './javascriptSyntax';
 import { openPythonSession } from './pythonSampleRunner';
 import { readErrorMessage } from './runnerOutput';
 import { stripTypeScript } from './typescriptRuntime';
-import { parseTypeScript } from './typescriptSyntax';
 
 import type { ModulePack } from './courseSchema';
 import type { CodeLogicTrace, CodeLogicVersion, CodeSampleRun, PythonSession } from './types';
-import type { TypeScriptSyntax } from './types';
+import type { JavaScriptSyntax } from './types';
 
-const EMPTY_SYNTAX: TypeScriptSyntax = { statements: [], declarations: [] };
+const EMPTY_SYNTAX: JavaScriptSyntax = { statements: [], declarations: [] };
 
-const readTrace = (version: CodeLogicVersion, run: CodeSampleRun, syntax: TypeScriptSyntax): CodeLogicTrace => {
+const readTrace = (version: CodeLogicVersion, run: CodeSampleRun, syntax: JavaScriptSyntax): CodeLogicTrace => {
   const { stepPrints, report } = readTracedOutput(run.stdout, version.logic.steps.length);
   const error = report?.error ?? run.errorLine ?? (report === undefined ? 'the tracer printed no report' : undefined);
   return {
@@ -35,16 +35,30 @@ const readTrace = (version: CodeLogicVersion, run: CodeSampleRun, syntax: TypeSc
   };
 };
 
+const buildJavaScriptPlan = (version: CodeLogicVersion, javascript: string, language: 'javascript' | 'typescript') => {
+  const plan = buildCodeLogicPlan(version);
+  const readCheck = (check: string) => (language === 'typescript' ? stripTypeScript(check) : check);
+  return {
+    ...plan,
+    code: javascript,
+    steps: plan.steps.map((step) => ({
+      ...step,
+      holds: step.holds.map((hold) => ({ ...hold, check: readCheck(hold.check) }))
+    }))
+  };
+};
+
 const traceJavaScript = async (version: CodeLogicVersion, language: 'javascript' | 'typescript') => {
-  let syntax: TypeScriptSyntax;
+  let instrumented: string;
+  let syntax: JavaScriptSyntax;
   try {
-    syntax = parseTypeScript(version.code, language);
+    const parsed = readJavaScriptSyntax(version.code, language);
+    syntax = parsed.syntax;
+    instrumented = buildJavaScriptTracer(buildJavaScriptPlan(version, parsed.javascript, language), syntax);
   } catch (error) {
     return readTrace(version, { stdout: '', stderr: '', errorLine: readErrorMessage(error) }, EMPTY_SYNTAX);
   }
-  const instrumented = buildJavaScriptTracer(buildCodeLogicPlan(version), syntax);
-  const javascript = language === 'typescript' ? stripTypeScript(instrumented) : instrumented;
-  return readTrace(version, await runJavaScriptSample(javascript), syntax);
+  return readTrace(version, await runJavaScriptSample(instrumented), syntax);
 };
 
 const traceVersion = async (version: CodeLogicVersion, pythonSession: PythonSession) => {

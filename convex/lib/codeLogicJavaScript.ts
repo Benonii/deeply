@@ -1,7 +1,7 @@
 import { normalizeIdentifier, REPORT_MARKER, STEP_MARKER } from './codeLogicRun';
 
-import type { CodeLogicPlan, CodeLogicPlanParty, TypeScriptDeclaration } from './types';
-import type { TypeScriptStatement, TypeScriptSyntax } from './types';
+import type { CodeLogicPlan, CodeLogicPlanParty, JavaScriptDeclaration } from './types';
+import type { JavaScriptStatement, JavaScriptSyntax } from './types';
 
 const RECORDER = '__deeplyLogic';
 
@@ -90,7 +90,7 @@ const findStep = (plan: CodeLogicPlan, line: number): number | null => {
   return index === -1 ? null : index;
 };
 
-const groupStatements = (plan: CodeLogicPlan, statements: TypeScriptStatement[]) => {
+const groupStatements = (plan: CodeLogicPlan, statements: JavaScriptStatement[]) => {
   const groups: { step: number | null; startOffset: number }[] = [];
   for (const statement of statements) {
     const previous = groups.at(-1);
@@ -107,7 +107,7 @@ const writeLeave = (plan: CodeLogicPlan, step: number | null, isLastGroupOfStep:
   return `${RECORDER}.leave(${step}, [${closures}]);`;
 };
 
-const listStepInsertions = (plan: CodeLogicPlan, statements: TypeScriptStatement[]): Insertion[] => {
+const listStepInsertions = (plan: CodeLogicPlan, statements: JavaScriptStatement[]): Insertion[] => {
   const groups = groupStatements(plan, statements);
   const isLastGroupOfStep = (index: number) =>
     groups.slice(index + 1).every((later) => later.step !== groups[index].step);
@@ -124,7 +124,7 @@ const listStepInsertions = (plan: CodeLogicPlan, statements: TypeScriptStatement
   return insertions;
 };
 
-const listWatchInsertions = (party: CodeLogicPlanParty, declarations: TypeScriptDeclaration[]): Insertion[] => {
+const listWatchInsertions = (party: CodeLogicPlanParty, declarations: JavaScriptDeclaration[]): Insertion[] => {
   const wanted = normalizeIdentifier(party.identifier);
   const declaration = declarations.find(
     (candidate) => candidate.kind !== 'method' && normalizeIdentifier(candidate.name) === wanted
@@ -144,7 +144,7 @@ const listWatchInsertions = (party: CodeLogicPlanParty, declarations: TypeScript
   ];
 };
 
-export function buildJavaScriptTracer(plan: CodeLogicPlan, syntax: TypeScriptSyntax): string {
+export function buildJavaScriptTracer(plan: CodeLogicPlan, syntax: JavaScriptSyntax): string {
   const topLevelParty = plan.parties.find((party) => party.isTopLevel)?.id ?? null;
   const insertions = [
     { offset: 0, text: `${RECORDER_SOURCE.replace(/\n\s*/g, ' ')}(${JSON.stringify(topLevelParty)}); try { ` },

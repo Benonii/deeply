@@ -30,6 +30,30 @@ const assertFails = async (pack: ModulePack, expected: RegExp[]) => {
     );
 };
 
+const TYPE_DECLARATIONS = `interface StoredRow {
+  wrappedDataKey: Uint8Array;
+  ciphertext: Uint8Array;
+}
+type Bytes = Uint8Array;
+
+`;
+
+const shiftLines = (entry: unknown, shift: number): unknown => {
+  if (typeof entry === 'number') return entry + shift;
+  if (Array.isArray(entry)) return entry.map((nestedEntry) => shiftLines(nestedEntry, shift));
+  if (typeof entry === 'object' && entry !== null && 'line' in entry)
+    return { ...entry, line: Number(entry.line) + shift };
+  return entry;
+};
+
+const shiftTypeScriptLines = (logicPart: unknown, shift: number): void => {
+  if (typeof logicPart !== 'object' || logicPart === null) return;
+  for (const [key, entry] of Object.entries(logicPart)) {
+    if (key === 'typescript' && Array.isArray(entry)) Reflect.set(logicPart, key, shiftLines(entry, shift));
+    else shiftTypeScriptLines(entry, shift);
+  }
+};
+
 const editMessage = (logic: CodeLogic, id: string) => {
   const message = logic.diagram?.messages.find((candidate) => candidate.id === id);
   if (message === undefined) throw new Error(`the fixture has no message ${id}`);
@@ -42,6 +66,23 @@ describe('the code logic check', () => {
     assert.deepEqual(checkResult.problems, []);
     assert.equal(checkResult.pass, true);
     assert.equal(checkResult.fixNote, '');
+  });
+
+  it('passes a typescript sample that starts with an interface and a type alias in a step that is not skippable', async () => {
+    const logic = structuredClone(codeLogicExamples.logic);
+    shiftTypeScriptLines(logic, TYPE_DECLARATIONS.split('\n').length - 1);
+    logic.steps[0].lines.typescript = [[1, 28]];
+    delete logic.steps[0].skippable;
+    const pack = buildEnvelopePack(logic, TYPE_DECLARATIONS + codeLogicExamples.typescriptSample);
+    const traces = await traceCodeLogic(pack);
+    const typescriptTrace = traces.find((trace) => trace.language === 'typescript');
+    assert.deepEqual(typescriptTrace?.statements.slice(0, 2), [
+      { start: 1, end: 4, isDefinition: true },
+      { start: 5, end: 5, isDefinition: true }
+    ]);
+    const checkResult = await codeLogicCheck.run({ pack, map: secretStorageMap, codeLogicTraces: traces });
+    assert.deepEqual(checkResult.problems, []);
+    assert.equal(checkResult.pass, true);
   });
 
   it('fails a step whose prints differ from what the step really printed', async () => {
