@@ -1,5 +1,5 @@
 import { SkeletonText } from '../components/SkeletonText';
-import { ChatComposerSkeleton } from './ChatComposerSkeleton';
+import { DisabledChatComposer } from './DisabledChatComposer';
 
 const REPLY_LINE_WIDTHS = ['94%', '88%', '62%'];
 
@@ -30,7 +30,7 @@ export const ChatLoading = () => (
     </div>
     <div className="chat-dock">
       <div className="chat-column">
-        <ChatComposerSkeleton />
+        <DisabledChatComposer />
       </div>
     </div>
   </div>

@@ -1,5 +1,6 @@
-import { ChatComposerSkeleton } from './ChatComposerSkeleton';
+import { PLACEHOLDER } from './ChatComposer';
 import { ChatWelcome } from './ChatWelcome';
+import { DisabledChatComposer } from './DisabledChatComposer';
 import { HomeRecentCoursesSkeleton } from './HomeRecentCoursesSkeleton';
 
 export const HomeLoading = () => (
@@ -11,7 +12,7 @@ export const HomeLoading = () => (
     </div>
     <div className="chat-dock">
       <div className="chat-column">
-        <ChatComposerSkeleton />
+        <DisabledChatComposer placeholder={PLACEHOLDER} />
         <HomeRecentCoursesSkeleton />
       </div>
     </div>
