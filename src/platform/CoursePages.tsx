@@ -164,9 +164,9 @@ export function CourseHome({ course }: { course: ShellCourse }) {
   );
 }
 
-function ModuleBody({ courseModule }: { courseModule: ShellModule }) {
+function ModuleBody({ courseModule, completeAction }: { courseModule: ShellModule; completeAction: React.ReactNode }) {
   if (courseModule.Component) return <courseModule.Component />;
-  if (courseModule.pack) return <PackModule pack={courseModule.pack} />;
+  if (courseModule.pack) return <PackModule pack={courseModule.pack} completeAction={completeAction} />;
   return (
     <div className="module-pending">
       {courseModule.status === 'failed' ? (
@@ -188,6 +188,22 @@ export function ModulePage({ course, moduleId }: { course: ShellCourse; moduleId
   const courseModule = course.modules[index];
   const next = course.modules.slice(index + 1).find((courseModule) => courseModule.status === 'ready');
   const pages = coursePages(course);
+  const isDone = Boolean(progress.done[courseModule.id]);
+  const writeCompleteLabel = (idleText: string) =>
+    isDone ? (
+      <>
+        <Check size={16} aria-hidden />
+        <span>Completed</span>
+      </>
+    ) : (
+      <span>{idleText}</span>
+    );
+  const toggleDone = () => markModule(courseModule.id, !isDone);
+  const phoneCompleteAction = (
+    <button type="button" className="btn ghost learn-end-complete" onClick={toggleDone}>
+      {writeCompleteLabel('Mark complete')}
+    </button>
+  );
   return (
     <ModuleContext.Provider
       value={{
@@ -217,7 +233,7 @@ export function ModulePage({ course, moduleId }: { course: ShellCourse; moduleId
           </div>
         </header>
         <div className="module-body" key={courseModule.id} ref={proseReference} data-selection-scope>
-          <ModuleBody courseModule={courseModule} />
+          <ModuleBody courseModule={courseModule} completeAction={phoneCompleteAction} />
         </div>
         <AskLayer key={`ask-${courseModule.id}`} proseReference={proseReference} />
         <footer className="module-foot">
@@ -225,21 +241,21 @@ export function ModulePage({ course, moduleId }: { course: ShellCourse; moduleId
             <BrandShader brand={course.brand} role="foot" />
           </div>
           <div className="module-foot-inner">
-            <button
-              className="btn glass-surface"
-              onClick={() => markModule(courseModule.id, !progress.done[courseModule.id])}
-            >
+            <button type="button" className="btn glass-surface module-foot-complete" onClick={toggleDone}>
               <GlassLayer />
-              {progress.done[courseModule.id] ? '✓ Completed' : 'Mark module complete'}
+              {writeCompleteLabel('Mark module complete')}
             </button>
             {next ? (
               <Link
-                className="btn glass-surface"
+                className="btn glass-surface module-next"
                 href={`${course.base}/m/${next.id}`}
                 onClick={() => markModule(courseModule.id, true)}
               >
                 <GlassLayer />
-                <span>Next: {next.title}</span>
+                <span className="module-next-text">
+                  <span className="module-next-label">Next module</span>
+                  <span className="module-next-title">{next.title}</span>
+                </span>
                 <ArrowRight size={16} aria-hidden />
               </Link>
             ) : pages[0] ? (

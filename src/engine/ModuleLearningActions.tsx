@@ -1,11 +1,13 @@
 import { readSubjectID } from './subjects';
 
 import type { ModulePack } from '../../convex/lib/courseSchema';
+import type React from 'react';
 import type { LearningHost } from '../types';
 
 interface ModuleLearningActionsProps {
   host: LearningHost;
   pack: ModulePack;
+  completeAction?: React.ReactNode;
 }
 
 function findExplainBackSubject(pack: ModulePack): string | null {
@@ -17,13 +19,13 @@ function findExplainBackSubject(pack: ModulePack): string | null {
   return null;
 }
 
-export const ModuleLearningActions = ({ host, pack }: ModuleLearningActionsProps) => {
+export const ModuleLearningActions = ({ host, pack, completeAction }: ModuleLearningActionsProps) => {
   const explainBackSubject = findExplainBackSubject(pack);
   const { quiz, postExplainBack } = host;
   const hasQuiz = quiz !== null && quiz.questionCount(pack.id) > 0;
   const quizResult = hasQuiz ? quiz?.readResult(pack.id) : null;
   const shownSubject = postExplainBack ? explainBackSubject : null;
-  if (!hasQuiz && !shownSubject) return null;
+  if (!hasQuiz && !shownSubject && !completeAction) return null;
   return (
     <div className="learn-end" role="group" aria-label="Check what you learned">
       {quizResult && (
@@ -37,10 +39,11 @@ export const ModuleLearningActions = ({ host, pack }: ModuleLearningActionsProps
         </button>
       )}
       {shownSubject && postExplainBack && (
-        <button type="button" className="btn ghost" onClick={() => postExplainBack(shownSubject)}>
+        <button type="button" className="btn ghost learn-end-explain" onClick={() => postExplainBack(shownSubject)}>
           Explain it back
         </button>
       )}
+      {completeAction}
     </div>
   );
 };

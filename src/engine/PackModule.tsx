@@ -15,9 +15,10 @@ import { writeSectionMarkdown } from './sectionMarkdown';
 import { readSubjectID } from './subjects';
 import { VideoCard } from './VideoCard';
 
+import type React from 'react';
 import type { FlowEdge, FlowNode } from '../types';
 
-export function PackModule({ pack }: { pack: ModulePack }) {
+export function PackModule({ pack, completeAction }: { pack: ModulePack; completeAction?: React.ReactNode }) {
   const host = useLearningHost();
   return (
     <>
@@ -35,7 +36,7 @@ export function PackModule({ pack }: { pack: ModulePack }) {
           ))}
         </Section>
       ))}
-      {host && <ModuleLearningActions host={host} pack={pack} />}
+      {host && <ModuleLearningActions host={host} pack={pack} completeAction={completeAction} />}
     </>
   );
 }
