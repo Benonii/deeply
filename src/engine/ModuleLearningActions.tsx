@@ -33,7 +33,7 @@ export const ModuleLearningActions = ({ host, pack }: ModuleLearningActionsProps
       )}
       {hasQuiz && (
         <button type="button" className="btn primary" onClick={() => quiz?.openQuiz(pack.id)}>
-          Take the module {pack.n} quiz
+          Take quiz
         </button>
       )}
       {shownSubject && postExplainBack && (
