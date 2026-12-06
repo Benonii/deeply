@@ -47,3 +47,9 @@ export function splitChargeByPayer(charge: UsageCharge, freeStartLeftMicros: num
     { retailMicros: cardMicros, modelCostMicros: charge.modelCostMicros - freeModelCostMicros, payer: 'card' }
   ];
 }
+
+export const OLD_CREDIT_MICROS = 15_000;
+
+export function readFreeStartFromCredits(credits: number): number {
+  return Math.max(FREE_START_MICROS, Math.max(0, Math.floor(credits)) * OLD_CREDIT_MICROS);
+}

@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { DEFAULT_MONTHLY_CAP_MICROS, FREE_START_MICROS, readMonthStartAt } from './billingPolicy';
-import { readPeriodSpentMicros, readSpendDecision, splitChargeByPayer } from './billingPolicy';
+import {
+  readFreeStartFromCredits,
+  readPeriodSpentMicros,
+  readSpendDecision,
+  splitChargeByPayer
+} from './billingPolicy';
 import { priceUsage } from './usagePrice';
 
 import type { SpendWallet } from './types';
@@ -102,5 +107,14 @@ describe('splitChargeByPayer', () => {
     assert.deepEqual(splitChargeByPayer({ retailMicros: 0, modelCostMicros: 584 }, 0), [
       { retailMicros: 0, modelCostMicros: 584, payer: 'free' }
     ]);
+  });
+});
+
+describe('readFreeStartFromCredits', () => {
+  it('gives old credit balances at least the full free start', () => {
+    assert.equal(readFreeStartFromCredits(0), FREE_START_MICROS);
+    assert.equal(readFreeStartFromCredits(60), FREE_START_MICROS);
+    assert.equal(readFreeStartFromCredits(300), 4_500_000);
+    assert.equal(readFreeStartFromCredits(-5), FREE_START_MICROS);
   });
 });
