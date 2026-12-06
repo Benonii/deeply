@@ -1,13 +1,10 @@
-import { type HttpRouter, httpRouter, type PublicHttpAction } from 'convex/server';
-import { internal } from './_generated/api';
-import { httpAction } from './_generated/server';
+import { httpRouter } from 'convex/server';
 import { authComponent, createAuth } from './auth';
-import { creditsForOrder, polar } from './billing';
-import { resignPolarWebhook } from './lib/polarWebhook';
 import { handleChatRequest } from './chat/endpoint';
 import { handleRealtimeSecretRequest } from './chat/realtimeSecret';
 import { handleTranscribeRequest } from './chat/transcribe';
 import { handleAgentRequest, rejectAgentStream } from './mcp/endpoint';
+import { handlePolarWebhook } from './polarWebhooks';
 import { serveAuthorizationServerMetadata, serveProtectedResourceMetadata } from './mcp/oauthDiscovery';
 import {
   AUTH_BASE_PATH,
@@ -16,46 +13,11 @@ import {
   PROTECTED_RESOURCE_METADATA_PATH
 } from './lib/mcpOAuth';
 
-import type { HttpActionInternals } from './lib/types';
-
 const http = httpRouter();
 
 authComponent.registerRoutesLazy(http, createAuth, { basePath: AUTH_BASE_PATH });
 
-let polarHandler: PublicHttpAction | undefined;
-const capturePolarRoute = {
-  route: ({ handler }: { handler: PublicHttpAction }) => {
-    polarHandler = handler;
-  }
-} as unknown as HttpRouter;
-
-polar.registerRoutes(capturePolarRoute, {
-  events: {
-    'order.paid': async (context, event) => {
-      const { userId, credits } = await creditsForOrder(event.data);
-      if (!userId || credits <= 0) {
-        console.error('order.paid without a resolvable user or pack', event.data.id);
-        return;
-      }
-      await context.runMutation(internal.wallet.credit, { userId, credits, ref: `polar:${event.data.id}` });
-    }
-  }
-});
-
-const handlePolarEvent = (polarHandler as unknown as HttpActionInternals)._handler;
-
-http.route({
-  path: '/polar/events',
-  method: 'POST',
-  handler: httpAction(async (context, request) => {
-    const verifiedRequest = await resignPolarWebhook(request, process.env.POLAR_WEBHOOK_SECRET ?? '');
-    if (!verifiedRequest) {
-      console.error('Polar webhook rejected: signature did not match POLAR_WEBHOOK_SECRET');
-      return new Response('Forbidden', { status: 403 });
-    }
-    return handlePolarEvent(context, verifiedRequest);
-  })
-});
+http.route({ path: '/polar/events', method: 'POST', handler: handlePolarWebhook });
 
 http.route({ path: '/chat', method: 'POST', handler: handleChatRequest });
 http.route({ path: '/transcribe', method: 'POST', handler: handleTranscribeRequest });

@@ -1,3 +1,4 @@
+import type { PolarRequest, PolarServer } from '../convex/lib/polarTypes.ts';
 import type { CheckID, CheckMode, CheckProblem } from '../convex/checks/types.ts';
 import type { ConceptMap } from '../convex/lib/conceptMapSchema.ts';
 import type { CodeBlock, CodeLogic, ModulePack } from '../convex/lib/courseSchema.ts';
@@ -139,4 +140,16 @@ export interface BackfillOptions {
 
 export interface AdminAuthClient {
   setAdminAuth: (token: string) => void;
+}
+
+export interface PolarSetupOptions {
+  server: PolarServer;
+  webhookURL: string | undefined;
+  shouldArchivePacks: boolean;
+  isDryRun: boolean;
+}
+
+export interface PolarSetupClient {
+  read: (path: string) => Promise<unknown>;
+  write: (request: PolarRequest, placeholderID: string) => Promise<unknown>;
 }
