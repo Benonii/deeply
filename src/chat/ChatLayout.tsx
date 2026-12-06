@@ -76,8 +76,8 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
   const [isChatOverlayOpen, setIsChatOverlayOpen] = useState(false);
   if (!presence.isShown && isChatOverlayOpen) setIsChatOverlayOpen(false);
   const isChatOver = presence.isShown && isSheet && isChatOverlayOpen;
-  const chatSheetDrag = useSheetDrag(() => setIsChatOverlayOpen(false));
   const isChatSheet = isChatOver && isPhone;
+  const chatSheetDragHandlers = useSheetDrag(() => setIsChatOverlayOpen(false), isChatSheet);
   const openPane = pane.openPane;
   const isPaneOpen = pane.moduleParameter !== null || presence.isShown;
   const closePane = pane.closePane;
@@ -157,11 +157,11 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
         )}
         <div
           className="chat-main"
-          style={isChatSheet ? chatSheetDrag.style : undefined}
+          {...(isChatSheet ? chatSheetDragHandlers : {})}
           inert={(presence.isShown && isSheet && !isChatOver) || (isSplit && !isChatDocked)}
         >
           {isChatSheet && (
-            <div className="cpane-grab" {...chatSheetDrag.handlers}>
+            <div className="cpane-grab">
               <span className="cpane-grab-bar" aria-hidden />
             </div>
           )}
