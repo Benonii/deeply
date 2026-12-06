@@ -7,7 +7,8 @@ import { routeFlowEdges, segmentsCross } from '../../lib/flowRouting';
 import { MINIMUM_TEXT_SIZE } from '../../lib/diagramText';
 import { diagramLayoutThresholds } from './thresholds';
 
-import type { FlowBlock, FlowBounds, FlowBox, FlowNode, RoutedFlowEdge } from '../../lib/types';
+import type { FlowBlock, FlowBounds, FlowBox } from '../../lib/types';
+import type { FlowEdge, FlowNode, RoutedFlowEdge } from '../../lib/types';
 
 const listPairs = <Part>(parts: Part[]): [Part, Part][] =>
   parts.flatMap((first, index) => parts.slice(index + 1).map((second): [Part, Part] => [first, second]));
@@ -77,16 +78,23 @@ const listSmallText = (sizes: [string, number][], canvasWidth: number, container
     return [`at ${containerWidth}px wide it shows ${described}, below ${MINIMUM_TEXT_SIZE}px`];
   });
 
+export function checkFlowGeometry(nodes: FlowNode[], edges: FlowEdge[], bounds: FlowBounds): string[] {
+  const routes = routeFlowEdges(nodes, edges, bounds);
+  const crossings = countCrossings(routes);
+  const { maximumCrossings } = diagramLayoutThresholds;
+  return [
+    ...listBoxProblems(nodes, bounds),
+    ...listLabelProblems(nodes, routes, bounds),
+    ...(crossings > maximumCrossings ? [`arrows cross ${crossings} times; at most ${maximumCrossings} may`] : [])
+  ];
+}
+
 export function checkFlowLayout(block: FlowBlock, containerWidths = diagramLayoutThresholds.containerWidths): string[] {
   const layout = layoutFlow(block.nodes, block.edges);
   const bounds = { width: layout.width, height: block.height ?? layout.height };
   const routes = routeFlowEdges(layout.nodes, block.edges, bounds);
-  const crossings = countCrossings(routes);
-  const { maximumCrossings } = diagramLayoutThresholds;
   return [
-    ...listBoxProblems(layout.nodes, bounds),
-    ...listLabelProblems(layout.nodes, routes, bounds),
-    ...(crossings > maximumCrossings ? [`arrows cross ${crossings} times; at most ${maximumCrossings} may`] : []),
+    ...checkFlowGeometry(layout.nodes, block.edges, bounds),
     ...listSmallText(listTextSizes(layout.nodes, routes), bounds.width, containerWidths)
   ];
 }

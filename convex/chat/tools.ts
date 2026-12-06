@@ -4,7 +4,8 @@ import { internal } from '../_generated/api';
 import { normalizeTopic, readGoalProblem, readTopicProblem } from '../lib/courseRequests';
 import { buildCourseEditTools } from './courseEditTools';
 import { readModuleForTool, searchCourse } from './courseTools';
-import { checkChart, checkDiagram } from './diagram';
+import { checkChart } from './diagram';
+import { checkDiagram, countDiagramRejections } from './diagramCheck';
 import { proposeSubCourse } from './subCourseProposal';
 import { createCourseRequestInput, readModuleInput, searchCourseInput } from './validators';
 import { drawChartInput, drawDiagramInput, showCoursesInput } from './validators';
@@ -41,7 +42,8 @@ export function buildChatTools(toolContext: ChatToolContext) {
       description:
         'Draw an interactive diagram in the chat: boxes on a grid joined by arrows, plus steps the person clicks through. Each step highlights the boxes and arrows it talks about. Returns drawn, or the problems to fix.',
       inputSchema: drawDiagramInput,
-      execute: async (diagram): Promise<DrawDiagramOutcome> => checkDiagram(diagram)
+      execute: async (diagram, { messages }): Promise<DrawDiagramOutcome> =>
+        checkDiagram(diagram, countDiagramRejections(messages))
     }),
     draw_chart: tool({
       description:
