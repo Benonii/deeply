@@ -19,3 +19,20 @@ export const CheckRequest = z.object({
   attempt: z.number().int().min(1).default(1)
 });
 export type CheckRequest = z.infer<typeof CheckRequest>;
+
+const RubricScore = z.number().int().min(1).max(5);
+
+export const DiagramRubric = z.object({
+  oneIdeaPerStep: RubricScore,
+  plainLabels: RubricScore,
+  stepTextNamesHighlight: RubricScore,
+  nothingUnused: RubricScore
+});
+export type DiagramRubric = z.infer<typeof DiagramRubric>;
+
+export const DiagramJudgeReply = z.object({
+  answers: z.array(z.string()),
+  scores: DiagramRubric,
+  note: z.string().optional()
+});
+export type DiagramJudgeReply = z.infer<typeof DiagramJudgeReply>;

@@ -8,12 +8,17 @@ const DEFAULT_MODEL_IDS: Record<ModelProvider, string> = {
   anthropic: 'claude-opus-5-5'
 };
 
+const DEFAULT_JUDGE_MODEL_IDS: Record<ModelProvider, string> = {
+  openai: 'gpt-5.4-mini',
+  anthropic: 'claude-haiku-4-5'
+};
+
 const API_KEY_NAMES: Record<ModelProvider, string> = {
   openai: 'OPENAI_API_KEY',
   anthropic: 'ANTHROPIC_API_KEY'
 };
 
-function readProvider(): ModelProvider {
+export function readProvider(): ModelProvider {
   return process.env.AI_PROVIDER === 'anthropic' ? 'anthropic' : 'openai';
 }
 
@@ -32,4 +37,9 @@ export function selectModel(effort: ModelEffort, requestedModelID?: string) {
       openai: { reasoningEffort: effort }
     }
   };
+}
+
+export function readJudgeModelID(requestedModelID?: string): string {
+  const configured = requestedModelID ?? process.env.DIAGRAM_JUDGE_MODEL;
+  return configured !== undefined && configured.length > 0 ? configured : DEFAULT_JUDGE_MODEL_IDS[readProvider()];
 }
