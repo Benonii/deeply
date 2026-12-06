@@ -41,11 +41,6 @@ export function listDiagramProblems(diagram: DiagramShape): string[] {
   ];
 }
 
-export function checkDiagram(diagram: ChatDiagram): DrawDiagramOutcome {
-  const problems = listDiagramProblems(diagram);
-  return problems.length === 0 ? { kind: 'drawn' } : { kind: 'rejected', problems };
-}
-
 export function describeDiagram(diagram: ChatDiagram): string {
   const steps = diagram.steps.map((step, stepIndex) => `${stepIndex + 1}. ${step.title}`).join('; ');
   return `[drew the diagram "${diagram.title}" with the steps: ${steps}]`;

@@ -3,7 +3,7 @@ import { countWords } from '../../lib/diagramText';
 import { diagramLayoutThresholds } from './thresholds';
 
 import type { CodeLogic } from '../../lib/courseSchema';
-import type { CodeDiagram, DiagramShape, FlowBlock } from '../../lib/types';
+import type { CodeDiagram, DiagramShape, LabelledDiagramShape } from '../../lib/types';
 
 const { minimumBoxes, maximumBoxes, maximumLabelWords } = diagramLayoutThresholds;
 
@@ -49,21 +49,21 @@ const toSequenceShape = (logic: CodeLogic, diagram: CodeDiagram): DiagramShape =
   }))
 });
 
-export function checkFlowStructure(block: FlowBlock): string[] {
-  const labels = new Map(block.nodes.map((node) => [node.id, node.label]));
+export function checkFlowStructure(shape: LabelledDiagramShape): string[] {
+  const labels = new Map(shape.nodes.map((node) => [node.id, node.label]));
   return [
-    ...listDiagramProblems(block),
-    ...checkBoxCount(block.nodes.length),
+    ...listDiagramProblems(shape),
+    ...checkBoxCount(shape.nodes.length),
     ...checkLabelWords(
       'box',
-      block.nodes.map((node) => node.label)
+      shape.nodes.map((node) => node.label)
     ),
     ...checkLabelWords(
       'arrow',
-      block.edges.flatMap((edge) => edge.label ?? [])
+      shape.edges.flatMap((edge) => edge.label ?? [])
     ),
-    ...listUnusedParts(block, (id) => `box "${labels.get(id) ?? id}"`),
-    ...block.steps.flatMap((step, index) =>
+    ...listUnusedParts(shape, (id) => `box "${labels.get(id) ?? id}"`),
+    ...shape.steps.flatMap((step, index) =>
       (step.nodes ?? []).length + (step.edges ?? []).length === 0 ? [`step ${index + 1} highlights nothing`] : []
     )
   ];

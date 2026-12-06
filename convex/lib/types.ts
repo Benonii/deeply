@@ -1061,6 +1061,11 @@ export interface DiagramShape {
   steps: { nodes?: string[]; edges?: string[] }[];
 }
 
+export interface LabelledDiagramShape extends DiagramShape {
+  nodes: { id: string; label: string }[];
+  edges: { id: string; from: string; to: string; label?: string }[];
+}
+
 export type FlowBlock = Extract<Block, { type: 'flow' }>;
 
 export type CodeDiagram = NonNullable<CodeLogic['diagram']>;

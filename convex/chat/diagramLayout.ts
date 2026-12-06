@@ -1,4 +1,10 @@
-import type { ChatDiagram, PlacedDiagramNode } from '../lib/types';
+import { layoutFlow } from '../lib/flowLayout';
+
+import type { ChatDiagram, FlowLayoutNode, PlacedDiagramNode } from '../lib/types';
+
+const COMPACT_WIDTH = 560;
+
+const COMPACT_SMALLEST_SCALE = 0.68;
 
 function readCellKey(node: { column?: number; row?: number }): string {
   return `${node.column},${node.row}`;
@@ -37,4 +43,31 @@ function placeByLayers(diagram: ChatDiagram): PlacedDiagramNode[] {
 export function placeDiagramNodes(diagram: ChatDiagram): PlacedDiagramNode[] {
   if (!hasUsablePositions(diagram)) return placeByLayers(diagram);
   return diagram.nodes.map((node) => ({ ...node, column: node.column ?? 0, row: node.row ?? 0 }));
+}
+
+export function isCompactChatWidth(containerWidth: number): boolean {
+  return containerWidth < COMPACT_WIDTH;
+}
+
+export function measureSmallestDiagramWidth(canvasWidth: number, isCompact: boolean): number {
+  return isCompact ? Math.round(canvasWidth * COMPACT_SMALLEST_SCALE) : 0;
+}
+
+function toGridNodes(placedNodes: PlacedDiagramNode[], isTransposed: boolean): FlowLayoutNode[] {
+  return placedNodes.map((node) => ({
+    id: node.id,
+    label: node.label,
+    ...(node.sub ? { sub: node.sub } : {}),
+    ...(node.tone ? { tone: node.tone } : {}),
+    col: isTransposed ? node.row : node.column,
+    row: isTransposed ? node.column : node.row
+  }));
+}
+
+export function layoutChatDiagram(diagram: ChatDiagram, isCompact: boolean) {
+  const placedNodes = placeDiagramNodes(diagram);
+  const sideways = layoutFlow(toGridNodes(placedNodes, false), diagram.edges, 0);
+  if (!isCompact) return sideways;
+  const upright = layoutFlow(toGridNodes(placedNodes, true), diagram.edges, 0);
+  return upright.width < sideways.width ? upright : sideways;
 }
