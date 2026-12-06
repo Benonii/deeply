@@ -1,6 +1,8 @@
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 
+import { askJudgeModel } from '../convex/checks/diagramHelps/model';
+import { readJudgeModelID, readProvider } from '../convex/lib/model';
 import { ClaudePrintOutput } from './validators';
 
 import type { Judge, JudgeReply } from './types';
@@ -47,6 +49,17 @@ export function createClaudeJudge(model?: string): Judge {
   return {
     name: `claude -p${model === undefined ? '' : ` --model ${model}`}`,
     ask: (prompt) => runClaude(prompt, model)
+  };
+}
+
+export function createModelJudge(model?: string): Judge {
+  const modelID = readJudgeModelID(model);
+  return {
+    name: `${readProvider()} ${modelID}`,
+    ask: async (prompt) => {
+      const reply = await askJudgeModel(prompt, modelID);
+      return { text: reply.text, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens };
+    }
   };
 }
 

@@ -192,6 +192,12 @@ const ENVELOPE_LOGIC: CodeLogic = {
         step: 6,
         lines: { python: [49, 49], typescript: [59, 59] }
       }
+    ],
+    readerQuestions: [
+      { question: 'Which part keeps the root key?', answer: 'Key service' },
+      { question: 'What does the database store for each user?', answer: 'locked keys' },
+      { question: 'Which part unlocks the API key itself?', answer: 'App server' },
+      { question: 'How many locked keys does the root key swap touch?', answer: '3' }
     ]
   }
 };

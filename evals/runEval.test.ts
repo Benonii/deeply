@@ -42,6 +42,32 @@ describe('a calibration run with a fake judge', () => {
     assert.deepEqual(report.disagreements, []);
   });
 
+  it('judges diagram-helps one diagram per call and grades the answers against the key', async () => {
+    const target = findTarget('diagram-helps');
+    const cases = pickCases(await loadCalibration(target), ['dh-flow-tutoring-request', 'dh-bad-unused-boxes']);
+    const scores = { oneIdeaPerStep: 4, plainLabels: 4, stepTextNamesHighlight: 4, nothingUnused: 4 };
+    const answers = ['prefill', '1 token', 'the tokenizer', 'Prefill'];
+    const judge = createFakeJudge({
+      'dh-flow-tutoring-request': JSON.stringify({ answers, scores }),
+      'dh-bad-unused-boxes': JSON.stringify({
+        answers,
+        scores: { ...scores, nothingUnused: 1 },
+        note: 'two unused boxes'
+      })
+    });
+    const report = await runEval({ target, cases, judge, concurrency: 2 });
+    const outcomes = Object.fromEntries(report.caseResults.map((caseResult) => [caseResult.id, caseResult.got]));
+    assert.deepEqual(outcomes, { 'dh-flow-tutoring-request': 'pass', 'dh-bad-unused-boxes': 'fail' });
+  });
+
+  it('records a diagram judge that cannot answer as an error', async () => {
+    const target = findTarget('diagram-helps');
+    const cases = pickCases(await loadCalibration(target), ['dh-flow-lastpass']);
+    const report = await runEval({ target, cases, judge: createFakeJudge({}), concurrency: 1 });
+    assert.equal(report.caseResults[0].got, 'error');
+    assert.match(report.caseResults[0].error ?? '', /no reply for dh-flow-lastpass/);
+  });
+
   it('records a judge that throws as an error, not a crash', async () => {
     const target = findTarget('jargon');
     const cases = pickCases(await loadCalibration(target), ['jg-plain-settings']);

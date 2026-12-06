@@ -3,6 +3,7 @@ import { codeLogicExamples } from './examples';
 import { codeLogicThresholds } from './thresholds';
 
 import type { CodeLogic } from '../../lib/courseSchema';
+import type { ReaderQuestion } from '../../lib/types';
 
 const EXAMPLE_STEP_COUNT = 4;
 
@@ -24,7 +25,8 @@ export function buildCompactLogicExample(logic: CodeLogic): CodeLogic {
               const shownCode = (code ?? []).filter((entry) => EXAMPLE_PARTY_SYMBOLS.includes(entry.symbol));
               return shownCode.length === 0 ? party : { ...party, code: shownCode };
             }),
-            messages: diagram.messages.filter((message) => EXAMPLE_MESSAGE_IDS.includes(message.id))
+            messages: diagram.messages.filter((message) => EXAMPLE_MESSAGE_IDS.includes(message.id)),
+            ...(diagram.readerQuestions === undefined ? {} : { readerQuestions: diagram.readerQuestions })
           }
         })
   };
@@ -32,6 +34,11 @@ export function buildCompactLogicExample(logic: CodeLogic): CodeLogic {
 
 const formatJsonLines = (logicParts: unknown[], indent: string) =>
   logicParts.map((logicPart) => `${indent}${JSON.stringify(logicPart)}`).join(',\n');
+
+const formatReaderQuestions = (readerQuestions: ReaderQuestion[] | undefined): string[] =>
+  readerQuestions === undefined
+    ? []
+    : ['    "readerQuestions": [', formatJsonLines(readerQuestions, '      '), '    ]'];
 
 export function formatLogicExample(logic: CodeLogic): string {
   const lines = [
@@ -50,7 +57,8 @@ export function formatLogicExample(logic: CodeLogic): string {
       '    ],',
       '    "messages": [',
       formatJsonLines(logic.diagram.messages, '      '),
-      '    ]',
+      `    ]${logic.diagram.readerQuestions === undefined ? '' : ','}`,
+      ...formatReaderQuestions(logic.diagram.readerQuestions),
       '  }'
     );
   return [...lines, '}'].join('\n');
@@ -77,6 +85,7 @@ ${CODE_LOGIC_RULE} The reader sees the same steps as a list, beside the code and
 - parties: 2 to 4. Each identifier is a variable or class in the code, or ${TOP_LEVEL_PARTY} for the top-level code. A plain data object, like a dict of rows, can be a party.
 - code on a party: what the reader can open. symbol is the class, function or method defined in its lines, title is short, summary is one line, lines is one range per language, and notes are optional per language with a line inside the range.
 - messages: in run order. from and to are party ids, step counts from 1, and lines is one range per language inside that step where the call happens. calls names the code symbol of the target party it calls. A message with no calls is a return.
+- readerQuestions: 3 to 5 on every diagram. Each asks something the code answers, like "Which part never sees the key unlocked?". A judge who sees only the diagram and the step text, never the code, must be able to answer it. Answers are 1 to 5 words and use the names on the diagram.
 - Every message must match a real call or return, in order. A message into a data object passes when that object changes during the step. A message out of one passes when its lines read it.
 
 Part of the logic for an envelope encryption sample, cut to its first ${EXAMPLE_STEP_COUNT} steps:

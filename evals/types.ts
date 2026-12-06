@@ -19,7 +19,13 @@ export interface CalibrationCase {
 export interface JudgeReply {
   text: string;
   costUSD?: number;
+  inputTokens?: number;
+  outputTokens?: number;
 }
+
+export type JudgedCase =
+  | { ok: true; input: CheckInput; reply: JudgeReply }
+  | { ok: false; error: string; reply?: JudgeReply };
 
 export interface Judge {
   name: string;
@@ -36,6 +42,8 @@ export interface EvalTarget {
   prepareCases: (raw: unknown) => PreparedCase[];
   describeMaterial: (input: CheckInput) => string[];
   knownLimit?: string;
+  judgeCase?: (input: CheckInput, judge: Judge, caseID: string) => Promise<JudgedCase>;
+  createJudge?: (model?: string) => Judge;
 }
 
 export interface CaseResult {
@@ -48,6 +56,13 @@ export interface CaseResult {
   error?: string;
   reply: string;
   costUSD?: number;
+  inputTokens?: number;
+  outputTokens?: number;
+}
+
+export interface TokenCount {
+  inputTokens: number;
+  outputTokens: number;
 }
 
 export interface Confusion {
@@ -78,6 +93,7 @@ export interface EvalReport {
   startedAt: string;
   score: Score;
   costUSD: number;
+  tokens: TokenCount;
   disagreements: CaseResult[];
   caseResults: CaseResult[];
 }
