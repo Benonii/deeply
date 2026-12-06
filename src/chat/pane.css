@@ -254,7 +254,7 @@
   border-top: 1px solid var(--line);
   border-radius: 14px 14px 0 0;
   box-shadow: 0 -20px 60px var(--shadow-color);
-  transition: transform 0.2s var(--ease-out);
+  transition: translate 280ms var(--ease-out);
   animation: cpane-rise 280ms var(--ease-out) both;
 }
 .cpane-sheet.is-closing {
@@ -263,9 +263,25 @@
 .cpane-grab {
   display: grid;
   place-items: center;
-  height: 18px;
+  height: 22px;
   touch-action: none;
   cursor: grab;
+}
+.cpane-sheet .cpane-head-sheet {
+  touch-action: none;
+  cursor: grab;
+}
+.cpane-sheet .cpane-head-sheet .cpane-menu-list {
+  touch-action: pan-y;
+  cursor: auto;
+}
+.cpane-sheet.is-dragging,
+.chat-main.is-dragging {
+  user-select: none;
+  transition: none;
+}
+.is-dragging :is(.cpane-grab, .cpane-head-sheet) {
+  cursor: grabbing;
 }
 .cpane-grab-bar {
   width: 38px;
@@ -626,7 +642,11 @@
     border-top: 1px solid var(--line);
     border-radius: 16px 16px 0 0;
     box-shadow: 0 -12px 40px var(--shadow-color);
+    transition: translate 280ms var(--ease-out);
     animation: chat-over-rise 260ms var(--ease-out) both;
+  }
+  .is-chat-over .chat-main.is-dragging {
+    transition: none;
   }
   .is-chat-over .chat-main {
     grid-template-rows: auto minmax(0, 1fr);
@@ -673,6 +693,7 @@
   .is-chat-over .chat-main,
   .chat-over-scrim {
     animation: none;
+    transition: none;
   }
 }
 .course-color {

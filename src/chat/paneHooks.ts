@@ -8,9 +8,11 @@ import { useMediaQuery } from '../lib/hooks';
 import { readChatPath } from '../lib/routes';
 import { DEEPLY_BRAND } from '../engine/theme';
 import { fromGenerated, listGeneratedModuleLinks } from '../platform/model';
-import { PANE_CLOSE_MILLISECONDS, REDUCED_MOTION_QUERY, SHEET_CLOSE_DISTANCE } from './layout';
+import { PANE_CLOSE_MILLISECONDS, REDUCED_MOTION_QUERY } from './layout';
 import { isOtherLayerOpen, isTypingInPane } from './paneDom';
 import { PANE_MODULE_PARAMETER, readPaneModuleValue } from './paneParams';
+import { SHEET_DRAG_START_DISTANCE, SHEET_SETTLE_MILLISECONDS, readDragVelocity } from './sheetDrag';
+import { readReleaseVelocity, shouldCloseSheet, shouldStartSheetDrag } from './sheetDrag';
 
 import type { PointerEvent } from 'react';
 import type { ChatListRow } from '../../convex/lib/types';
@@ -79,26 +81,96 @@ export function useEscapeToClose(isActive: boolean, onClose: () => void) {
   }, [isActive]);
 }
 
-export function useSheetDrag(onClose: () => void) {
-  const [offset, setOffset] = useState(0);
-  const dragStartReference = useRef<number | null>(null);
-  const finishDrag = () => {
-    const shouldClose = offset > SHEET_CLOSE_DISTANCE;
-    dragStartReference.current = null;
-    setOffset(0);
-    if (shouldClose) onClose();
+function swallowNextClick() {
+  const swallow = (event: MouseEvent) => {
+    event.stopPropagation();
+    event.preventDefault();
   };
-  const handlers = {
+  window.addEventListener('click', swallow, { capture: true, once: true });
+  setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0);
+}
+
+interface SheetDragState {
+  startY: number;
+  lastY: number;
+  lastTime: number;
+  velocity: number;
+  offset: number;
+  isMoving: boolean;
+}
+
+function moveSheet(sheet: HTMLElement, offset: number) {
+  sheet.style.translate = offset > 0 ? `0 ${offset}px` : '';
+}
+
+export function useSheetDrag(onClose: () => void, isOpen: boolean) {
+  const prefersReducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
+  const dragReference = useRef<SheetDragState | null>(null);
+  const sheetReference = useRef<HTMLElement | null>(null);
+  const closeTimerReference = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => clearTimeout(closeTimerReference.current ?? undefined), []);
+  useEffect(() => {
+    const sheet = sheetReference.current;
+    if (!sheet) return;
+    if (isOpen) {
+      moveSheet(sheet, 0);
+      return;
+    }
+    const timer = setTimeout(() => moveSheet(sheet, 0), PANE_CLOSE_MILLISECONDS);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
+  const finishDrag = (event: PointerEvent<HTMLElement>) => {
+    const drag = dragReference.current;
+    dragReference.current = null;
+    if (!drag?.isMoving) return;
+    const sheet = event.currentTarget;
+    sheet.classList.remove('is-dragging');
+    swallowNextClick();
+    const sheetHeight = sheet.getBoundingClientRect().height;
+    const velocity = readReleaseVelocity(drag.velocity, event.timeStamp - drag.lastTime);
+    if (!shouldCloseSheet(drag.offset, velocity, sheetHeight)) {
+      moveSheet(sheet, 0);
+      return;
+    }
+    if (prefersReducedMotion) {
+      onClose();
+      return;
+    }
+    moveSheet(sheet, sheetHeight);
+    closeTimerReference.current = setTimeout(onClose, SHEET_SETTLE_MILLISECONDS);
+  };
+  return {
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
-      dragStartReference.current = event.clientY;
-      event.currentTarget.setPointerCapture(event.pointerId);
+      if (event.button !== 0 || !shouldStartSheetDrag(event.target)) return;
+      dragReference.current = {
+        startY: event.clientY,
+        lastY: event.clientY,
+        lastTime: event.timeStamp,
+        velocity: 0,
+        offset: 0,
+        isMoving: false
+      };
     },
     onPointerMove: (event: PointerEvent<HTMLElement>) => {
-      if (dragStartReference.current === null) return;
-      setOffset(Math.max(0, event.clientY - dragStartReference.current));
+      const drag = dragReference.current;
+      if (!drag) return;
+      const distance = event.clientY - drag.startY;
+      const sheet = event.currentTarget;
+      if (!drag.isMoving) {
+        if (distance < -SHEET_DRAG_START_DISTANCE) dragReference.current = null;
+        if (distance <= SHEET_DRAG_START_DISTANCE) return;
+        drag.isMoving = true;
+        sheetReference.current = sheet;
+        sheet.setPointerCapture(event.pointerId);
+        sheet.classList.add('is-dragging');
+      }
+      drag.velocity = readDragVelocity(drag.velocity, event.clientY - drag.lastY, event.timeStamp - drag.lastTime);
+      drag.lastY = event.clientY;
+      drag.lastTime = event.timeStamp;
+      drag.offset = Math.max(0, distance);
+      moveSheet(sheet, drag.offset);
     },
     onPointerUp: finishDrag,
     onPointerCancel: finishDrag
   };
-  return { handlers, style: offset > 0 ? { transform: `translateY(${offset}px)`, transition: 'none' } : undefined };
 }

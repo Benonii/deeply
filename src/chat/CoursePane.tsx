@@ -46,7 +46,7 @@ export const CoursePane = ({
   const paneReference = useRef<HTMLElement>(null);
   const isPhone = useMediaQuery(PHONE_MEDIA_QUERY);
   const { isChatDocked, toggleChatDock } = usePaneControl();
-  const drag = useSheetDrag(onClose);
+  const dragHandlers = useSheetDrag(onClose, !isClosing);
   useEscapeToClose(!isClosing, onClose);
   useEffect(() => {
     paneReference.current?.focus({ preventScroll: true });
@@ -59,10 +59,10 @@ export const CoursePane = ({
       tabIndex={-1}
       {...(isSheet ? { role: 'dialog', 'aria-modal': true } : { role: 'region' })}
       aria-label={course ? course.title : 'Course'}
-      style={drag.style}
+      {...(isSheet ? dragHandlers : {})}
     >
       {isSheet && (
-        <div className="cpane-grab" {...drag.handlers}>
+        <div className="cpane-grab">
           <span className="cpane-grab-bar" aria-hidden />
         </div>
       )}
