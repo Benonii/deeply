@@ -16,7 +16,8 @@ import type { chatImageMediaType, chatMemory, conceptScore } from './validators'
 import type { quizAttemptAnswer } from './validators';
 import type { quickCheckAnswerRow, quizChoice } from './validators';
 import type { ConceptMap } from './conceptMapSchema';
-import type { Block, CoursePack, ModulePack } from './courseSchema';
+import type { Block, CodeLogic, CoursePack } from './courseSchema';
+import type { ModulePack } from './courseSchema';
 
 export type ModelProvider = 'openai' | 'anthropic';
 
@@ -745,6 +746,92 @@ export interface CodeSampleRun {
   stdout: string;
   stderr: string;
   errorLine?: string;
+}
+
+export interface CodeLogicStatement {
+  start: number;
+  end: number;
+  isDefinition: boolean;
+}
+
+export interface CodeLogicDefinition {
+  name: string;
+  qualifiedName: string;
+  start: number;
+  end: number;
+}
+
+export interface JavaScriptDeclaration extends CodeLogicDefinition {
+  kind: 'class' | 'function' | 'method' | 'variable';
+  endOffset: number;
+  initializer?: { startOffset: number; endOffset: number };
+}
+
+export interface JavaScriptStatement extends CodeLogicStatement {
+  startOffset: number;
+}
+
+export interface JavaScriptSyntax {
+  statements: JavaScriptStatement[];
+  declarations: JavaScriptDeclaration[];
+}
+
+export interface CodeLogicEvent {
+  step: number | null;
+  kind: 'call' | 'return' | 'change';
+  from: string | null;
+  to: string;
+  method: string | null;
+}
+
+export interface CodeLogicHoldResult {
+  step: number;
+  position: number;
+  isTrue: boolean;
+  error?: string;
+}
+
+export interface CodeLogicRunReport {
+  events: CodeLogicEvent[];
+  holds: CodeLogicHoldResult[];
+  dataParties: string[];
+  statements?: CodeLogicStatement[];
+  definitions?: CodeLogicDefinition[];
+  error?: string;
+}
+
+export interface CodeLogicTrace extends CodeLogicRunReport {
+  block: number;
+  language: string;
+  statements: CodeLogicStatement[];
+  definitions: CodeLogicDefinition[];
+  stepPrints: string[];
+}
+
+export interface CodeLogicPlanStep {
+  lines: [number, number][];
+  holds: { position: number; check: string }[];
+}
+
+export interface CodeLogicPlanParty {
+  id: string;
+  identifier: string;
+  isTopLevel: boolean;
+}
+
+export interface CodeLogicPlan {
+  code: string;
+  steps: CodeLogicPlanStep[];
+  parties: CodeLogicPlanParty[];
+}
+
+export interface CodeLogicVersion {
+  block: number;
+  where: string;
+  language: string;
+  runnable?: RunnableLanguage;
+  code: string;
+  logic: CodeLogic;
 }
 
 export interface PyodideStreamOptions {

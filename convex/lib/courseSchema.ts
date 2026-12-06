@@ -86,6 +86,72 @@ export const ExplainBackBlock = z.object({
     )
 });
 
+export const TOP_LEVEL_PARTY = '<module>';
+
+const LineRange = z
+  .tuple([z.number().int().min(1), z.number().int().min(1)])
+  .describe('first and last line, 1-based, both included');
+
+const ByLanguage = <Entry extends z.ZodType>(entrySchema: Entry) =>
+  z.record(z.string(), entrySchema).describe('keyed by the block lang and each variant lang');
+
+export const LogicName = z.object({
+  plain: z.string().min(1).describe('the plain name the reader sees, like key service'),
+  identifier: z.string().min(1).describe('the name in the code, like ToyKMS')
+});
+
+export const LogicHold = z.object({
+  claim: z.string().min(1).describe('a fact shown to the reader'),
+  check: ByLanguage(z.string().min(1)).describe('per language, an expression that is true right after the step')
+});
+
+export const LogicStep = z.object({
+  title: z.string().min(1).describe('2-7 words'),
+  text: z.string().min(1).describe('1-3 short sentences in plain words'),
+  lines: ByLanguage(z.array(LineRange).min(1)).describe('per language, the line ranges this step covers'),
+  skippable: z.literal(true).optional().describe('helpers the idea does not depend on'),
+  prints: z.string().optional().describe('exact stdout of this step; absent means it prints nothing'),
+  holds: z.array(LogicHold).optional()
+});
+
+export const LogicPartyCode = z.object({
+  symbol: z.string().min(1).describe('the class, function or method defined in these lines'),
+  title: z.string().min(1),
+  summary: z.string().min(1).describe('one line'),
+  lines: ByLanguage(LineRange),
+  notes: ByLanguage(z.array(z.object({ line: z.number().int().min(1), text: z.string().min(1) }))).optional()
+});
+
+export const LogicParty = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1).describe('1-4 words'),
+  sub: z.string().optional(),
+  identifier: z
+    .string()
+    .min(1)
+    .describe(`the class or object in the code, or ${TOP_LEVEL_PARTY} for the top-level code`),
+  code: z.array(LogicPartyCode).optional().describe('code the reader can open from this party')
+});
+
+export const LogicMessage = z.object({
+  id: z.string().min(1),
+  from: z.string().min(1).describe('party id'),
+  to: z.string().min(1).describe('party id'),
+  label: z.string().min(1),
+  step: z.number().int().min(1).describe('1-based step number'),
+  lines: ByLanguage(LineRange).describe('per language, the lines that send it'),
+  calls: z.string().optional().describe('the symbol of the target party it calls')
+});
+export type LogicMessage = z.infer<typeof LogicMessage>;
+
+export const CodeLogic = z.object({
+  goal: z.string().min(1).describe('one sentence: what the sample proves'),
+  names: z.array(LogicName),
+  steps: z.array(LogicStep).min(3).max(7).describe('in run order'),
+  diagram: z.object({ parties: z.array(LogicParty).min(2).max(4), messages: z.array(LogicMessage) }).optional()
+});
+export type CodeLogic = z.infer<typeof CodeLogic>;
+
 export const Block = z.discriminatedUnion('type', [
   z.object({ type: z.literal('p'), text: z.string() }),
   z.object({ type: z.literal('h3'), text: z.string() }),
@@ -114,7 +180,8 @@ export const Block = z.discriminatedUnion('type', [
     variants: z
       .array(CodeVariant)
       .optional()
-      .describe('the same sample in other languages, shown as language tabs; lang and code above are the first tab')
+      .describe('the same sample in other languages, shown as language tabs; lang and code above are the first tab'),
+    logic: CodeLogic.optional().describe('required from 16 lines: the steps every view of this sample shows')
   }),
   z.object({
     type: z.literal('flow'),
