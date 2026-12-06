@@ -111,30 +111,44 @@ export function Copyable({
   label,
   children,
   className = '',
-  extra
+  extra,
+  heading,
+  isBarInHeader = false
 }: {
   label: string;
   children: React.ReactNode;
   className?: string;
   extra?: string;
+  heading?: React.ReactNode;
+  isBarInHeader?: boolean;
 }) {
   const copyableReference = useRef<HTMLDivElement>(null);
   const courseModule = useContext(ModuleContext);
   const body = () => readableText(copyableReference.current?.querySelector('.copyable-body') as HTMLElement);
   const simp = useBlockSimplify(label, body);
+  const bar = (
+    <div className="copyable-bar">
+      <SimplifyMenu onPick={simp.run} busy={simp.state.kind === 'loading'} />
+      <CopyButton
+        get={() =>
+          buildPrompt(courseModule.subject, [courseModule.title, label], body() + (extra ? `\n\n${extra}` : ''))
+        }
+      />
+    </div>
+  );
   return (
     <div
       className={`copyable ${className} ${simp.state.kind !== 'idle' ? 'is-simplified' : ''}`}
       ref={copyableReference}
     >
-      <div className="copyable-bar">
-        <SimplifyMenu onPick={simp.run} busy={simp.state.kind === 'loading'} />
-        <CopyButton
-          get={() =>
-            buildPrompt(courseModule.subject, [courseModule.title, label], body() + (extra ? `\n\n${extra}` : ''))
-          }
-        />
-      </div>
+      {isBarInHeader ? (
+        <div className="copyable-head">
+          {heading}
+          {bar}
+        </div>
+      ) : (
+        bar
+      )}
       <div className="copyable-body">{children}</div>
       <SimplifiedView state={simp.state} onClose={simp.clear} onLevel={simp.run} />
     </div>
@@ -203,7 +217,7 @@ export function Callout({
 
 export function KeyTerms({ terms }: { terms: { term: string; def: React.ReactNode }[] }) {
   return (
-    <Copyable label="Key terms" className="terms">
+    <Copyable label="Key terms" className="terms" isBarInHeader>
       <dl>
         {terms.map((term) => (
           <div key={term.term} className="term">
@@ -218,8 +232,12 @@ export function KeyTerms({ terms }: { terms: { term: string; def: React.ReactNod
 
 export function Compare({ head, rows, caption }: { head: string[]; rows: React.ReactNode[][]; caption?: string }) {
   return (
-    <Copyable label={caption ?? 'Comparison table'} className="compare">
-      {caption && <div className="compare-cap">{caption}</div>}
+    <Copyable
+      label={caption ?? 'Comparison table'}
+      className="compare"
+      heading={caption && <div className="compare-cap">{caption}</div>}
+      isBarInHeader
+    >
       <div className="table-scroll">
         <table>
           <thead>
