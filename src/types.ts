@@ -13,6 +13,7 @@ import type { SubCourseProposal } from '../convex/lib/types';
 import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
 import type { CodeSegment } from '../convex/lib/types';
 import type { FlowEdge, FlowNode } from '../convex/lib/types';
+import type { CodeDiagram, CodeDiagramMessage } from '../convex/lib/types';
 import type { RunnableLanguage } from '../convex/lib/types';
 import type { GradeResult } from '../convex/player/types';
 import type { realtimeServerEventSchema } from './lib/validators';
@@ -118,7 +119,7 @@ export type InlineToken =
 
 export type CodeBlockData = Extract<Block, { type: 'code' }>;
 
-export type CodeView = 'logic' | 'code';
+export type CodeView = 'logic' | 'diagram' | 'code';
 
 export type CodeLogicStep = CodeLogic['steps'][number];
 
@@ -129,6 +130,43 @@ export type CodeLineRow =
 export interface CodeViewChoice {
   views: CodeView[];
   rememberedView: string | null;
+  logic: CodeLogic | undefined;
+}
+
+export interface CodeDiagramStep {
+  step: number;
+  messages: CodeDiagramMessage[];
+}
+
+export interface CodeDiagramSource {
+  logic: CodeLogic;
+  diagram: CodeDiagram;
+  language: string;
+  code: string;
+}
+
+export interface SampleCodeLine {
+  number: number;
+  text: string;
+}
+
+export interface SampleCodeUsage {
+  step: number;
+  stepNumber: number | null;
+  line: number;
+}
+
+export interface SampleCodeTab {
+  key: string;
+  label: string;
+  title: string;
+  symbol: string;
+  range: [number, number];
+  summary: string;
+  lang: string;
+  lines: SampleCodeLine[];
+  notes: { line: number; text: string }[];
+  usages: SampleCodeUsage[];
 }
 
 export interface CodeStepPick {
@@ -465,11 +503,24 @@ export interface SelectionCard {
   mode: SelectionCardMode;
 }
 
-export interface CodeRequest {
+export interface RegistryCodeRequest {
+  kind: 'registry';
   ids: string[];
   context: string;
   askInChat: ((selection: AskSelection) => void) | null;
 }
+
+export interface SampleCodeRequest {
+  kind: 'sample';
+  context: string;
+  subject: string;
+  path: string[];
+  tabs: SampleCodeTab[];
+  askInChat: ((selection: AskSelection) => void) | null;
+  onShowStep: (step: number) => void;
+}
+
+export type CodeRequest = RegistryCodeRequest | SampleCodeRequest;
 
 export interface QuizHost {
   questionCount: (moduleId: string) => number;

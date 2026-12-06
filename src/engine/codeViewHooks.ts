@@ -11,7 +11,7 @@ export function useCodeViews(course: string, logic: CodeLogic | undefined) {
   const rememberedView = useRememberedCodeView(course);
   const [localView, setLocalView] = useState<CodeView | null>(null);
   const [stepPick, setStepPick] = useState<CodeStepPick>({ step: null, shouldScroll: false });
-  const view = localView ?? chooseCodeView({ views, rememberedView });
+  const view = localView ?? chooseCodeView({ views, rememberedView, logic });
   const chooseView = (nextView: CodeView) => {
     setLocalView(null);
     rememberCodeView(course, nextView);

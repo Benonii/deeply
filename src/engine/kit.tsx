@@ -22,7 +22,7 @@ import { useLearningHost } from './learningHost';
 import { registerToast, showToast } from './toast';
 
 import type { FlowEdge, FlowNode, FlowStep, RunnableLanguage } from '../types';
-import type { CodeRequest, LearningHost } from '../types';
+import type { CodeRequest, LearningHost, SampleCodeRequest } from '../types';
 import type { CodeLogic, CodeVariant } from '../../convex/lib/courseSchema';
 
 export const ModuleContext = createContext<{ title: string; course?: string; subject: string }>({
@@ -44,7 +44,10 @@ export function registerCodeOpener(opener: ((request: CodeRequest) => void) | nu
   codeOpener = opener;
 }
 export function openCode(ids: string[], context: string, learningHost: LearningHost | null = null) {
-  codeOpener?.({ ids, context, askInChat: learningHost?.askInChat ?? null });
+  codeOpener?.({ kind: 'registry', ids, context, askInChat: learningHost?.askInChat ?? null });
+}
+export function openSampleCode(request: SampleCodeRequest) {
+  codeOpener?.(request);
 }
 
 export function Toaster() {
@@ -85,18 +88,20 @@ export function CopyButton({
   get,
   label = 'Copy',
   title,
-  icon: CopyIcon = Copy
+  icon: CopyIcon = Copy,
+  shownLabel
 }: {
   get: () => string;
   label?: string;
   title?: string;
   icon?: LucideIcon;
+  shownLabel?: string;
 }) {
   const [done, setDone] = useState(false);
   return (
     <button
       type="button"
-      className={`copy-btn is-icon ${done ? 'done' : ''}`}
+      className={`copy-btn ${shownLabel === undefined ? 'is-icon' : ''} ${done ? 'done' : ''}`}
       aria-label={done ? 'Copied' : label}
       title={title ?? label}
       onClick={(event) => {
@@ -107,6 +112,7 @@ export function CopyButton({
       }}
     >
       {done ? <CheckIcon size={14} aria-hidden /> : <CopyIcon size={14} aria-hidden />}
+      {shownLabel !== undefined && <span>{shownLabel}</span>}
     </button>
   );
 }
@@ -287,6 +293,7 @@ export function Code({
 }) {
   const courseModule = useContext(ModuleContext);
   const codeViews = useCodeViews(courseModule.course ?? courseModule.title, logic);
+  const learningHost = useLearningHost();
   const chosenLanguage = useChosenCodeLanguage();
   const versions = listCodeVersions({ type: 'code', lang, code, runnable, expectedOutput, variants });
   const shown = versions.find((version) => normalizeLanguage(version.lang) === chosenLanguage) ?? versions[0];
@@ -334,6 +341,17 @@ export function Code({
           stepPick={codeViews.stepPick}
           onPickStep={codeViews.pickStep}
           onShowCode={codeViews.showStepCode}
+          onOpenCode={(context, tabs) =>
+            openSampleCode({
+              kind: 'sample',
+              context,
+              tabs,
+              subject: courseModule.subject,
+              path: [courseModule.title, title ?? 'code'],
+              askInChat: learningHost?.askInChat ?? null,
+              onShowStep: codeViews.showStepCode
+            })
+          }
         />
       ) : shown.runnable ? (
         <CodeRunner
