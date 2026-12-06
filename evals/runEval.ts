@@ -36,6 +36,10 @@ export async function runEval({ target, cases, judge, concurrency, onResult }: R
     startedAt,
     score: scoreResults(caseResults),
     costUSD: caseResults.reduce((total, caseResult) => total + (caseResult.costUSD ?? 0), 0),
+    tokens: {
+      inputTokens: caseResults.reduce((total, caseResult) => total + (caseResult.inputTokens ?? 0), 0),
+      outputTokens: caseResults.reduce((total, caseResult) => total + (caseResult.outputTokens ?? 0), 0)
+    },
     disagreements: listDisagreements(caseResults),
     caseResults
   };

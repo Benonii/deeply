@@ -4,6 +4,7 @@ import { jargonCheck } from '../convex/checks/jargon/check';
 import { quizQualityCheck } from '../convex/checks/quizQuality/check';
 import { teachingQualityCheck } from '../convex/checks/teachingQuality/check';
 import { buildCaseMap, buildCasePack, buildCaseSection } from './casePack';
+import { diagramHelpsTarget } from './diagramTarget';
 import { buildCaseSource, CASE_CONCEPT_ID, stripAnswerKeys } from './casePack';
 import { formatJSONBlock } from './prompt';
 import { FactsCitedCase, JargonCase, QuizCase, TeachingQualityCase } from './validators';
@@ -106,6 +107,7 @@ const teachingQualityTarget: EvalTarget = {
 
 export const EVAL_TARGETS: Partial<Record<CheckID, EvalTarget>> = {
   'answer-keys': answerKeysTarget,
+  'diagram-helps': diagramHelpsTarget,
   'facts-cited': factsCitedTarget,
   jargon: jargonTarget,
   'quiz-quality': quizQualityTarget,
