@@ -9,7 +9,7 @@ const C_COMMENT: TokenRule = { kind: 'comment', pattern: /\/\/[^\n]*|\/\*[\s\S]*
 const CURLY_RULES: TokenRule[] = [
   C_COMMENT,
   { kind: 'string', pattern: /`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/ },
-  { kind: 'number', pattern: /\b\d[\d_.]*\b/ },
+  { kind: 'number', pattern: /\b(?:0[xXoObB][\da-fA-F_]+|\d[\d_]*(?:\.[\d_]*)?(?:[eE][+-]?\d+)?)n?\b/ },
   { kind: 'call', pattern: /[A-Za-z_$][\w$]*(?=\s*\()/ },
   { kind: 'word', pattern: /[A-Za-z_$][\w$]*/ }
 ];
@@ -23,6 +23,8 @@ const SCRIPT: HighlightLanguage = {
   ),
   builtins: NO_WORDS,
   contextNames: CONVEX_CONTEXT_NAMES,
+  typeNames: listWords('string number bigint boolean symbol object unknown never void any'),
+  colorsCapitalizedNamesAsTypes: true,
   isCaseInsensitive: false
 };
 
@@ -30,7 +32,8 @@ const RUST: HighlightLanguage = {
   ...SCRIPT,
   keywords: listWords(
     'fn pub impl struct enum match let mut self Self use mod async await where trait crate super dyn move ref loop unsafe const static type return if else for in while break continue true false Some None Ok Err'
-  )
+  ),
+  typeNames: listWords('u8 u16 u32 u64 u128 usize i8 i16 i32 i64 i128 isize f32 f64 bool char str')
 };
 
 const PYTHON: HighlightLanguage = {
@@ -53,6 +56,8 @@ const PYTHON: HighlightLanguage = {
     'print len range bytes bytearray str int float bool list dict set frozenset tuple type object isinstance issubclass enumerate zip map filter sorted reversed sum min max abs round divmod pow open iter next repr hash id input super any all chr ord hex bin format getattr setattr hasattr callable vars dir Exception ValueError TypeError KeyError IndexError AttributeError RuntimeError StopIteration'
   ),
   contextNames: NO_WORDS,
+  typeNames: NO_WORDS,
+  colorsCapitalizedNamesAsTypes: false,
   isCaseInsensitive: false
 };
 
@@ -70,6 +75,8 @@ const SHELL: HighlightLanguage = {
   ),
   builtins: NO_WORDS,
   contextNames: NO_WORDS,
+  typeNames: NO_WORDS,
+  colorsCapitalizedNamesAsTypes: false,
   isCaseInsensitive: false
 };
 
@@ -84,6 +91,8 @@ const JSON_DATA: HighlightLanguage = {
   keywords: listWords('true false null'),
   builtins: NO_WORDS,
   contextNames: NO_WORDS,
+  typeNames: NO_WORDS,
+  colorsCapitalizedNamesAsTypes: false,
   isCaseInsensitive: false
 };
 
@@ -100,6 +109,8 @@ const SQL: HighlightLanguage = {
   ),
   builtins: NO_WORDS,
   contextNames: NO_WORDS,
+  typeNames: NO_WORDS,
+  colorsCapitalizedNamesAsTypes: false,
   isCaseInsensitive: true
 };
 
