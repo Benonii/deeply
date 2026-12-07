@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 import { openSignIn } from '../account';
 import { ChatWelcome } from './ChatWelcome';
+import { ComposerVoiceButton } from './ComposerVoiceButton';
+import { HomeRecentCoursesSpace } from './HomeRecentCourses';
 import { PaneIcon } from './PaneIcon';
 import { saveSignedOutDraft } from './signedOutDraft';
 
@@ -48,7 +50,20 @@ export const SignedOutChat = () => {
                 <PaneIcon name="send" />
               </button>
             </div>
+            <div className="chat-composer-tools">
+              <button
+                className="chat-image-add"
+                type="button"
+                aria-label="Attach images"
+                title="Attach images"
+                onClick={() => askToSignIn()}
+              >
+                <PaneIcon name="plus" />
+              </button>
+              <ComposerVoiceButton phase="idle" onToggle={() => askToSignIn()} />
+            </div>
           </form>
+          <HomeRecentCoursesSpace />
         </div>
       </div>
     </div>
