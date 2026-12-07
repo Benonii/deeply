@@ -603,12 +603,12 @@
   overflow-x: hidden;
   overflow-y: auto;
 }
-.chat:has(.chat-welcome) .chat-viewport > .chat-column {
-  margin-top: auto;
+.chat:has(.chat-welcome) {
+  grid-template-rows: minmax(0, auto) auto;
+  align-content: center;
 }
 .chat:has(.chat-welcome) .chat-dock {
   border-top: 0;
-  padding-bottom: 6vh;
 }
 .chat-home-animation {
   --animation-size: min(380px, 100%, max(90px, calc(100dvh - 560px)));
