@@ -24,7 +24,7 @@ import { useVoiceDictation } from './voiceHooks';
 import type { Attachment } from '@assistant-ui/react';
 import type { ChatMessageAllowance } from '../../convex/lib/types';
 
-const PLACEHOLDER = 'Ask for a course on anything…';
+export const PLACEHOLDER = 'Ask for a course on anything…';
 
 const COURSE_PLACEHOLDER = 'Ask about the course…';
 
