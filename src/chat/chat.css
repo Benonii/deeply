@@ -583,11 +583,13 @@
 }
 
 /* ---------------- welcome ---------------- */
-.chat-signed-out {
+.chat-notice {
   display: grid;
   gap: 18px;
-  align-content: start;
-  padding-top: 5vh;
+  align-content: center;
+  justify-items: center;
+  min-height: 100%;
+  text-align: center;
 }
 .chat-welcome {
   display: grid;
@@ -643,8 +645,9 @@
   color: var(--text-faint);
   font-weight: var(--font-weight-medium);
 }
-.chat-signin {
-  max-width: 460px;
+.chat-signed-out-input {
+  field-sizing: content;
+  max-height: 12lh;
 }
 
 /* ---------------- course cards ---------------- */
@@ -898,8 +901,7 @@
   .chat-said {
     max-width: 88%;
   }
-  .chat-welcome,
-  .chat-signed-out {
+  .chat-welcome {
     padding-top: 0;
   }
 }
