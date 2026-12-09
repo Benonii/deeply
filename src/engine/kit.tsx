@@ -616,7 +616,7 @@ export function Flow({
               setPlaying(!playing);
             }}
           >
-            <PlayIcon size={15} aria-hidden />
+            <PlayIcon size={16} aria-hidden />
           </button>
           <button
             onClick={() => {
