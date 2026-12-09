@@ -9,7 +9,6 @@ interface CodeSequenceStepFootProps {
   steps: CodeLogicStep[];
   stepNumbers: (number | null)[];
   shownStep: number;
-  listedSteps: number[];
   onPickStep: (step: number | null) => void;
   onShowCode: (step: number) => void;
 }
@@ -18,7 +17,6 @@ export const CodeSequenceStepFoot = ({
   steps,
   stepNumbers,
   shownStep,
-  listedSteps,
   onPickStep,
   onShowCode
 }: CodeSequenceStepFootProps) => {
@@ -42,7 +40,6 @@ export const CodeSequenceStepFoot = ({
           steps={steps}
           stepNumbers={stepNumbers}
           pickedStep={shownStep}
-          listedSteps={listedSteps}
           className="is-diagram"
           onPickStep={onPickStep}
         />
