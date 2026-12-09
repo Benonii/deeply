@@ -2266,9 +2266,6 @@ li {
   color: var(--on-accent);
   border-color: var(--yellow);
 }
-.flow-controls > button.play .lucide-play {
-  transform: translateX(1px);
-}
 .dots {
   display: flex;
   flex-wrap: wrap;
