@@ -2262,6 +2262,8 @@ li {
   display: block;
 }
 .flow-controls > button.play {
+  width: 28px;
+  height: 28px;
   background: var(--yellow);
   color: var(--on-accent);
   border-color: var(--yellow);
