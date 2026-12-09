@@ -79,15 +79,6 @@ export function findPreviousStep(step: number | null): number | null {
   return step === null || step === 0 ? null : step - 1;
 }
 
-export function findNextListedStep(listedSteps: number[], step: number | null): number | null {
-  return listedSteps.find((candidate) => step === null || candidate > step) ?? null;
-}
-
-export function findPreviousListedStep(listedSteps: number[], step: number | null): number | null {
-  if (step === null) return null;
-  return listedSteps.filter((candidate) => candidate < step).at(-1) ?? null;
-}
-
 export function describeStepPosition(stepNumbers: (number | null)[], step: number | null): string {
   const total = stepNumbers.filter((number) => number !== null).length;
   if (step === null) return `${total} steps`;
