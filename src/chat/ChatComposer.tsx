@@ -1,4 +1,5 @@
-import { AuiIf, ComposerPrimitive } from '@assistant-ui/react';
+import { useEffect } from 'react';
+import { AuiIf, ComposerPrimitive, useAui } from '@assistant-ui/react';
 import { useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 
@@ -16,6 +17,7 @@ import { ComposerVoiceStatus } from './ComposerVoiceStatus';
 import { useActiveChatId, useSendOnSecondEnter } from './chatHooks';
 import { useExplainBackAnswer } from './explainBackAnswer';
 import { useHasFailedImage } from './imageHooks';
+import { takeSignedOutDraft } from './signedOutDraft';
 import { PaneIcon } from './PaneIcon';
 import { usePaneReading } from './turnStore';
 import { useContainerWidth } from './useContainerWidth';
@@ -47,6 +49,13 @@ export const ChatComposer = () => {
   const sendOnSecondEnter = useSendOnSecondEnter();
   const { containerReference: inputReference, containerWidth: inputWidth } = useContainerWidth<HTMLTextAreaElement>();
   const voice = useVoiceDictation(inputReference);
+  const aui = useAui();
+
+  useEffect(() => {
+    const draftText = takeSignedOutDraft();
+    const composer = aui.thread().composer();
+    if (draftText && !composer.getState().text) composer.setText(draftText);
+  }, [aui]);
 
   if (allowance && !allowance.isAllowed) {
     return <p className="chat-capped">{readMessageCapMessage(allowance.retryAfterMs)}</p>;

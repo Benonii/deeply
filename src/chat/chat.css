@@ -586,11 +586,13 @@
 }
 
 /* ---------------- welcome ---------------- */
-.chat-signed-out {
+.chat-notice {
   display: grid;
   gap: 18px;
-  align-content: start;
-  padding-top: 5vh;
+  align-content: center;
+  justify-items: center;
+  min-height: 100%;
+  text-align: center;
 }
 .chat-welcome {
   display: grid;
@@ -646,8 +648,21 @@
   color: var(--text-faint);
   font-weight: var(--font-weight-medium);
 }
-.chat-signin {
-  max-width: 460px;
+.chat:has(.chat-home-recent[aria-hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+.chat:has(.chat-home-recent[aria-hidden]) > .chat-viewport {
+  flex: 1 0 auto;
+}
+.chat:has(.chat-home-recent[aria-hidden]) > .chat-dock {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.chat-signed-out-input {
+  field-sizing: content;
+  max-height: 12lh;
 }
 
 /* ---------------- course cards ---------------- */
@@ -901,8 +916,7 @@
   .chat-said {
     max-width: 88%;
   }
-  .chat-welcome,
-  .chat-signed-out {
+  .chat-welcome {
     padding-top: 0;
   }
 }
@@ -1140,6 +1154,9 @@
   display: grid;
   gap: 12px;
   margin-top: 28px;
+}
+.chat-home-recent[aria-hidden] {
+  visibility: hidden;
 }
 .chat-home-recent-cards {
   display: grid;
