@@ -204,6 +204,7 @@ input {
   input,
   textarea,
   select,
+  [contenteditable],
   .chat-input {
     font-size: max(16px, 1em) !important;
   }

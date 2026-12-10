@@ -19,3 +19,6 @@ npm run dev
 
 ## Before opening a PR
 `npm run typecheck && npm run build` must pass. CI runs both.
+
+## Text fields on touch screens
+Text fields keep 16px text or more on touch screens, or iOS zooms the page when one is focused. One rule in `src/engine/styles.css` sets this for every field. Don't give a field's font size `!important`. `npm run lint:fields` checks both, and CI runs it.
