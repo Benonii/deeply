@@ -38,6 +38,25 @@
   grid-template-columns: var(--chat-side-width) minmax(0, 1fr);
   height: 100dvh;
 }
+:root[data-keyboard='open'] .chat-shell {
+  position: fixed;
+  inset-inline: 0;
+  top: var(--visible-top);
+  height: var(--visible-height);
+  overflow: hidden;
+}
+:root[data-keyboard='open'] .chat-main {
+  height: 100%;
+}
+:root[data-keyboard='open'] .chat-home-recent {
+  display: none;
+}
+:root[data-keyboard='open'] .chat:has(.chat-welcome) .chat-dock {
+  padding-bottom: 12px;
+}
+:root[data-keyboard='open'] .chat-home-animation {
+  --animation-size: min(200px, 100%, max(0px, calc(var(--visible-height) - 380px)));
+}
 .chat-shell.is-sidebar-hidden {
   grid-template-columns: minmax(0, 1fr);
 }
