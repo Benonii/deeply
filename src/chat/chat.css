@@ -51,6 +51,11 @@
 :root[data-keyboard='open'] .chat-home-recent {
   display: none;
 }
+@media (pointer: coarse) {
+  .chat:has(.chat-welcome):has(.chat-input:focus) .chat-home-recent {
+    display: none;
+  }
+}
 :root[data-keyboard='open'] .chat:has(.chat-welcome) .chat-dock {
   padding-bottom: 12px;
 }
