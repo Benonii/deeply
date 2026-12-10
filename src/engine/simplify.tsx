@@ -3,13 +3,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from '@farm.js/core/client';
 import { LoadingState } from '../components/ai/LoadingState';
 import { StreamingText } from '../components/ai/StreamingText';
-import { FREE_COURSES_TEXT } from '../../convex/lib/pricing';
+import { FREE_PLAN_TEXT } from '../lib/allowance';
 
 export type SimplifyLevel = 1 | 2 | 3;
 export type SimplifyResult =
-  | { status: 'ok'; text: string; cached: boolean; credits?: number }
+  | { status: 'ok'; text: string; cached: boolean }
   | { status: 'auth' }
-  | { status: 'credits' }
+  | { status: 'spend'; message: string }
   | { status: 'rate'; retryAfterMs: number }
   | { status: 'error'; message: string };
 type Simplifier = (request: { text: string; level: SimplifyLevel; context: string }) => Promise<SimplifyResult>;
@@ -71,16 +71,16 @@ export function useSimplify(getText: () => string, context: () => string) {
         setState({
           kind: 'msg',
           level,
-          message: `Sign in to simplify explanations. New accounts get ${FREE_COURSES_TEXT}.`
+          message: `Sign in to simplify explanations. New accounts get ${FREE_PLAN_TEXT}.`
         });
         handlers.onAuth();
-      } else if (simplified.status === 'credits')
+      } else if (simplified.status === 'spend')
         setState({
           kind: 'msg',
           level,
           message: (
             <>
-              You're out of credits. <Link href="/account">Get more credits</Link>
+              {simplified.message} <Link href="/account">Open your account</Link>
             </>
           )
         });

@@ -489,13 +489,18 @@
   width: 16px;
   height: 16px;
 }
-.chat-capped {
+.chat-spend-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 8px 4px 0;
+  animation: chat-rise 440ms var(--ease-out) both;
+}
+.chat-spend-block p {
   margin: 0;
-  padding: 15px 18px;
-  border: 1px dashed var(--line2);
-  border-radius: var(--chat-radius);
   color: var(--text-body);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
 }
 
 /* ---------------- messages ---------------- */

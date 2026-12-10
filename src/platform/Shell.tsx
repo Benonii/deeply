@@ -139,7 +139,7 @@ function PlatformNav() {
       <div className="nav-label">Explore</div>
       {navItem('/', 'Chat', MessageSquare, route === '/')}
       {navItem('/create', 'Create a course', Plus, route.startsWith('/create'))}
-      {navItem('/account', 'Account & credits', CircleUser, route.startsWith('/account'))}
+      {navItem('/account', 'Account', CircleUser, route.startsWith('/account'))}
       {client && <PublishedCourseLinks />}
     </nav>
   );

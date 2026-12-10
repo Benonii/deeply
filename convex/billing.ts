@@ -1,110 +1,168 @@
-import { Polar } from '@convex-dev/polar';
 import { v } from 'convex/values';
-import { components } from './_generated/api';
-import type { DataModel } from './_generated/dataModel';
-import { action, internalAction, query } from './_generated/server';
-import { authComponent, currentUser } from './auth';
+import { internal } from './_generated/api';
+import { action, internalQuery, query, type ActionCtx } from './_generated/server';
+import { currentUser } from './auth';
+import { PLAN_NAMES, readPlan } from './lib/billingPolicy';
+import { requestPolar } from './lib/polarApi';
+import { readPlanChange, readPlanProductIDs } from './lib/polarPlans';
+import { polarCheckout, polarCustomerSession } from './lib/polarValidators';
+import { plan } from './lib/validators';
 import { rateLimiter } from './rateLimits';
+import { getWallet } from './wallet';
 
-export const DEFAULT_PACK_CREDITS = { small: 300, large: 1500 } as const;
-type PackKey = keyof typeof DEFAULT_PACK_CREDITS;
+import type { BillingLinkResult, BillingWallet, CheckoutInput } from './lib/polarTypes';
+import type { PlanChange, PlanChangeResult, PlanProductIDs } from './lib/polarTypes';
+import type { PolarRequest } from './lib/polarTypes';
 
-const productIds = {
-  small: process.env.POLAR_PRODUCT_CREDITS_SMALL ?? '',
-  large: process.env.POLAR_PRODUCT_CREDITS_LARGE ?? ''
-};
+const UNAVAILABLE_MESSAGE = 'Billing is unavailable right now. Try again shortly.';
 
-export const polar = new Polar<DataModel, typeof productIds>(components.polar, {
-  getUserInfo: async (context) => {
-    const user = await authComponent.getAuthUser(context as Parameters<typeof authComponent.getAuthUser>[0]);
-    return { userId: user._id, email: user.email };
-  },
-  products: productIds
-});
+const TOO_MANY_ATTEMPTS_MESSAGE = 'Too many billing attempts. Try again in a few minutes.';
 
-function packForProduct(productId: string | null | undefined): PackKey | null {
-  if (!productId) return null;
-  for (const packKey of Object.keys(productIds) as PackKey[])
-    if (productIds[packKey] && productIds[packKey] === productId) return packKey;
-  return null;
+function readOrigin(url: string): string {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return '';
+  }
 }
 
-export const packs = query({
-  args: {},
-  handler: async (context) => {
-    const all = await polar.listProducts(context);
-    const configured = Object.fromEntries(
-      (Object.keys(productIds) as PackKey[]).map((packKey) => [
-        packKey,
-        all.find((product) => productIds[packKey] && product.id === productIds[packKey])
-      ])
-    ) as Record<PackKey, (typeof all)[number] | undefined>;
-    const packOffers: { key: PackKey; name: string; credits: number; priceCents: number | null; currency: string }[] =
-      [];
-    for (const key of Object.keys(DEFAULT_PACK_CREDITS) as PackKey[]) {
-      const configuredProduct = configured[key];
-      if (!configuredProduct) continue;
-      const price = configuredProduct.prices[0];
-      const meta = (configuredProduct as { metadata?: Record<string, unknown> }).metadata;
-      const credits = Number(meta?.credits) || DEFAULT_PACK_CREDITS[key];
-      packOffers.push({
-        key,
-        name: configuredProduct.name,
-        credits,
-        priceCents: price && 'priceAmount' in price ? (price.priceAmount ?? null) : null,
-        currency: (price && 'priceCurrency' in price ? price.priceCurrency : undefined) ?? 'usd'
-      });
-    }
-    return packOffers;
-  }
-});
-
-export const checkout = action({
-  args: { pack: v.union(v.literal('small'), v.literal('large')), returnUrl: v.string() },
-  handler: async (context, { pack, returnUrl }): Promise<{ url: string } | { error: string }> => {
-    const user = await currentUser(context);
-    if (!user) return { error: 'Sign in to buy credits.' };
-    const productId = productIds[pack];
-    if (!productId) return { error: 'Credit packs are not configured yet.' };
-    const limit = await rateLimiter.limit(context, 'checkout', { key: user._id });
-    if (!limit.ok) return { error: 'Too many checkout attempts. Try again in a few minutes.' };
-    const site = process.env.SITE_URL ?? new URL(returnUrl).origin;
-    const success = returnUrl.startsWith(site) ? returnUrl : `${site}/account?purchase=success`;
-    try {
-      const session = await polar.createCheckoutSession(context, {
-        productIds: [productId],
-        userId: user._id,
-        email: user.email,
-        origin: site,
-        successUrl: success,
-        metadata: { userId: user._id, pack }
-      });
-      return { url: session.url };
-    } catch (error) {
-      console.error('Polar checkout failed', error);
-      return { error: 'Checkout is unavailable right now. Try again shortly.' };
-    }
-  }
-});
-
-export const syncProducts = internalAction({
-  args: {},
-  handler: async (context) => {
-    await polar.syncProducts(context);
-  }
-});
-
-export async function creditsForOrder(order: {
-  productId: string | null;
-  metadata?: { [metadataKey: string]: unknown };
-  customer?: { metadata?: { [metadataKey: string]: unknown }; externalId?: string | null };
-}) {
-  const userId =
-    (order.metadata?.userId as string | undefined) ??
-    (order.customer?.metadata?.userId as string | undefined) ??
-    order.customer?.externalId ??
-    null;
-  const pack = packForProduct(order.productId) ?? (order.metadata?.pack as PackKey | undefined) ?? null;
-  const credits = pack ? DEFAULT_PACK_CREDITS[pack] : 0;
-  return { userId, pack, credits };
+function readSafeReturnURL(returnUrl: string): string {
+  const site = process.env.SITE_URL ?? readOrigin(returnUrl);
+  return site && returnUrl.startsWith(site) ? returnUrl : `${site}/account`;
 }
+
+async function readSignedInUser(context: ActionCtx) {
+  const user = await currentUser(context);
+  if (!user) return null;
+  const limit = await rateLimiter.limit(context, 'checkout', { key: user._id });
+  return { user, isLimited: !limit.ok };
+}
+
+function logPolarFailure(request: PolarRequest, reason: string): void {
+  console.error('Polar billing request failed', { method: request.method, path: request.path, reason });
+}
+
+async function requestBillingURL(
+  request: PolarRequest,
+  readURL: (body: unknown) => string | undefined
+): Promise<BillingLinkResult> {
+  const response = await requestPolar(request);
+  const url = response.kind === 'accepted' ? readURL(response.body) : undefined;
+  if (url) return { url };
+  logPolarFailure(request, response.kind === 'failed' ? response.message : 'response had no url');
+  return { error: UNAVAILABLE_MESSAGE };
+}
+
+async function updateSubscription(subscriptionID: string, body: unknown): Promise<boolean> {
+  const request: PolarRequest = { method: 'PATCH', path: `/v1/subscriptions/${subscriptionID}`, body };
+  const response = await requestPolar(request);
+  if (response.kind === 'accepted') return true;
+  logPolarFailure(request, response.message);
+  return false;
+}
+
+function startCheckout({ userId, email, productID, returnURL }: CheckoutInput): Promise<BillingLinkResult> {
+  return requestBillingURL(
+    {
+      method: 'POST',
+      path: '/v1/checkouts/',
+      body: {
+        products: [productID],
+        external_customer_id: userId,
+        customer_email: email,
+        success_url: readSafeReturnURL(returnURL),
+        metadata: { userId }
+      }
+    },
+    (body) => polarCheckout.safeParse(body).data?.url
+  );
+}
+
+async function cancelSubscription(subscriptionID: string): Promise<PlanChangeResult> {
+  if (!(await updateSubscription(subscriptionID, { cancel_at_period_end: true })))
+    return { error: UNAVAILABLE_MESSAGE };
+  return { message: 'Your plan ends at the end of this billing month.' };
+}
+
+async function switchSubscription(
+  context: ActionCtx,
+  userId: string,
+  change: Extract<PlanChange, { kind: 'switch' }>,
+  productIDs: PlanProductIDs
+): Promise<PlanChangeResult> {
+  const body = { product_id: productIDs[change.plan], proration_behavior: change.proration };
+  if (!(await updateSubscription(change.subscriptionID, body))) return { error: UNAVAILABLE_MESSAGE };
+  const planName = PLAN_NAMES[change.plan];
+  if (change.proration === 'next_period')
+    return { message: `You'll move to ${planName} at the end of this billing month.` };
+  await context.runMutation(internal.polarWebhooks.applySubscriptionPlan, {
+    userId,
+    subscriptionId: change.subscriptionID,
+    plan: change.plan
+  });
+  return { message: `You're on ${planName} now.` };
+}
+
+export const readBillingWallet = internalQuery({
+  args: { userId: v.string() },
+  handler: async (context, { userId }): Promise<BillingWallet> => {
+    const wallet = await getWallet(context, userId);
+    return { plan: readPlan(wallet), polarSubscriptionId: wallet?.polarSubscriptionId };
+  }
+});
+
+export const plansAvailable = query({
+  args: {},
+  handler: async () => readPlanProductIDs() !== null
+});
+
+export const changePlan = action({
+  args: { plan, returnUrl: v.string() },
+  handler: async (context, { plan: target, returnUrl }): Promise<PlanChangeResult> => {
+    const signedIn = await readSignedInUser(context);
+    if (!signedIn) return { error: 'Sign in to change your plan.' };
+    if (signedIn.isLimited) return { error: TOO_MANY_ATTEMPTS_MESSAGE };
+    const productIDs = readPlanProductIDs();
+    if (!productIDs) return { error: 'Plans are not available yet.' };
+    const { user } = signedIn;
+    const wallet = await context.runQuery(internal.billing.readBillingWallet, { userId: user._id });
+    const change = readPlanChange(wallet, target);
+    switch (change.kind) {
+      case 'unchanged':
+        return { error: "You're already on this plan." };
+      case 'no_subscription':
+        return { error: 'There is no subscription to cancel.' };
+      case 'checkout':
+        return await startCheckout({
+          userId: user._id,
+          email: user.email,
+          productID: productIDs[change.plan],
+          returnURL: returnUrl
+        });
+      case 'cancel':
+        return await cancelSubscription(change.subscriptionID);
+      case 'switch':
+        return await switchSubscription(context, user._id, change, productIDs);
+    }
+  }
+});
+
+export const openBillingPortal = action({
+  args: { returnUrl: v.string() },
+  handler: async (context, { returnUrl }): Promise<BillingLinkResult> => {
+    const signedIn = await readSignedInUser(context);
+    if (!signedIn) return { error: 'Sign in to see billing.' };
+    if (signedIn.isLimited) return { error: TOO_MANY_ATTEMPTS_MESSAGE };
+    const { user } = signedIn;
+    const wallet = await context.runQuery(internal.billing.readBillingWallet, { userId: user._id });
+    if (!wallet.polarSubscriptionId) return { error: 'Subscribe to a plan first to see billing.' };
+    return await requestBillingURL(
+      {
+        method: 'POST',
+        path: '/v1/customer-sessions/',
+        body: { external_customer_id: user._id, return_url: readSafeReturnURL(returnUrl) }
+      },
+      (body) => polarCustomerSession.safeParse(body).data?.customer_portal_url
+    );
+  }
+});

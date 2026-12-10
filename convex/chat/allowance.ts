@@ -1,15 +1,15 @@
 import { query } from '../_generated/server';
 import { currentUser } from '../auth';
-import { rateLimiter } from '../rateLimits';
+import { readSpendDecision } from '../lib/billingPolicy';
+import { readSpendDecisionForUser } from '../usage';
 
-import type { ChatMessageAllowance } from '../lib/types';
+import type { ChatTurnAllowance } from '../lib/types';
 
 export const mine = query({
   args: {},
-  handler: async (context): Promise<ChatMessageAllowance> => {
+  handler: async (context): Promise<ChatTurnAllowance> => {
     const user = await currentUser(context);
-    if (!user) return { isAllowed: false, retryAfterMs: 0 };
-    const allowance = await rateLimiter.check(context, 'chatMessageDaily', { key: String(user._id) });
-    return { isAllowed: allowance.ok, retryAfterMs: allowance.retryAfter ?? 0 };
+    if (!user) return { decision: readSpendDecision(null, Date.now()) };
+    return { decision: await readSpendDecisionForUser(context, String(user._id)) };
   }
 });

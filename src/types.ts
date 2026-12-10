@@ -11,6 +11,7 @@ import type { ChatDiagram, ChatListRow, PanePosition } from '../convex/lib/types
 import type { QuizQuestion, QuizResult } from '../convex/lib/types';
 import type { SubCourseProposal } from '../convex/lib/types';
 import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
+import type { PaidPlan, Plan, SpendDecision, SpendingSummary as SpendingView } from '../convex/lib/types';
 import type { CodeSegment } from '../convex/lib/types';
 import type { CodeDiagram, CodeDiagramMessage } from '../convex/lib/types';
 import type { RunnableLanguage } from '../convex/lib/types';
@@ -380,25 +381,27 @@ export interface AccountProfile {
   name: string;
   email: string;
   image: string | null;
-  credits: number;
-  isUnlimited: boolean;
-  costs: Record<string, number>;
 }
 
-export interface CreditPack {
-  key: 'small' | 'large';
-  name: string;
-  credits: number;
-  priceCents: number | null;
-  currency: string;
+export type { PaidPlan, Plan, SpendDecision, SpendingSummary as SpendingView } from '../convex/lib/types';
+
+export type AllowanceUsedDecision = Extract<SpendDecision, { kind: 'allowance_used' }>;
+
+export type WeeklyUsage = Pick<SpendingView, 'weeklyAllowanceMicros' | 'weekSpentMicros'>;
+
+export interface PlanOffer {
+  plan: PaidPlan;
+  monthlyPriceCents: number;
+  allowanceMultiple: number;
 }
 
-export interface CreditLedgerRow {
-  id: string;
-  at: number;
-  delta: number;
-  reason: string;
-}
+export type PlanChangeResult = { url: string } | { message: string } | { error: string };
+
+export type BillingLinkResult = { url: string } | { error: string };
+
+export type BillingAction = Plan | 'portal';
+
+export type BillingOutcome = { kind: 'message'; text: string } | { kind: 'error'; text: string };
 
 export interface AuthorizationRequestView {
   clientID: string;

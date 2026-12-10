@@ -6,8 +6,9 @@ import { rateLimiter } from './rateLimits';
 import { isAdminUser } from './lib/admin';
 import { paintCourseBrand } from './lib/brand';
 import { readCourseModuleProgress } from './lib/courseCards';
-import { COST } from './lib/pricing';
 import { pickFreeCourseSlug } from './lib/slug';
+import { readSpendMessage } from './lib/spendMessages';
+import { readSpendDecisionForUser } from './usage';
 import { parseRepoUrl } from './generate/github';
 import { WATCHDOG_MS } from './generate/state';
 
@@ -108,7 +109,7 @@ export const events = query({
 type CreateResult =
   | { status: 'ok'; slug: string }
   | { status: 'auth' }
-  | { status: 'credits'; needed: number }
+  | { status: 'spend'; message: string }
   | { status: 'rate'; retryAfterMs: number }
   | { status: 'invalid'; message: string };
 
@@ -148,6 +149,8 @@ async function startCourse(
   if (topic.length < 3 || topic.length > 200)
     return { status: 'invalid', message: 'The topic must be 3 to 200 characters.' };
 
+  const spendProblem = readSpendMessage(await readSpendDecisionForUser(context, me));
+  if (spendProblem) return { status: 'spend', message: spendProblem };
   const isAdmin = await isAdminUser(context, me);
   if (!isAdmin) {
     const perUser = await rateLimiter.check(context, 'generateCourse', { key: me });
@@ -159,14 +162,6 @@ async function startCourse(
   if (!global.ok) return { status: 'rate', retryAfterMs: global.retryAfter ?? 60_000 };
 
   const slug = await pickFreeCourseSlug(context, topic);
-
-  const chargeReference = `course:${slug}:${Date.now()}`;
-  const charged = await context.runMutation(internal.wallet.charge, {
-    userId: me,
-    kind: 'generateCourse',
-    ref: chargeReference
-  });
-  if (!chargeOk(charged)) return { status: 'credits', needed: COST.generateCourse };
   if (!isAdmin) {
     await rateLimiter.limit(context, 'generateCourse', { key: me });
     await rateLimiter.limit(context, 'generateCourseDaily', { key: me });
@@ -179,24 +174,12 @@ async function startCourse(
     topic,
     kind: courseInput.kind,
     repo: repo ? { ...repo, sha: '' } : undefined,
-    status: 'queued',
-    chargeRef: chargeReference
+    status: 'queued'
   });
-  await context.db.insert('generationEvents', {
-    courseId,
-    message: `Queued: ${topic} (${COST.generateCourse} credits)`,
-    level: 'info'
-  });
+  await context.db.insert('generationEvents', { courseId, message: `Queued: ${topic}`, level: 'info' });
   await context.scheduler.runAfter(0, internal.generate.actions.plan, { courseId });
   await context.scheduler.runAfter(WATCHDOG_MS, internal.generate.state.watchdog, { courseId });
   return { status: 'ok', slug };
-}
-
-function chargeOk(chargeResult: unknown): boolean {
-  if (typeof chargeResult === 'boolean') return chargeResult;
-  if (chargeResult && typeof chargeResult === 'object' && 'ok' in chargeResult)
-    return Boolean((chargeResult as { ok: unknown }).ok);
-  return chargeResult !== null && chargeResult !== undefined;
 }
 
 export const remove = mutation({

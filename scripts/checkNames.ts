@@ -92,6 +92,8 @@ const OUTSIDE_API_KEYS: Record<string, string[]> = {
   'src/pages/PlatformChatPage.tsx': ['params'],
   'convex/checks/linksAndVideos/check.test.ts': ['items'],
   'convex/finder/videoSearch.test.ts': ['items'],
+  'scripts/polarSetup.ts': ['value', 'func'],
+  'scripts/polarSetup.test.ts': ['items', 'func'],
   'src/env.d.ts': ['data'],
   'src/app/api/desktop/session/route.ts': ['data'],
   'src/app/api/desktop/sign-in/route.ts': ['data']

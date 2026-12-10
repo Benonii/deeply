@@ -27,9 +27,13 @@ export function findMissingAPIKey(): string | null {
   return process.env[keyName] ? null : keyName;
 }
 
+export function readModelID(requestedModelID?: string): string {
+  return requestedModelID ?? process.env.AI_MODEL ?? DEFAULT_MODEL_IDS[readProvider()];
+}
+
 export function selectModel(effort: ModelEffort, requestedModelID?: string) {
   const provider = readProvider();
-  const modelID = requestedModelID ?? process.env.AI_MODEL ?? DEFAULT_MODEL_IDS[provider];
+  const modelID = readModelID(requestedModelID);
   return {
     model: provider === 'anthropic' ? anthropic(modelID) : openai(modelID),
     providerOptions: {
