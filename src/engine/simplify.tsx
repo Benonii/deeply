@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from '@farm.js/core/client';
 import { LoadingState } from '../components/ai/LoadingState';
 import { StreamingText } from '../components/ai/StreamingText';
-import { FREE_START_TEXT } from '../lib/money';
+import { FREE_PLAN_TEXT } from '../lib/allowance';
 
 export type SimplifyLevel = 1 | 2 | 3;
 export type SimplifyResult =
@@ -71,7 +71,7 @@ export function useSimplify(getText: () => string, context: () => string) {
         setState({
           kind: 'msg',
           level,
-          message: `Sign in to simplify explanations. New accounts get ${FREE_START_TEXT}.`
+          message: `Sign in to simplify explanations. New accounts get ${FREE_PLAN_TEXT}.`
         });
         handlers.onAuth();
       } else if (simplified.status === 'spend')

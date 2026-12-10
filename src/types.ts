@@ -14,7 +14,6 @@ import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
 import type { CodeSegment } from '../convex/lib/types';
 import type { CodeDiagram, CodeDiagramMessage } from '../convex/lib/types';
 import type { RunnableLanguage } from '../convex/lib/types';
-import type { BillingStatus, SpendDecision } from '../convex/lib/types';
 import type { GradeResult } from '../convex/player/types';
 import type { realtimeServerEventSchema } from './lib/validators';
 import type { ShellCourse } from './platform/model';
@@ -383,24 +382,38 @@ export interface AccountProfile {
   image: string | null;
 }
 
+export type Plan = 'free' | 'plus' | 'pro';
+
+export type PaidPlan = Exclude<Plan, 'free'>;
+
+export type SpendDecision = { kind: 'allowed' } | { kind: 'allowance_used'; plan: Plan; resetsAt: number };
+
+export type AllowanceUsedDecision = Extract<SpendDecision, { kind: 'allowance_used' }>;
+
 export interface SpendingView {
-  freeStartLeftMicros: number;
-  periodSpentMicros: number;
-  monthlyCapMicros: number;
-  billingStatus: BillingStatus;
+  plan: Plan;
+  weeklyAllowanceMicros: number;
+  weekSpentMicros: number;
+  resetsAt: number;
   decision: SpendDecision;
+  hasSubscription: boolean;
 }
+
+export type WeeklyUsage = Pick<SpendingView, 'weeklyAllowanceMicros' | 'weekSpentMicros'>;
+
+export interface PlanOffer {
+  plan: PaidPlan;
+  monthlyPriceCents: number;
+  allowanceMultiple: number;
+}
+
+export type PlanChangeResult = { url: string } | { message: string } | { error: string };
 
 export type BillingLinkResult = { url: string } | { error: string };
 
-export type BillingDestination = 'checkout' | 'portal';
+export type BillingAction = Plan | 'portal';
 
-export type SpendBlock = Exclude<SpendDecision, { kind: 'allowed' }>;
-
-export interface SpendBlockCopy {
-  message: string;
-  actionLabel: string;
-}
+export type BillingOutcome = { kind: 'message'; text: string } | { kind: 'error'; text: string };
 
 export interface AuthorizationRequestView {
   clientID: string;

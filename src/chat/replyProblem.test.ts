@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { CHAT_UNAVAILABLE_MESSAGE } from '../../convex/lib/chat';
-import { NEEDS_CARD_MESSAGE } from '../../convex/lib/spendMessages';
+import { formatAllowanceUsedMessage } from '../lib/allowance';
 import { readReplyNotice, readReplyProblem } from './replyProblem';
 
 const CUT_OFF = { kind: 'cut off', message: 'The reply was cut off.' };
@@ -27,8 +27,9 @@ describe('readReplyProblem', () => {
   });
 
   it('keeps the messages the chat server writes for people', () => {
-    const blocked = { code: 'AI_APICallError', message: NEEDS_CARD_MESSAGE, statusCode: 402 };
-    assert.deepEqual(readReplyProblem(blocked), { kind: 'server', message: NEEDS_CARD_MESSAGE });
+    const allowanceUsedMessage = formatAllowanceUsedMessage('free');
+    const blocked = { code: 'AI_APICallError', message: allowanceUsedMessage, statusCode: 402 };
+    assert.deepEqual(readReplyProblem(blocked), { kind: 'server', message: allowanceUsedMessage });
     const unavailable = { code: 'unknown', message: CHAT_UNAVAILABLE_MESSAGE };
     assert.deepEqual(readReplyProblem(unavailable), { kind: 'server', message: CHAT_UNAVAILABLE_MESSAGE });
   });

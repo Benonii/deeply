@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { AuiIf, ComposerPrimitive, useAui } from '@assistant-ui/react';
 
 import { useSpending } from '../account/billingHooks';
-import { readSpendBlock } from '../lib/money';
 import { ChatComposerContext } from './ChatComposerContext';
 import { ComposerImageButton } from './ComposerImageButton';
 import { ComposerImageChip } from './ComposerImageChip';
@@ -61,7 +60,7 @@ export const ChatComposer = () => {
   const answerPlaceholder = isNarrow ? SHORT_ANSWER_PLACEHOLDER : ANSWER_PLACEHOLDER;
   const askPlaceholder = isNarrow ? SHORT_PLACEHOLDER : PLACEHOLDER;
   const placeholder = explainBack.prompt ? answerPlaceholder : reading ? COURSE_PLACEHOLDER : askPlaceholder;
-  const isSpendBlocked = readSpendBlock(spending?.decision) !== null;
+  const isSpendBlocked = spending?.decision.kind === 'allowance_used';
   const blockSubmit = (event: FormEvent<HTMLFormElement>) => {
     if (isSpendBlocked) event.preventDefault();
   };
