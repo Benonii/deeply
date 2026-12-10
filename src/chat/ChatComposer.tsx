@@ -1,4 +1,5 @@
-import { AuiIf, ComposerPrimitive } from '@assistant-ui/react';
+import { useEffect } from 'react';
+import { AuiIf, ComposerPrimitive, useAui } from '@assistant-ui/react';
 
 import { useSpending } from '../account/billingHooks';
 import { readSpendBlock } from '../lib/money';
@@ -16,6 +17,7 @@ import { ComposerVoiceStatus } from './ComposerVoiceStatus';
 import { useActiveChatId, useSendOnSecondEnter } from './chatHooks';
 import { useExplainBackAnswer } from './explainBackAnswer';
 import { useHasFailedImage } from './imageHooks';
+import { takeSignedOutDraft } from './signedOutDraft';
 import { PaneIcon } from './PaneIcon';
 import { usePaneReading } from './turnStore';
 import { useContainerWidth } from './useContainerWidth';
@@ -24,7 +26,7 @@ import { useVoiceDictation } from './voiceHooks';
 import type { FormEvent } from 'react';
 import type { Attachment } from '@assistant-ui/react';
 
-const PLACEHOLDER = 'Ask for a course on anything…';
+export const PLACEHOLDER = 'Ask for a course on anything…';
 
 const COURSE_PLACEHOLDER = 'Ask about the course…';
 
@@ -47,6 +49,13 @@ export const ChatComposer = () => {
   const sendOnSecondEnter = useSendOnSecondEnter();
   const { containerReference: inputReference, containerWidth: inputWidth } = useContainerWidth<HTMLTextAreaElement>();
   const voice = useVoiceDictation(inputReference);
+  const aui = useAui();
+
+  useEffect(() => {
+    const draftText = takeSignedOutDraft();
+    const composer = aui.thread().composer();
+    if (draftText && !composer.getState().text) composer.setText(draftText);
+  }, [aui]);
 
   const isNarrow = inputWidth !== null && inputWidth < NARROW_INPUT_WIDTH;
   const answerPlaceholder = isNarrow ? SHORT_ANSWER_PLACEHOLDER : ANSWER_PLACEHOLDER;

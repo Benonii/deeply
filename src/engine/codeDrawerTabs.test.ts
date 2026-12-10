@@ -86,11 +86,13 @@ describe('the code drawer for an arrow', () => {
 });
 
 describe('the steps a sequence diagram shows', () => {
-  it('groups arrows under the steps that send them, in run order', () => {
+  it('lists every step in run order, with the arrows each one sends', () => {
     const steps = listDiagramSteps(logic, diagram);
     assert.deepEqual(
       steps.map((step) => [step.step, step.messages.length]),
       [
+        [0, 0],
+        [1, 0],
         [2, 3],
         [3, 2],
         [4, 3],
@@ -99,10 +101,12 @@ describe('the steps a sequence diagram shows', () => {
     );
   });
 
-  it('starts at the first step with arrows unless a step with arrows was picked', () => {
-    const steps = listDiagramSteps(logic, diagram);
-    assert.equal(findShownDiagramStep(steps, null), 2);
-    assert.equal(findShownDiagramStep(steps, 0), 2);
-    assert.equal(findShownDiagramStep(steps, 4), 4);
+  it('starts at the first step the reader needs unless a step was picked', () => {
+    assert.equal(
+      findShownDiagramStep(logic.steps, null),
+      logic.steps.findIndex((step) => !step.skippable)
+    );
+    assert.equal(findShownDiagramStep(logic.steps, 0), 0);
+    assert.equal(findShownDiagramStep(logic.steps, 4), 4);
   });
 });

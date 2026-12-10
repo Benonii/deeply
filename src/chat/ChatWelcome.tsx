@@ -1,6 +1,7 @@
 import { useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 
+import { SkeletonText } from '../components/SkeletonText';
 import { HomeAnimation } from './HomeAnimation';
 
 import type { AccountProfile } from '../types';
@@ -21,7 +22,13 @@ export const ChatWelcome = () => {
         <span className="chat-welcome-line">everything</span>
       </h1>
       <p className="chat-welcome-lede">
-        {firstName ? `Hey ${firstName}, what are we learning today?` : 'What are we learning today?'}
+        {profile === undefined ? (
+          <SkeletonText width="18em" />
+        ) : firstName ? (
+          `Hey ${firstName}, what are we learning today?`
+        ) : (
+          'What are we learning today?'
+        )}
       </p>
     </div>
   );

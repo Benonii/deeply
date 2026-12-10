@@ -35,7 +35,7 @@ export const CodeSequenceDiagram = ({
 }: CodeSequenceDiagramProps) => {
   const { logic, diagram } = source;
   const diagramSteps = listDiagramSteps(logic, diagram);
-  const shownStep = findShownDiagramStep(diagramSteps, pickedStep);
+  const shownStep = findShownDiagramStep(logic.steps, pickedStep);
   const stepNumbers = numberSteps(logic.steps);
   const pickStep = (step: number | null) => onPickStep(step, false);
   return (
@@ -84,7 +84,6 @@ export const CodeSequenceDiagram = ({
         steps={logic.steps}
         stepNumbers={stepNumbers}
         shownStep={shownStep}
-        listedSteps={diagramSteps.map((diagramStep) => diagramStep.step)}
         onPickStep={pickStep}
         onShowCode={onShowCode}
       />

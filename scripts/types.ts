@@ -135,6 +135,7 @@ export interface BackfillOptions {
   source: AuditSource;
   courseId?: string;
   isDryRun: boolean;
+  logicDirectory?: string;
   outputDirectory: string;
 }
 

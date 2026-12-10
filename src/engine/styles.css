@@ -156,6 +156,7 @@
 }
 html {
   scroll-behavior: smooth;
+  touch-action: manipulation;
 }
 body {
   margin: 0;
@@ -199,6 +200,15 @@ button {
 input {
   font: inherit;
   color: var(--fg);
+}
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  [contenteditable],
+  .chat-input {
+    font-size: max(16px, 1em) !important;
+  }
 }
 ul,
 ol {
@@ -1662,9 +1672,12 @@ li {
   margin-inline-end: auto;
 }
 .code .code-step-lines {
+  max-height: min(70vh, 36rem);
   margin: 0;
   padding: 12px 0;
-  overflow-x: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
   font: var(--font-size-sm) / 1.6 var(--font-mono);
   color: var(--code-fg);
   tab-size: 2;
@@ -2262,12 +2275,11 @@ li {
   display: block;
 }
 .flow-controls > button.play {
+  width: 28px;
+  height: 28px;
   background: var(--yellow);
   color: var(--on-accent);
   border-color: var(--yellow);
-}
-.flow-controls > button.play .lucide-play {
-  transform: translateX(1px);
 }
 .dots {
   display: flex;

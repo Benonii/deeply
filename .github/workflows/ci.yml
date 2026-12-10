@@ -19,5 +19,6 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run lint:names
+      - run: npm run lint:fields
       - run: npm test
       - run: npm run build

@@ -30,6 +30,12 @@ const readLineState = (row: Extract<CodeLineRow, { kind: 'line' }>, pickedStep: 
   return row.step === pickedStep ? 'code-step-line is-on' : 'code-step-line is-off';
 };
 
+const centerLineInContainer = (container: HTMLElement, line: Element): number => {
+  const lineBox = line.getBoundingClientRect();
+  const offsetInContent = lineBox.top - container.getBoundingClientRect().top + container.scrollTop;
+  return offsetInContent - (container.clientHeight - lineBox.height) / 2;
+};
+
 const readClickedStep = (event: MouseEvent): number | null => {
   if (!(event.target instanceof Element) || window.getSelection()?.isCollapsed === false) return null;
   const step = event.target.closest<HTMLElement>('[data-step]')?.dataset.step;
@@ -65,9 +71,11 @@ export const CodeStepLines = ({
 
   useEffect(() => {
     if (stepPick.step === null || !stepPick.shouldScroll) return;
-    const firstLine = containerReference.current?.querySelector(`[data-step="${stepPick.step}"]`);
+    const container = containerReference.current;
+    const firstLine = container?.querySelector(`[data-step="${stepPick.step}"]`);
+    if (!container || !firstLine) return;
     const behavior = window.matchMedia(REDUCED_MOTION_QUERY).matches ? 'instant' : 'smooth';
-    firstLine?.scrollIntoView({ block: 'center', inline: 'nearest', behavior });
+    container.scrollTo({ top: centerLineInContainer(container, firstLine), behavior });
   }, [stepPick]);
 
   return (

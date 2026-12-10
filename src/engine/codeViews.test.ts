@@ -5,7 +5,6 @@ import { codeLogicExamples } from '../../convex/checks/codeLogic/examples';
 import { ENVELOPE_PYTHON_SAMPLE } from '../../convex/lib/fixtures/envelopeSamples';
 import { chooseCodeView, listCodeLineRows, listCodeViews } from './codeViews';
 import { findNextStep, mapLinesToSteps } from './codeViews';
-import { findNextListedStep, findPreviousListedStep } from './codeViews';
 
 const { logic, typescriptSample } = codeLogicExamples;
 const pythonLineCount = ENVELOPE_PYTHON_SAMPLE.split('\n').length;
@@ -44,15 +43,6 @@ describe('the default code view', () => {
   it('ignores a remembered view the block does not have', () => {
     assert.equal(chooseFor(undefined, 'logic'), 'code');
     assert.equal(chooseFor(logicWithoutDiagram, 'diagram'), 'logic');
-  });
-});
-
-describe('moving between the steps a diagram shows', () => {
-  it('skips steps that have no arrows', () => {
-    assert.equal(findNextListedStep([2, 3, 4, 5], 2), 3);
-    assert.equal(findNextListedStep([2, 3, 4, 5], 5), null);
-    assert.equal(findPreviousListedStep([2, 3, 4, 5], 2), null);
-    assert.equal(findPreviousListedStep([2, 4], 4), 2);
   });
 });
 

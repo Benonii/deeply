@@ -7,7 +7,7 @@ import { listCodeVersions } from '../convex/lib/codeVersions.ts';
 import { CodeLogic } from '../convex/lib/courseSchema.ts';
 
 import type { CodeBlock, ModulePack } from '../convex/lib/courseSchema.ts';
-import type { BlockLogicResult, BlockNeedingLogic, BlockPlace } from './types.ts';
+import type { BlockLogicResult, BlockNeedingLogic, BlockPlace, ModuleToBackfill } from './types.ts';
 import type { ModuleBackfill, PlacedLogic } from './types.ts';
 
 const LOGIC_SCHEMA = JSON.stringify(z.toJSONSchema(CodeLogic, { io: 'input', unrepresentable: 'any' }));
@@ -31,6 +31,9 @@ export function listBlocksNeedingLogic(pack: ModulePack): BlockNeedingLogic[] {
     )
   );
 }
+
+export const nameLogicFile = (stored: ModuleToBackfill, { sectionIndex, blockIndex }: BlockPlace): string =>
+  `${stored.courseId}-module-${stored.moduleNumber}-${stored.pack.sections[sectionIndex].id}-block-${blockIndex + 1}`;
 
 export function buildBlockPack(pack: ModulePack, { sectionIndex, blockIndex }: BlockPlace): ModulePack {
   const section = pack.sections[sectionIndex];

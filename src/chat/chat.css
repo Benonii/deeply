@@ -38,6 +38,30 @@
   grid-template-columns: var(--chat-side-width) minmax(0, 1fr);
   height: 100dvh;
 }
+:root[data-keyboard='open'] .chat-shell {
+  position: fixed;
+  inset-inline: 0;
+  top: var(--visible-top);
+  height: var(--visible-height);
+  overflow: hidden;
+}
+:root[data-keyboard='open'] .chat-main {
+  height: 100%;
+}
+:root[data-keyboard='open'] .chat-home-recent {
+  display: none;
+}
+@media (pointer: coarse) {
+  .chat:has(.chat-welcome):has(.chat-input:focus) .chat-home-recent {
+    display: none;
+  }
+}
+:root[data-keyboard='open'] .chat:has(.chat-welcome) .chat-dock {
+  padding-bottom: 12px;
+}
+:root[data-keyboard='open'] .chat-home-animation {
+  --animation-size: min(200px, 100%, max(0px, calc(var(--visible-height) - 380px)));
+}
 .chat-shell.is-sidebar-hidden {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -455,8 +479,11 @@
 .btn.primary.chat-send:disabled,
 .btn.primary.chat-send:disabled:hover {
   background: var(--panel2);
-  color: var(--text-faint);
+  color: var(--text-subtle);
   cursor: default;
+}
+:root[data-scheme='dark'] .btn.primary.chat-send:disabled {
+  color: var(--text-body);
 }
 .chat-send .cpane-icon {
   width: 16px;
@@ -588,11 +615,13 @@
 }
 
 /* ---------------- welcome ---------------- */
-.chat-signed-out {
+.chat-notice {
   display: grid;
   gap: 18px;
-  align-content: start;
-  padding-top: 5vh;
+  align-content: center;
+  justify-items: center;
+  min-height: 100%;
+  text-align: center;
 }
 .chat-welcome {
   display: grid;
@@ -648,8 +677,21 @@
   color: var(--text-faint);
   font-weight: var(--font-weight-medium);
 }
-.chat-signin {
-  max-width: 460px;
+.chat:has(.chat-home-recent[aria-hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+.chat:has(.chat-home-recent[aria-hidden]) > .chat-viewport {
+  flex: 1 0 auto;
+}
+.chat:has(.chat-home-recent[aria-hidden]) > .chat-dock {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.chat-signed-out-input {
+  field-sizing: content;
+  max-height: 12lh;
 }
 
 /* ---------------- course cards ---------------- */
@@ -903,8 +945,7 @@
   .chat-said {
     max-width: 88%;
   }
-  .chat-welcome,
-  .chat-signed-out {
+  .chat-welcome {
     padding-top: 0;
   }
 }
@@ -1143,6 +1184,9 @@
   gap: 12px;
   margin-top: 28px;
 }
+.chat-home-recent[aria-hidden] {
+  visibility: hidden;
+}
 .chat-home-recent-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1173,6 +1217,17 @@
   color: var(--text-subtle);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
+}
+.chat-home-card-skeleton {
+  pointer-events: none;
+}
+.chat-home-card-skeleton .chat-item-mark {
+  border-color: transparent;
+}
+.chat-home-card-ring-skeleton {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
 }
 .chat-home-card .chat-item-ring {
   width: 16px;

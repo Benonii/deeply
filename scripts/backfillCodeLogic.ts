@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ConvexHttpClient } from 'convex/browser';
@@ -10,7 +10,7 @@ import { traceCodeLogic } from '../convex/lib/codeLogicTrace.ts';
 import { CodeLogic } from '../convex/lib/courseSchema.ts';
 import { findMissingAPIKey } from '../convex/lib/model.ts';
 import { readErrorMessage } from '../convex/lib/runnerOutput.ts';
-import { buildBlockPack, buildLogicPrompt, listBlocksNeedingLogic } from './codeLogicBackfill.ts';
+import { buildBlockPack, buildLogicPrompt, listBlocksNeedingLogic, nameLogicFile } from './codeLogicBackfill.ts';
 import { listPassingLogic, mergeBlockLogic, ONLY_BLOCK_PLACE, summarizeBackfill } from './codeLogicBackfill.ts';
 import { isModulePack, readTable } from './courseTables.ts';
 
@@ -23,6 +23,7 @@ const FROM_EXPORT_FLAG = '--from-export';
 const COURSE_FLAG = '--course';
 const OUTPUT_DIRECTORY_FLAG = '--out-dir';
 const DRY_RUN_FLAG = '--dry-run';
+const LOGIC_DIRECTORY_FLAG = '--logic-dir';
 const DEFAULT_OUTPUT_DIRECTORY = 'code-logic-backfill';
 const RETRY_LIMIT = 3;
 
@@ -34,7 +35,7 @@ const readFlagValue = (commandArguments: string[], flag: string): string | undef
 };
 
 const readOptions = (commandArguments: string[]): BackfillOptions => {
-  const valueFlags = [FROM_EXPORT_FLAG, COURSE_FLAG, OUTPUT_DIRECTORY_FLAG];
+  const valueFlags = [FROM_EXPORT_FLAG, COURSE_FLAG, OUTPUT_DIRECTORY_FLAG, LOGIC_DIRECTORY_FLAG];
   const deploymentArguments = commandArguments.filter(
     (argument, index) =>
       !valueFlags.includes(argument) && !valueFlags.includes(commandArguments[index - 1]) && argument !== DRY_RUN_FLAG
@@ -43,6 +44,7 @@ const readOptions = (commandArguments: string[]): BackfillOptions => {
     source: { exportDirectory: readFlagValue(commandArguments, FROM_EXPORT_FLAG), deploymentArguments },
     courseId: readFlagValue(commandArguments, COURSE_FLAG),
     isDryRun: commandArguments.includes(DRY_RUN_FLAG),
+    logicDirectory: readFlagValue(commandArguments, LOGIC_DIRECTORY_FLAG),
     outputDirectory: readFlagValue(commandArguments, OUTPUT_DIRECTORY_FLAG) ?? DEFAULT_OUTPUT_DIRECTORY
   };
 };
@@ -58,6 +60,26 @@ const listModulesToBackfill = (options: BackfillOptions): ModuleToBackfill[] =>
 const checkBlockLogic = async (blockPack: ModulePack, logic: CodeLogic): Promise<string[]> => {
   const candidate = mergeBlockLogic(blockPack, [{ place: ONLY_BLOCK_PLACE, logic }]);
   return listCodeLogicFixNotes(checkCodeLogic(candidate, await traceCodeLogic(candidate)));
+};
+
+const readWrittenLogic = async (
+  logicDirectory: string,
+  stored: ModuleToBackfill,
+  needing: BlockNeedingLogic
+): Promise<BlockLogicResult> => {
+  const { block, ...place } = needing;
+  const filePrefix = join(logicDirectory, nameLogicFile(stored, needing));
+  if (!existsSync(`${filePrefix}.json`)) {
+    writeFileSync(`${filePrefix}.prompt.txt`, `${buildLogicPrompt(block)}\n`);
+    return { ...place, hasPassed: false, attempts: 0, problems: [`no logic written yet in ${filePrefix}.json`] };
+  }
+  const parsed = CodeLogic.safeParse(JSON.parse(readFileSync(`${filePrefix}.json`, 'utf8')));
+  const notes = parsed.success
+    ? await checkBlockLogic(buildBlockPack(stored.pack, place), parsed.data)
+    : [parsed.error.message];
+  writeFileSync(`${filePrefix}.notes.txt`, `${notes.join('\n')}\n`);
+  const logic = parsed.success ? parsed.data : undefined;
+  return { ...place, hasPassed: notes.length === 0, attempts: 1, logic, problems: notes };
 };
 
 const generateBlockLogic = async (pack: ModulePack, needing: BlockNeedingLogic): Promise<BlockLogicResult> => {
@@ -109,9 +131,14 @@ const saveDryRun = (options: BackfillOptions, backfill: ModuleBackfill) =>
     `${JSON.stringify(backfill, null, 2)}\n`
   );
 
-const backfillModule = async (stored: ModuleToBackfill): Promise<ModuleBackfill> => {
+const backfillModule = async (options: BackfillOptions, stored: ModuleToBackfill): Promise<ModuleBackfill> => {
+  const { logicDirectory } = options;
   const blocks = await Promise.all(
-    listBlocksNeedingLogic(stored.pack).map((needing) => generateBlockLogic(stored.pack, needing))
+    listBlocksNeedingLogic(stored.pack).map((needing) =>
+      logicDirectory === undefined
+        ? generateBlockLogic(stored.pack, needing)
+        : readWrittenLogic(logicDirectory, stored, needing)
+    )
   );
   return {
     courseId: stored.courseId,
@@ -135,15 +162,16 @@ const finishModule = async (options: BackfillOptions, backfill: ModuleBackfill, 
 };
 
 const backfillCodeLogic = async (options: BackfillOptions): Promise<number> => {
-  const missingKeyName = findMissingAPIKey();
+  const missingKeyName = options.logicDirectory === undefined ? findMissingAPIKey() : null;
   if (missingKeyName !== null) throw new Error(`${missingKeyName} is not set`);
+  if (options.logicDirectory !== undefined) mkdirSync(options.logicDirectory, { recursive: true });
   if (options.source.exportDirectory !== undefined && !options.isDryRun)
     throw new Error(`${FROM_EXPORT_FLAG} reads a copy, so it only runs with ${DRY_RUN_FLAG}`);
   const client = options.isDryRun ? undefined : connectToDeployment();
   if (options.isDryRun) mkdirSync(options.outputDirectory, { recursive: true });
   const backfills: ModuleBackfill[] = [];
   for (const stored of listModulesToBackfill(options)) {
-    const backfill = await backfillModule(stored);
+    const backfill = await backfillModule(options, stored);
     await finishModule(options, backfill, client);
     backfills.push(backfill);
   }
