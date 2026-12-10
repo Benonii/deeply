@@ -24,7 +24,7 @@ export const PlanSection = () => {
       </div>
       {spending.decision.kind === 'allowance_used' && (
         <div className="acc-spend-block" role="status">
-          <p>{formatAllowanceUsedMessage(spending.decision.plan)}</p>
+          <p>{formatAllowanceUsedMessage(spending.decision)}</p>
         </div>
       )}
       <p className="acc-fine">

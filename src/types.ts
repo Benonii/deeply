@@ -11,6 +11,7 @@ import type { ChatDiagram, ChatListRow, PanePosition } from '../convex/lib/types
 import type { QuizQuestion, QuizResult } from '../convex/lib/types';
 import type { SubCourseProposal } from '../convex/lib/types';
 import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
+import type { PaidPlan, Plan, SpendDecision, SpendingSummary as SpendingView } from '../convex/lib/types';
 import type { CodeSegment } from '../convex/lib/types';
 import type { CodeDiagram, CodeDiagramMessage } from '../convex/lib/types';
 import type { RunnableLanguage } from '../convex/lib/types';
@@ -382,22 +383,9 @@ export interface AccountProfile {
   image: string | null;
 }
 
-export type Plan = 'free' | 'plus' | 'pro';
-
-export type PaidPlan = Exclude<Plan, 'free'>;
-
-export type SpendDecision = { kind: 'allowed' } | { kind: 'allowance_used'; plan: Plan; resetsAt: number };
+export type { PaidPlan, Plan, SpendDecision, SpendingSummary as SpendingView } from '../convex/lib/types';
 
 export type AllowanceUsedDecision = Extract<SpendDecision, { kind: 'allowance_used' }>;
-
-export interface SpendingView {
-  plan: Plan;
-  weeklyAllowanceMicros: number;
-  weekSpentMicros: number;
-  resetsAt: number;
-  decision: SpendDecision;
-  hasSubscription: boolean;
-}
 
 export type WeeklyUsage = Pick<SpendingView, 'weeklyAllowanceMicros' | 'weekSpentMicros'>;
 

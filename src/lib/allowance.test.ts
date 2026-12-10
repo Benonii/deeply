@@ -81,10 +81,17 @@ describe('reset day', () => {
 });
 
 describe('plan copy', () => {
-  it('matches the server message for a used-up week on each plan', () => {
-    assert.equal(formatAllowanceUsedMessage('free'), "You've used this week's free allowance. It resets Monday.");
-    assert.equal(formatAllowanceUsedMessage('plus'), "You've used this week's Plus allowance. It resets Monday.");
-    assert.equal(formatAllowanceUsedMessage('pro'), "You've used this week's Pro allowance. It resets Monday.");
+  it('names the plan and the local reset weekday for a used-up week', () => {
+    const mondayUTC = Date.UTC(2026, 11, 14);
+    const free = { kind: 'allowance_used' as const, plan: 'free' as const, resetsAt: mondayUTC };
+    const plus = { ...free, plan: 'plus' as const };
+    const pro = { ...free, plan: 'pro' as const };
+    assert.equal(formatAllowanceUsedMessage(free, 'UTC'), "You've used this week's free allowance. It resets Monday.");
+    assert.equal(formatAllowanceUsedMessage(plus, 'UTC'), "You've used this week's Plus allowance. It resets Monday.");
+    assert.equal(
+      formatAllowanceUsedMessage(pro, 'America/New_York'),
+      "You've used this week's Pro allowance. It resets Sunday."
+    );
   });
 
   it('describes each paid plan by monthly price and allowance size', () => {

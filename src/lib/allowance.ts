@@ -1,15 +1,18 @@
-import type { Plan, PlanOffer, SpendingView, WeeklyUsage } from '../types';
+import { PLAN_NAMES, PLAN_PRICE_CENTS, WEEKLY_ALLOWANCE_MICROS } from '../../convex/lib/billingPolicy';
+
+import type { AllowanceUsedDecision, PlanOffer, SpendingView, WeeklyUsage } from '../types';
+
+export { PLAN_NAMES };
 
 export const AVERAGE_MESSAGE_MICROS = 900;
 
 export const FREE_PLAN_TEXT = 'free use every week';
 
-export const PLAN_NAMES: Record<Plan, string> = { free: 'Free', plus: 'Plus', pro: 'Pro' };
-
-export const PLAN_OFFERS: PlanOffer[] = [
-  { plan: 'plus', monthlyPriceCents: 800, allowanceMultiple: 4 },
-  { plan: 'pro', monthlyPriceCents: 2000, allowanceMultiple: 12 }
-];
+export const PLAN_OFFERS: PlanOffer[] = (['plus', 'pro'] as const).map((plan) => ({
+  plan,
+  monthlyPriceCents: PLAN_PRICE_CENTS[plan],
+  allowanceMultiple: WEEKLY_ALLOWANCE_MICROS[plan] / WEEKLY_ALLOWANCE_MICROS.free
+}));
 
 const NOTE_USED_TENTHS = 8;
 
@@ -57,9 +60,9 @@ export function formatAllowanceNote(spending: SpendingView, timeZone?: string): 
   return `${readPercentLeft(spending)}% of this week's allowance left. Resets ${weekday}.`;
 }
 
-export function formatAllowanceUsedMessage(plan: Plan): string {
+export function formatAllowanceUsedMessage({ plan, resetsAt }: AllowanceUsedDecision, timeZone?: string): string {
   const allowanceName = plan === 'free' ? 'free' : PLAN_NAMES[plan];
-  return `You've used this week's ${allowanceName} allowance. It resets Monday.`;
+  return `You've used this week's ${allowanceName} allowance. It resets ${formatResetWeekday(resetsAt, timeZone)}.`;
 }
 
 export function formatMonthlyPrice(cents: number): string {

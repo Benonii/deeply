@@ -13,7 +13,7 @@ export const AllowanceUsedNotice = ({ decision, className }: AllowanceUsedNotice
   const plansAvailable = usePlansAvailable();
   return (
     <div className={className} role="status">
-      <p>{formatAllowanceUsedMessage(decision.plan)}</p>
+      <p>{formatAllowanceUsedMessage(decision)}</p>
       {plansAvailable && decision.plan !== 'pro' && (
         <Link className="btn ghost" href="/account">
           Upgrade
