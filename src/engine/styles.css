@@ -200,6 +200,14 @@ input {
   font: inherit;
   color: var(--fg);
 }
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  .chat-input {
+    font-size: max(16px, 1em) !important;
+  }
+}
 ul,
 ol {
   color: var(--text-body);
