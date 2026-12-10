@@ -8,7 +8,7 @@ import { courseRequestParent } from './lib/courseRequests';
 import { chatImageMediaType, chatMemory, chatMessageRole } from './lib/validators';
 import { conceptActivityRow, quickCheckAnswerRow } from './lib/validators';
 import { conceptScore, masteryRow, quizAttemptAnswer } from './lib/validators';
-import { billingStatus, usageRow } from './lib/validators';
+import { plan, usageRow } from './lib/validators';
 
 export default defineSchema({
   progress: defineTable({
@@ -37,18 +37,18 @@ export default defineSchema({
     userId: v.string(),
     credits: v.number(),
     lifetimePurchased: v.number(),
-    freeStartLeftMicros: v.optional(v.number()),
-    monthlyCapMicros: v.optional(v.number()),
-    billingStatus: v.optional(billingStatus),
-    periodStartAt: v.optional(v.number()),
-    periodSpentMicros: v.optional(v.number()),
+    plan: v.optional(plan),
+    weekStartAt: v.optional(v.number()),
+    weekSpentMicros: v.optional(v.number()),
     polarSubscriptionId: v.optional(v.string())
   }).index('by_user', ['userId']),
 
-  usage: defineTable(usageRow)
-    .index('by_user', ['userId'])
-    .index('by_ref', ['ref'])
-    .index('by_payer_reported', ['payer', 'reportedAt']),
+  usage: defineTable(usageRow).index('by_user', ['userId']).index('by_ref', ['ref']).index('by_plan', ['plan']),
+
+  costAlerts: defineTable({ dayStartAt: v.number(), thresholdMicros: v.number() }).index('by_day_threshold', [
+    'dayStartAt',
+    'thresholdMicros'
+  ]),
 
   ledger: defineTable({
     userId: v.string(),

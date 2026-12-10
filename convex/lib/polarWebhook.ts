@@ -1,4 +1,4 @@
-import type { BillingStatus } from './types';
+import type { PaidPlan, Plan } from './types';
 import type { PolarSubscriptionStatus } from './polarTypes';
 
 const encoder = new TextEncoder();
@@ -50,19 +50,18 @@ export async function readVerifiedPolarWebhook(request: Request, secret: string,
   return (await hasValidSignature(content, signatures, secret)) ? body : null;
 }
 
-export function readBillingStatusForSubscription(status: PolarSubscriptionStatus): BillingStatus | null {
+export function readPlanForSubscription(status: PolarSubscriptionStatus, productPlan: PaidPlan): Plan | null {
   switch (status) {
     case 'active':
     case 'trialing':
-      return 'active';
+      return productPlan;
     case 'past_due':
     case 'unpaid':
-      return 'past_due';
     case 'canceled':
     case 'incomplete_expired':
     case 'paused':
     case 'trial_ended':
-      return 'canceled';
+      return 'free';
     case 'incomplete':
       return null;
     default: {

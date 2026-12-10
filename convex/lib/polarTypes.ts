@@ -1,7 +1,7 @@
 import type { z } from 'zod';
-import type { Id } from '../_generated/dataModel';
 import type { POLAR_API_URLS } from './polarCatalog';
 import type { polarSubscriptionStatus } from './polarValidators';
+import type { PaidPlan, Plan } from './types';
 
 export type PolarServer = keyof typeof POLAR_API_URLS;
 
@@ -17,25 +17,33 @@ export type PolarResponse = { kind: 'accepted'; body: unknown } | { kind: 'faile
 
 export type BillingLinkResult = { url: string } | { error: string };
 
-export interface UnreportedUsageRow {
-  id: Id<'usage'>;
+export type PlanChangeResult = { url: string } | { message: string } | { error: string };
+
+export type PlanProductIDs = Record<PaidPlan, string>;
+
+export interface BillingWallet {
+  plan: Plan;
+  polarSubscriptionId: string | undefined;
+}
+
+export interface CheckoutInput {
   userId: string;
-  retailMicros: number;
+  email: string;
+  productID: string;
+  returnURL: string;
 }
 
-export interface UsageWindow {
-  windowStartAt: number;
-  rows: UnreportedUsageRow[];
-}
+export type ProrationBehavior = 'invoice' | 'next_period';
 
-export interface UsageEvent {
+export type PlanChange =
+  | { kind: 'unchanged' }
+  | { kind: 'no_subscription' }
+  | { kind: 'checkout'; plan: PaidPlan }
+  | { kind: 'cancel'; subscriptionID: string }
+  | { kind: 'switch'; plan: PaidPlan; subscriptionID: string; proration: ProrationBehavior };
+
+export interface PlanProduct {
   name: string;
-  external_customer_id: string;
-  external_id: string;
-  metadata: Record<string, number>;
-}
-
-export interface ReportableUsage {
-  event: UsageEvent;
-  rowIds: Id<'usage'>[];
+  description: string;
+  priceCents: number;
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { readBillingStatusForSubscription, readVerifiedPolarWebhook } from './polarWebhook';
+import { readPlanForSubscription, readVerifiedPolarWebhook } from './polarWebhook';
 
 const secret = 'whsec_dGVzdC1zZWNyZXQtZm9yLXdlYmhvb2tz';
 const body = JSON.stringify({ type: 'subscription.active' });
@@ -41,13 +41,18 @@ describe('readVerifiedPolarWebhook', () => {
   });
 });
 
-describe('readBillingStatusForSubscription', () => {
-  it('maps every subscription status to the wallet billing status', () => {
-    assert.equal(readBillingStatusForSubscription('active'), 'active');
-    assert.equal(readBillingStatusForSubscription('trialing'), 'active');
-    assert.equal(readBillingStatusForSubscription('past_due'), 'past_due');
-    assert.equal(readBillingStatusForSubscription('unpaid'), 'past_due');
-    assert.equal(readBillingStatusForSubscription('canceled'), 'canceled');
-    assert.equal(readBillingStatusForSubscription('incomplete'), null);
+describe('readPlanForSubscription', () => {
+  it('gives an active or trialing subscription the plan of its product', () => {
+    assert.equal(readPlanForSubscription('active', 'plus'), 'plus');
+    assert.equal(readPlanForSubscription('trialing', 'pro'), 'pro');
+  });
+
+  it('drops a failed, ended or paused subscription to free', () => {
+    for (const status of ['past_due', 'unpaid', 'canceled', 'incomplete_expired', 'paused', 'trial_ended'] as const)
+      assert.equal(readPlanForSubscription(status, 'pro'), 'free');
+  });
+
+  it('ignores a subscription still waiting for its first payment', () => {
+    assert.equal(readPlanForSubscription('incomplete', 'plus'), null);
   });
 });

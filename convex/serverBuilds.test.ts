@@ -9,6 +9,7 @@ import { describeCourseRequest } from './mcp/format';
 import { takeOverUnclaimedRequest } from './serverBuilds';
 import { toRequestCard } from './lib/courseCards';
 import { createMemoryDatabase } from './lib/memoryDatabase.fixture';
+import { readWeekStartAt, WEEKLY_ALLOWANCE_MICROS } from './lib/billingPolicy';
 import { SERVER_BUILT_REFUSAL, settleServerBuiltRequest } from './lib/serverBuilds';
 
 import type { FunctionReference } from 'convex/server';
@@ -101,7 +102,13 @@ describe('the server build fallback', () => {
   it('keeps a request queued and checks again in an hour when the user cannot pay for the build', async () => {
     const { context, scheduledCalls, listRows } = createMemoryDatabase();
     const { requestId } = await startRequest(context);
-    await context.db.insert('wallets', { userId: owner, credits: 0, lifetimePurchased: 0, freeStartLeftMicros: 0 });
+    await context.db.insert('wallets', {
+      userId: owner,
+      credits: 0,
+      lifetimePurchased: 0,
+      weekStartAt: readWeekStartAt(now),
+      weekSpentMicros: WEEKLY_ALLOWANCE_MICROS.free
+    });
     now += THIRTY_MINUTES;
 
     assert.deepEqual(await takeOverUnclaimedRequest(context, requestId), { kind: 'deferred', retryAfterMs: HOUR });

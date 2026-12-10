@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { archivePacks, ensureBenefit, ensureMeter, ensureProduct, pointWebhook } from './polarSetup.ts';
+import { archivePacks, archivePayAsYouGo, ensurePlanProduct, pointWebhook } from './polarSetup.ts';
 
 import type { PolarRequest } from '../convex/lib/polarTypes.ts';
 import type { PolarSetupClient } from './types.ts';
@@ -13,8 +13,6 @@ interface StoredRecord {
 
 function createCatalogClient(webhookURL: string) {
   const collections: Record<string, StoredRecord[]> = {
-    meters: [],
-    benefits: [],
     products: [
       {
         id: 'pack1',
@@ -23,18 +21,26 @@ function createCatalogClient(webhookURL: string) {
         is_recurring: false,
         recurring_interval: null,
         metadata: { credits: 300 },
-        prices: [],
-        benefits: []
+        prices: []
+      },
+      {
+        id: 'payg1',
+        name: 'Deeply pay as you go',
+        is_archived: false,
+        is_recurring: true,
+        recurring_interval: 'month',
+        metadata: {},
+        prices: [{ amount_type: 'fixed', is_archived: false, price_amount: 300 }]
       }
     ],
     'webhooks/endpoints': [{ id: 'endpoint1', url: webhookURL, events: ['order.paid'] }]
   };
   const writes: PolarRequest[] = [];
   const readPath = (path: string) => {
-    const match = /^\/v1\/(webhooks\/endpoints|meters|benefits|products)\/?([^/?]*)\/?([a-z]*)/.exec(path);
+    const match = /^\/v1\/(webhooks\/endpoints|products)\/?([^/?]*)/.exec(path);
     if (!match) throw new Error(`unexpected path ${path}`);
-    const [, collection, recordID, child] = match;
-    return { collection, recordID, child };
+    const [, collection, recordID] = match;
+    return { collection, recordID };
   };
   const createRecord = (collection: string, body: Record<string, unknown>): StoredRecord => {
     const record: StoredRecord = { id: `${collection}${collections[collection].length + 1}`, ...body };
@@ -44,7 +50,6 @@ function createCatalogClient(webhookURL: string) {
         is_archived: false,
         is_recurring: true,
         metadata: {},
-        benefits: [],
         prices: prices.map((price) => ({ ...price, is_archived: false }))
       });
     collections[collection].push(record);
@@ -57,46 +62,57 @@ function createCatalogClient(webhookURL: string) {
     write: async (request) => {
       writes.push(request);
       const body: Record<string, unknown> = { ...(request.body ?? {}) };
-      const { collection, recordID, child } = readPath(request.path);
+      const { collection, recordID } = readPath(request.path);
       if (!recordID) return createRecord(collection, body);
       const record = collections[collection].find((stored) => stored.id === recordID);
       if (!record) throw new Error(`no ${collection} ${recordID}`);
-      if (child === 'benefits')
-        record.benefits = (Array.isArray(body.benefits) ? body.benefits : []).map((benefitID) => ({ id: benefitID }));
-      else Object.assign(record, body);
-      return record;
+      return Object.assign(record, body);
     }
   };
   return { client, writes, collections };
 }
 
 async function runSetup(client: PolarSetupClient, webhookURL: string) {
-  const meterID = await ensureMeter(client);
-  const benefitID = await ensureBenefit(client, meterID);
-  const productID = await ensureProduct(client, meterID, benefitID);
+  const plusProductID = await ensurePlanProduct(client, 'plus');
+  const proProductID = await ensurePlanProduct(client, 'pro');
   await pointWebhook(client, webhookURL);
   await archivePacks(client);
-  return { meterID, benefitID, productID };
+  await archivePayAsYouGo(client);
+  return { plusProductID, proProductID };
 }
 
 describe('Polar setup', () => {
   const webhookURL = 'https://deployment.example/polar/events';
 
-  it('creates the catalog once and finds it by name the second time', async () => {
+  it('creates the two monthly plans once and finds them by name the second time', async () => {
     const catalog = createCatalogClient(webhookURL);
     const first = await runSetup(catalog.client, webhookURL);
-    const firstWrites = catalog.writes.map((write) => `${write.method} ${write.path}`);
-    assert.deepEqual(firstWrites, [
-      'POST /v1/meters/',
-      'POST /v1/benefits/',
-      'POST /v1/products/',
-      `POST /v1/products/${first.productID}/benefits`,
-      'PATCH /v1/webhooks/endpoints/endpoint1',
-      'PATCH /v1/products/pack1'
-    ]);
+    assert.deepEqual(
+      catalog.writes.map((write) => `${write.method} ${write.path}`),
+      [
+        'POST /v1/products/',
+        'POST /v1/products/',
+        'PATCH /v1/webhooks/endpoints/endpoint1',
+        'PATCH /v1/products/pack1',
+        'PATCH /v1/products/payg1'
+      ]
+    );
+    assert.deepEqual(catalog.writes[0].body, {
+      name: 'Deeply Plus',
+      description: '$3 of Deeply use every week, 4x the free plan. Resets Monday 00:00 UTC.',
+      recurring_interval: 'month',
+      prices: [{ amount_type: 'fixed', price_amount: 800 }]
+    });
+    assert.deepEqual(catalog.writes[1].body, {
+      name: 'Deeply Pro',
+      description: '$9 of Deeply use every week, 12x the free plan. Resets Monday 00:00 UTC.',
+      recurring_interval: 'month',
+      prices: [{ amount_type: 'fixed', price_amount: 2000 }]
+    });
     catalog.writes.length = 0;
     const second = await runSetup(catalog.client, webhookURL);
     assert.deepEqual(second, first);
+    assert.notEqual(first.plusProductID, first.proProductID);
     assert.deepEqual(
       catalog.writes.map((write) => `${write.method} ${write.path}`),
       ['PATCH /v1/webhooks/endpoints/endpoint1']
@@ -104,9 +120,17 @@ describe('Polar setup', () => {
     assert.equal(catalog.collections['webhooks/endpoints'].length, 1);
   });
 
-  it('refuses to reuse a meter whose aggregation differs', async () => {
+  it('refuses to reuse a plan product with another price', async () => {
     const catalog = createCatalogClient(webhookURL);
-    catalog.collections.meters.push({ id: 'meter9', name: 'Deeply usage', filter: {}, aggregation: { func: 'count' } });
-    await assert.rejects(ensureMeter(catalog.client), /another filter or aggregation/);
+    catalog.collections.products.push({
+      id: 'plus9',
+      name: 'Deeply Plus',
+      is_archived: false,
+      is_recurring: true,
+      recurring_interval: 'month',
+      metadata: {},
+      prices: [{ amount_type: 'fixed', is_archived: false, price_amount: 500 }]
+    });
+    await assert.rejects(ensurePlanProduct(catalog.client, 'plus'), /exists with other prices/);
   });
 });

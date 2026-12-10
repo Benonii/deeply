@@ -138,14 +138,7 @@ export const usageKind = v.union(
   v.literal('serverCourseBuild')
 );
 
-export const usagePayer = v.union(v.literal('free'), v.literal('card'));
-
-export const billingStatus = v.union(
-  v.literal('free'),
-  v.literal('active'),
-  v.literal('past_due'),
-  v.literal('canceled')
-);
+export const plan = v.union(v.literal('free'), v.literal('plus'), v.literal('pro'));
 
 export const meteredUsage = v.object({
   inputTokens: v.optional(v.number()),
@@ -161,8 +154,7 @@ export const usageRow = v.object({
   ref: v.string(),
   retailMicros: v.number(),
   modelCostMicros: v.number(),
-  payer: usagePayer,
-  reportedAt: v.optional(v.number())
+  plan
 });
 
 export const recordUsageInput = v.object({

@@ -147,6 +147,7 @@ export interface PolarSetupOptions {
   server: PolarServer;
   webhookURL: string | undefined;
   shouldArchivePacks: boolean;
+  shouldArchivePayAsYouGo: boolean;
   isDryRun: boolean;
 }
 

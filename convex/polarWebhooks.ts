@@ -1,9 +1,10 @@
 import { v } from 'convex/values';
 import { internal } from './_generated/api';
 import { httpAction, internalMutation } from './_generated/server';
-import { readBillingStatusForSubscription, readVerifiedPolarWebhook } from './lib/polarWebhook';
+import { readPlanForProduct, readPlanProductIDs } from './lib/polarPlans';
+import { readPlanForSubscription, readVerifiedPolarWebhook } from './lib/polarWebhook';
 import { polarSubscriptionPayload, polarWebhookEnvelope } from './lib/polarValidators';
-import { billingStatus } from './lib/validators';
+import { plan } from './lib/validators';
 import { ensureWallet } from './wallet';
 
 function respondAccepted(): Response {
@@ -18,14 +19,14 @@ function readJSON(body: string): unknown {
   }
 }
 
-export const applySubscriptionStatus = internalMutation({
-  args: { userId: v.string(), subscriptionId: v.string(), status: billingStatus },
-  handler: async (context, { userId, subscriptionId, status }) => {
+export const applySubscriptionPlan = internalMutation({
+  args: { userId: v.string(), subscriptionId: v.string(), plan },
+  handler: async (context, { userId, subscriptionId, plan }) => {
     const wallet = await ensureWallet(context, userId);
     const isOtherSubscription =
       wallet.polarSubscriptionId !== undefined && wallet.polarSubscriptionId !== subscriptionId;
-    if (isOtherSubscription && status !== 'active') return { applied: false };
-    await context.db.patch(wallet._id, { billingStatus: status, polarSubscriptionId: subscriptionId });
+    if (isOtherSubscription && plan === 'free') return { applied: false };
+    await context.db.patch(wallet._id, { plan, polarSubscriptionId: subscriptionId });
     return { applied: true };
   }
 });
@@ -45,21 +46,23 @@ export const handlePolarWebhook = httpAction(async (context, request) => {
     return new Response('Unexpected subscription payload', { status: 400 });
   }
   const subscription = payload.data.data;
-  if (subscription.product_id !== process.env.POLAR_PAYG_PRODUCT_ID) return respondAccepted();
+  const productPlan = readPlanForProduct(subscription.product_id, readPlanProductIDs());
+  if (!productPlan) return respondAccepted();
   const userId = subscription.customer.external_id;
-  const status = readBillingStatusForSubscription(subscription.status);
+  const plan = readPlanForSubscription(subscription.status, productPlan);
   if (!userId) console.error('Polar subscription has no external customer id', subscription.id);
-  if (!userId || !status) return respondAccepted();
-  const statusChange = await context.runMutation(internal.polarWebhooks.applySubscriptionStatus, {
+  if (!userId || !plan) return respondAccepted();
+  const planChange = await context.runMutation(internal.polarWebhooks.applySubscriptionPlan, {
     userId,
     subscriptionId: subscription.id,
-    status
+    plan
   });
   console.log('Polar subscription webhook', {
     type: payload.data.type,
     subscriptionId: subscription.id,
-    status,
-    ...statusChange
+    status: subscription.status,
+    plan,
+    ...planChange
   });
   return respondAccepted();
 });

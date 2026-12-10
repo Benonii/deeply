@@ -1,8 +1,9 @@
-import { MONTHLY_MINIMUM_MICROS } from './billingPolicy';
+import { PLAN_NAMES, PLAN_PRICE_CENTS, WEEKLY_ALLOWANCE_MICROS } from './billingPolicy';
+
+import type { PlanProduct } from './polarTypes';
+import type { PaidPlan } from './types';
 
 const MICROS_PER_DOLLAR = 1_000_000;
-
-const MICROS_PER_CENT = 10_000;
 
 export const POLAR_API_VERSION = '2026-10';
 
@@ -11,23 +12,22 @@ export const POLAR_API_URLS = {
   production: 'https://api.polar.sh'
 } as const;
 
-export const USAGE_EVENT_NAME = 'deeply_usage';
-
-export const USAGE_EVENT_AMOUNT_KEY = 'retail_micros';
-
-export const USAGE_METER_NAME = 'Deeply usage';
-
 export const PAY_AS_YOU_GO_PRODUCT_NAME = 'Deeply pay as you go';
 
-export const PAY_AS_YOU_GO_DESCRIPTION = `Pay for what you use each month. $${MONTHLY_MINIMUM_MICROS / MICROS_PER_DOLLAR} minimum, which includes the first $${MONTHLY_MINIMUM_MICROS / MICROS_PER_DOLLAR} of usage.`;
+function describePlan(plan: PaidPlan): string {
+  const weeklyDollars = WEEKLY_ALLOWANCE_MICROS[plan] / MICROS_PER_DOLLAR;
+  const multiple = WEEKLY_ALLOWANCE_MICROS[plan] / WEEKLY_ALLOWANCE_MICROS.free;
+  return `$${weeklyDollars} of Deeply use every week, ${multiple}x the free plan. Resets Monday 00:00 UTC.`;
+}
 
-export const INCLUDED_USAGE_DESCRIPTION = `$${MONTHLY_MINIMUM_MICROS / MICROS_PER_DOLLAR} of usage included each month`;
+function buildPlanProduct(plan: PaidPlan): PlanProduct {
+  return { name: `Deeply ${PLAN_NAMES[plan]}`, description: describePlan(plan), priceCents: PLAN_PRICE_CENTS[plan] };
+}
 
-export const INCLUDED_USAGE_MICROS = MONTHLY_MINIMUM_MICROS;
-
-export const MONTHLY_BASE_PRICE_CENTS = MONTHLY_MINIMUM_MICROS / MICROS_PER_CENT;
-
-export const CENTS_PER_USAGE_MICRO = String(1 / MICROS_PER_CENT);
+export const PLAN_PRODUCTS: Record<PaidPlan, PlanProduct> = {
+  plus: buildPlanProduct('plus'),
+  pro: buildPlanProduct('pro')
+};
 
 export const SUBSCRIPTION_WEBHOOK_EVENTS = [
   'subscription.created',

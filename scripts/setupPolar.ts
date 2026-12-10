@@ -1,6 +1,6 @@
 import { sendPolarRequest, isPolarServer } from '../convex/lib/polarApi.ts';
 import { POLAR_API_URLS } from '../convex/lib/polarCatalog.ts';
-import { archivePacks, ensureBenefit, ensureMeter, ensureProduct, pointWebhook } from './polarSetup.ts';
+import { archivePacks, archivePayAsYouGo, ensurePlanProduct, pointWebhook } from './polarSetup.ts';
 
 import type { PolarRequest } from '../convex/lib/polarTypes.ts';
 import type { PolarSetupClient, PolarSetupOptions } from './types.ts';
@@ -8,6 +8,7 @@ import type { PolarSetupClient, PolarSetupOptions } from './types.ts';
 const SERVER_FLAG = '--server';
 const WEBHOOK_URL_FLAG = '--webhook-url';
 const ARCHIVE_PACKS_FLAG = '--archive-packs';
+const ARCHIVE_PAY_AS_YOU_GO_FLAG = '--archive-pay-as-you-go';
 const DRY_RUN_FLAG = '--dry-run';
 
 function readFlagValue(commandArguments: string[], flag: string): string | undefined {
@@ -22,6 +23,7 @@ function readOptions(commandArguments: string[]): PolarSetupOptions {
     server,
     webhookURL: readFlagValue(commandArguments, WEBHOOK_URL_FLAG),
     shouldArchivePacks: commandArguments.includes(ARCHIVE_PACKS_FLAG),
+    shouldArchivePayAsYouGo: commandArguments.includes(ARCHIVE_PAY_AS_YOU_GO_FLAG),
     isDryRun: commandArguments.includes(DRY_RUN_FLAG)
   };
 }
@@ -51,15 +53,16 @@ async function setUpPolar(commandArguments: string[]): Promise<void> {
   const token = process.env.POLAR_SETUP_TOKEN;
   if (!token) throw new Error('Set POLAR_SETUP_TOKEN to an organization access token');
   const client = createClient(options, token);
-  const meterID = await ensureMeter(client);
-  const benefitID = await ensureBenefit(client, meterID);
-  const productID = await ensureProduct(client, meterID, benefitID);
+  const plusProductID = await ensurePlanProduct(client, 'plus');
+  const proProductID = await ensurePlanProduct(client, 'pro');
   if (options.webhookURL) await pointWebhook(client, options.webhookURL);
   if (options.shouldArchivePacks) await archivePacks(client);
-  console.log(`\nMeter ${meterID}\nBenefit ${benefitID}\nProduct ${productID}\n`);
-  console.log('Set on the Convex deployment:');
+  if (options.shouldArchivePayAsYouGo) await archivePayAsYouGo(client);
+  console.log('\nSet on the Convex deployment:');
   console.log(`npx convex env set POLAR_SERVER ${options.server}`);
-  console.log(`npx convex env set POLAR_PAYG_PRODUCT_ID ${productID}`);
+  console.log(`npx convex env set POLAR_PLUS_PRODUCT_ID ${plusProductID}`);
+  console.log(`npx convex env set POLAR_PRO_PRODUCT_ID ${proProductID}`);
+  console.log('npx convex env remove POLAR_PAYG_PRODUCT_ID');
   console.log('POLAR_ORGANIZATION_TOKEN and POLAR_WEBHOOK_SECRET must also be set.');
 }
 

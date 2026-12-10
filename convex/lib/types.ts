@@ -14,8 +14,8 @@ import type { conceptActivityRow, masteryCard, masteryRow } from './validators';
 import type { chatCourseKind, courseChatOpening } from './validators';
 import type { chatImageMediaType, chatMemory, conceptScore } from './validators';
 import type { quizAttemptAnswer } from './validators';
-import type { billingStatus, meteredUsage, usageKind } from './validators';
-import type { recordUsageInput, usagePayer } from './validators';
+import type { meteredUsage, plan, recordUsageInput } from './validators';
+import type { usageKind } from './validators';
 import type { quickCheckAnswerRow, quizChoice } from './validators';
 import type { ConceptMap } from './conceptMapSchema';
 import type { Block, CodeLogic, CoursePack } from './courseSchema';
@@ -1075,9 +1075,9 @@ export type MeteredUsage = Infer<typeof meteredUsage>;
 
 export type UsageRowKind = Infer<typeof usageKind>;
 
-export type UsagePayer = Infer<typeof usagePayer>;
+export type Plan = Infer<typeof plan>;
 
-export type BillingStatus = Infer<typeof billingStatus>;
+export type PaidPlan = Exclude<Plan, 'free'>;
 
 export interface ModelPrice {
   inputMicrosPerMillion: number;
@@ -1091,32 +1091,74 @@ export interface UsageCharge {
   retailMicros: number;
 }
 
-export type SpendWallet = Pick<
-  Doc<'wallets'>,
-  'freeStartLeftMicros' | 'monthlyCapMicros' | 'billingStatus' | 'periodStartAt' | 'periodSpentMicros'
->;
+export type SpendWallet = Pick<Doc<'wallets'>, 'plan' | 'weekStartAt' | 'weekSpentMicros'>;
 
-export type SpendDecision =
-  | { kind: 'allowed'; payer: UsagePayer }
-  | { kind: 'needs_card' }
-  | { kind: 'cap_reached'; capMicros: number }
-  | { kind: 'past_due' };
+export type WeekSpend = Required<Pick<Doc<'wallets'>, 'weekStartAt' | 'weekSpentMicros'>>;
 
-export interface UsagePortion extends UsageCharge {
-  payer: UsagePayer;
-}
+export type SpendDecision = { kind: 'allowed' } | { kind: 'allowance_used'; plan: Plan; resetsAt: number };
 
-export interface RecordedUsage {
+export interface RecordedUsage extends UsageCharge {
   isDuplicate: boolean;
-  rows: UsagePortion[];
 }
 
 export type RecordUsageInput = Infer<typeof recordUsageInput>;
 
-export type BlockedSpendKind = Exclude<SpendDecision['kind'], 'allowed'>;
-
 export interface ChatTurnAllowance {
   decision: SpendDecision;
+}
+
+export interface SpendingSummary {
+  plan: Plan;
+  weeklyAllowanceMicros: number;
+  weekSpentMicros: number;
+  resetsAt: number;
+  decision: SpendDecision;
+  hasSubscription: boolean;
+}
+
+export interface UserCost {
+  userId: string;
+  modelCostMicros: number;
+}
+
+export interface FreeCostSummary {
+  totalModelCostMicros: number;
+  activeUserCount: number;
+  topUsers: UserCost[];
+}
+
+export interface CostAlertInput {
+  summary: FreeCostSummary;
+  thresholdMicros: number;
+  dayStartAt: number;
+  emailsByUser: Record<string, string>;
+}
+
+export interface CostAlertDelivery {
+  apiKey: string;
+  from: string;
+  to: string;
+}
+
+export interface EmailMessage {
+  from: string;
+  to: string;
+  subject: string;
+  text: string;
+}
+
+export type EmailSendResult = { kind: 'sent' } | { kind: 'failed'; message: string };
+
+export interface FreeUsagePage {
+  rows: UserCost[];
+  continueCursor: string;
+  isDone: boolean;
+}
+
+export interface CostCheckResult {
+  totalModelCostMicros: number;
+  activeUserCount: number;
+  sentThresholds: number[];
 }
 
 export type TurnAdmission =
