@@ -9,6 +9,7 @@ import { ChatSidebar } from './ChatSidebar';
 import { CoursePane } from './CoursePane';
 import { DiagramPane } from './DiagramPane';
 import { useChatRows } from './chatHooks';
+import { useKeyboardViewport } from './keyboardHooks';
 import { useSavePaneModule } from './chatSpotHooks';
 import { PHONE_MEDIA_QUERY, TABLET_MEDIA_QUERY } from './layout';
 import { formatPaneModuleParameter } from './paneParams';
@@ -33,6 +34,7 @@ function readPaneClass(isShown: boolean, isSheet: boolean): string {
 }
 
 export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
+  useKeyboardViewport();
   const isPhone = useMediaQuery(PHONE_MEDIA_QUERY);
   const isTablet = useMediaQuery(TABLET_MEDIA_QUERY);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);

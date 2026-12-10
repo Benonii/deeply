@@ -156,6 +156,7 @@
 }
 html {
   scroll-behavior: smooth;
+  touch-action: manipulation;
 }
 body {
   margin: 0;
