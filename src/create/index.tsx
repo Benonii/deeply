@@ -6,9 +6,8 @@ import { Link, navigateTo } from '@farm.js/core/client';
 import { usePathname } from '@farm.js/core/navigation';
 import { openSignIn } from '../account';
 import { useSpending } from '../account/billingHooks';
-import { SpendBlockNotice } from '../account/SpendBlockNotice';
-import { MONTHLY_CAP_ANCHOR } from '../account/spendCopy';
-import { FREE_START_TEXT, readSpendBlock, SERVER_COURSE_PRICE_TEXT } from '../lib/money';
+import { AllowanceUsedNotice } from '../account/AllowanceUsedNotice';
+import { FREE_PLAN_TEXT } from '../lib/allowance';
 import { useConvexClient } from '../platform/convexClient';
 import { LoadingState } from '../components/ai/LoadingState';
 import { ThinkingTrace } from '../components/ai/ThinkingTrace';
@@ -80,7 +79,7 @@ function Form() {
   const spending = useSpending();
   const auth = useConvexAuth();
   const isSignedOut = !auth.isLoading && !auth.isAuthenticated;
-  const block = readSpendBlock(spending?.decision);
+  const decision = spending?.decision;
   const [kind, setKind] = useState<'concept' | 'repo'>('concept');
   const [topic, setTopic] = useState('');
   const [repoUrl, setRepoUrl] = useState('');
@@ -188,20 +187,14 @@ function Form() {
 
       <div className="cr-submit">
         <button className="btn primary" type="submit" disabled={busy || auth.isLoading}>
-          {busy ? 'Starting…' : isSignedOut ? 'Sign in to create' : `Create course · ${SERVER_COURSE_PRICE_TEXT}`}
+          {busy ? 'Starting…' : isSignedOut ? 'Sign in to create' : 'Create course'}
         </button>
         <span className="muted small">
-          {isSignedOut && `New accounts get ${FREE_START_TEXT}. `}
-          Takes about 5 to 15 minutes. Charged only when the course is ready.
+          {isSignedOut && `New accounts get ${FREE_PLAN_TEXT}. `}
+          Takes about 5 to 15 minutes. Counts toward this week's allowance only when the course is ready.
         </span>
       </div>
-      {block && (
-        <SpendBlockNotice
-          block={block}
-          className="acc-spend-block"
-          onRaiseCap={() => navigateTo(`/account#${MONTHLY_CAP_ANCHOR}`)}
-        />
-      )}
+      {decision?.kind === 'allowance_used' && <AllowanceUsedNotice decision={decision} className="acc-spend-block" />}
       {problem && (
         <p className="cr-problem" role="alert">
           {problem}

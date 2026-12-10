@@ -5,7 +5,7 @@ import { anyApi } from 'convex/server';
 import { Link } from '@farm.js/core/client';
 import { useConvexClient } from '../platform/convexClient';
 import { getAuthClient } from '../lib/authClient';
-import { FREE_START_TEXT } from '../lib/money';
+import { FREE_PLAN_TEXT } from '../lib/allowance';
 import { usePopover } from '../lib/usePopover';
 import { AccountButtonSkeleton } from './AccountButtonSkeleton';
 import { ColorSchemeChoices } from './ColorSchemeChoices';
@@ -33,7 +33,7 @@ function AccountButtonInner({ hasMenu }: { hasMenu: boolean }) {
   if (!isAuthenticated || !me) {
     return (
       <button className="acc-btn" onClick={() => openSignIn()}>
-        Sign in <span className="acc-btn-hint">{FREE_START_TEXT}</span>
+        Sign in <span className="acc-btn-hint">{FREE_PLAN_TEXT}</span>
       </button>
     );
   }

@@ -1,13 +1,13 @@
 import { useConvexAuth, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 import { getAuthClient } from '../lib/authClient';
-import { FREE_START_TEXT } from '../lib/money';
+import { FREE_PLAN_TEXT } from '../lib/allowance';
 import { useConvexClient } from '../platform/convexClient';
 import { AgentKeys } from './AgentKeys';
 import { AppearanceSetting } from './AppearanceSetting';
 import { ConnectedApps } from './ConnectedApps';
 import { Avatar, openSignIn } from './index';
-import { SpendingSection } from './SpendingSection';
+import { PlanSection } from './PlanSection';
 
 import type { AccountProfile } from '../types';
 
@@ -32,7 +32,6 @@ export function AccountPage() {
 function AccountPageInner() {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const me = useQuery(api.wallet.me) as AccountProfile | null | undefined;
-  const isCardAdded = /card=added/.test(location.search);
 
   if (isLoading || me === undefined)
     return (
@@ -47,7 +46,7 @@ function AccountPageInner() {
           <h1>Account</h1>
           <p className="acc-lede">
             Sign in to keep your progress across devices, simplify explanations and generate your own courses. New
-            accounts get {FREE_START_TEXT}.
+            accounts get {FREE_PLAN_TEXT}.
           </p>
         </header>
         <button className="acc-primary" onClick={() => openSignIn()}>
@@ -73,9 +72,7 @@ function AccountPageInner() {
         </button>
       </header>
 
-      {isCardAdded && <div className="acc-notice">Card added. It shows here within a few seconds.</div>}
-
-      <SpendingSection />
+      <PlanSection />
 
       <AppearanceSetting />
 

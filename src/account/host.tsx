@@ -3,7 +3,7 @@ import { useConvexAuth, useMutation, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 import { platform } from '@farm.js/core/platform';
 import { getAuthClient } from '../lib/authClient';
-import { FREE_START_TEXT } from '../lib/money';
+import { FREE_PLAN_TEXT } from '../lib/allowance';
 import { DesktopSignIn } from './DesktopSignIn';
 import './account.css';
 
@@ -80,7 +80,7 @@ function SignInDialog({ reason, onClose }: { reason?: string; onClose: () => voi
         </button>
         <h2 id="acc-title">Sign in</h2>
         <p className="acc-sub">
-          {reason ?? 'Sign in to simplify explanations and generate courses.'} New accounts get {FREE_START_TEXT}.
+          {reason ?? 'Sign in to simplify explanations and generate courses.'} New accounts get {FREE_PLAN_TEXT}.
         </p>
         {platform() === 'desktop' ? (
           <DesktopSignIn />

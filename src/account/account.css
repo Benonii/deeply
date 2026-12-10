@@ -202,26 +202,6 @@
   letter-spacing: 0.12em;
   color: var(--muted);
 }
-.acc-costs {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-}
-.acc-costs div {
-  display: flex;
-  gap: 16px;
-  justify-content: space-between;
-  font-size: var(--font-size-md);
-  min-width: 240px;
-}
-.acc-costs dt {
-  color: var(--fg2);
-}
-.acc-costs dd {
-  margin: 0;
-  color: var(--fg);
-  text-align: right;
-}
 .acc-spend {
   display: grid;
   gap: 16px;
@@ -252,48 +232,65 @@
   color: var(--text-body);
   font-size: var(--font-size-md);
 }
-.acc-spend .acc-costs {
+.acc-spend .acc-label {
+  margin: 0;
+}
+.acc-week-bar {
+  display: block;
+  justify-self: stretch;
+  height: 6px;
+  background: var(--line);
+  overflow: hidden;
+}
+.acc-week-bar span {
+  display: block;
+  height: 100%;
+  background: var(--fg2);
+  transition: width 0.6s var(--ease-out);
+}
+.acc-week-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  justify-self: stretch;
+  gap: 4px 16px;
+  color: var(--fg2);
+  font-size: var(--font-size-md);
+  font-variant-numeric: tabular-nums;
+}
+.acc-plans {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
   justify-self: stretch;
   padding-top: 16px;
   border-top: 1px solid var(--line);
 }
-.acc-cap {
+.acc-plan-list {
+  display: grid;
+  gap: 10px;
+  justify-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.acc-plan {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
+  justify-content: space-between;
+  gap: 6px 16px;
+  min-height: 36px;
 }
-.acc-cap-label {
+.acc-plan-text {
+  margin: 0;
   color: var(--fg2);
   font-size: var(--font-size-md);
 }
-.acc-cap-field {
-  position: relative;
-  display: inline-flex;
-}
-.acc-cap-unit {
-  position: absolute;
-  inset-block: 0;
-  left: 14px;
-  display: flex;
-  align-items: center;
-  color: var(--muted);
-  pointer-events: none;
-}
-.acc-keys-input.acc-cap-input {
-  flex: none;
-  width: 8ch;
-  padding-left: 26px;
-  font-variant-numeric: tabular-nums;
-  appearance: textfield;
-}
-.acc-cap-input::-webkit-inner-spin-button,
-.acc-cap-input::-webkit-outer-spin-button {
-  appearance: none;
-  margin: 0;
-}
-.acc-cap-hint {
-  flex-basis: 100%;
+.acc-plan-text strong {
+  color: var(--fg);
+  font-weight: var(--font-weight-semibold);
+  margin-right: 6px;
 }
 .acc-section {
   display: grid;
@@ -325,14 +322,6 @@
 @media (max-width: 520px) {
   .acc-when {
     display: none;
-  }
-  .acc-costs div {
-    min-width: 0;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .acc-costs dd {
-    text-align: left;
   }
 }
 .acc-code {
