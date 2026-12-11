@@ -532,6 +532,10 @@ li {
 .copy-btn.is-icon {
   width: 28px;
   padding: 0;
+  & > svg {
+    width: var(--pill-icon-size);
+    height: var(--pill-icon-size);
+  }
 }
 button > svg.lucide-chevron-left:only-child {
   translate: calc(100% / 24);
@@ -903,10 +907,6 @@ button > svg.lucide-chevron-right:only-child {
 .section h4 {
   font-size: var(--font-size-base);
   margin: 20px 0 8px;
-}
-.section p,
-.section li {
-  max-width: 72ch;
 }
 .pack-block {
   display: contents;
