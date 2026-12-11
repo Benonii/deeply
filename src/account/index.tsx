@@ -1,4 +1,4 @@
-import { CreditCard, FolderGit2, LogOut } from 'lucide-react';
+import { CreditCard, FolderGit2, LogIn, LogOut } from 'lucide-react';
 import { useId } from 'react';
 import { useConvexAuth, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
@@ -47,8 +47,9 @@ function AccountButtonInner({ hasMenu }: { hasMenu: boolean }) {
   if (isLoading || (isAuthenticated && me === undefined)) return <AccountButtonSkeleton hasMenu={hasMenu} />;
   if (!isAuthenticated || !me) {
     return (
-      <button className="acc-btn" onClick={() => openSignIn()}>
-        Sign in <span className="acc-btn-hint">{FREE_COURSES_TEXT}</span>
+      <button type="button" className="acc-btn acc-btn-sign-in" title="Sign in" onClick={() => openSignIn()}>
+        <LogIn className="acc-btn-icon" size={18} aria-hidden />
+        <span className="acc-btn-label">Sign in</span> <span className="acc-btn-hint">{FREE_COURSES_TEXT}</span>
       </button>
     );
   }
