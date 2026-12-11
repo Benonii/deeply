@@ -1,4 +1,5 @@
 :root {
+  --module-width: 1180px;
   --accent: #2f6fed;
   --accent2: #e0533d;
   --accent3: #6d5bd0;
@@ -768,7 +769,8 @@ li {
 .module-head-inner {
   position: relative;
   padding: 72px clamp(20px, 5vw, 72px) 52px;
-  max-width: 1280px;
+  max-width: var(--module-width);
+  margin-inline: auto;
 }
 .module-head .lede {
   font-size: var(--font-size-md);
@@ -783,7 +785,8 @@ li {
 }
 .module-body {
   padding: 24px clamp(20px, 5vw, 72px) 40px;
-  max-width: 1280px;
+  max-width: var(--module-width);
+  margin-inline: auto;
 }
 .module-foot {
   position: relative;
@@ -801,6 +804,8 @@ li {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 12px;
+  max-width: var(--module-width);
+  margin-inline: auto;
   padding: 48px clamp(20px, 5vw, 72px);
 }
 .learn-end-complete,
@@ -900,7 +905,7 @@ li {
 }
 .section p,
 .section li {
-  max-width: 72ch;
+  max-width: 80ch;
 }
 .pack-block {
   display: contents;
