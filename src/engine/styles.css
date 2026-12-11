@@ -533,6 +533,12 @@ li {
   width: 28px;
   padding: 0;
 }
+button > svg.lucide-chevron-left:only-child {
+  translate: calc(100% / 24);
+}
+button > svg.lucide-chevron-right:only-child {
+  translate: calc(-100% / 24);
+}
 .copy-btn:hover {
   color: var(--fg);
   border-color: var(--line2);

@@ -23,6 +23,12 @@
   font: var(--font-size-xs) var(--font-sans);
   color: var(--text-faint);
 }
+.acc-btn-sign-in-icon {
+  display: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
 .acc-btn-name {
   flex: 1;
   min-width: 0;

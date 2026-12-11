@@ -668,8 +668,12 @@
   padding: 0;
 }
 .is-rail .acc-btn-name,
+.is-rail .acc-btn-hint,
 .is-rail .acc-pill {
   display: none;
+}
+.is-rail .acc-btn-sign-in-icon {
+  display: block;
 }
 .is-rail .acc-btn {
   justify-content: center;
