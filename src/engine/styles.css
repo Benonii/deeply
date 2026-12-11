@@ -530,8 +530,12 @@ li {
     background 0.15s;
 }
 .copy-btn.is-icon {
-  width: 28px;
+  width: var(--pill-height);
   padding: 0;
+  & > svg {
+    width: var(--pill-icon-size);
+    height: var(--pill-icon-size);
+  }
 }
 .copy-btn:hover {
   color: var(--fg);
@@ -2750,11 +2754,6 @@ li {
 .copy-btn.cd-close {
   --pill-height: 36px;
   --pill-icon-size: 16px;
-  width: var(--pill-height);
-}
-.cd-close svg {
-  width: 16px;
-  height: 16px;
 }
 .cd-tabs {
   display: flex;

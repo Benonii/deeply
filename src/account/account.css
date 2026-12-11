@@ -18,6 +18,10 @@
 .acc-btn:hover {
   border-color: var(--fg2);
 }
+.acc-btn-icon {
+  display: none;
+  flex: none;
+}
 .acc-btn-hint {
   margin-left: auto;
   font: var(--font-size-xs) var(--font-sans);
