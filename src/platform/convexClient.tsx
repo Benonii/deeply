@@ -5,6 +5,7 @@ import { ConvexBetterAuthProvider } from '@convex-dev/better-auth/react';
 import { getPublicEnv } from '@farm.js/core/env';
 import { readConvexReactClient } from '@farm.js/convex/client';
 import { makeAuthClient, setAuthClient } from '../lib/authClient';
+import { withSteadyConvexToken } from './steadyConvexToken';
 import { AccountHost } from '../account/host';
 import { anyApi } from 'convex/server';
 import { getProgress, setProgress, useProgress } from '../engine/progress';
@@ -82,7 +83,7 @@ function DeploymentConvexProvider({ url, children }: { url: string; children?: R
   const setup = useMemo(() => {
     const authClient = makeAuthClient();
     setAuthClient(authClient);
-    return { client: readConvexReactClient(url), authClient };
+    return { client: readConvexReactClient(url), authClient: withSteadyConvexToken(authClient) };
   }, [url]);
   return (
     <ConvexBetterAuthProvider client={setup.client} authClient={setup.authClient}>
