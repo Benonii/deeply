@@ -25,7 +25,9 @@ function readInitialWidth(): number | null {
 
 export function useDockWidth(shellReference: RefObject<HTMLDivElement | null>) {
   const [dockWidth, setDockWidth] = useState<number | null>(readInitialWidth);
-  const dragReference = useRef<{ edges: SplitEdges; grabOffset: number; width: number } | null>(null);
+  const dragReference = useRef<{ edges: SplitEdges; grabOffset: number; width: number; frameRequest: number } | null>(
+    null
+  );
 
   const saveWidth = (width: number | null) => {
     setDockWidth(width);
@@ -42,7 +44,12 @@ export function useDockWidth(shellReference: RefObject<HTMLDivElement | null>) {
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     const chatLeft = shell.querySelector('.chat-main')?.getBoundingClientRect().left ?? event.clientX;
-    dragReference.current = { edges, grabOffset: event.clientX - chatLeft, width: edges.right - chatLeft };
+    dragReference.current = {
+      edges,
+      grabOffset: event.clientX - chatLeft,
+      width: edges.right - chatLeft,
+      frameRequest: 0
+    };
     shell.classList.add('is-dock-resizing');
   };
 
@@ -51,13 +58,19 @@ export function useDockWidth(shellReference: RefObject<HTMLDivElement | null>) {
     if (!drag) return;
     const requestedWidth = drag.edges.right - (event.clientX - drag.grabOffset);
     drag.width = clampDockWidth(requestedWidth, drag.edges.right - drag.edges.left);
-    applyWidth(drag.width);
+    if (drag.frameRequest !== 0) return;
+    drag.frameRequest = requestAnimationFrame(() => {
+      drag.frameRequest = 0;
+      applyWidth(drag.width);
+    });
   };
 
   const endDrag = () => {
     const drag = dragReference.current;
     if (!drag) return;
     dragReference.current = null;
+    cancelAnimationFrame(drag.frameRequest);
+    applyWidth(drag.width);
     shellReference.current?.classList.remove('is-dock-resizing');
     saveWidth(drag.width);
   };

@@ -65,6 +65,42 @@
 .chat-shell.is-sidebar-hidden {
   grid-template-columns: minmax(0, 1fr);
 }
+.chat-shell.is-sidebar-moving {
+  transition: grid-template-columns 280ms var(--ease-out);
+}
+.is-sidebar-moving .chat-side {
+  overflow: hidden;
+}
+.is-sidebar-moving .chat-side.is-rail > * {
+  align-self: flex-start;
+  width: calc(var(--chat-rail-width) - 16px);
+}
+.is-sidebar-moving
+  .chat-side:not(.is-rail)
+  :is(
+    .brand span,
+    .chat-new-label,
+    .chat-side-heading span,
+    .chat-side-label,
+    .chat-item-title,
+    .chat-item-meta,
+    .chat-item-tools
+  ) {
+  animation: chat-side-label-in 280ms var(--ease-out) both;
+}
+@keyframes chat-side-label-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-shell.is-sidebar-moving {
+    transition: none;
+  }
+  .is-sidebar-moving .chat-side:not(.is-rail) * {
+    animation: none;
+  }
+}
 .chat-side {
   display: flex;
   flex-direction: column;

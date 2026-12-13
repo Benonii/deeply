@@ -73,9 +73,10 @@
 .is-dock-resizing .chat-dock-resizer::after {
   opacity: 0.5;
 }
-.is-dock-resizing {
+.chat-shell.is-dock-resizing {
   cursor: col-resize;
   user-select: none;
+  transition: none;
 }
 .is-dock-resizing .cpane-split,
 .is-dock-resizing .chat-main {
