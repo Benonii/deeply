@@ -380,7 +380,8 @@
 
 .chat-offline-pill {
   padding: 8px 14px 8px 12px;
-  border-color: color-mix(in srgb, var(--line) 70%, var(--bg));
+  border-style: dashed;
+  border-color: var(--line);
   background: var(--bg);
   box-shadow: none;
 }
