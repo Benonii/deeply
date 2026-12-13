@@ -1,13 +1,13 @@
 import { measureStoredMessage, toModelMessage } from '../lib/chatHistory';
 import { listStoredImageParts } from '../lib/chatImages';
-import { readTokenBudget } from '../lib/textBudget';
+import { readTokenBudget, wrapInTag } from '../lib/textBudget';
 import { renderCourseBrief, renderLearnerState, renderMemory } from './contextLayers';
 import { renderPaneLayer, renderRequestBrief, renderSituationNote } from './contextLayers';
 import { listSubCourseLines, renderAnchor, renderParentBrief } from './subCourseLayers';
 
 import type { ModelMessage } from 'ai';
 import type { ChatImageContent, ContextPart, MeasuredChatRow, StoredChatRow } from '../lib/types';
-import type { ChatContext, ChatContextInput } from './types';
+import type { ChatContext, ChatContextInput, TopicBrief } from './types';
 
 export const CONTEXT_BUDGETS = {
   parent: readTokenBudget(2000),
@@ -68,7 +68,21 @@ function readSummaryUntil(input: ChatContextInput, oldestKept: StoredChatRow | n
   return hasUnsummarized ? oldestKept.createdAt : null;
 }
 
+export function renderTopicBrief(topicBrief: TopicBrief, budget: number): string {
+  const sources = topicBrief.sources.map((source) => `- ${source.title}: ${source.url}`).join('\n');
+  const body = topicBrief.body.length > budget ? `${topicBrief.body.slice(0, budget)}\n[trimmed]` : topicBrief.body;
+  const intro =
+    'This chat holds a brief you wrote earlier, open beside the chat. Answer follow-ups from it, and search the web for anything it does not cover.';
+  return wrapInTag('topic-brief', `${intro}\n\n# ${topicBrief.title}\n${body}\n\nSources:\n${sources}`);
+}
+
 function buildBrief(input: ChatContextInput) {
+  if (!input.course && input.topicBrief) {
+    const text = renderTopicBrief(input.topicBrief, CONTEXT_BUDGETS.brief);
+    const requestText = input.request ? renderRequestBrief(input.request) : '';
+    const joined = [requestText, text].filter((part) => part.length > 0).join('\n\n');
+    return { text: joined, part: { name: 'topicBrief', characters: joined.length, isTrimmed: false } };
+  }
   if (input.course) {
     const brief = renderCourseBrief(input.course, CONTEXT_BUDGETS.brief);
     return { text: brief.text, part: { name: 'brief', characters: brief.text.length, isTrimmed: brief.isTrimmed } };

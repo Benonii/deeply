@@ -10,11 +10,12 @@ import { proposeSubCourse } from './subCourseProposal';
 import { buildWebSearchTool } from './webSearch';
 import { createCourseRequestInput, readModuleInput, searchCourseInput } from './validators';
 import { drawChartInput, drawDiagramInput, showCoursesInput } from './validators';
-import { searchMyCoursesInput, startSubCourseInput } from './validators';
+import { searchMyCoursesInput, startSubCourseInput, writeBriefInput } from './validators';
+import { listBriefProblems, normalizeBriefDraft } from '../lib/briefs';
 import { searchCourseRows } from '../courseSearch/search';
 
 import type { CreateCourseRequestOutcome, DrawDiagramOutcome, ShowCoursesOutcome } from '../lib/types';
-import type { ProposeSubCourseOutcome } from '../lib/types';
+import type { ProposeSubCourseOutcome, WriteBriefOutcome } from '../lib/types';
 import type { CourseSource } from '../player/types';
 import type { CourseRowHit } from '../courseSearch/types';
 import type { ChatToolContext } from './types';
@@ -67,6 +68,19 @@ export function buildChatTools(toolContext: ChatToolContext) {
     read_module: buildReadModuleTool(toolContext, course),
     web_search: buildWebSearchTool(),
     ...(course ? { search_course: buildSearchCourseTool(toolContext, course) } : {}),
+    write_brief: tool({
+      description:
+        'Save a one-page brief on the subject of this chat, written only from what web_search found. It opens beside the chat. A chat holds one brief, so calling it again rewrites that brief. Returns saved, or the problems to fix.',
+      inputSchema: writeBriefInput,
+      execute: async (draft): Promise<WriteBriefOutcome> => {
+        const normalized = normalizeBriefDraft(draft);
+        const problems = listBriefProblems(normalized);
+        if (problems.length > 0) return { kind: 'rejected', problems };
+        const saved = await actionContext.runMutation(internal.briefs.save, { ownerId: userId, chatId, ...normalized });
+        if (saved.kind === 'refused') return { kind: 'rejected', problems: [saved.problem] };
+        return { kind: 'saved', briefId: saved.briefId, title: normalized.title, isRewrite: saved.isRewrite };
+      }
+    }),
     search_my_courses: tool({
       description:
         'Search every course this person owns, by meaning and by exact words. Returns up to 5 matching sections, glossary terms and quoted claims, each with its course title, courseId, module number and the chat that course lives in.',

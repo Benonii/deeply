@@ -11,6 +11,7 @@
 import type * as agentKeys from "../agentKeys.js";
 import type * as auth from "../auth.js";
 import type * as billing from "../billing.js";
+import type * as briefs from "../briefs.js";
 import type * as chat_allowance from "../chat/allowance.js";
 import type * as chat_captions from "../chat/captions.js";
 import type * as chat_context from "../chat/context.js";
@@ -196,6 +197,7 @@ import type * as lib_admin from "../lib/admin.js";
 import type * as lib_agentKeys from "../lib/agentKeys.js";
 import type * as lib_brand from "../lib/brand.js";
 import type * as lib_brandContrast from "../lib/brandContrast.js";
+import type * as lib_briefs from "../lib/briefs.js";
 import type * as lib_chat from "../lib/chat.js";
 import type * as lib_chatHistory from "../lib/chatHistory.js";
 import type * as lib_chatImages from "../lib/chatImages.js";
@@ -352,6 +354,7 @@ declare const fullApi: ApiFromModules<{
   agentKeys: typeof agentKeys;
   auth: typeof auth;
   billing: typeof billing;
+  briefs: typeof briefs;
   "chat/allowance": typeof chat_allowance;
   "chat/captions": typeof chat_captions;
   "chat/context": typeof chat_context;
@@ -537,6 +540,7 @@ declare const fullApi: ApiFromModules<{
   "lib/agentKeys": typeof lib_agentKeys;
   "lib/brand": typeof lib_brand;
   "lib/brandContrast": typeof lib_brandContrast;
+  "lib/briefs": typeof lib_briefs;
   "lib/chat": typeof lib_chat;
   "lib/chatHistory": typeof lib_chatHistory;
   "lib/chatImages": typeof lib_chatImages;

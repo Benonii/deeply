@@ -89,6 +89,15 @@ export default defineSchema({
     .index('by_slug', ['slug'])
     .index('by_owner', ['ownerId']),
 
+  briefs: defineTable({
+    ownerId: v.string(),
+    chatId: v.id('chats'),
+    title: v.string(),
+    body: v.string(),
+    sources: v.array(v.object({ title: v.string(), url: v.string() })),
+    updatedAt: v.number()
+  }).index('by_chat', ['chatId']),
+
   courseSearchRows: defineTable({
     ownerId: v.string(),
     courseId: v.string(),
@@ -125,6 +134,7 @@ export default defineSchema({
     parent: v.optional(courseRequestParent),
     serverBuildAt: v.optional(v.number()),
     isServerBuilt: v.optional(v.boolean()),
+    briefId: v.optional(v.id('briefs')),
     updatedAt: v.number()
   })
     .index('by_owner', ['ownerId'])
@@ -135,6 +145,7 @@ export default defineSchema({
     title: v.string(),
     courseId: v.optional(v.string()),
     requestId: v.optional(v.id('courseRequests')),
+    briefId: v.optional(v.id('briefs')),
     memory: v.optional(chatMemory),
     parentChatId: v.optional(v.id('chats')),
     updatedAt: v.number()

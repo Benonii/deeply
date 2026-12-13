@@ -10,7 +10,7 @@ import { courseRequestFields } from './lib/courseRequests';
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
 import type { CourseRequestFields, CourseRequestPlacement, CourseRequestView } from './lib/types';
-import type { CourseRequestParent } from './lib/types';
+import type { CourseRequestParent, RequestBriefView } from './lib/types';
 
 const LIST_LIMIT = 25;
 
@@ -23,6 +23,12 @@ export async function loadRequestForOwner(
   if (!id) return null;
   const request = await context.db.get(id);
   return request && request.ownerId === ownerId ? request : null;
+}
+
+async function readRequestBrief(context: QueryCtx, request: Doc<'courseRequests'>): Promise<RequestBriefView | null> {
+  const brief = request.briefId ? await context.db.get(request.briefId) : null;
+  if (brief?.ownerId !== request.ownerId) return null;
+  return { title: brief.title, sources: brief.sources };
 }
 
 export async function toCourseRequestView(
@@ -41,7 +47,8 @@ export async function toCourseRequestView(
     createdAt: request._creationTime,
     updatedAt: request.updatedAt,
     parent: await readRequestParent(context, request),
-    isServerBuilt: request.isServerBuilt === true
+    isServerBuilt: request.isServerBuilt === true,
+    brief: await readRequestBrief(context, request)
   };
 }
 
@@ -104,6 +111,7 @@ export const createInChat = internalMutation({
     const chat = await loadChatForOwner(context, fields.ownerId, chatId);
     if (!chat || hasCourse(chat)) return placeInNewChat(context, fields);
     const requestId = await insertRequest(context, fields, chat._id);
+    if (chat.briefId) await context.db.patch(requestId, { briefId: chat.briefId });
     return { requestId, chatId: chat._id, isInNewChat: false };
   }
 });

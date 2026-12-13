@@ -1,6 +1,7 @@
 import { v } from 'convex/values';
 
 import { internalQuery } from '../_generated/server';
+import { readChatBrief } from '../briefs';
 import { readLearnerCourseIdForChat } from '../chatCourses';
 import { listHistoryImages } from '../chatImageRows';
 import { loadChatForOwner } from '../chats';
@@ -12,7 +13,7 @@ import type { Doc, Id } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
 import type { PanePosition, QuizAttemptView, StoredChatRow } from '../lib/types';
 import type { ChatCourseRequestBrief, ChatTurnData, ExplainBackGradeLine, LearnerConceptState } from './types';
-import type { SubCourseParentContext } from './types';
+import type { SubCourseParentContext, TopicBrief } from './types';
 
 const HISTORY_ROW_LIMIT = 80;
 
@@ -87,6 +88,11 @@ function readPaneModule(pane: PanePosition | undefined, learnerCourseId: string 
   return { moduleId: pane.moduleId, sectionId: pane.sectionId };
 }
 
+async function readTopicBrief(context: QueryCtx, chat: Doc<'chats'>): Promise<TopicBrief | null> {
+  const brief = await readChatBrief(context, chat);
+  return brief ? { title: brief.title, body: brief.body, sources: brief.sources } : null;
+}
+
 export async function readTurnData(
   context: QueryCtx,
   chat: Doc<'chats'>,
@@ -103,6 +109,7 @@ export async function readTurnData(
     learnerCourseId,
     course: hasCourse ? course : null,
     request: hasCourse ? null : await readRequestBrief(context, chat),
+    topicBrief: hasCourse ? null : await readTopicBrief(context, chat),
     pane: hasCourse ? readPaneModule(pane, learnerCourseId) : null,
     mastery: learnerCourseId ? await listMasteryStates(context, chat.ownerId, learnerCourseId) : [],
     attempts: await listRecentAttempts(context, chat._id),

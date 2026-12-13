@@ -85,6 +85,12 @@ export interface CourseRequestView {
   updatedAt: number;
   parent: ParentCourseView | null;
   isServerBuilt: boolean;
+  brief: RequestBriefView | null;
+}
+
+export interface RequestBriefView {
+  title: string;
+  sources: { title: string; url: string }[];
 }
 
 export type CourseModuleStatus = 'pending' | 'writing' | 'ready' | 'failed';
@@ -433,6 +439,7 @@ export interface ChatSummary {
   title: string;
   courseId: string | null;
   requestId: Id<'courseRequests'> | null;
+  briefId: Id<'briefs'> | null;
   parentChatId: Id<'chats'> | null;
   updatedAt: number;
 }
@@ -1077,3 +1084,19 @@ export type CodeDiagramMessage = CodeDiagram['messages'][number];
 export type CodeDiagramPartyCode = NonNullable<CodeDiagramParty['code']>[number];
 
 export type ReaderQuestion = NonNullable<FlowBlock['readerQuestions']>[number];
+
+export interface BriefView {
+  id: Id<'briefs'>;
+  title: string;
+  body: string;
+  sources: { title: string; url: string }[];
+  updatedAt: number;
+}
+
+export type SaveBriefOutcome =
+  | { kind: 'saved'; briefId: Id<'briefs'>; isRewrite: boolean }
+  | { kind: 'refused'; problem: string };
+
+export type WriteBriefOutcome =
+  | { kind: 'saved'; briefId: string; title: string; isRewrite: boolean }
+  | { kind: 'rejected'; problems: string[] };

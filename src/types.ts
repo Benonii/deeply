@@ -433,7 +433,10 @@ export interface PaneControl {
   isChatDocked: boolean;
   toggleChatDock: () => void;
   openDiagram: ((diagram: ChatDiagram) => void) | null;
+  openBrief: ((briefId: string) => void) | null;
 }
+
+export type ChatPaneItem = { kind: 'diagram'; diagram: ChatDiagram } | { kind: 'brief'; briefId: string };
 
 export interface PaneSectionRequest {
   moduleNumber: number;

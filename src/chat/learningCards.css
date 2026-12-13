@@ -407,3 +407,57 @@
   padding: 1px 9px;
   vertical-align: baseline;
 }
+.chat-action.chat-action-labelled {
+  display: inline-flex;
+  gap: 6px;
+  width: auto;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: var(--font-size-sm);
+}
+
+/* ---------------- brief pane ---------------- */
+.brief-body {
+  max-width: 68ch;
+  margin: 0 auto;
+}
+.brief-title {
+  margin: 0 0 16px;
+  color: var(--text-strong);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.25;
+}
+.brief-sources-head {
+  margin: 28px 0 10px;
+  color: var(--text-faint);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+.brief-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.brief-make-course {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.cpane-brief .cpane-actions {
+  gap: 8px;
+}
+.chat-text .course-cite-link,
+.brief-body .chat-source {
+  text-decoration: none;
+}
+.brief-body .brief-sources {
+  padding-left: 0;
+}
+.brief-body .brief-sources li {
+  margin: 0;
+}

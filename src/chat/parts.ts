@@ -1,3 +1,4 @@
+import { BriefToolCard } from './BriefToolCard';
 import { ChartToolCard } from './ChartToolCard';
 import { ChatText } from './ChatText';
 import { ChatToolNote } from './ChatToolNote';
@@ -29,6 +30,7 @@ export const ASSISTANT_PARTS = {
       search_course: guardToolCard(ChatToolNote),
       search_my_courses: guardToolCard(ChatToolNote),
       web_search: guardToolCard(ChatToolNote),
+      write_brief: guardToolCard(BriefToolCard),
       rewrite_section: guardedEditCard,
       add_example: guardedEditCard,
       fix_code_sample: guardedEditCard,

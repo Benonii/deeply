@@ -91,6 +91,20 @@ export const webSearchInput = z.object({
   query: z.string().min(2).max(300).describe('what to search the web for')
 });
 
+export const writeBriefInput = z.object({
+  title: z.string().max(120).describe('a short title naming the subject, like "How TLS sets up a connection"'),
+  body: z
+    .string()
+    .max(12000)
+    .describe(
+      'the brief in markdown: a two sentence summary, then 3 to 8 short sections with ## headings, about 300 to 900 words'
+    ),
+  sources: z
+    .array(z.object({ title: z.string().max(200), url: z.string().max(500) }))
+    .max(12)
+    .describe('the pages from web_search the brief relies on, 2 to 10')
+});
+
 export const searchMyCoursesInput = z.object({
   query: z.string().min(2).max(300).describe('the question, or the idea to look for, in plain words')
 });
