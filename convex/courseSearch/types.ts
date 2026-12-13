@@ -25,6 +25,7 @@ export interface CourseRowHit {
   moduleTitle?: string;
   sectionId?: string;
   url?: string;
+  link?: string;
 }
 
 export type CourseRowSearch = { kind: 'searched'; hits: CourseRowHit[] } | { kind: 'notIndexed' };

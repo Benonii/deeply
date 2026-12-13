@@ -3,7 +3,7 @@ import { v } from 'convex/values';
 import { internal } from '../_generated/api';
 import { internalQuery } from '../_generated/server';
 import { listQueryWords, readSnippet } from '../chat/courseTools';
-import { readCourseSource } from '../player/courseSource';
+import { readCourseSource, readGeneratedCourseSlug } from '../player/courseSource';
 import { embedQuery } from './embeddings';
 import { fuseRankings } from './rank';
 
@@ -55,11 +55,16 @@ async function readCourseTitle(context: QueryCtx, ownerId: string, courseId: str
 }
 
 async function readCourseChatId(context: QueryCtx, ownerId: string, courseId: string): Promise<string | null> {
+  const chatCourseId = readGeneratedCourseSlug(courseId) ?? courseId;
   const chat = await context.db
     .query('chats')
-    .withIndex('by_owner_course', (indexRange) => indexRange.eq('ownerId', ownerId).eq('courseId', courseId))
+    .withIndex('by_owner_course', (indexRange) => indexRange.eq('ownerId', ownerId).eq('courseId', chatCourseId))
     .first();
   return chat ? String(chat._id) : null;
+}
+
+export function readCourseHitLink(chatId: string, moduleNumber: number | undefined): string {
+  return moduleNumber === undefined ? `/chat/${chatId}` : `/chat/${chatId}?m=${moduleNumber}`;
 }
 
 function toHit(row: Doc<'courseSearchRows'>, courseTitle: string, courseChatId: string | null, words: string[]) {
@@ -77,6 +82,7 @@ function toHit(row: Doc<'courseSearchRows'>, courseTitle: string, courseChatId: 
   if (row.moduleTitle) hit.moduleTitle = row.moduleTitle;
   if (row.sectionId) hit.sectionId = row.sectionId;
   if (row.url) hit.url = row.url;
+  if (courseChatId) hit.link = readCourseHitLink(courseChatId, row.moduleNumber);
   return hit;
 }
 
