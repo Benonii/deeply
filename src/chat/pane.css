@@ -3,7 +3,17 @@
   --chat-narrow-width: clamp(360px, 28vw, 420px);
 }
 .chat-shell.has-pane-split {
-  grid-template-columns: var(--chat-rail-width) minmax(0, 1fr) var(--chat-narrow-width);
+  --split-side-width: var(--chat-side-width);
+  --chat-dock-width: clamp(
+    320px,
+    var(--chat-dock-chosen-width, var(--chat-narrow-width)),
+    max(320px, calc(100vw - var(--split-side-width) - 460px))
+  );
+  grid-template-columns: var(--split-side-width) minmax(0, 1fr) var(--chat-dock-width);
+}
+.chat-shell.has-pane-split.is-sidebar-hidden.is-sidebar-rail {
+  --split-side-width: var(--chat-rail-width);
+  grid-template-columns: var(--split-side-width) minmax(0, 1fr) var(--chat-dock-width);
 }
 .has-pane-split .chat-column {
   padding: 24px 18px 20px;
@@ -24,11 +34,56 @@
   column-gap: 0;
 }
 .chat-shell.has-pane-split.is-dock-hidden {
-  grid-template-columns: var(--chat-rail-width) minmax(0, 1fr) 0;
+  --chat-dock-width: 0px;
 }
-.has-pane-split .chat-side.is-rail {
+.has-pane-split .chat-side {
   height: var(--card-height);
   border-right: 0;
+}
+.has-pane-split .chat-side.is-rail .chat-side-collapse {
+  display: grid;
+}
+.is-rail .chat-side-collapse[data-tooltip]::after {
+  right: auto;
+  left: 0;
+}
+.chat-dock-resizer {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 3;
+  width: 8px;
+  height: auto;
+  margin: 0;
+  border: 0;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.chat-dock-resizer::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-out);
+}
+.chat-dock-resizer:hover::after,
+.chat-dock-resizer:focus-visible::after,
+.is-dock-resizing .chat-dock-resizer::after {
+  opacity: 0.5;
+}
+.chat-shell.is-dock-resizing {
+  cursor: col-resize;
+  user-select: none;
+  transition: none;
+}
+.is-dock-resizing .cpane-split,
+.is-dock-resizing .chat-main {
+  pointer-events: none;
+}
+.is-dock-resizing .chat-dock-resizer {
+  pointer-events: auto;
 }
 .has-pane-split .cpane-split {
   position: relative;
@@ -44,6 +99,7 @@
   clip-path: none;
 }
 .has-pane-split .chat-main {
+  position: relative;
   height: var(--card-height);
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;

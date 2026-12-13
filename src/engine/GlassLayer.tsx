@@ -4,6 +4,7 @@ import { useColorScheme } from './colorScheme';
 
 const DEFAULT_CORNER_RADIUS = 12;
 const RIM_DEPTH = 18;
+const GLASS_SETTLE_MILLISECONDS = 200;
 
 type GlassMap = { width: number; height: number; mapUrl: string };
 
@@ -74,10 +75,13 @@ export function GlassLayer() {
     const layer = canvas?.parentElement;
     if (!canvas || !layer) return;
     let frameRequest = 0;
+    let settleTimer: ReturnType<typeof setTimeout> | undefined;
+    let hasBuilt = false;
     const rebuild = () => {
       const width = Math.round(layer.clientWidth);
       const height = Math.round(layer.clientHeight);
       if (width < 2 * RIM_DEPTH || height < 2 * RIM_DEPTH) return;
+      hasBuilt = true;
       const styledRadius = Number.parseFloat(getComputedStyle(layer).borderTopLeftRadius) || DEFAULT_CORNER_RADIUS;
       const cornerRadius = Math.min(styledRadius, width / 2, height / 2);
       drawRim(canvas, width, height, cornerRadius, isDark);
@@ -89,12 +93,18 @@ export function GlassLayer() {
     };
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frameRequest);
+      clearTimeout(settleTimer);
+      if (hasBuilt) {
+        settleTimer = setTimeout(rebuild, GLASS_SETTLE_MILLISECONDS);
+        return;
+      }
       frameRequest = requestAnimationFrame(rebuild);
     });
     observer.observe(layer);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frameRequest);
+      clearTimeout(settleTimer);
     };
   }, [isDark]);
 

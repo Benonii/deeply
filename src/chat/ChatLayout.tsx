@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useConvexAuth } from 'convex/react';
 import { navigateTo } from '@farm.js/core/client';
 
 import { useMediaQuery } from '../lib/hooks';
+import { ChatDockResizer } from './ChatDockResizer';
 import { ChatHeader } from './ChatHeader';
 import { ChatHome } from './ChatHome';
 import { ChatSidebar } from './ChatSidebar';
 import { CoursePane } from './CoursePane';
 import { DiagramPane } from './DiagramPane';
 import { useChatRows } from './chatHooks';
+import { useDockWidth } from './dockWidthHooks';
 import { useKeyboardViewport } from './keyboardHooks';
 import { useSavePaneModule } from './chatSpotHooks';
 import { PHONE_MEDIA_QUERY, TABLET_MEDIA_QUERY } from './layout';
@@ -16,6 +18,7 @@ import { formatPaneModuleParameter } from './paneParams';
 import { PaneControlContext, useCoursePane } from './paneControl';
 import { usePanePresence, useSheetDrag } from './paneHooks';
 
+import type { CSSProperties, TransitionEvent } from 'react';
 import type { ChatDiagram, ChatListRow } from '../../convex/lib/types';
 import type { ChatPage, PaneSectionRequest, PaneSectionTarget, ShownPane } from '../types';
 
@@ -64,11 +67,25 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
   }
   const isSheet = isPhone || isTablet;
   const isSplit = presence.isShown && !isSheet;
-  const isSidebarShown = isSplit || (isPhone ? isDrawerOpen : !isCollapsed);
-  const isCollapsedRail = !isPhone && !isSplit && isCollapsed;
-  const isRail = isSplit || isCollapsedRail;
+  const isSidebarShown = isPhone ? isDrawerOpen : !isCollapsed;
+  const isRail = !isPhone && isCollapsed;
+  const shellReference = useRef<HTMLDivElement>(null);
+  const { dockWidth, resizerHandlers } = useDockWidth(shellReference);
   const closeDrawer = () => setIsDrawerOpen(false);
-  const toggleSidebar = () => (isPhone ? setIsDrawerOpen(!isDrawerOpen) : setIsCollapsed(!isCollapsed));
+  const [isSidebarMoving, setIsSidebarMoving] = useState(false);
+  const toggleSidebar = () => {
+    if (isPhone) {
+      setIsDrawerOpen(!isDrawerOpen);
+      return;
+    }
+    setIsSidebarMoving(true);
+    setIsCollapsed(!isCollapsed);
+  };
+  const finishSidebarMove = (event: TransitionEvent<HTMLDivElement>) => {
+    if (event.target === event.currentTarget && event.propertyName === 'grid-template-columns') {
+      setIsSidebarMoving(false);
+    }
+  };
   const openChat = (chatId: string | undefined) => {
     closeDrawer();
     if (page && chatId === undefined) navigateTo('/');
@@ -118,10 +135,13 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
   return (
     <PaneControlContext.Provider value={paneControl}>
       <div
-        className={`chat-shell ${isSidebarShown ? 'is-sidebar-shown' : 'is-sidebar-hidden'} ${isCollapsedRail ? 'is-sidebar-rail' : ''} ${readPaneClass(presence.isShown, isSheet)} ${isSplit && !isChatDocked ? 'is-dock-hidden' : ''} ${isChatOver ? 'is-chat-over' : ''}`}
+        ref={shellReference}
+        style={dockWidth === null ? undefined : ({ '--chat-dock-chosen-width': `${dockWidth}px` } as CSSProperties)}
+        className={`chat-shell ${isSidebarShown ? 'is-sidebar-shown' : 'is-sidebar-hidden'} ${isRail ? 'is-sidebar-rail' : ''} ${readPaneClass(presence.isShown, isSheet)} ${isSplit && !isChatDocked ? 'is-dock-hidden' : ''} ${isChatOver ? 'is-chat-over' : ''} ${isSidebarMoving ? 'is-sidebar-moving' : ''}`}
+        onTransitionEnd={finishSidebarMove}
       >
         <ChatSidebar
-          isHidden={!isSidebarShown && !isCollapsedRail}
+          isHidden={!isSidebarShown && !isRail}
           isRail={isRail}
           onOpenChat={openChat}
           onCollapse={toggleSidebar}
@@ -162,6 +182,7 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
           {...(isChatSheet ? chatSheetDragHandlers : {})}
           inert={(presence.isShown && isSheet && !isChatOver) || (isSplit && !isChatDocked)}
         >
+          {isSplit && isChatDocked && <ChatDockResizer dockWidth={dockWidth} handlers={resizerHandlers} />}
           {isChatSheet && (
             <div className="cpane-grab">
               <span className="cpane-grab-bar" aria-hidden />

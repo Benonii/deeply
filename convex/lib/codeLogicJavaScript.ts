@@ -26,15 +26,24 @@ const RECORDER_SOURCE = `const ${RECORDER} = ((topLevelParty) => {
   const snapshot = () => new Map(Array.from(data, ([party, value]) => [party, encode(value)]));
   const wrapMethod = (target, method, name, party) => function (...callArguments) {
     const caller = callers[callers.length - 1];
+    const callStep = step;
     const isCrossing = caller !== party;
-    if (isCrossing) events.push({ step, kind: 'call', from: caller, to: party, method: name });
+    if (isCrossing) events.push({ step: callStep, kind: 'call', from: caller, to: party, method: name });
     callers.push(party);
+    const leave = () => {
+      callers.splice(callers.lastIndexOf(party), 1);
+      if (isCrossing) events.push({ step: callStep, kind: 'return', from: party, to: caller, method: name });
+    };
+    let result;
     try {
-      return method.apply(target, callArguments);
-    } finally {
-      callers.pop();
-      if (isCrossing) events.push({ step, kind: 'return', from: party, to: caller, method: name });
+      result = method.apply(target === undefined ? this : target, callArguments);
+    } catch (thrown) {
+      leave();
+      throw thrown;
     }
+    if (result instanceof Promise) return result.finally(leave);
+    leave();
+    return result;
   };
   const watch = (value, party) => {
     if (isData(value)) {
@@ -52,6 +61,7 @@ const RECORDER_SOURCE = `const ${RECORDER} = ((topLevelParty) => {
   };
   return {
     watch,
+    watchFunction: (functionValue, party) => wrapMethod(undefined, functionValue, functionValue.name, party),
     watchClass: (classValue, party) => new Proxy(classValue, {
       construct: (target, constructArguments, newTarget) => watch(Reflect.construct(target, constructArguments, newTarget), party)
     }),
@@ -135,6 +145,13 @@ const listWatchInsertions = (party: CodeLogicPlanParty, declarations: JavaScript
       {
         offset: declaration.endOffset,
         text: ` ${declaration.name} = ${RECORDER}.watchClass(${declaration.name}, ${partyText});`
+      }
+    ];
+  if (declaration?.kind === 'function')
+    return [
+      {
+        offset: declaration.endOffset,
+        text: ` ${declaration.name} = ${RECORDER}.watchFunction(${declaration.name}, ${partyText});`
       }
     ];
   if (declaration?.initializer === undefined) return [];

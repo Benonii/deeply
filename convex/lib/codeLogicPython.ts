@@ -78,10 +78,20 @@ def is_data(value):
     return value is not MISSING and type(value).__module__ == 'builtins' and not callable(value) and not isinstance(value, type(sys))
 
 
+def find_function_party(code):
+    for party in object_parties:
+        if getattr(resolve(party), '__code__', None) is code:
+            return party['id']
+    return None
+
+
 def find_party_of_receiver(frame):
     code = frame.f_code
-    if code.co_filename != SAMPLE_FILE or code.co_argcount == 0:
+    if code.co_filename != SAMPLE_FILE:
         return None
+    function_party = find_function_party(code)
+    if function_party is not None or code.co_argcount == 0:
+        return function_party
     receiver = frame.f_locals.get(code.co_varnames[0], MISSING)
     for party in object_parties:
         value = resolve(party)

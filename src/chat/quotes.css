@@ -377,3 +377,17 @@
     animation: none;
   }
 }
+
+.chat-offline-pill {
+  padding: 8px 14px 8px 12px;
+  border-style: dashed;
+  border-color: var(--line);
+  background: var(--bg);
+  box-shadow: none;
+}
+.chat-offline-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
