@@ -1,4 +1,4 @@
-import { Library, PanelLeftClose, Settings, SquarePen } from 'lucide-react';
+import { Library, PanelLeftClose, PanelLeftOpen, Settings, SquarePen } from 'lucide-react';
 import { Link } from '@farm.js/core/client';
 import { ThreadListPrimitive } from '@assistant-ui/react';
 
@@ -26,11 +26,15 @@ export const ChatSidebar = ({ isHidden, isRail, onOpenChat, onCollapse }: ChatSi
         <button
           className="chat-side-collapse"
           type="button"
-          aria-label="Contract the sidebar"
-          data-tooltip="Contract"
+          aria-label={isRail ? 'Expand the sidebar' : 'Contract the sidebar'}
+          data-tooltip={isRail ? 'Expand' : 'Contract'}
           onClick={onCollapse}
         >
-          <PanelLeftClose size={18} strokeWidth={1.75} aria-hidden />
+          {isRail ? (
+            <PanelLeftOpen size={18} strokeWidth={1.75} aria-hidden />
+          ) : (
+            <PanelLeftClose size={18} strokeWidth={1.75} aria-hidden />
+          )}
         </button>
       </div>
       <ThreadListPrimitive.Root className="chat-side-list">
