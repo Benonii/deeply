@@ -18,7 +18,7 @@ import { formatPaneModuleParameter } from './paneParams';
 import { PaneControlContext, useCoursePane } from './paneControl';
 import { usePanePresence, useSheetDrag } from './paneHooks';
 
-import type { CSSProperties } from 'react';
+import type { CSSProperties, TransitionEvent } from 'react';
 import type { ChatDiagram, ChatListRow } from '../../convex/lib/types';
 import type { ChatPage, PaneSectionRequest, PaneSectionTarget, ShownPane } from '../types';
 
@@ -72,7 +72,20 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
   const shellReference = useRef<HTMLDivElement>(null);
   const { dockWidth, resizerHandlers } = useDockWidth(shellReference);
   const closeDrawer = () => setIsDrawerOpen(false);
-  const toggleSidebar = () => (isPhone ? setIsDrawerOpen(!isDrawerOpen) : setIsCollapsed(!isCollapsed));
+  const [isSidebarMoving, setIsSidebarMoving] = useState(false);
+  const toggleSidebar = () => {
+    if (isPhone) {
+      setIsDrawerOpen(!isDrawerOpen);
+      return;
+    }
+    setIsSidebarMoving(true);
+    setIsCollapsed(!isCollapsed);
+  };
+  const finishSidebarMove = (event: TransitionEvent<HTMLDivElement>) => {
+    if (event.target === event.currentTarget && event.propertyName === 'grid-template-columns') {
+      setIsSidebarMoving(false);
+    }
+  };
   const openChat = (chatId: string | undefined) => {
     closeDrawer();
     if (page && chatId === undefined) navigateTo('/');
@@ -124,7 +137,8 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
       <div
         ref={shellReference}
         style={dockWidth === null ? undefined : ({ '--chat-dock-chosen-width': `${dockWidth}px` } as CSSProperties)}
-        className={`chat-shell ${isSidebarShown ? 'is-sidebar-shown' : 'is-sidebar-hidden'} ${isRail ? 'is-sidebar-rail' : ''} ${readPaneClass(presence.isShown, isSheet)} ${isSplit && !isChatDocked ? 'is-dock-hidden' : ''} ${isChatOver ? 'is-chat-over' : ''}`}
+        className={`chat-shell ${isSidebarShown ? 'is-sidebar-shown' : 'is-sidebar-hidden'} ${isRail ? 'is-sidebar-rail' : ''} ${readPaneClass(presence.isShown, isSheet)} ${isSplit && !isChatDocked ? 'is-dock-hidden' : ''} ${isChatOver ? 'is-chat-over' : ''} ${isSidebarMoving ? 'is-sidebar-moving' : ''}`}
+        onTransitionEnd={finishSidebarMove}
       >
         <ChatSidebar
           isHidden={!isSidebarShown && !isRail}
