@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { useMutation, useQuery } from 'convex/react';
+import { useConvexAuth, useMutation, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 import { Link, navigateTo } from '@farm.js/core/client';
 import { usePathname } from '@farm.js/core/navigation';
-import { formatCredits, openSignIn, useCredits } from '../account';
+import { openSignIn } from '../account';
+import { useSpending } from '../account/billingHooks';
+import { AllowanceUsedNotice } from '../account/AllowanceUsedNotice';
+import { FREE_PLAN_TEXT } from '../lib/allowance';
 import { useConvexClient } from '../platform/convexClient';
-import { COST, FREE_COURSES_TEXT } from '../../convex/lib/pricing';
 import { LoadingState } from '../components/ai/LoadingState';
 import { ThinkingTrace } from '../components/ai/ThinkingTrace';
 import './create.css';
@@ -63,7 +65,7 @@ function CreateConnected() {
 type CreateResult =
   | { status: 'ok'; slug: string }
   | { status: 'auth' }
-  | { status: 'credits'; needed: number }
+  | { status: 'spend'; message: string }
   | { status: 'rate'; retryAfterMs: number }
   | { status: 'invalid'; message: string };
 
@@ -74,19 +76,20 @@ const EXAMPLES = {
 
 function Form() {
   const create = useMutation(api.courses.create);
-  const credits = useCredits();
+  const spending = useSpending();
+  const auth = useConvexAuth();
+  const isSignedOut = !auth.isLoading && !auth.isAuthenticated;
+  const decision = spending?.decision;
   const [kind, setKind] = useState<'concept' | 'repo'>('concept');
   const [topic, setTopic] = useState('');
   const [repoUrl, setRepoUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<React.ReactNode>(null);
-  const cost = COST.generateCourse;
-  const short = typeof credits === 'number' && credits < cost;
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setProblem(null);
-    if (credits === null) return openSignIn('Sign in to create a course.');
+    if (isSignedOut) return openSignIn('Sign in to create a course.');
     setBusy(true);
     try {
       const creation = (await create({
@@ -96,10 +99,10 @@ function Form() {
       })) as CreateResult;
       if (creation.status === 'ok') navigateTo(`/create/${creation.slug}`);
       else if (creation.status === 'auth') openSignIn('Sign in to create a course.');
-      else if (creation.status === 'credits')
+      else if (creation.status === 'spend')
         setProblem(
           <>
-            You need {creation.needed} credits to create a course. <Link href="/account">Get more credits</Link>
+            {creation.message} <Link href="/account">Open your account</Link>
           </>
         );
       else if (creation.status === 'rate')
@@ -183,28 +186,15 @@ function Form() {
       </div>
 
       <div className="cr-submit">
-        <button className="btn primary" type="submit" disabled={busy}>
-          {busy ? 'Starting…' : credits === null ? 'Sign in to create' : `Create course · ${cost} credits`}
+        <button className="btn primary" type="submit" disabled={busy || auth.isLoading}>
+          {busy ? 'Starting…' : isSignedOut ? 'Sign in to create' : 'Create course'}
         </button>
         <span className="muted small">
-          {typeof credits === 'number' ? (
-            <>
-              You have {formatCredits(credits)} credits
-              {short && (
-                <>
-                  {' '}
-                  · <Link href="/account">get more</Link>
-                </>
-              )}
-            </>
-          ) : credits === null ? (
-            `New accounts get ${FREE_COURSES_TEXT}.`
-          ) : (
-            ''
-          )}{' '}
-          Takes about 5 to 15 minutes. If generation fails, your credits are refunded.
+          {isSignedOut && `New accounts get ${FREE_PLAN_TEXT}. `}
+          Takes about 5 to 15 minutes. Counts toward this week's allowance only when the course is ready.
         </span>
       </div>
+      {decision?.kind === 'allowance_used' && <AllowanceUsedNotice decision={decision} className="acc-spend-block" />}
       {problem && (
         <p className="cr-problem" role="alert">
           {problem}

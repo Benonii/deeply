@@ -1,5 +1,6 @@
 import type { Infer } from 'convex/values';
 
+import type { Id } from '../_generated/dataModel';
 import type { ConceptMap } from '../lib/conceptMapSchema';
 import type { GlossaryTerm, ModulePack } from '../lib/courseSchema';
 import type { askRow, askStatus } from './validators';
@@ -20,8 +21,6 @@ export interface AskView {
 
 export interface AskPanelView {
   isSignedIn: boolean;
-  remainingToday: number;
-  dailyLimit: number;
   asks: AskView[];
 }
 
@@ -29,6 +28,7 @@ export type AskResult =
   | { status: 'ok'; askId: string }
   | { status: 'auth' }
   | { status: 'rate'; retryAfterMs: number }
+  | { status: 'spend'; message: string }
   | { status: 'unsupported' }
   | { status: 'invalid'; message: string }
   | { status: 'error'; message: string };
@@ -40,8 +40,15 @@ export type GradeResult =
   | { status: 'alreadyGraded' }
   | { status: 'auth' }
   | { status: 'rate'; retryAfterMs: number }
+  | { status: 'spend'; message: string }
   | { status: 'unsupported' }
   | { status: 'error'; message: string };
+
+export interface StreamAnswerRequest {
+  askId: Id<'asks'>;
+  userId: string;
+  prompt: string;
+}
 
 export interface CourseSource {
   title: string;

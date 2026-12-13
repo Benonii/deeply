@@ -4,15 +4,15 @@ import { v } from 'convex/values';
 import { internal } from '../_generated/api';
 import { action, internalQuery } from '../_generated/server';
 import { currentUser } from '../auth';
+import { admitTurn, recordModelUsage } from '../chat/meter';
 import { rateLimiter } from '../rateLimits';
 import { buildAskContext } from './askContext';
 import { readCourseSource } from './courseSource';
-import { selectAskModel } from './model';
+import { readPlayerModelID, selectAskModel } from './model';
 import { ASK_SYSTEM } from './prompts';
 
 import type { ActionCtx } from '../_generated/server';
-import type { Id } from '../_generated/dataModel';
-import type { AskContext, AskResult } from './types';
+import type { AskContext, AskResult, StreamAnswerRequest } from './types';
 
 const MINIMUM_QUESTION_LENGTH = 3;
 const MAXIMUM_QUESTION_LENGTH = 500;
@@ -38,7 +38,7 @@ export const readContext = internalQuery({
 
 class AskError extends Error {}
 
-async function streamAnswer(actionContext: ActionCtx, askId: Id<'asks'>, prompt: string): Promise<string> {
+async function streamAnswer(actionContext: ActionCtx, { askId, userId, prompt }: StreamAnswerRequest): Promise<string> {
   const { model, providerOptions } = selectAskModel();
   const stream = streamText({
     model,
@@ -56,6 +56,14 @@ async function streamAnswer(actionContext: ActionCtx, askId: Id<'asks'>, prompt:
     flushedAt = Date.now();
     await actionContext.runMutation(internal.player.asks.update, { askId, answer, status: 'answering' });
   }
+  const usage = await stream.totalUsage;
+  await recordModelUsage(actionContext, {
+    userId,
+    kind: 'ask',
+    reference: `ask:${askId}`,
+    modelId: readPlayerModelID(),
+    usage
+  });
   if ((await stream.finishReason) === 'content-filter')
     throw new AskError('The model would not answer that. Try asking it another way.');
   const finished = answer.trim();
@@ -82,14 +90,11 @@ export const submit = action({
     const user = await currentUser(actionContext);
     if (!user) return { status: 'auth' };
 
-    const giveTheAskBack = () => rateLimiter.credit(actionContext, 'askDaily', { key: user._id, count: 1 });
-    const mine = await rateLimiter.limit(actionContext, 'askDaily', { key: user._id });
-    if (!mine.ok) return { status: 'rate', retryAfterMs: mine.retryAfter };
+    const admission = await admitTurn(actionContext, user._id);
+    if (admission.kind === 'spend') return { status: 'spend', message: admission.message };
+    if (admission.kind === 'rate') return { status: 'rate', retryAfterMs: admission.retryAfterMs };
     const everyone = await rateLimiter.limit(actionContext, 'askGlobal');
-    if (!everyone.ok) {
-      await giveTheAskBack();
-      return { status: 'rate', retryAfterMs: everyone.retryAfter };
-    }
+    if (!everyone.ok) return { status: 'rate', retryAfterMs: everyone.retryAfter };
 
     const context = await actionContext.runQuery(internal.player.ask.readContext, {
       ...input,
@@ -97,10 +102,7 @@ export const submit = action({
       quote,
       userId: String(user._id)
     });
-    if (!context) {
-      await giveTheAskBack();
-      return { status: 'unsupported' };
-    }
+    if (!context) return { status: 'unsupported' };
 
     const askId = await actionContext.runMutation(internal.player.asks.start, {
       userId: user._id,
@@ -113,7 +115,7 @@ export const submit = action({
     });
 
     try {
-      const answer = await streamAnswer(actionContext, askId, context.prompt);
+      const answer = await streamAnswer(actionContext, { askId, userId: user._id, prompt: context.prompt });
       await actionContext.runMutation(internal.player.asks.update, { askId, answer, status: 'answered' });
       return { status: 'ok', askId };
     } catch (error) {
@@ -125,7 +127,6 @@ export const submit = action({
         status: 'failed',
         error: message
       });
-      await giveTheAskBack();
       return { status: 'error', message };
     }
   }

@@ -1,15 +1,14 @@
 import { useEffect } from 'react';
 import { AuiIf, ComposerPrimitive, useAui } from '@assistant-ui/react';
-import { useQuery } from 'convex/react';
-import { anyApi } from 'convex/server';
 
-import { readMessageCapMessage } from '../../convex/lib/chat';
+import { useSpending } from '../account/billingHooks';
 import { ChatComposerContext } from './ChatComposerContext';
 import { ComposerImageButton } from './ComposerImageButton';
 import { ComposerImageChip } from './ComposerImageChip';
 import { ComposerImageNote } from './ComposerImageNote';
 import { ComposerLiveText } from './ComposerLiveText';
 import { ComposerQuotes } from './ComposerQuotes';
+import { ComposerSpendNote } from './ComposerSpendNote';
 import { isImageAttachment } from './chatQuotes';
 import { ComposerVoiceButton } from './ComposerVoiceButton';
 import { ComposerVoiceNote } from './ComposerVoiceNote';
@@ -23,8 +22,8 @@ import { usePaneReading } from './turnStore';
 import { useContainerWidth } from './useContainerWidth';
 import { useVoiceDictation } from './voiceHooks';
 
+import type { FormEvent } from 'react';
 import type { Attachment } from '@assistant-ui/react';
-import type { ChatMessageAllowance } from '../../convex/lib/types';
 
 export const PLACEHOLDER = 'Ask for a course on anything…';
 
@@ -42,7 +41,7 @@ const renderChip = ({ attachment }: { attachment: Attachment }) =>
   isImageAttachment(attachment) ? <ComposerImageChip /> : null;
 
 export const ChatComposer = () => {
-  const allowance = useQuery(anyApi.chat.allowance.mine, {}) as ChatMessageAllowance | undefined;
+  const spending = useSpending();
   const reading = usePaneReading(useActiveChatId());
   const explainBack = useExplainBackAnswer();
   const hasFailedImage = useHasFailedImage();
@@ -57,18 +56,18 @@ export const ChatComposer = () => {
     if (draftText && !composer.getState().text) composer.setText(draftText);
   }, [aui]);
 
-  if (allowance && !allowance.isAllowed) {
-    return <p className="chat-capped">{readMessageCapMessage(allowance.retryAfterMs)}</p>;
-  }
-
   const isNarrow = inputWidth !== null && inputWidth < NARROW_INPUT_WIDTH;
   const answerPlaceholder = isNarrow ? SHORT_ANSWER_PLACEHOLDER : ANSWER_PLACEHOLDER;
   const askPlaceholder = isNarrow ? SHORT_PLACEHOLDER : PLACEHOLDER;
   const placeholder = explainBack.prompt ? answerPlaceholder : reading ? COURSE_PLACEHOLDER : askPlaceholder;
+  const isSpendBlocked = spending?.decision.kind === 'allowance_used';
+  const blockSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (isSpendBlocked) event.preventDefault();
+  };
   return (
     <>
       <ChatComposerContext reading={reading} explainBack={explainBack.prompt} onSkipExplainBack={explainBack.dismiss} />
-      <ComposerPrimitive.Root className="chat-composer">
+      <ComposerPrimitive.Root className="chat-composer" onSubmit={blockSubmit}>
         <div className="chat-composer-box">
           <p className="chat-drop-label" aria-hidden>
             Drop images to add them
@@ -107,7 +106,7 @@ export const ChatComposer = () => {
           <AuiIf condition={(state) => !state.thread.isRunning}>
             <ComposerPrimitive.Send
               className="btn primary chat-send"
-              disabled={hasFailedImage}
+              disabled={hasFailedImage || isSpendBlocked}
               aria-label="Send"
               title="Send"
             >
@@ -125,6 +124,7 @@ export const ChatComposer = () => {
           <ComposerVoiceButton phase={voice.phase} onToggle={voice.toggle} />
         </div>
       </ComposerPrimitive.Root>
+      <ComposerSpendNote spending={spending} />
       <ComposerImageNote />
       <ComposerVoiceNote note={voice.note} onRetry={voice.retry} />
     </>

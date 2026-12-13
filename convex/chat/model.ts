@@ -5,8 +5,9 @@ import { SITUATION_NOTE_TAG } from './contextLayers';
 import { CHAT_SYSTEM_PROMPT } from './prompt';
 import { fakeChatModel, isChatFake } from './fake';
 
-import type { LanguageModelUsage, ModelMessage, SystemModelMessage } from 'ai';
-import type { ChatContext, ChatPrompt, ChatTextRequest } from './types';
+import type { ModelMessage, SystemModelMessage } from 'ai';
+import type { MeteredUsage } from '../lib/types';
+import type { ChatContext, ChatPrompt, ChatTextRequest, ChatTextResult } from './types';
 
 const CACHED_PROVIDER_OPTIONS = { anthropic: { cacheControl: { type: 'ephemeral' } } };
 
@@ -39,11 +40,11 @@ export function buildChatPrompt(context: ChatContext, messages = context.message
   return { instructions: buildChatInstructions(context), messages: placeSituationNote(context.situation, messages) };
 }
 
-export async function generateChatText(request: ChatTextRequest): Promise<string> {
+export async function generateChatText(request: ChatTextRequest): Promise<ChatTextResult> {
   const { model, providerOptions } = selectChatModel(request.promptCacheKey);
   const { instructions, messages, maxOutputTokens } = request;
   const stream = streamText({ model, providerOptions, instructions, messages, maxOutputTokens, maxRetries: 2 });
-  return (await stream.text).trim();
+  return { text: (await stream.text).trim(), usage: await stream.totalUsage };
 }
 
 function listImageByteSizes(message: SystemModelMessage | ModelMessage): number[] {
@@ -71,12 +72,12 @@ export function logChatContext(label: string, chatId: string, context: ChatConte
   console.log(`${label} ${JSON.stringify({ chatId, order, imageBytes, parts: context.parts })}`);
 }
 
-export function logChatUsage(chatId: string, usage: LanguageModelUsage) {
+export function logChatUsage(chatId: string, usage: MeteredUsage) {
   const tokens = {
     chatId,
     inputTokens: usage.inputTokens ?? null,
-    cachedInputTokens: usage.inputTokenDetails.cacheReadTokens ?? null,
-    cacheWriteTokens: usage.inputTokenDetails.cacheWriteTokens ?? null,
+    cachedInputTokens: usage.inputTokenDetails?.cacheReadTokens ?? null,
+    cacheWriteTokens: usage.inputTokenDetails?.cacheWriteTokens ?? null,
     outputTokens: usage.outputTokens ?? null
   };
   console.log(`chat usage ${JSON.stringify(tokens)}`);

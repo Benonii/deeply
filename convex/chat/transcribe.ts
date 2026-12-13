@@ -1,12 +1,15 @@
 import { openai } from '@ai-sdk/openai';
+import { generateId } from 'ai';
 
 import { httpAction } from '../_generated/server';
 import { CHAT_ID_HEADER } from '../lib/chat';
-import { readAudioMediaType, TRANSCRIPTION_MODEL_ID, VOICE_EMPTY_MESSAGE } from '../lib/voice';
+import { estimateAudioSeconds, readAudioMediaType, TRANSCRIPTION_MODEL_ID } from '../lib/voice';
+import { VOICE_EMPTY_MESSAGE } from '../lib/voice';
 import { VOICE_FORMAT_MESSAGE, VOICE_MAX_BYTES, VOICE_SIGNED_OUT_MESSAGE } from '../lib/voice';
 import { VOICE_SILENT_MESSAGE, VOICE_TOO_LARGE_MESSAGE, VOICE_UNAVAILABLE_MESSAGE } from '../lib/voice';
 import { readUserId, textResponse } from './endpoint';
-import { readVoiceHints, readVoiceLimitProblem, refundVoiceUse } from './voiceAccess';
+import { recordUsage } from './meter';
+import { readVoiceHints, readVoiceLimitProblem } from './voiceAccess';
 
 import type { TranscriptionHints } from '../lib/types';
 
@@ -16,7 +19,8 @@ async function transcribeAudio(audio: Uint8Array, mediaType: string, hints: Tran
     mediaType,
     providerOptions: hints ? { openai: { prompt: hints.prompt, keywords: hints.keywords } } : {}
   });
-  return transcription.text.trim();
+  const seconds = transcription.durationInSeconds ?? estimateAudioSeconds(audio, mediaType);
+  return { text: transcription.text.trim(), seconds, isEstimated: transcription.durationInSeconds === undefined };
 }
 
 export const handleTranscribeRequest = httpAction(async (actionContext, request) => {
@@ -35,13 +39,19 @@ export const handleTranscribeRequest = httpAction(async (actionContext, request)
 
   try {
     const hints = await readVoiceHints(actionContext, userId, request.headers.get(CHAT_ID_HEADER));
-    const text = await transcribeAudio(audio, mediaType, hints);
-    console.log(`transcribe ${JSON.stringify({ mediaType, bytes: audio.byteLength, hasHints: hints !== null })}`);
+    const { text, seconds, isEstimated } = await transcribeAudio(audio, mediaType, hints);
+    const details = { mediaType, bytes: audio.byteLength, hasHints: hints !== null, seconds, isEstimated };
+    console.log(`transcribe ${JSON.stringify(details)}`);
+    await recordUsage(actionContext, {
+      userId,
+      kind: 'voice',
+      ref: `voice:${generateId()}`,
+      transcriptionSeconds: seconds
+    });
     if (text.length === 0) return textResponse(422, VOICE_SILENT_MESSAGE);
     return Response.json({ text });
   } catch (error) {
     console.error(`transcribe failed: ${error instanceof Error ? error.message : String(error)}`);
-    await refundVoiceUse(actionContext, userId);
     return textResponse(502, VOICE_UNAVAILABLE_MESSAGE);
   }
 });

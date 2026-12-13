@@ -1,8 +1,9 @@
-import { streamText } from 'ai';
+import { generateId, streamText } from 'ai';
 
 import { internal } from '../_generated/api';
+import { recordModelUsage } from '../chat/meter';
 import { rateLimiter } from '../rateLimits';
-import { selectGradeModel } from './model';
+import { readPlayerModelID, selectGradeModel } from './model';
 import { buildGradeMessages, GRADE_SYSTEM } from './prompts';
 import { readRubricResult } from './rubric';
 
@@ -14,15 +15,6 @@ import type { GradeOutcome, GradeRequest, GradeSubject } from './types';
 const MAXIMUM_GRADE_TOKENS = 900;
 
 const GRADE_FAILED_MESSAGE = "Couldn't mark that just now. Try again.";
-
-async function takeGradeAllowance(actionContext: ActionCtx, userId: string) {
-  const mine = await rateLimiter.limit(actionContext, 'explainBackDaily', { key: userId });
-  if (!mine.ok) return { ok: false, retryAfterMs: mine.retryAfter };
-  const everyone = await rateLimiter.limit(actionContext, 'explainBackGlobal');
-  if (everyone.ok) return { ok: true, retryAfterMs: 0 };
-  await rateLimiter.credit(actionContext, 'explainBackDaily', { key: userId, count: 1 });
-  return { ok: false, retryAfterMs: everyone.retryAfter };
-}
 
 async function markAnswer(
   actionContext: ActionCtx,
@@ -39,7 +31,15 @@ async function markAnswer(
     maxRetries: 2,
     providerOptions
   });
-  const reading = readRubricResult(await stream.text, subject.block.rubric);
+  const text = await stream.text;
+  await recordModelUsage(actionContext, {
+    userId: request.userId,
+    kind: 'explainBack',
+    reference: `explainBack:${generateId()}`,
+    modelId: readPlayerModelID(),
+    usage: await stream.totalUsage
+  });
+  const reading = readRubricResult(text, subject.block.rubric);
   if (reading.status === 'unreadable') throw new Error(`unreadable grade: ${reading.reason}`);
   const saved = await actionContext.runMutation(internal.mastery.saveExplainBackGrade, {
     ...request,
@@ -58,8 +58,8 @@ export async function gradeExplainBack(
   const subject = await actionContext.runQuery(internal.player.explainBack.readSubject, request);
   if (!subject) return { result: { status: 'unsupported' }, subject: null, points: [] };
   if (subject.isGraded) return { result: { status: 'alreadyGraded' }, subject, points: [] };
-  const allowance = await takeGradeAllowance(actionContext, request.userId);
-  if (!allowance.ok) return { result: { status: 'rate', retryAfterMs: allowance.retryAfterMs }, subject, points: [] };
+  const everyone = await rateLimiter.limit(actionContext, 'explainBackGlobal');
+  if (!everyone.ok) return { result: { status: 'rate', retryAfterMs: everyone.retryAfter }, subject, points: [] };
   try {
     const { saved, reading } = await markAnswer(actionContext, request, subject, answerImages);
     if (saved.status === 'notFound') return { result: { status: 'unsupported' }, subject, points: [] };
@@ -67,7 +67,6 @@ export async function gradeExplainBack(
     return { result: { status: 'graded', isPass: reading.isPass }, subject, points: reading.points };
   } catch (error) {
     console.error('explain-back grading failed', error instanceof Error ? error.message : String(error));
-    await rateLimiter.credit(actionContext, 'explainBackDaily', { key: request.userId, count: 1 });
     return { result: { status: 'error', message: GRADE_FAILED_MESSAGE }, subject, points: [] };
   }
 }

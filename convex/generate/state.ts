@@ -1,6 +1,7 @@
 import { v } from 'convex/values';
 import { internalMutation, internalQuery, type MutationCtx } from '../_generated/server';
 import { internal } from '../_generated/api';
+import { SERVER_COURSE_BUILD_MICROS } from '../lib/billingPolicy';
 import { settleServerBuiltRequest } from '../lib/serverBuilds';
 import type { Doc, Id } from '../_generated/dataModel';
 
@@ -84,6 +85,21 @@ export const savePlan = internalMutation({
     await claimWork(mutationContext, courseId);
   }
 });
+
+async function publishBuiltCourse(context: MutationCtx, course: Doc<'courses'>) {
+  await settleServerBuiltRequest(context, course._id, { status: 'published' });
+  try {
+    await context.runMutation(internal.usage.record, {
+      userId: course.ownerId,
+      kind: 'serverCourseBuild',
+      ref: `course:${course._id}`,
+      flatMicros: SERVER_COURSE_BUILD_MICROS
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    await logEvent(context, course._id, `Recording the build price failed: ${message}`, 'error');
+  }
+}
 
 async function claimWork(context: MutationCtx, courseId: Id<'courses'>) {
   const courseModules = await context.db
@@ -171,7 +187,7 @@ export const challengesResult = internalMutation({
       .collect();
     const failed = courseModules.filter((courseModule) => courseModule.status === 'failed').length;
     await context.db.patch(courseId, { status: 'ready' });
-    await settleServerBuiltRequest(context, courseId, { status: 'published' });
+    await publishBuiltCourse(context, course);
     await logEvent(
       context,
       courseId,
@@ -185,17 +201,6 @@ async function failCourse(context: MutationCtx, course: Doc<'courses'>, error: s
   await context.db.patch(course._id, { status: 'failed', error });
   await settleServerBuiltRequest(context, course._id, { status: 'failed', error });
   await logEvent(context, course._id, `Generation failed: ${error}`, 'error');
-  if (!course.chargeRef) return;
-  try {
-    await context.runMutation(internal.wallet.refund, {
-      userId: course.ownerId,
-      kind: 'generateCourse',
-      ref: course.chargeRef
-    });
-    await logEvent(context, course._id, 'Credits refunded');
-  } catch (error) {
-    await logEvent(context, course._id, `Refund failed, contact support: ${(error as Error).message}`, 'error');
-  }
 }
 
 export const planFailed = internalMutation({
@@ -252,7 +257,7 @@ export const watchdog = internalMutation({
       }
       if (course.challengesStatus === 'writing') {
         await context.db.patch(courseId, { challengesStatus: 'failed', status: 'ready' });
-        await settleServerBuiltRequest(context, courseId, { status: 'published' });
+        await publishBuiltCourse(context, course);
         await logEvent(context, courseId, 'Challenges stalled; course published without them', 'warn');
         return;
       }

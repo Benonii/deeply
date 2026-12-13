@@ -1,9 +1,10 @@
-import type { ModelMessage, SystemModelMessage, Tool } from 'ai';
+import type { LanguageModelUsage, ModelMessage, SystemModelMessage, Tool } from 'ai';
 import type { z } from 'zod';
 
 import type { ActionCtx } from '../_generated/server';
 import type { ChatImageContent, ChatMemory, ContextPart, ParentCourseView } from '../lib/types';
 import type { QuizAttemptView, StoredChatRow, TurnImage } from '../lib/types';
+import type { MeteredUsage, UsageRowKind } from '../lib/types';
 import type { CourseSource } from '../player/types';
 import type { CourseEditScope } from '../edits/types';
 import type { startSubCourseInput } from './validators';
@@ -121,8 +122,32 @@ export type CourseSearchHit =
   | { kind: 'claim'; score: number; title: string; url: string; snippet: string };
 
 export interface OlderTurns {
+  ownerId: string;
   previousSummary: string;
   text: string;
 }
 
 export type ToolResultOutput = Awaited<ReturnType<NonNullable<Tool['toModelOutput']>>>;
+
+export interface ModelUsageCall {
+  userId: string;
+  kind: UsageRowKind;
+  reference: string;
+  modelId?: string;
+  usage: MeteredUsage;
+}
+
+export interface ChatTextResult {
+  text: string;
+  usage: LanguageModelUsage;
+}
+
+export interface OwnedTurnImage extends TurnImage {
+  ownerId: string;
+}
+
+export interface CaptionRequest {
+  image: ChatImageContent;
+  attempt: number;
+  ownerId: string;
+}

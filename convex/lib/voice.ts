@@ -22,6 +22,14 @@ export const VOICE_UNAVAILABLE_MESSAGE = 'Voice input is unavailable right now. 
 
 export const VOICE_SILENT_MESSAGE = 'No speech was heard. Try again closer to the mic.';
 
+export const RECORDED_BYTES_PER_SECOND = 4_000;
+
+const WAV_HEADER_BYTES = 12;
+
+const WAV_CHUNK_HEADER_BYTES = 8;
+
+const WAV_BYTE_RATE_OFFSET = 8;
+
 const MAX_KEYWORDS = 40;
 
 const MAX_KEYWORD_LENGTH = 60;
@@ -29,10 +37,6 @@ const MAX_KEYWORD_LENGTH = 60;
 const MAX_PROMPT_LENGTH = 900;
 
 const ACCEPTED_AUDIO_TYPES = new Set(['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/mpeg', 'audio/wav', 'video/webm']);
-
-export function readVoiceCapMessage(waitText: string): string {
-  return `That is all the voice input for today. It opens again in ${waitText}.`;
-}
 
 export function readAudioMediaType(contentType: string | null): string | null {
   const baseType = contentType?.split(';')[0]?.trim().toLowerCase() ?? '';
@@ -72,4 +76,33 @@ export function buildRealtimeSecretRequest(hints: TranscriptionHints | null): Re
       audio: { input: { noise_reduction: { type: 'far_field' }, turn_detection: null, transcription } }
     }
   };
+}
+
+function readChunkTag(view: DataView, offset: number): string {
+  return String.fromCharCode(...[0, 1, 2, 3].map((index) => view.getUint8(offset + index)));
+}
+
+function readWavByteRate(view: DataView, chunkStart: number): number {
+  return view.getUint32(chunkStart + WAV_CHUNK_HEADER_BYTES + WAV_BYTE_RATE_OFFSET, true);
+}
+
+function readWavSeconds(audio: Uint8Array): number | null {
+  const view = new DataView(audio.buffer, audio.byteOffset, audio.byteLength);
+  if (audio.byteLength < WAV_HEADER_BYTES || readChunkTag(view, 0) !== 'RIFF' || readChunkTag(view, 8) !== 'WAVE')
+    return null;
+  let byteRate = 0;
+  for (let offset = WAV_HEADER_BYTES; offset + WAV_CHUNK_HEADER_BYTES <= audio.byteLength; ) {
+    const size = view.getUint32(offset + 4, true);
+    const tag = readChunkTag(view, offset);
+    if (tag === 'fmt ' && offset + 20 <= audio.byteLength) byteRate = readWavByteRate(view, offset);
+    if (tag === 'data' && byteRate > 0)
+      return Math.min(size, audio.byteLength - offset - WAV_CHUNK_HEADER_BYTES) / byteRate;
+    offset += WAV_CHUNK_HEADER_BYTES + size + (size % 2);
+  }
+  return null;
+}
+
+export function estimateAudioSeconds(audio: Uint8Array, mediaType: string): number {
+  const wavSeconds = mediaType === 'audio/wav' ? readWavSeconds(audio) : null;
+  return Math.min(VOICE_MAX_SECONDS, wavSeconds ?? audio.byteLength / RECORDED_BYTES_PER_SECOND);
 }

@@ -14,6 +14,8 @@ import type { conceptActivityRow, masteryCard, masteryRow } from './validators';
 import type { chatCourseKind, courseChatOpening } from './validators';
 import type { chatImageMediaType, chatMemory, conceptScore } from './validators';
 import type { quizAttemptAnswer } from './validators';
+import type { meteredUsage, plan, recordUsageInput } from './validators';
+import type { usageKind } from './validators';
 import type { quickCheckAnswerRow, quizChoice } from './validators';
 import type { ConceptMap } from './conceptMapSchema';
 import type { Block, CodeLogic, CoursePack } from './courseSchema';
@@ -60,10 +62,6 @@ export type ArticleCheckInOutcome = Infer<typeof articleCheckInOutcome>;
 export interface CourseLearningState {
   concepts: MasteryRow[];
   activity: ConceptActivityRow[];
-}
-
-export interface HttpActionInternals {
-  _handler: (context: unknown, request: Request) => Promise<Response>;
 }
 
 export type CourseRequestStage = Infer<typeof courseRequestStage>;
@@ -230,11 +228,6 @@ export interface CourseCardView {
   pickup: CoursePickup | null;
   createdAt: number;
   updatedAt: number;
-}
-
-export interface ChatMessageAllowance {
-  isAllowed: boolean;
-  retryAfterMs: number;
 }
 
 export type CreateCourseRequestOutcome =
@@ -1077,3 +1070,106 @@ export type CodeDiagramMessage = CodeDiagram['messages'][number];
 export type CodeDiagramPartyCode = NonNullable<CodeDiagramParty['code']>[number];
 
 export type ReaderQuestion = NonNullable<FlowBlock['readerQuestions']>[number];
+
+export type MeteredUsage = Infer<typeof meteredUsage>;
+
+export type UsageRowKind = Infer<typeof usageKind>;
+
+export type Plan = Infer<typeof plan>;
+
+export type PaidPlan = Exclude<Plan, 'free'>;
+
+export interface ModelPrice {
+  inputMicrosPerMillion: number;
+  cachedInputMicrosPerMillion: number;
+  cacheWriteMicrosPerMillion: number;
+  outputMicrosPerMillion: number;
+}
+
+export interface UsageCharge {
+  modelCostMicros: number;
+  retailMicros: number;
+}
+
+export type SpendWallet = Pick<Doc<'wallets'>, 'plan' | 'weekStartAt' | 'weekSpentMicros'>;
+
+export type WeekSpend = Required<Pick<Doc<'wallets'>, 'weekStartAt' | 'weekSpentMicros'>>;
+
+export type SpendDecision = { kind: 'allowed' } | { kind: 'allowance_used'; plan: Plan; resetsAt: number };
+
+export interface RecordedUsage extends UsageCharge {
+  isDuplicate: boolean;
+}
+
+export type RecordUsageInput = Infer<typeof recordUsageInput>;
+
+export interface ChatTurnAllowance {
+  decision: SpendDecision;
+}
+
+export interface SpendingSummary {
+  plan: Plan;
+  weeklyAllowanceMicros: number;
+  weekSpentMicros: number;
+  resetsAt: number;
+  decision: SpendDecision;
+  hasSubscription: boolean;
+}
+
+export interface UserCost {
+  userId: string;
+  modelCostMicros: number;
+}
+
+export interface FreeCostSummary {
+  totalModelCostMicros: number;
+  activeUserCount: number;
+  topUsers: UserCost[];
+}
+
+export interface CostAlertInput {
+  summary: FreeCostSummary;
+  thresholdMicros: number;
+  dayStartAt: number;
+  emailsByUser: Record<string, string>;
+}
+
+export interface CostAlertDelivery {
+  apiKey: string;
+  from: string;
+  to: string;
+}
+
+export interface EmailMessage {
+  from: string;
+  to: string;
+  subject: string;
+  text: string;
+}
+
+export type EmailSendResult = { kind: 'sent' } | { kind: 'failed'; message: string };
+
+export interface FreeUsagePage {
+  rows: UserCost[];
+  continueCursor: string;
+  isDone: boolean;
+}
+
+export interface CostCheckResult {
+  totalModelCostMicros: number;
+  activeUserCount: number;
+  sentThresholds: number[];
+}
+
+export type TurnAdmission =
+  | { kind: 'admitted' }
+  | { kind: 'spend'; message: string }
+  | { kind: 'rate'; retryAfterMs: number };
+
+export interface RewriteRequest {
+  userId: string;
+  key: string;
+  source: string;
+  level: 1 | 2 | 3;
+  context: string;
+}
