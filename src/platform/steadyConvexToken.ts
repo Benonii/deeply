@@ -26,7 +26,7 @@ function waitForRetry(attempt: number): Promise<void> {
       window.removeEventListener('online', finish);
       resolve();
     };
-    const timer = setTimeout(finish, readRetryDelay(attempt));
+    const timer = navigator.onLine ? setTimeout(finish, readRetryDelay(attempt)) : undefined;
     window.addEventListener('online', finish);
   });
 }
