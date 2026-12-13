@@ -1,14 +1,14 @@
-import { CreditCard, FolderGit2, LogIn, LogOut } from 'lucide-react';
+import { FolderGit2, Gauge, LogIn, LogOut } from 'lucide-react';
 import { useId } from 'react';
 import { useConvexAuth, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
-import { Link } from '@farm.js/core/client';
 import { useConvexClient } from '../platform/convexClient';
 import { getAuthClient } from '../lib/authClient';
 import { FREE_PLAN_TEXT } from '../lib/allowance';
 import { usePopover } from '../lib/usePopover';
 import { AccountButtonSkeleton } from './AccountButtonSkeleton';
 import { ColorSchemeChoices } from './ColorSchemeChoices';
+import { SettingsLink } from '../settings/SettingsLink';
 import { requestSignIn } from './host';
 import './account.css';
 
@@ -47,10 +47,10 @@ function AccountButtonInner({ hasMenu }: { hasMenu: boolean }) {
   }
   if (hasMenu) return <AccountQuickMenu me={me} />;
   return (
-    <Link className="acc-btn acc-btn-user" href="/account" title="Account">
+    <SettingsLink className="acc-btn acc-btn-user" section="profile">
       <Avatar me={me} />
       <span className="acc-btn-name">{me.name || me.email}</span>
-    </Link>
+    </SettingsLink>
   );
 }
 
@@ -85,10 +85,10 @@ function AccountQuickMenu({ me }: { me: AccountProfile }) {
         <div id={menuID} className="acc-quick-menu" role="menu">
           <p className="acc-quick-email">{me.email}</p>
           <ColorSchemeChoices isInMenu />
-          <Link className="acc-quick-item" role="menuitem" href="/account" onClick={() => setIsOpen(false)}>
-            <CreditCard size={15} strokeWidth={1.75} aria-hidden />
-            Usage and billing
-          </Link>
+          <SettingsLink className="acc-quick-item" section="usage" onOpen={() => setIsOpen(false)}>
+            <Gauge size={15} strokeWidth={1.75} aria-hidden />
+            Usage
+          </SettingsLink>
           <a
             className="acc-quick-item"
             role="menuitem"

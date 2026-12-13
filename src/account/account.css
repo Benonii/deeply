@@ -164,12 +164,6 @@
   max-width: 60ch;
   margin: 12px 0 0;
 }
-.acc-identity {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
 .acc-primary {
   background: var(--accent, var(--yellow));
   color: var(--on-accent, #1a1205);
@@ -208,25 +202,6 @@
   letter-spacing: 0.12em;
   color: var(--muted);
 }
-.acc-spend {
-  display: grid;
-  gap: 16px;
-  justify-items: start;
-  padding: 22px 24px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-}
-.acc-spend-line {
-  margin: 0;
-  text-wrap: balance;
-  color: var(--fg2);
-  font: var(--font-weight-medium) var(--font-size-2xl) / 1.25 var(--font-sans);
-}
-.acc-spend-line strong {
-  color: var(--fg);
-  font-weight: var(--font-weight-semibold);
-  font-variant-numeric: tabular-nums;
-}
 .acc-spend-block {
   display: flex;
   flex-wrap: wrap;
@@ -237,74 +212,6 @@
   margin: 0;
   color: var(--text-body);
   font-size: var(--font-size-md);
-}
-.acc-spend .acc-label {
-  margin: 0;
-}
-.acc-week-bar {
-  display: block;
-  justify-self: stretch;
-  height: 6px;
-  background: var(--line);
-  overflow: hidden;
-}
-.acc-week-bar span {
-  display: block;
-  height: 100%;
-  background: var(--fg2);
-  transition: width 0.6s var(--ease-out);
-}
-.acc-week-facts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  justify-self: stretch;
-  gap: 4px 16px;
-  color: var(--fg2);
-  font-size: var(--font-size-md);
-  font-variant-numeric: tabular-nums;
-}
-.acc-plans {
-  display: grid;
-  gap: 12px;
-  justify-items: start;
-  justify-self: stretch;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-.acc-plan-list {
-  display: grid;
-  gap: 10px;
-  justify-self: stretch;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.acc-plan {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 16px;
-  min-height: 36px;
-}
-.acc-plan-text {
-  margin: 0;
-  color: var(--fg2);
-  font-size: var(--font-size-md);
-}
-.acc-plan-text strong {
-  color: var(--fg);
-  font-weight: var(--font-weight-semibold);
-  margin-right: 6px;
-}
-.acc-section {
-  display: grid;
-  gap: 12px;
-}
-.acc-section h2 {
-  font: var(--font-weight-semibold) var(--font-size-2xl) var(--font-sans);
-  margin: 0;
 }
 .acc-fine {
   color: var(--muted);

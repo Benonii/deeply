@@ -1,4 +1,4 @@
-import { Link } from '@farm.js/core/client';
+import { SettingsLink } from '../settings/SettingsLink';
 import { formatAllowanceUsedMessage } from '../lib/allowance';
 import { usePlansAvailable } from './billingHooks';
 
@@ -15,9 +15,9 @@ export const AllowanceUsedNotice = ({ decision, className }: AllowanceUsedNotice
     <div className={className} role="status">
       <p>{formatAllowanceUsedMessage(decision)}</p>
       {plansAvailable && decision.plan !== 'pro' && (
-        <Link className="btn ghost" href="/account">
+        <SettingsLink className="btn ghost" section="plan">
           Upgrade
-        </Link>
+        </SettingsLink>
       )}
     </div>
   );

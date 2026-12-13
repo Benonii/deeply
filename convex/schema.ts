@@ -170,6 +170,11 @@ export default defineSchema({
     .index('by_chat', ['chatId', 'completedAt'])
     .index('by_course_module', ['courseId', 'moduleId', 'completedAt']),
 
+  profilePhotos: defineTable({
+    userId: v.string(),
+    storageId: v.id('_storage')
+  }).index('by_user', ['userId']),
+
   agentKeys: defineTable({
     userId: v.string(),
     name: v.string(),

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useConvexAuth } from 'convex/react';
-import { navigateTo } from '@farm.js/core/client';
 
 import { useMediaQuery } from '../lib/hooks';
 import { ChatDockResizer } from './ChatDockResizer';
@@ -20,11 +19,10 @@ import { usePanePresence, useSheetDrag } from './paneHooks';
 
 import type { CSSProperties, TransitionEvent } from 'react';
 import type { ChatDiagram, ChatListRow } from '../../convex/lib/types';
-import type { ChatPage, PaneSectionRequest, PaneSectionTarget, ShownPane } from '../types';
+import type { PaneSectionRequest, PaneSectionTarget, ShownPane } from '../types';
 
 interface ChatLayoutProps {
   routeChatId: string | undefined;
-  page?: ChatPage;
 }
 
 function isSamePane(shownPane: ShownPane | null, row: ChatListRow | undefined, moduleParameter: string): boolean {
@@ -36,7 +34,7 @@ function readPaneClass(isShown: boolean, isSheet: boolean): string {
   return isSheet ? 'has-pane-sheet' : 'has-pane-split';
 }
 
-export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
+export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
   useKeyboardViewport();
   const isPhone = useMediaQuery(PHONE_MEDIA_QUERY);
   const isTablet = useMediaQuery(TABLET_MEDIA_QUERY);
@@ -86,9 +84,8 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
       setIsSidebarMoving(false);
     }
   };
-  const openChat = (chatId: string | undefined) => {
+  const openChat = () => {
     closeDrawer();
-    if (page && chatId === undefined) navigateTo('/');
   };
   const [sectionTarget, setSectionTarget] = useState<PaneSectionTarget | null>(null);
   const [isChatDocked, setIsChatDocked] = useState(true);
@@ -188,9 +185,9 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
               <span className="cpane-grab-bar" aria-hidden />
             </div>
           )}
-          <ChatHeader isSidebarShown={isSidebarShown} onToggleSidebar={toggleSidebar} pageTitle={page?.title} />
+          <ChatHeader isSidebarShown={isSidebarShown} onToggleSidebar={toggleSidebar} />
           <div className="chat-body">
-            {page ? <div className="chat-page">{page.content}</div> : <ChatHome isHome={routeChatId === undefined} />}
+            <ChatHome isHome={routeChatId === undefined} />
           </div>
         </div>
       </div>

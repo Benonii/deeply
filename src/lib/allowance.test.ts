@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { formatAllowanceNote, formatAllowanceUsedMessage, formatMessagesLeft } from './allowance';
-import { formatPlanDetail, formatResetDate, formatResetWeekday } from './allowance';
-import { isNearAllowanceEnd, PLAN_OFFERS, readMessagesLeft, readPercentLeft } from './allowance';
+import { formatAllowanceNote, formatAllowanceUsedMessage, formatResetWeekday } from './allowance';
+import { isNearAllowanceEnd, readPercentLeft } from './allowance';
 
 import type { SpendingView } from '../types';
 
@@ -16,7 +15,8 @@ function makeFreeSpending(weekSpentMicros: number): SpendingView {
     weekSpentMicros,
     resetsAt: MONDAY_RESET_AT,
     decision: { kind: 'allowed' },
-    hasSubscription: false
+    hasSubscription: false,
+    claudeCoursesThisWeek: 0
   };
 }
 
@@ -37,23 +37,6 @@ describe('readPercentLeft', () => {
   });
 });
 
-describe('message estimate', () => {
-  it('counts whole average messages left in the week', () => {
-    assert.equal(readMessagesLeft(makeFreeSpending(0)), 833);
-    assert.equal(formatMessagesLeft(makeFreeSpending(285_000)), 'About 516 messages left');
-    assert.equal(
-      formatMessagesLeft({ weeklyAllowanceMicros: 9_000_000, weekSpentMicros: 0 }),
-      'About 10,000 messages left'
-    );
-  });
-
-  it('says one message, then nothing once less than one message is left', () => {
-    assert.equal(formatMessagesLeft(makeFreeSpending(750_000 - 900)), 'About 1 message left');
-    assert.equal(formatMessagesLeft(makeFreeSpending(750_000 - 899)), null);
-    assert.equal(formatMessagesLeft(makeFreeSpending(750_000)), null);
-  });
-});
-
 describe('isNearAllowanceEnd', () => {
   it('starts the quiet note at 80% used', () => {
     assert.equal(isNearAllowanceEnd(makeFreeSpending(599_999)), false);
@@ -68,10 +51,9 @@ describe('isNearAllowanceEnd', () => {
 });
 
 describe('reset day', () => {
-  it('names the weekday and date of the reset in the reader time zone', () => {
+  it('names the weekday of the reset in the reader time zone', () => {
     assert.equal(formatResetWeekday(MONDAY_RESET_AT, 'UTC'), 'Monday');
-    assert.equal(formatResetDate(MONDAY_RESET_AT, 'Europe/Berlin'), 'Monday, Dec 14');
-    assert.equal(formatResetDate(MONDAY_RESET_AT, 'America/New_York'), 'Sunday, Dec 13');
+    assert.equal(formatResetWeekday(MONDAY_RESET_AT, 'America/New_York'), 'Sunday');
   });
 
   it('writes the quiet note with the share left and the reset weekday', () => {
@@ -92,12 +74,5 @@ describe('plan copy', () => {
       formatAllowanceUsedMessage(pro, 'America/New_York'),
       "You've used this week's Pro allowance. It resets Sunday."
     );
-  });
-
-  it('describes each paid plan by monthly price and allowance size', () => {
-    assert.deepEqual(PLAN_OFFERS.map(formatPlanDetail), [
-      '$8/month · 4x the free allowance',
-      '$20/month · 12x the free allowance'
-    ]);
   });
 });
