@@ -23,11 +23,17 @@ function readInitialWidth(): number | null {
   return readStoredDockWidth(window.localStorage.getItem(DOCK_WIDTH_KEY));
 }
 
+interface DockDrag {
+  edges: SplitEdges;
+  sideWidth: number;
+  grabOffset: number;
+  width: number;
+  frameRequest: number;
+}
+
 export function useDockWidth(shellReference: RefObject<HTMLDivElement | null>) {
   const [dockWidth, setDockWidth] = useState<number | null>(readInitialWidth);
-  const dragReference = useRef<{ edges: SplitEdges; grabOffset: number; width: number; frameRequest: number } | null>(
-    null
-  );
+  const dragReference = useRef<DockDrag | null>(null);
 
   const saveWidth = (width: number | null) => {
     setDockWidth(width);
@@ -46,6 +52,7 @@ export function useDockWidth(shellReference: RefObject<HTMLDivElement | null>) {
     const chatLeft = shell.querySelector('.chat-main')?.getBoundingClientRect().left ?? event.clientX;
     dragReference.current = {
       edges,
+      sideWidth: shell.querySelector('.chat-side')?.getBoundingClientRect().width ?? 0,
       grabOffset: event.clientX - chatLeft,
       width: edges.right - chatLeft,
       frameRequest: 0
@@ -61,7 +68,8 @@ export function useDockWidth(shellReference: RefObject<HTMLDivElement | null>) {
     if (drag.frameRequest !== 0) return;
     drag.frameRequest = requestAnimationFrame(() => {
       drag.frameRequest = 0;
-      applyWidth(drag.width);
+      const shell = shellReference.current;
+      if (shell) shell.style.gridTemplateColumns = `${drag.sideWidth}px minmax(0, 1fr) ${drag.width}px`;
     });
   };
 
@@ -70,6 +78,7 @@ export function useDockWidth(shellReference: RefObject<HTMLDivElement | null>) {
     if (!drag) return;
     dragReference.current = null;
     cancelAnimationFrame(drag.frameRequest);
+    shellReference.current?.style.removeProperty('grid-template-columns');
     applyWidth(drag.width);
     shellReference.current?.classList.remove('is-dock-resizing');
     saveWidth(drag.width);

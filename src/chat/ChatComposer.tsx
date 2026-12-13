@@ -21,7 +21,7 @@ import { takePendingQuestion } from './pendingQuestion';
 import { takeSignedOutDraft } from './signedOutDraft';
 import { PaneIcon } from './PaneIcon';
 import { usePaneReading } from './turnStore';
-import { useContainerWidth } from './useContainerWidth';
+import { useIsContainerNarrower } from './useContainerWidth';
 import { useVoiceDictation } from './voiceHooks';
 
 import type { Attachment } from '@assistant-ui/react';
@@ -49,7 +49,8 @@ export const ChatComposer = () => {
   const explainBack = useExplainBackAnswer();
   const hasFailedImage = useHasFailedImage();
   const sendOnSecondEnter = useSendOnSecondEnter();
-  const { containerReference: inputReference, containerWidth: inputWidth } = useContainerWidth<HTMLTextAreaElement>();
+  const { containerReference: inputReference, isNarrow } =
+    useIsContainerNarrower<HTMLTextAreaElement>(NARROW_INPUT_WIDTH);
   const voice = useVoiceDictation(inputReference);
   const aui = useAui();
 
@@ -69,7 +70,6 @@ export const ChatComposer = () => {
     return <p className="chat-capped">{readMessageCapMessage(allowance.retryAfterMs)}</p>;
   }
 
-  const isNarrow = inputWidth !== null && inputWidth < NARROW_INPUT_WIDTH;
   const answerPlaceholder = isNarrow ? SHORT_ANSWER_PLACEHOLDER : ANSWER_PLACEHOLDER;
   const askPlaceholder = isNarrow ? SHORT_PLACEHOLDER : PLACEHOLDER;
   const placeholder = explainBack.prompt ? answerPlaceholder : reading ? COURSE_PLACEHOLDER : askPlaceholder;
