@@ -358,11 +358,7 @@ export function Code({
           <code>{highlighted}</code>
         </pre>
       )}
-      {note && (
-        <div className="code-note">
-          {note}
-        </div>
-      )}
+      {note && <div className="code-note">{note}</div>}
     </figure>
   );
 }
