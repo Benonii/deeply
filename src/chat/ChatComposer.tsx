@@ -17,6 +17,7 @@ import { ComposerVoiceStatus } from './ComposerVoiceStatus';
 import { useActiveChatId, useSendOnSecondEnter } from './chatHooks';
 import { useExplainBackAnswer } from './explainBackAnswer';
 import { useHasFailedImage } from './imageHooks';
+import { takePendingQuestion } from './pendingQuestion';
 import { takeSignedOutDraft } from './signedOutDraft';
 import { PaneIcon } from './PaneIcon';
 import { usePaneReading } from './turnStore';
@@ -43,7 +44,8 @@ const renderChip = ({ attachment }: { attachment: Attachment }) =>
 
 export const ChatComposer = () => {
   const allowance = useQuery(anyApi.chat.allowance.mine, {}) as ChatMessageAllowance | undefined;
-  const reading = usePaneReading(useActiveChatId());
+  const activeChatId = useActiveChatId();
+  const reading = usePaneReading(activeChatId);
   const explainBack = useExplainBackAnswer();
   const hasFailedImage = useHasFailedImage();
   const sendOnSecondEnter = useSendOnSecondEnter();
@@ -56,6 +58,12 @@ export const ChatComposer = () => {
     const composer = aui.thread().composer();
     if (draftText && !composer.getState().text) composer.setText(draftText);
   }, [aui]);
+
+  useEffect(() => {
+    if (activeChatId !== undefined) return;
+    const question = takePendingQuestion();
+    if (question) aui.thread().append({ role: 'user', content: [{ type: 'text', text: question }] });
+  }, [aui, activeChatId]);
 
   if (allowance && !allowance.isAllowed) {
     return <p className="chat-capped">{readMessageCapMessage(allowance.retryAfterMs)}</p>;

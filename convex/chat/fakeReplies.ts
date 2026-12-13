@@ -251,3 +251,7 @@ const TOPIC_BRIEF_TITLE = /<topic-brief>[\s\S]*?\n# (.+)\n/;
 export function readTopicBriefTitle(contextText: string): string | null {
   return TOPIC_BRIEF_TITLE.exec(contextText)?.[1]?.trim() ?? null;
 }
+
+export const FAKE_COURSE_OFFER_FOLLOW_UP = 'Want a course on this?';
+
+export const FAKE_NEW_SUBJECT_ANSWER = 'That is a different subject, so here is the short answer.';

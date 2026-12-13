@@ -7,6 +7,7 @@ import { buildFakeCaption, describeFakeImages } from './fakeReplies';
 import { CAPTION_REQUEST } from './prompt';
 import { FAKE_WEB_ANSWER, FAKE_WEB_RESULTS, buildFakeCourseHitAnswer, readFakeCourseHit } from './fakeReplies';
 import { FAKE_BRIEF, FAKE_BRIEF_FOLLOW_UP, readTopicBriefTitle } from './fakeReplies';
+import { FAKE_COURSE_OFFER_FOLLOW_UP, FAKE_NEW_SUBJECT_ANSWER } from './fakeReplies';
 
 import type { LanguageModelV4FilePart, LanguageModelV4Prompt } from '@ai-sdk/provider';
 import type { LanguageModelV4StreamPart, LanguageModelV4Usage } from '@ai-sdk/provider';
@@ -57,6 +58,10 @@ const BRIEF_PATTERN = /\bbrief\b/i;
 const BRIEF_TO_COURSE_PATTERN = /\binto a course\b/i;
 
 const QUESTION_PATTERN = /\?\s*$/;
+
+const LEARN_PATTERN = /\b(?:i want to learn|teach me)\s+(.+?)[.?!]*$/i;
+
+const NEW_SUBJECT_PATTERN = /\bon another subject\b/i;
 
 const CHART_PATTERN = /\b(chart|graph|plot)/i;
 
@@ -155,6 +160,8 @@ function planToolFollowUp(prompt: LanguageModelV4Prompt): LanguageModelV4StreamP
       ? toolCallParts('write_brief', FAKE_BRIEF)
       : planWebSearchFollowUp();
   if (toolResult?.toolName === 'write_brief') return textParts(FAKE_BRIEF_FOLLOW_UP);
+  if (toolResult?.toolName === 'offer_course') return textParts(FAKE_COURSE_OFFER_FOLLOW_UP);
+  if (toolResult?.toolName === 'offer_new_chat') return [FINISH_AFTER_TEXT];
   if (toolResult?.toolName === 'draw_diagram' || toolResult?.toolName === 'draw_chart')
     return textParts(FAKE_DIAGRAM_FOLLOW_UP);
   if (!toolResult || !FOLLOW_UP_TOOLS.has(toolResult.toolName)) return [FINISH_AFTER_TEXT];
@@ -182,12 +189,20 @@ function planFakeReply(prompt: LanguageModelV4Prompt): LanguageModelV4StreamPart
   if (prompt.at(-1)?.role === 'tool') return planToolFollowUp(prompt);
   const text = readLastUserText(prompt);
   const contextText = readContextText(prompt);
+  const hasSubject = hasCourseContext(contextText) || readTopicBriefTitle(contextText) !== null;
+  if (hasSubject && NEW_SUBJECT_PATTERN.test(text))
+    return [
+      ...textParts(FAKE_NEW_SUBJECT_ANSWER).slice(0, -1),
+      ...toolCallParts('offer_new_chat', { question: text.trim() })
+    ];
   const learning = planLearningReply(text, contextText);
   if (learning) return learning;
   const images = listLastUserImages(prompt);
   if (images.length > 0) return planImageReply(text, contextText, images);
   const topic = readCourseTopic(text);
   if (topic) return toolCallParts('create_course_request', { topic });
+  const learnTopic = LEARN_PATTERN.exec(text)?.[1];
+  if (learnTopic) return toolCallParts('offer_course', { topic: learnTopic });
   const briefTitle = readTopicBriefTitle(contextText);
   if (briefTitle && BRIEF_TO_COURSE_PATTERN.test(text))
     return toolCallParts('create_course_request', { topic: briefTitle });

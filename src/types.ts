@@ -670,6 +670,10 @@ export interface SubCourseConfirmRequest {
   proposal: SubCourseProposal;
 }
 
+export type CourseOfferDecision =
+  | { kind: 'started'; requestId: string; chatId: string; isInNewChat: boolean }
+  | { kind: 'declined' };
+
 export type SubCourseDecision = { kind: 'started'; chatId: string } | { kind: 'cancelled' };
 
 export type SubCourseStartState = { kind: 'idle' } | { kind: 'starting' } | { kind: 'problem'; message: string };

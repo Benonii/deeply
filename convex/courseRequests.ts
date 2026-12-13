@@ -1,16 +1,16 @@
 import { v } from 'convex/values';
 
-import { internalMutation, internalQuery } from './_generated/server';
-import { insertChat, loadChatForOwner } from './chats';
+import { internalMutation, internalQuery, mutation } from './_generated/server';
+import { insertChat, loadChatForOwner, readOwnerId } from './chats';
 import { readRequestParent } from './subCourseParents';
 import { scheduleServerBuild } from './serverBuilds';
 import { hasCourse } from './lib/chats';
-import { courseRequestFields } from './lib/courseRequests';
+import { courseRequestFields, normalizeTopic, readGoalProblem, readTopicProblem } from './lib/courseRequests';
 
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
 import type { CourseRequestFields, CourseRequestPlacement, CourseRequestView } from './lib/types';
-import type { CourseRequestParent, RequestBriefView } from './lib/types';
+import type { CourseRequestParent, RequestBriefView, StartOfferedCourseOutcome } from './lib/types';
 
 const LIST_LIMIT = 25;
 
@@ -105,13 +105,40 @@ export const createForOwner = internalMutation({
   handler: async (context, fields): Promise<Id<'courseRequests'>> => (await placeInNewChat(context, fields)).requestId
 });
 
+async function placeInChat(
+  context: MutationCtx,
+  fields: CourseRequestFields,
+  chatId: string
+): Promise<CourseRequestPlacement> {
+  const chat = await loadChatForOwner(context, fields.ownerId, chatId);
+  if (!chat || hasCourse(chat)) return placeInNewChat(context, fields);
+  const requestId = await insertRequest(context, fields, chat._id);
+  if (chat.briefId) await context.db.patch(requestId, { briefId: chat.briefId });
+  return { requestId, chatId: chat._id, isInNewChat: false };
+}
+
 export const createInChat = internalMutation({
   args: { ...courseRequestFields, chatId: v.string() },
-  handler: async (context, { chatId, ...fields }): Promise<CourseRequestPlacement> => {
-    const chat = await loadChatForOwner(context, fields.ownerId, chatId);
-    if (!chat || hasCourse(chat)) return placeInNewChat(context, fields);
-    const requestId = await insertRequest(context, fields, chat._id);
-    if (chat.briefId) await context.db.patch(requestId, { briefId: chat.briefId });
-    return { requestId, chatId: chat._id, isInNewChat: false };
+  handler: async (context, { chatId, ...fields }): Promise<CourseRequestPlacement> =>
+    placeInChat(context, fields, chatId)
+});
+
+export const startOffered = mutation({
+  args: { chatId: v.string(), topic: v.string(), goal: v.optional(v.string()) },
+  handler: async (context, { chatId, topic, goal }): Promise<StartOfferedCourseOutcome> => {
+    const ownerId = await readOwnerId(context);
+    if (!ownerId) return { kind: 'rejected', problem: 'Sign in to build a course.' };
+    const normalizedTopic = normalizeTopic(topic);
+    const normalizedGoal = goal?.trim() ?? '';
+    const problem = readTopicProblem(normalizedTopic) ?? readGoalProblem(normalizedGoal);
+    if (problem) return { kind: 'rejected', problem };
+    if (!(await loadChatForOwner(context, ownerId, chatId)))
+      return { kind: 'rejected', problem: 'That chat is not here.' };
+    const placement = await placeInChat(
+      context,
+      { ownerId, topic: normalizedTopic, ...(normalizedGoal ? { goal: normalizedGoal } : {}), origin: 'chat' },
+      chatId
+    );
+    return { kind: 'started', ...placement };
   }
 });
