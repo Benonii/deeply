@@ -35,7 +35,7 @@ export function readModuleForTool(source: CourseSource, reference: string): Read
   return { kind: 'module', moduleNumber: pack.n, moduleId: pack.id, title: pack.title, text: moduleText.text };
 }
 
-function listQueryWords(query: string): string[] {
+export function listQueryWords(query: string): string[] {
   const words = query.toLowerCase().match(/[a-z0-9_()]+/g) ?? [];
   return [...new Set(words.filter((word) => word.length >= MINIMUM_WORD_LENGTH))];
 }
@@ -45,7 +45,7 @@ function countHits(text: string, words: string[]): number {
   return words.filter((word) => lower.includes(word)).length;
 }
 
-function readSnippet(text: string, words: string[]): string {
+export function readSnippet(text: string, words: string[]): string {
   const flat = collapseSpaces(text);
   const lower = flat.toLowerCase();
   const first = Math.min(...words.map((word) => lower.indexOf(word)).filter((index) => index >= 0));

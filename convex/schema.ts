@@ -89,6 +89,29 @@ export default defineSchema({
     .index('by_slug', ['slug'])
     .index('by_owner', ['ownerId']),
 
+  courseSearchRows: defineTable({
+    ownerId: v.string(),
+    courseId: v.string(),
+    rowKey: v.string(),
+    kind: v.union(v.literal('course'), v.literal('section'), v.literal('term'), v.literal('claim')),
+    title: v.string(),
+    text: v.string(),
+    textHash: v.string(),
+    moduleNumber: v.optional(v.number()),
+    moduleId: v.optional(v.string()),
+    moduleTitle: v.optional(v.string()),
+    sectionId: v.optional(v.string()),
+    url: v.optional(v.string()),
+    embedding: v.optional(v.array(v.float64()))
+  })
+    .index('by_course', ['courseId', 'rowKey'])
+    .searchIndex('search_text', { searchField: 'text', filterFields: ['ownerId', 'courseId'] })
+    .vectorIndex('by_embedding', {
+      vectorField: 'embedding',
+      dimensions: 1536,
+      filterFields: ['ownerId', 'courseId']
+    }),
+
   courseRequests: defineTable({
     ownerId: v.string(),
     topic: v.string(),

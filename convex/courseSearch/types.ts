@@ -1,0 +1,31 @@
+export type SearchRowKind = 'course' | 'section' | 'term' | 'claim';
+
+export interface SearchRowDraft {
+  rowKey: string;
+  kind: SearchRowKind;
+  title: string;
+  text: string;
+  textHash: string;
+  moduleNumber?: number;
+  moduleId?: string;
+  moduleTitle?: string;
+  sectionId?: string;
+  url?: string;
+}
+
+export interface CourseRowHit {
+  kind: SearchRowKind;
+  courseId: string;
+  courseTitle: string;
+  courseChatId: string | null;
+  title: string;
+  snippet: string;
+  moduleNumber?: number;
+  moduleId?: string;
+  moduleTitle?: string;
+  sectionId?: string;
+  url?: string;
+  link?: string;
+}
+
+export type CourseRowSearch = { kind: 'searched'; hits: CourseRowHit[] } | { kind: 'notIndexed' };

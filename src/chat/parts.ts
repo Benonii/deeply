@@ -27,6 +27,7 @@ export const ASSISTANT_PARTS = {
       explain_back_grade: guardToolCard(ExplainBackGradeCard),
       read_module: guardToolCard(ChatToolNote),
       search_course: guardToolCard(ChatToolNote),
+      search_my_courses: guardToolCard(ChatToolNote),
       rewrite_section: guardedEditCard,
       add_example: guardedEditCard,
       fix_code_sample: guardedEditCard,

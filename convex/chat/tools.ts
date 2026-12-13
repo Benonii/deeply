@@ -9,34 +9,71 @@ import { checkDiagram, countDiagramRejections } from './diagramCheck';
 import { proposeSubCourse } from './subCourseProposal';
 import { createCourseRequestInput, readModuleInput, searchCourseInput } from './validators';
 import { drawChartInput, drawDiagramInput, showCoursesInput } from './validators';
-import { startSubCourseInput } from './validators';
+import { searchMyCoursesInput, startSubCourseInput } from './validators';
+import { searchCourseRows } from '../courseSearch/search';
 
 import type { CreateCourseRequestOutcome, DrawDiagramOutcome, ShowCoursesOutcome } from '../lib/types';
 import type { ProposeSubCourseOutcome } from '../lib/types';
 import type { CourseSource } from '../player/types';
+import type { CourseRowHit } from '../courseSearch/types';
 import type { ChatToolContext } from './types';
 
-function buildCourseTools(course: CourseSource) {
-  return {
-    read_module: tool({
-      description:
-        "Read the full text of one module of this chat's course. Use it when the answer is in a module other than the one open in the pane.",
-      inputSchema: readModuleInput,
-      execute: async ({ module }) => readModuleForTool(course, module)
-    }),
-    search_course: tool({
-      description:
-        "Search this chat's course and its research claims for a few words. Returns the best matching sections and quoted claims, with their module numbers.",
-      inputSchema: searchCourseInput,
-      execute: async ({ query }) => ({ hits: searchCourse(course, query) })
-    })
-  };
+function toCourseHit({ courseTitle, courseChatId, courseId, ...hit }: CourseRowHit) {
+  return hit;
+}
+
+function buildSearchCourseTool(toolContext: ChatToolContext, course: CourseSource) {
+  const { actionContext, userId, learnerCourseId } = toolContext;
+  return tool({
+    description:
+      "Search this chat's course and its research claims, by meaning and by exact words. Returns the best matching sections, glossary terms and quoted claims, with their module numbers.",
+    inputSchema: searchCourseInput,
+    execute: async ({ query }) => {
+      if (!learnerCourseId) return { hits: searchCourse(course, query) };
+      const search = await searchCourseRows(actionContext, { ownerId: userId, query, courseId: learnerCourseId });
+      return search.kind === 'searched'
+        ? { hits: search.hits.map(toCourseHit) }
+        : { hits: searchCourse(course, query) };
+    }
+  });
+}
+
+async function readOtherCourseModule(toolContext: ChatToolContext, courseId: string, module: string) {
+  const source = await toolContext.actionContext.runQuery(internal.courseSearch.search.readOwnedCourseSource, {
+    ownerId: toolContext.userId,
+    courseId
+  });
+  if (!source) return { kind: 'missingCourse' as const };
+  return readModuleForTool(source, module);
+}
+
+function buildReadModuleTool(toolContext: ChatToolContext, course: CourseSource | null) {
+  return tool({
+    description:
+      "Read the full text of one module. Leave out courseId for this chat's course, when the answer is in a module other than the one open in the pane. Pass courseId to read a module of another course of theirs that search_my_courses found.",
+    inputSchema: readModuleInput,
+    execute: async ({ module, courseId }) => {
+      if (courseId && courseId !== toolContext.learnerCourseId)
+        return readOtherCourseModule(toolContext, courseId, module);
+      return course ? readModuleForTool(course, module) : { kind: 'missingCourse' as const };
+    }
+  });
 }
 
 export function buildChatTools(toolContext: ChatToolContext) {
   const { actionContext, userId, chatId, course, editScope } = toolContext;
   return {
-    ...(course ? buildCourseTools(course) : {}),
+    read_module: buildReadModuleTool(toolContext, course),
+    ...(course ? { search_course: buildSearchCourseTool(toolContext, course) } : {}),
+    search_my_courses: tool({
+      description:
+        'Search every course this person owns, by meaning and by exact words. Returns up to 5 matching sections, glossary terms and quoted claims, each with its course title, courseId, module number and the chat that course lives in.',
+      inputSchema: searchMyCoursesInput,
+      execute: async ({ query }) => {
+        const search = await searchCourseRows(actionContext, { ownerId: userId, query });
+        return { hits: search.kind === 'searched' ? search.hits : [] };
+      }
+    }),
     ...(editScope ? buildCourseEditTools({ actionContext, ownerId: userId, scope: editScope }) : {}),
     draw_diagram: tool({
       description:

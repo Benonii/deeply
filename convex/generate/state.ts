@@ -1,6 +1,7 @@
 import { v } from 'convex/values';
 import { internalMutation, internalQuery, type MutationCtx } from '../_generated/server';
 import { internal } from '../_generated/api';
+import { scheduleCourseIndex } from '../courseSearch/indexing';
 import { settleServerBuiltRequest } from '../lib/serverBuilds';
 import type { Doc, Id } from '../_generated/dataModel';
 
@@ -171,6 +172,7 @@ export const challengesResult = internalMutation({
       .collect();
     const failed = courseModules.filter((courseModule) => courseModule.status === 'failed').length;
     await context.db.patch(courseId, { status: 'ready' });
+    await scheduleCourseIndex(context, courseId);
     await settleServerBuiltRequest(context, courseId, { status: 'published' });
     await logEvent(
       context,
