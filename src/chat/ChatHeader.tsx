@@ -10,15 +10,14 @@ import { readListedParent } from './chatTree';
 interface ChatHeaderProps {
   isSidebarShown: boolean;
   onToggleSidebar: () => void;
-  pageTitle?: string;
 }
 
-export const ChatHeader = ({ isSidebarShown, onToggleSidebar, pageTitle }: ChatHeaderProps) => {
+export const ChatHeader = ({ isSidebarShown, onToggleSidebar }: ChatHeaderProps) => {
   const chatId = useActiveChatId();
   const { rowsByID, subCoursesByParent } = useChatRows();
   const row = chatId ? rowsByID.get(chatId) : undefined;
   const parentRow = readListedParent(row, rowsByID);
-  const title = pageTitle ?? row?.title ?? NEW_CHAT_TITLE;
+  const title = row?.title ?? NEW_CHAT_TITLE;
   const { isPaneSplit, closePane } = usePaneControl();
   return (
     <header className="chat-head">
@@ -36,7 +35,7 @@ export const ChatHeader = ({ isSidebarShown, onToggleSidebar, pageTitle }: ChatH
       {parentRow && <ChatBackToParent parentRow={parentRow} />}
       <p className="chat-head-title">{title}</p>
       {chatId && row && <ChatHeaderCourseActions row={row} />}
-      {chatId && row && !pageTitle && (
+      {chatId && row && (
         <ChatHeaderMenu
           chatId={chatId}
           title={title}

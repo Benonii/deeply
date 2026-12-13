@@ -1,6 +1,6 @@
 import { Feather } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from '@farm.js/core/client';
+import { SettingsLink } from '../settings/SettingsLink';
 import { LoadingState } from '../components/ai/LoadingState';
 import { StreamingText } from '../components/ai/StreamingText';
 import { FREE_PLAN_TEXT } from '../lib/allowance';
@@ -80,7 +80,7 @@ export function useSimplify(getText: () => string, context: () => string) {
           level,
           message: (
             <>
-              {simplified.message} <Link href="/account">Open your account</Link>
+              {simplified.message} <SettingsLink section="usage">See your usage</SettingsLink>
             </>
           )
         });

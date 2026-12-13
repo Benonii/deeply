@@ -4,8 +4,6 @@ import type { AllowanceUsedDecision, PlanOffer, SpendingView, WeeklyUsage } from
 
 export { PLAN_NAMES };
 
-export const AVERAGE_MESSAGE_MICROS = 900;
-
 export const FREE_PLAN_TEXT = 'free use every week';
 
 export const PLAN_OFFERS: PlanOffer[] = (['plus', 'pro'] as const).map((plan) => ({
@@ -31,16 +29,6 @@ export function readPercentLeft(usage: WeeklyUsage): number {
   return Math.min(100, Math.floor((readMicrosLeft(usage) * 100) / usage.weeklyAllowanceMicros));
 }
 
-export function readMessagesLeft(usage: WeeklyUsage): number {
-  return Math.floor(readMicrosLeft(usage) / AVERAGE_MESSAGE_MICROS);
-}
-
-export function formatMessagesLeft(usage: WeeklyUsage): string | null {
-  const messagesLeft = readMessagesLeft(usage);
-  if (messagesLeft === 0) return null;
-  return `About ${messagesLeft.toLocaleString('en-US')} ${messagesLeft === 1 ? 'message' : 'messages'} left`;
-}
-
 export function isNearAllowanceEnd(spending: SpendingView): boolean {
   if (spending.decision.kind !== 'allowed') return false;
   return spending.weekSpentMicros * 10 >= spending.weeklyAllowanceMicros * NOTE_USED_TENTHS;
@@ -48,11 +36,6 @@ export function isNearAllowanceEnd(spending: SpendingView): boolean {
 
 export function formatResetWeekday(resetsAt: number, timeZone?: string): string {
   return new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone }).format(resetsAt);
-}
-
-export function formatResetDate(resetsAt: number, timeZone?: string): string {
-  const format = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone });
-  return format.format(resetsAt);
 }
 
 export function formatAllowanceNote(spending: SpendingView, timeZone?: string): string {
@@ -67,10 +50,4 @@ export function formatAllowanceUsedMessage({ plan, resetsAt }: AllowanceUsedDeci
 
 export function formatMonthlyPrice(cents: number): string {
   return `${wholeDollarsFormat.format(cents / 100)}/month`;
-}
-
-export const FREE_PLAN_DETAIL = 'Weekly allowance, no card';
-
-export function formatPlanDetail(offer: PlanOffer): string {
-  return `${formatMonthlyPrice(offer.monthlyPriceCents)} · ${offer.allowanceMultiple}x the free allowance`;
 }

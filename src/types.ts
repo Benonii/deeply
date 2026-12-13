@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from 'react';
+import type { MouseEvent } from 'react';
 import type { z } from 'zod';
 import type { Attachment, CreateAttachment, RemoteThreadListAdapter } from '@assistant-ui/react';
 import type { MessageStatus } from '@assistant-ui/react';
@@ -880,8 +880,3 @@ export interface ReplyNoticeInput {
 }
 
 export type ReplyProblem = { kind: 'cut off'; message: string } | { kind: 'server'; message: string };
-
-export interface ChatPage {
-  title: string;
-  content: ReactNode;
-}

@@ -54,10 +54,11 @@ export function AgentKeys() {
   };
 
   return (
-    <section className="acc-section">
-      <h2>Claude access</h2>
-      <p className="acc-muted">
-        Make a key, add the course server to your Claude, then ask Claude to build you a course.
+    <section className="settings-group">
+      <h3 className="settings-subheading">Advanced: agent keys</h3>
+      <p className="settings-row-detail">
+        For tools that can't sign in through a browser, like a script or a command-line agent. Treat a key like a
+        password.
       </p>
 
       <form className="acc-keys-form" onSubmit={submit}>
@@ -69,7 +70,7 @@ export function AgentKeys() {
           maxLength={60}
           onChange={(changeEvent) => setName(changeEvent.target.value)}
         />
-        <button className="acc-primary" type="submit" disabled={isCreating || !name.trim()}>
+        <button className="acc-secondary" type="submit" disabled={isCreating || !name.trim()}>
           {isCreating ? 'Creating…' : 'Create key'}
         </button>
       </form>

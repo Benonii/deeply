@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { platform } from '@farm.js/core/platform';
 import { PRODUCTION_WEB_URL } from '../lib/deployment';
+import { CopyButton } from '../engine/kit';
 import { listConnectedApps, revokeConnectedApp } from '../lib/appConsent';
 
 import type { ConnectedAppView } from '../../convex/lib/types';
@@ -36,12 +37,17 @@ export function ConnectedApps() {
   };
 
   return (
-    <section className="acc-section" id="connect-claude">
-      <h2>Connected apps</h2>
-      <p className="acc-muted">
-        In Claude, add a custom connector with this URL and sign in. No key needed.
-        <code className="acc-url">{readConnectorURL()}</code>
+    <section className="settings-group" id="connect-claude">
+      <h3 className="settings-heading">Connect Claude</h3>
+      <p className="settings-row-detail">
+        Let Claude build courses for you. They're free and never count toward your limit. In Claude, add a custom
+        connector with this URL and sign in.
       </p>
+      <div className="settings-row">
+        <code className="settings-code">{readConnectorURL()}</code>
+        <CopyButton get={readConnectorURL} label="Copy the connector URL" />
+      </div>
+      <h3 className="settings-subheading">Connected apps</h3>
       {apps === undefined && <p className="acc-muted">Loading connected apps…</p>}
       {apps && apps.length === 0 && <p className="acc-fine">No apps connected yet.</p>}
       {apps && apps.length > 0 && (

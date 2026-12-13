@@ -1114,6 +1114,7 @@ export interface SpendingSummary {
   resetsAt: number;
   decision: SpendDecision;
   hasSubscription: boolean;
+  claudeCoursesThisWeek: number;
 }
 
 export interface UserCost {
@@ -1173,3 +1174,5 @@ export interface RewriteRequest {
   level: 1 | 2 | 3;
   context: string;
 }
+
+export type ProfilePhotoSaveResult = { kind: 'saved'; url: string } | { kind: 'rejected'; message: string };

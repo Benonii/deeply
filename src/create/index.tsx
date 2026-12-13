@@ -4,6 +4,7 @@ import { useConvexAuth, useMutation, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 import { Link, navigateTo } from '@farm.js/core/client';
 import { usePathname } from '@farm.js/core/navigation';
+import { SettingsLink } from '../settings/SettingsLink';
 import { openSignIn } from '../account';
 import { useSpending } from '../account/billingHooks';
 import { AllowanceUsedNotice } from '../account/AllowanceUsedNotice';
@@ -102,7 +103,7 @@ function Form() {
       else if (creation.status === 'spend')
         setProblem(
           <>
-            {creation.message} <Link href="/account">Open your account</Link>
+            {creation.message} <SettingsLink section="usage">See your usage</SettingsLink>
           </>
         );
       else if (creation.status === 'rate')

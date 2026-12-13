@@ -7,7 +7,7 @@ import { DEEPLY_BRAND } from '../engine/theme';
 import { useConvexClient } from '../platform/convexClient';
 import { ErrorBoundary } from '../platform/ErrorBoundary';
 import { PlatformScreen, Themed } from '../platform/Shell';
-import type { ChatPage } from '../types';
+import { SettingsDialog } from '../settings/SettingsDialog';
 import './chat.css';
 import './pane.css';
 import './learning.css';
@@ -16,10 +16,9 @@ import './subCourses.css';
 
 interface ChatShellProps {
   routeChatId: string | undefined;
-  page?: ChatPage;
 }
 
-export const ChatShell = ({ routeChatId, page }: ChatShellProps) => {
+export const ChatShell = ({ routeChatId }: ChatShellProps) => {
   const client = useConvexClient();
   if (!client) {
     return (
@@ -38,8 +37,9 @@ export const ChatShell = ({ routeChatId, page }: ChatShellProps) => {
           </PlatformScreen>
         }
       >
-        <ChatWorkspace routeChatId={routeChatId} page={page} />
+        <ChatWorkspace routeChatId={routeChatId} />
       </ErrorBoundary>
+      <SettingsDialog />
       <CodeDrawer />
       <Toaster />
     </Themed>
