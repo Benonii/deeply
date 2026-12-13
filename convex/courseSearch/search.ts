@@ -1,0 +1,144 @@
+import { v } from 'convex/values';
+
+import { internal } from '../_generated/api';
+import { internalQuery } from '../_generated/server';
+import { listQueryWords, readSnippet } from '../chat/courseTools';
+import { readCourseSource } from '../player/courseSource';
+import { embedQuery } from './embeddings';
+import { fuseRankings } from './rank';
+
+import type { Doc, Id } from '../_generated/dataModel';
+import type { ActionCtx, QueryCtx } from '../_generated/server';
+import type { CourseRowHit, CourseRowSearch } from './types';
+
+const CANDIDATE_LIMIT = 8;
+
+export const HIT_LIMIT = 5;
+
+export interface CourseRowQuery {
+  ownerId: string;
+  query: string;
+  courseId?: string;
+}
+
+export const searchText = internalQuery({
+  args: { ownerId: v.string(), query: v.string(), courseId: v.optional(v.string()) },
+  handler: async (context, { ownerId, query, courseId }) => {
+    const rows = await context.db
+      .query('courseSearchRows')
+      .withSearchIndex('search_text', (search) => {
+        const byOwner = search.search('text', query).eq('ownerId', ownerId);
+        return courseId ? byOwner.eq('courseId', courseId) : byOwner;
+      })
+      .take(CANDIDATE_LIMIT);
+    return rows.map((row) => row._id);
+  }
+});
+
+export const hasCourseRows = internalQuery({
+  args: { ownerId: v.string(), courseId: v.string() },
+  handler: async (context, { ownerId, courseId }) => {
+    const row = await context.db
+      .query('courseSearchRows')
+      .withIndex('by_course', (indexRange) => indexRange.eq('courseId', courseId))
+      .first();
+    return row?.ownerId === ownerId;
+  }
+});
+
+async function readCourseTitle(context: QueryCtx, ownerId: string, courseId: string): Promise<string> {
+  const overview = await context.db
+    .query('courseSearchRows')
+    .withIndex('by_course', (indexRange) => indexRange.eq('courseId', courseId).eq('rowKey', 'course'))
+    .unique();
+  return overview?.ownerId === ownerId ? overview.title : '';
+}
+
+async function readCourseChatId(context: QueryCtx, ownerId: string, courseId: string): Promise<string | null> {
+  const chat = await context.db
+    .query('chats')
+    .withIndex('by_owner_course', (indexRange) => indexRange.eq('ownerId', ownerId).eq('courseId', courseId))
+    .first();
+  return chat ? String(chat._id) : null;
+}
+
+function toHit(row: Doc<'courseSearchRows'>, courseTitle: string, courseChatId: string | null, words: string[]) {
+  const body = row.text.startsWith(row.title) ? row.text.slice(row.title.length) : row.text;
+  const hit: CourseRowHit = {
+    kind: row.kind,
+    courseId: row.courseId,
+    courseTitle,
+    courseChatId,
+    title: row.title,
+    snippet: readSnippet(body, words)
+  };
+  if (row.moduleNumber !== undefined) hit.moduleNumber = row.moduleNumber;
+  if (row.moduleId) hit.moduleId = row.moduleId;
+  if (row.moduleTitle) hit.moduleTitle = row.moduleTitle;
+  if (row.sectionId) hit.sectionId = row.sectionId;
+  if (row.url) hit.url = row.url;
+  return hit;
+}
+
+export const readHits = internalQuery({
+  args: { ownerId: v.string(), rowIds: v.array(v.id('courseSearchRows')), words: v.array(v.string()) },
+  handler: async (context, { ownerId, rowIds, words }): Promise<CourseRowHit[]> => {
+    const rows = (await Promise.all(rowIds.map((rowId) => context.db.get(rowId)))).flatMap((row) =>
+      row && row.ownerId === ownerId ? [row] : []
+    );
+    const courseIds = [...new Set(rows.map((row) => row.courseId))];
+    const courses = new Map(
+      await Promise.all(
+        courseIds.map(
+          async (courseId) =>
+            [
+              courseId,
+              {
+                title: await readCourseTitle(context, ownerId, courseId),
+                chatId: await readCourseChatId(context, ownerId, courseId)
+              }
+            ] as const
+        )
+      )
+    );
+    return rows.map((row) => {
+      const course = courses.get(row.courseId);
+      return toHit(row, course?.title ?? '', course?.chatId ?? null, words);
+    });
+  }
+});
+
+async function searchByMeaning(actionContext: ActionCtx, { ownerId, query, courseId }: CourseRowQuery) {
+  const vector = await embedQuery(query);
+  if (!vector) return [];
+  const matches = await actionContext.vectorSearch('courseSearchRows', 'by_embedding', {
+    vector,
+    limit: CANDIDATE_LIMIT,
+    filter: (filter) => (courseId ? filter.eq('courseId', courseId) : filter.eq('ownerId', ownerId))
+  });
+  return matches.map((match) => match._id);
+}
+
+export async function searchCourseRows(actionContext: ActionCtx, search: CourseRowQuery): Promise<CourseRowSearch> {
+  const { ownerId, courseId } = search;
+  if (courseId) {
+    const isIndexed = await actionContext.runQuery(internal.courseSearch.search.hasCourseRows, { ownerId, courseId });
+    if (!isIndexed) return { kind: 'notIndexed' };
+  }
+  const [meaningIds, textIds] = await Promise.all([
+    searchByMeaning(actionContext, search),
+    actionContext.runQuery(internal.courseSearch.search.searchText, search)
+  ]);
+  const rowIds: Id<'courseSearchRows'>[] = fuseRankings([meaningIds, textIds], HIT_LIMIT);
+  const hits = await actionContext.runQuery(internal.courseSearch.search.readHits, {
+    ownerId,
+    rowIds,
+    words: listQueryWords(search.query)
+  });
+  return { kind: 'searched', hits };
+}
+
+export const readOwnedCourseSource = internalQuery({
+  args: { ownerId: v.string(), courseId: v.string() },
+  handler: (context, { ownerId, courseId }) => readCourseSource(context, courseId, ownerId)
+});

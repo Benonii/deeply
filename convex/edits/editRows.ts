@@ -1,4 +1,5 @@
 import { readCourseBySlug } from '../chatCourses';
+import { scheduleCourseIndex } from '../courseSearch/indexing';
 import { readGeneratedLearnerCourseId } from '../lib/courseCards';
 import { ModulePack } from '../lib/courseSchema';
 import { decidePackReplacement } from '../lib/modulePackReplacement';
@@ -72,6 +73,7 @@ export async function saveCourseEdit(context: MutationCtx, edit: SaveEditInput):
   });
   const learnerCourseId = readGeneratedLearnerCourseId(course.slug);
   await dropChangedAnswers(context, { ownerId: edit.ownerId, learnerCourseId, before: stored.pack, after: edit.pack });
+  await scheduleCourseIndex(context, course._id);
   return { kind: 'saved', editId };
 }
 
@@ -142,5 +144,6 @@ export async function undoCourseEdit(context: MutationCtx, ownerId: string, edit
   await context.db.patch(edit._id, { status: 'undone' });
   const learnerCourseId = readGeneratedLearnerCourseId(course.slug);
   await dropChangedAnswers(context, { ownerId, learnerCourseId, before: row.pack, after: restored });
+  await scheduleCourseIndex(context, course._id);
   return { kind: 'undone' };
 }

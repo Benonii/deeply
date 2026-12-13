@@ -1,6 +1,7 @@
 import { v } from 'convex/values';
 
 import { internalMutation } from './_generated/server';
+import { scheduleCourseIndex } from './courseSearch/indexing';
 import { moveSavedCheckAnswers } from './edits/answerMoves';
 import { listBlockMoves } from './lib/checkIdMoves';
 import { readGeneratedLearnerCourseId } from './lib/courseCards';
@@ -17,7 +18,10 @@ export const replaceModulePack = internalMutation({
       .withIndex('by_course', (indexRange) => indexRange.eq('courseId', courseId).eq('n', moduleNumber))
       .unique();
     const replacement = decidePackReplacement(stored, pack);
-    if (stored !== null && replacement.status === 'replace') await context.db.patch(stored._id, { pack });
+    if (stored !== null && replacement.status === 'replace') {
+      await context.db.patch(stored._id, { pack });
+      await scheduleCourseIndex(context, courseId);
+    }
     return replacement;
   }
 });

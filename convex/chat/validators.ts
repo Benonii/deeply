@@ -75,11 +75,20 @@ export const chatRequestBody = z.object({
 });
 
 export const readModuleInput = z.object({
-  module: z.string().max(200).describe('the module number, like "2", or its id')
+  module: z.string().max(200).describe('the module number, like "2", or its id'),
+  courseId: z
+    .string()
+    .max(200)
+    .optional()
+    .describe("another course of theirs, as courseId from search_my_courses; leave out for this chat's course")
 });
 
 export const searchCourseInput = z.object({
   query: z.string().min(2).max(200).describe('a few words naming what to look for')
+});
+
+export const searchMyCoursesInput = z.object({
+  query: z.string().min(2).max(300).describe('the question, or the idea to look for, in plain words')
 });
 
 export const DIAGRAM_COLUMN_LIMIT = 3;

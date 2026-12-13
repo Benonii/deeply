@@ -3,6 +3,7 @@ import { v } from 'convex/values';
 import { internalMutation } from './_generated/server';
 import { listCourseModules, reachStage, toModuleView } from './courseBuilds';
 import { loadRequestForOwner } from './courseRequests';
+import { scheduleCourseIndex } from './courseSearch/indexing';
 
 import type { PublishCourseResult, SaveChallengesResult } from './lib/types';
 
@@ -50,6 +51,7 @@ export const publishCourse = internalMutation({
       level: 'info'
     });
     await reachStage(context, request, 'published');
+    await scheduleCourseIndex(context, course._id);
     return {
       status: 'published',
       slug: course.slug,
