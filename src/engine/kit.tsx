@@ -2,7 +2,6 @@ import { Check as CheckIcon, ChevronLeft, ChevronRight, Copy, FileCode, Pause, P
 import type { LucideIcon } from 'lucide-react';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { readableText, SimplifiedView, SimplifyMenu, useSimplify } from './simplify';
-import { writeCodeFence } from '../../convex/lib/fencedCode';
 import { CodeRunner } from './CodeRunner';
 import { CodeLanguageSwitch } from './CodeLanguageSwitch';
 import { CodeLogicViews } from './CodeLogicViews';
@@ -299,12 +298,6 @@ export function Code({
   const shown = versions.find((version) => normalizeLanguage(version.lang) === chosenLanguage) ?? versions[0];
   const body = shown.code.replace(/^\n/, '').replace(/\s+$/, '');
   const highlighted = useMemo(() => highlight(body, shown.lang), [body, shown.lang]);
-  const noteReference = useRef<HTMLDivElement>(null);
-  const simp = useBlockSimplify(
-    title ?? 'code',
-    () =>
-      `Explain what this code does.\n\n${title ? `${title}\n\n` : ''}${writeCodeFence(shown.lang, body, shown.runnable)}\n\n${readableText(noteReference.current)}`
-  );
   return (
     <figure className={logic ? 'code has-logic' : 'code'}>
       <figcaption>
@@ -314,7 +307,6 @@ export function Code({
         )}
         <span className="code-actions">
           {versions.length > 1 && <CodeLanguageSwitch versions={versions} shownLanguage={shown.lang} />}
-          <SimplifyMenu onPick={simp.run} busy={simp.state.kind === 'loading'} />
           <CopyButton label="Copy raw code" icon={FileCode} get={() => body} />
           <CopyButton
             label="Copy code as a prompt for Claude"
@@ -367,11 +359,10 @@ export function Code({
         </pre>
       )}
       {note && (
-        <div className="code-note" ref={noteReference}>
+        <div className="code-note">
           {note}
         </div>
       )}
-      <SimplifiedView state={simp.state} onClose={simp.clear} onLevel={simp.run} />
     </figure>
   );
 }
