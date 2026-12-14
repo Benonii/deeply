@@ -42,7 +42,7 @@ const BriefBody = ({ brief }: { brief: BriefView | null | undefined }) => {
     <article className="brief-body chat-text">
       <h2 className="brief-title">{brief.title}</h2>
       <Markdown text={brief.body} />
-      <h3 className="brief-sources-head">Sources</h3>
+      {brief.sources.length > 0 && <h3 className="brief-sources-head">Sources</h3>}
       <ul className="brief-sources">
         {brief.sources.map((source) => (
           <li key={source.url}>

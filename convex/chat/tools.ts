@@ -70,11 +70,11 @@ export function buildChatTools(toolContext: ChatToolContext) {
     ...(course ? { search_course: buildSearchCourseTool(toolContext, course) } : {}),
     write_brief: tool({
       description:
-        'Save a one-page brief on the subject of this chat, written only from what web_search found. It opens beside the chat. A chat holds one brief, so calling it again rewrites that brief. Returns saved, or the problems to fix.',
+        'Save a one-page brief on the subject of this chat, written only from what web_search found, or only from material the person sent. It opens beside the chat. A chat holds one brief, so calling it again rewrites that brief. Returns saved, or the problems to fix.',
       inputSchema: writeBriefInput,
-      execute: async (draft): Promise<WriteBriefOutcome> => {
+      execute: async ({ basis, ...draft }): Promise<WriteBriefOutcome> => {
         const normalized = normalizeBriefDraft(draft);
-        const problems = listBriefProblems(normalized);
+        const problems = listBriefProblems(normalized, basis);
         if (problems.length > 0) return { kind: 'rejected', problems };
         const saved = await actionContext.runMutation(internal.briefs.save, { ownerId: userId, chatId, ...normalized });
         if (saved.kind === 'refused') return { kind: 'rejected', problems: [saved.problem] };

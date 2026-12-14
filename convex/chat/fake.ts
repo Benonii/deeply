@@ -174,6 +174,7 @@ function planLearningReply(text: string, contextText: string): LanguageModelV4St
 
 function planImageReply(text: string, contextText: string, images: LanguageModelV4FilePart[]) {
   if (text.includes(CAPTION_REQUEST)) return textParts(buildFakeCaption(images));
+  if (BRIEF_PATTERN.test(text)) return toolCallParts('write_brief', { ...FAKE_BRIEF, sources: [], basis: 'material' });
   const answer = hasCourseContext(contextText) ? buildFakeCourseAnswer(contextText, text) : FALLBACK_TEXT;
   return textParts(`${describeFakeImages(images.length)}\n\n${answer}`);
 }

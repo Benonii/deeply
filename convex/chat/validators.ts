@@ -102,7 +102,11 @@ export const writeBriefInput = z.object({
   sources: z
     .array(z.object({ title: z.string().max(200), url: z.string().max(500) }))
     .max(12)
-    .describe('the pages from web_search the brief relies on, 2 to 10')
+    .describe('the pages from web_search the brief relies on, 2 to 10; empty when basis is material'),
+  basis: z
+    .enum(['web', 'material'])
+    .default('web')
+    .describe('web when written from web_search, material when written from what the person sent (photos, notes, text)')
 });
 
 export const searchMyCoursesInput = z.object({
