@@ -10,7 +10,6 @@ Query options:
 - `?state=loading` shows the loading skeleton.
 - `?search=<text>` starts with a search typed in.
 - `?scheme=dark` shows the dark scheme.
-- `?frame=boxes` puts each course in its own box; the default draws a line between courses.
 - `?filter=started`, `fresh` or `finished` starts with a progress filter on.
 
 `node mocks/courses-page/screenshot.cjs` saves the screenshots in `screenshots/` while that server runs.

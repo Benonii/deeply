@@ -355,32 +355,20 @@ a.course-row-link:focus-visible {
   border-radius: 50%;
 }
 
-body[data-frame] #course-list {
+#course-list {
+  gap: 8px;
   padding-inline: 32px;
 }
-body[data-frame='lines'] #course-list {
-  gap: 0;
-}
-body[data-frame='lines'] #course-list > .course-row:not(.is-skeleton) {
-  padding-block: 4px;
-  border-bottom: 1px solid var(--line);
-}
-body[data-frame='lines'] #course-list > .course-row:last-child {
-  border-bottom: 0;
-}
-body[data-frame='boxes'] #course-list {
-  gap: 8px;
-}
-body[data-frame='boxes'] #course-list > .course-row:not(.is-skeleton) {
+#course-list > .course-row:not(.is-skeleton) {
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 14px;
   transition: border-color 0.2s var(--ease-out);
 }
-body[data-frame='boxes'] #course-list > .course-row:not(.is-skeleton):hover {
+#course-list > .course-row:not(.is-skeleton):hover {
   border-color: var(--line2);
 }
-body[data-frame='boxes'] .course-sub-list {
+.course-sub-list {
   margin-bottom: 0;
 }
 
@@ -434,7 +422,7 @@ body[data-searching='true'] #course-list:not(:empty)::before {
 }
 body[data-searching='true'] #course-list:not(:empty)::before {
   content: 'Courses';
-  padding: 8px 10px 4px;
+  padding: 8px 0 4px;
 }
 body[data-searching='true'] #course-list:has(.courses-notice)::before {
   content: none;
@@ -478,7 +466,7 @@ mark {
   .courses-hits-title {
     margin-inline: 16px;
   }
-  body[data-frame] #course-list {
+  #course-list {
     padding-inline: 16px;
   }
   .course-row-link,
