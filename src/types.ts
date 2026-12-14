@@ -10,6 +10,7 @@ import type { ConceptActivityRow, MasteryRow, QuickCheckAnswerRow } from '../con
 import type { ChatDiagram, ChatListRow, PanePosition } from '../convex/lib/types';
 import type { QuizQuestion, QuizResult } from '../convex/lib/types';
 import type { SubCourseProposal } from '../convex/lib/types';
+import type { CoursePageHit } from '../convex/courseSearch/types';
 import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
 import type { CodeSegment } from '../convex/lib/types';
 import type { CodeDiagram, CodeDiagramMessage } from '../convex/lib/types';
@@ -881,4 +882,40 @@ export type ReplyProblem = { kind: 'cut off'; message: string } | { kind: 'serve
 export interface ChatPage {
   title: string;
   content: ReactNode;
+}
+
+export type CourseFilter = 'all' | 'started' | 'fresh' | 'finished';
+
+export type CourseSort = 'opened' | 'progress' | 'name';
+
+export interface CourseEntry {
+  row: ChatListRow;
+  subCourses: ChatListRow[];
+}
+
+export interface ShownCourseEntry extends CourseEntry {
+  visibleSubCourses: ChatListRow[];
+  hasSubCourseMatch: boolean;
+}
+
+export interface CourseOption<Key extends string> {
+  key: Key;
+  label: string;
+}
+
+export interface SnippetPart {
+  text: string;
+  isMatch: boolean;
+}
+
+export type CourseHitsStatus = 'idle' | 'searching' | 'searched' | 'rateLimited' | 'failed';
+
+export interface CourseHitsState {
+  hits: CoursePageHit[];
+  status: CourseHitsStatus;
+}
+
+export interface FinishedCourseSearch {
+  query: string;
+  hitsState: CourseHitsState;
 }

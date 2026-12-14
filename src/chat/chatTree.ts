@@ -23,12 +23,20 @@ export function groupSubCourses(rows: ChatListRow[]): Map<string, ChatListRow[]>
   return subCoursesByParent;
 }
 
+export function listTopLevelRows(
+  rows: ChatListRow[],
+  subCoursesByParent: ReadonlyMap<string, ChatListRow[]>
+): ChatListRow[] {
+  const nestedIds = new Set([...subCoursesByParent.values()].flat().map((row) => String(row.id)));
+  return rows.filter((row) => !nestedIds.has(String(row.id)));
+}
+
 export function arrangeChatTree(rows: ChatListRow[]): ChatListRow[] {
   const subCoursesByParent = groupSubCourses(rows);
-  const nestedIds = new Set([...subCoursesByParent.values()].flat().map((row) => String(row.id)));
-  return rows
-    .filter((row) => !nestedIds.has(String(row.id)))
-    .flatMap((row) => [row, ...(subCoursesByParent.get(String(row.id)) ?? [])]);
+  return listTopLevelRows(rows, subCoursesByParent).flatMap((row) => [
+    row,
+    ...(subCoursesByParent.get(String(row.id)) ?? [])
+  ]);
 }
 
 export function readListedParent(
