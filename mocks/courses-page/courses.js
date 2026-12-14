@@ -269,6 +269,7 @@ function renderSidebarItems() {
 }
 
 function applyPageOptions() {
+  document.body.dataset.frame = pageParameters.get('frame') ?? 'lines';
   if (pageParameters.get('scheme') === 'dark') document.documentElement.dataset.scheme = 'dark';
   if (pageParameters.get('search')) document.getElementById('course-search').value = pageParameters.get('search');
   const filter = pageParameters.get('filter');
