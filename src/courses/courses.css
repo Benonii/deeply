@@ -141,16 +141,23 @@
   padding: 0 20px;
   list-style: none;
 }
+.courses-list > li,
+.course-sub-list > li {
+  margin: 0;
+}
 .courses-boxes {
   gap: 8px;
   padding-inline: 32px;
 }
 .courses-section-title {
-  margin: 0 32px 4px;
+  margin: 0 32px 6px;
   padding-top: 8px;
   color: var(--text-subtle);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
+}
+.courses-hits .courses-list {
+  padding-inline: 37px;
 }
 .courses-matches + .courses-hits {
   padding-top: 16px;
@@ -309,7 +316,7 @@ a.course-row-link:focus-visible {
 }
 .course-row.is-sub-course .course-row-link {
   grid-template-columns: 16px minmax(0, 1fr) auto 22px;
-  gap: 10px;
+  gap: 12px;
   min-height: 34px;
   margin-left: 10px;
   padding-block: 2px;
@@ -375,7 +382,9 @@ a.course-row-link:focus-visible {
   align-content: center;
   justify-items: center;
   gap: 10px;
-  padding: 48px 12px 14vh;
+  min-height: 60vh;
+  padding: 48px 12px 8vh;
+  box-sizing: border-box;
   text-align: center;
 }
 .courses-notice-title {
@@ -427,6 +436,9 @@ a.course-row-link:focus-visible {
   }
   .courses-section-title {
     margin-inline: 16px;
+  }
+  .courses-hits .courses-list {
+    padding-inline: 21px;
   }
   .course-row-link,
   .course-row.is-sub-course .course-row-link {
