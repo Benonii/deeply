@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Courses page mock</title>
+    <link rel="stylesheet" href="../../src/engine/fonts.css" />
+    <link rel="stylesheet" href="../../src/engine/styles.css" />
+    <link rel="stylesheet" href="../../src/chat/chat.css" />
+    <link rel="stylesheet" href="../../src/chat/subCourses.css" />
+    <link rel="stylesheet" href="./courses.css" />
+  </head>
+  <body>
+    <div class="chat-shell">
+      <aside id="chat-side" class="chat-side" aria-label="Chats">
+        <div class="chat-side-top">
+          <a class="brand" href="#">Deeply</a>
+          <button class="chat-side-collapse" type="button" aria-label="Contract the sidebar" data-icon="panelLeftClose"></button>
+        </div>
+        <div class="chat-side-list">
+          <a class="chat-new" href="#"><span data-icon="squarePen"></span><span class="chat-new-label">New chat</span></a>
+          <a class="chat-side-heading courses-side-link" href="#" aria-current="page">
+            <span data-icon="library"></span><span>Courses</span>
+          </a>
+          <hr class="chat-side-divider" />
+          <h2 class="chat-side-label">Chats</h2>
+          <div class="chat-items" id="side-items"></div>
+        </div>
+        <div class="chat-side-foot">
+          <a class="chat-new chat-side-settings" href="#"><span data-icon="settings"></span><span class="chat-new-label">Settings</span></a>
+        </div>
+      </aside>
+
+      <main class="chat-main courses-main">
+        <header class="courses-head">
+          <button class="chat-menu" type="button" aria-label="Open the sidebar" data-icon="menu"></button>
+          <div class="courses-title-group">
+            <h1 class="courses-title">Courses</h1>
+            <p class="courses-count" id="course-count"></p>
+          </div>
+          <div class="courses-tools" id="course-tools">
+            <label class="courses-search">
+              <span data-icon="search"></span>
+              <input id="course-search" type="search" placeholder="Search courses" aria-label="Search your courses" />
+            </label>
+            <label class="courses-sort">
+              <span data-icon="arrowDownUp"></span>
+              <select id="course-sort" aria-label="Sort courses">
+                <option value="opened">Last opened</option>
+                <option value="progress">Progress</option>
+                <option value="name">Name</option>
+              </select>
+            </label>
+          </div>
+        </header>
+        <div class="courses-body">
+          <ul class="courses-list" id="course-list" aria-label="Your courses"></ul>
+        </div>
+      </main>
+    </div>
+    <script src="./icons.js"></script>
+    <script src="./data.js"></script>
+    <script src="./courses.js"></script>
+  </body>
+</html>
