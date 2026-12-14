@@ -1,44 +1,33 @@
 import { useMemo, useState } from 'react';
 import { useConvexAuth } from 'convex/react';
 import { Link } from '@farm.js/core/client';
-import { ArrowDownUp, Search, SquarePen } from 'lucide-react';
+import { SquarePen } from 'lucide-react';
 
 import { openSignIn } from '../account';
 import { useChatRows } from '../chat/chatHooks';
-import { CourseBox, CourseBoxSkeleton } from './CourseBox';
+import { CourseBox } from './CourseBox';
+import { CourseBoxSkeleton } from './CourseBoxSkeleton';
 import { CourseHits } from './CourseHits';
-import {
-  COURSE_FILTERS,
-  COURSE_SORTS,
-  filterCourseEntries,
-  listCourseEntries,
-  normalizeSearch,
-  searchCourseEntries,
-  sortCourseEntries
-} from './courseList';
+import { filterCourseEntries, listCourseEntries, normalizeSearch } from './courseList';
+import { searchCourseEntries, sortCourseEntries } from './courseList';
+import { CoursesNotice } from './CoursesNotice';
+import { CoursesToolbar } from './CoursesToolbar';
 import { useCourseHits } from './useCourseHits';
 import './courses.css';
 
 import type { ReactNode } from 'react';
-import type { CourseFilter, CourseSort, ShownCourseEntry } from './courseList';
+import type { CourseFilter, CourseHitsStatus, CourseSort } from '../types';
+import type { ShownCourseEntry } from '../types';
 
 const SKELETON_KEYS = ['first', 'second', 'third', 'fourth', 'fifth'];
 
 const SIGN_IN_REASON = 'Sign in to see your courses.';
 
-interface CoursesNoticeProps {
-  title: string;
-  text: string;
-  action?: ReactNode;
+function readNoMatchText(status: CourseHitsStatus, searchText: string): string {
+  if (status === 'rateLimited') return 'Searching inside courses is paused for a moment. Course titles still filter.';
+  if (status === 'failed') return 'Searching inside courses failed. Course titles still filter.';
+  return `Nothing in your courses matches "${searchText.trim()}".`;
 }
-
-const CoursesNotice = ({ title, text, action }: CoursesNoticeProps) => (
-  <div className="courses-notice">
-    <p className="courses-notice-title">{title}</p>
-    <p className="chat-note">{text}</p>
-    {action}
-  </div>
-);
 
 function formatCourseCount(count: number): string {
   return `${count} course${count === 1 ? '' : 's'}`;
@@ -104,15 +93,11 @@ export const CoursesPage = () => {
     }
     if (shownEntries.length > 0) return null;
     if (isSearching) {
-      if (courseHits.hits.length > 0 || courseHits.isSearching) return null;
+      if (courseHits.hits.length > 0 || courseHits.status === 'searching') return null;
       return (
         <CoursesNotice
           title="No matches"
-          text={
-            courseHits.isRateLimited
-              ? 'Searching inside courses is paused for a moment. Course titles still filter.'
-              : `Nothing in your courses matches "${searchText.trim()}".`
-          }
+          text={readNoMatchText(courseHits.status, searchText)}
           action={
             <button className="btn ghost" type="button" onClick={() => setSearchText('')}>
               <span>Clear search</span>
@@ -135,44 +120,14 @@ export const CoursesPage = () => {
           {hasTools && <p className="courses-count">{formatCourseCount(entries.length)}</p>}
         </div>
         {hasTools && (
-          <div className="courses-tools">
-            <label className="courses-search">
-              <Search aria-hidden />
-              <input
-                type="search"
-                placeholder="Search courses"
-                aria-label="Search courses and what is inside them"
-                value={searchText}
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </label>
-            <fieldset className="courses-filter" aria-label="Filter by progress">
-              {COURSE_FILTERS.map((option) => (
-                <button
-                  key={option.key}
-                  type="button"
-                  aria-pressed={filter === option.key}
-                  onClick={() => setFilter(option.key)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </fieldset>
-            <label className="courses-sort">
-              <ArrowDownUp aria-hidden />
-              <select
-                aria-label="Sort courses"
-                value={sort}
-                onChange={(event) => setSort(event.target.value as CourseSort)}
-              >
-                {COURSE_SORTS.map((option) => (
-                  <option key={option.key} value={option.key}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          <CoursesToolbar
+            searchText={searchText}
+            filter={filter}
+            sort={sort}
+            onSearch={setSearchText}
+            onFilter={setFilter}
+            onSort={setSort}
+          />
         )}
       </header>
       {notice}

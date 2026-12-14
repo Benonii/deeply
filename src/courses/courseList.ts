@@ -1,31 +1,19 @@
 import { readChatRowProgress } from '../chat/chatRows';
-import { groupSubCourses } from '../chat/chatTree';
+import { groupSubCourses, listTopLevelRows } from '../chat/chatTree';
 import { readModulesWritingProgress, readStatusLabel } from '../chat/labels';
 
 import type { ChatListRow } from '../../convex/lib/types';
+import type { CourseEntry, CourseFilter, CourseOption } from '../types';
+import type { CourseSort, ShownCourseEntry, SnippetPart } from '../types';
 
-export type CourseFilter = 'all' | 'started' | 'fresh' | 'finished';
-
-export type CourseSort = 'opened' | 'progress' | 'name';
-
-export interface CourseEntry {
-  row: ChatListRow;
-  subCourses: ChatListRow[];
-}
-
-export interface ShownCourseEntry extends CourseEntry {
-  visibleSubCourses: ChatListRow[];
-  hasSubCourseMatch: boolean;
-}
-
-export const COURSE_FILTERS: { key: CourseFilter; label: string }[] = [
+export const COURSE_FILTERS: CourseOption<CourseFilter>[] = [
   { key: 'all', label: 'All' },
   { key: 'started', label: 'In progress' },
   { key: 'fresh', label: 'Not started' },
   { key: 'finished', label: 'Finished' }
 ];
 
-export const COURSE_SORTS: { key: CourseSort; label: string }[] = [
+export const COURSE_SORTS: CourseOption<CourseSort>[] = [
   { key: 'opened', label: 'Last opened' },
   { key: 'progress', label: 'Progress' },
   { key: 'name', label: 'Name' }
@@ -38,10 +26,10 @@ function isCourseRow(row: ChatListRow): boolean {
 export function listCourseEntries(rows: ChatListRow[]): CourseEntry[] {
   const courseRows = rows.filter(isCourseRow);
   const subCoursesByParent = groupSubCourses(courseRows);
-  const nestedIds = new Set([...subCoursesByParent.values()].flat().map((row) => String(row.id)));
-  return courseRows
-    .filter((row) => !nestedIds.has(String(row.id)))
-    .map((row) => ({ row, subCourses: subCoursesByParent.get(String(row.id)) ?? [] }));
+  return listTopLevelRows(courseRows, subCoursesByParent).map((row) => ({
+    row,
+    subCourses: subCoursesByParent.get(String(row.id)) ?? []
+  }));
 }
 
 export function readCoursePercent(row: ChatListRow): number | null {
@@ -137,13 +125,12 @@ export function formatUpdatedTime(updatedAt: number, now: number): string {
   return shortDateFormat.format(new Date(updatedAt));
 }
 
-export interface SnippetPart {
-  text: string;
-  isMatch: boolean;
-}
-
 function escapeForPattern(word: string): string {
   return word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export function readCourseSort(sortKey: string): CourseSort {
+  return COURSE_SORTS.find((option) => option.key === sortKey)?.key ?? 'opened';
 }
 
 export function splitSnippet(snippet: string, searchText: string): SnippetPart[] {
@@ -155,6 +142,6 @@ export function splitSnippet(snippet: string, searchText: string): SnippetPart[]
   const pattern = new RegExp(`(${words.join('|')})`, 'gi');
   return snippet
     .split(pattern)
-    .filter(Boolean)
-    .map((text) => ({ text, isMatch: words.some((word) => new RegExp(`^${word}$`, 'i').test(text)) }));
+    .map((text, partIndex) => ({ text, isMatch: partIndex % 2 === 1 }))
+    .filter((part) => part.text.length > 0);
 }

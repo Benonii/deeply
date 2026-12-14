@@ -2,31 +2,30 @@ import { useEffect, useState } from 'react';
 import { useAction, useConvexAuth } from 'convex/react';
 import { anyApi } from 'convex/server';
 
+import { PAGE_SEARCH_MIN_LENGTH } from '../../convex/courseSearch/pageSearch';
 import { normalizeSearch } from './courseList';
 
-import type { CoursePageSearch, CourseRowHit } from '../../convex/courseSearch/types';
+import type { CoursePageSearch } from '../../convex/courseSearch/types';
+import type { CourseHitsState, FinishedCourseSearch } from '../types';
 
 const SEARCH_DELAY_MS = 300;
 
-const MIN_SEARCH_LENGTH = 2;
+const IDLE_HITS: CourseHitsState = { hits: [], status: 'idle' };
 
-export interface CourseHitsState {
-  hits: CourseRowHit[];
-  isSearching: boolean;
-  isRateLimited: boolean;
-}
+const SEARCHING_HITS: CourseHitsState = { hits: [], status: 'searching' };
 
-interface FinishedSearch {
-  query: string;
-  searchOutcome: CoursePageSearch;
+function readHitsState(searchOutcome: CoursePageSearch): CourseHitsState {
+  if (searchOutcome.kind === 'searched') return { hits: searchOutcome.hits, status: 'searched' };
+  if (searchOutcome.kind === 'rate') return { hits: [], status: 'rateLimited' };
+  return IDLE_HITS;
 }
 
 export function useCourseHits(searchText: string): CourseHitsState {
   const { isAuthenticated } = useConvexAuth();
   const searchMine = useAction(anyApi.courseSearch.search.searchMine);
   const query = normalizeSearch(searchText);
-  const isSearchable = isAuthenticated && query.length >= MIN_SEARCH_LENGTH;
-  const [finished, setFinished] = useState<FinishedSearch | null>(null);
+  const isSearchable = isAuthenticated && query.length >= PAGE_SEARCH_MIN_LENGTH;
+  const [finished, setFinished] = useState<FinishedCourseSearch | null>(null);
 
   useEffect(() => {
     if (!isSearchable) return;
@@ -34,11 +33,11 @@ export function useCourseHits(searchText: string): CourseHitsState {
     const timer = window.setTimeout(() => {
       searchMine({ query })
         .then((searchOutcome: CoursePageSearch) => {
-          if (isCurrent) setFinished({ query, searchOutcome });
+          if (isCurrent) setFinished({ query, hitsState: readHitsState(searchOutcome) });
         })
         .catch((caughtError: unknown) => {
           console.error(caughtError instanceof Error ? caughtError.message : String(caughtError));
-          if (isCurrent) setFinished({ query, searchOutcome: { kind: 'searched', hits: [] } });
+          if (isCurrent) setFinished({ query, hitsState: { hits: [], status: 'failed' } });
         });
     }, SEARCH_DELAY_MS);
     return () => {
@@ -47,11 +46,6 @@ export function useCourseHits(searchText: string): CourseHitsState {
     };
   }, [isSearchable, query, searchMine]);
 
-  if (!isSearchable) return { hits: [], isSearching: false, isRateLimited: false };
-  const searchOutcome = finished?.query === query ? finished.searchOutcome : null;
-  return {
-    hits: searchOutcome?.kind === 'searched' ? searchOutcome.hits : [],
-    isSearching: searchOutcome === null,
-    isRateLimited: searchOutcome?.kind === 'rate'
-  };
+  if (!isSearchable) return IDLE_HITS;
+  return finished?.query === query ? finished.hitsState : SEARCHING_HITS;
 }

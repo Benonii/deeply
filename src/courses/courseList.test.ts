@@ -6,6 +6,7 @@ import {
   formatUpdatedTime,
   listCourseEntries,
   readCourseGroup,
+  readCourseSort,
   readCourseSubtitle,
   searchCourseEntries,
   sortCourseEntries,
@@ -205,5 +206,12 @@ describe('splitSnippet', () => {
       { text: 'a+b', isMatch: true },
       { text: ' here', isMatch: false }
     ]);
+  });
+});
+
+describe('readCourseSort', () => {
+  it('keeps a known sort and falls back to last opened for anything else', () => {
+    assert.equal(readCourseSort('progress'), 'progress');
+    assert.equal(readCourseSort('newest'), 'opened');
   });
 });
