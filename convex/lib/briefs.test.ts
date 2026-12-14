@@ -35,4 +35,9 @@ describe('listBriefProblems', () => {
   it('accepts a brief written from the person own material with no sources', () => {
     assert.deepEqual(listBriefProblems({ ...FAKE_BRIEF, sources: [] }, 'material'), []);
   });
+
+  it('drops a heading that repeats the title at the top of the body', () => {
+    const normalized = normalizeBriefDraft({ ...FAKE_BRIEF, body: `# ${FAKE_BRIEF.title}\n\n${FAKE_BRIEF.body}` });
+    assert.equal(normalized.body, FAKE_BRIEF.body.trim());
+  });
 });

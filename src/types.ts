@@ -104,7 +104,8 @@ export type ProseBlock =
   | { kind: 'heading'; text: string }
   | { kind: 'paragraph'; text: string }
   | { kind: 'unordered'; entries: string[] }
-  | { kind: 'ordered'; entries: string[]; start: number };
+  | { kind: 'ordered'; entries: string[]; start: number }
+  | { kind: 'table'; header: string[] | null; rows: string[][] };
 
 export type InlineToken =
   | { kind: 'text'; text: string }

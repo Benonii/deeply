@@ -33,6 +33,12 @@ function isWebAddress(url: string): boolean {
   }
 }
 
+function removeTitleHeading(body: string, title: string): string {
+  const [firstLine = '', ...rest] = body.split('\n');
+  const heading = /^#{1,6}\s+(.*)$/.exec(firstLine.trim())?.[1]?.trim();
+  return heading?.toLowerCase() === title.toLowerCase() ? rest.join('\n').trim() : body;
+}
+
 export function normalizeBriefDraft(draft: BriefDraft): BriefDraft {
   const seen = new Set<string>();
   const sources = draft.sources
@@ -42,7 +48,8 @@ export function normalizeBriefDraft(draft: BriefDraft): BriefDraft {
       seen.add(source.url);
       return true;
     });
-  return { title: draft.title.trim(), body: draft.body.trim(), sources };
+  const title = draft.title.trim();
+  return { title, body: removeTitleHeading(draft.body.trim(), title), sources };
 }
 
 export function listBriefProblems(draft: BriefDraft, basis: BriefBasis = 'web'): string[] {

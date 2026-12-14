@@ -114,6 +114,35 @@ function ProseBlockView({ block }: { block: ProseBlock }) {
         <Inline text={block.text} />
       </p>
     );
+  if (block.kind === 'table')
+    return (
+      <div className="md-table-wrap">
+        <table className="md-table">
+          {block.header && (
+            <thead>
+              <tr>
+                {block.header.map((cell, cellIndex) => (
+                  <th key={cellIndex}>
+                    <Inline text={cell} />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+          )}
+          <tbody>
+            {block.rows.map((row, rowIndex) => (
+              <tr key={rowIndex}>
+                {row.map((cell, cellIndex) => (
+                  <td key={cellIndex}>
+                    <Inline text={cell} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
   const listEntries = block.entries.map((entry, entryIndex) => (
     <li key={entryIndex}>
       <Inline text={entry} />

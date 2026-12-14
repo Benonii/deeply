@@ -71,6 +71,19 @@ describe('prose blocks', () => {
     ]);
   });
 
+  it('reads a table with a header row', () => {
+    assert.deepEqual(readProseBlocks('| Gear pair | Stress |\n|---|---:|\n| 2nd | 207.9 MPa |\n| 3rd | 171.2 MPa |'), [
+      {
+        kind: 'table',
+        header: ['Gear pair', 'Stress'],
+        rows: [
+          ['2nd', '207.9 MPa'],
+          ['3rd', '171.2 MPa']
+        ]
+      }
+    ]);
+  });
+
   it('keeps one list across blank lines and joins indented lines to their entry', () => {
     assert.deepEqual(readProseBlocks('1. one\n   more\n\n2. two'), [
       { kind: 'ordered', entries: ['one more', 'two'], start: 1 }

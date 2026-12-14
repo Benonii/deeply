@@ -13,7 +13,7 @@ import { drawChartInput, drawDiagramInput, showCoursesInput } from './validators
 import { searchMyCoursesInput, startSubCourseInput, writeBriefInput } from './validators';
 import { offerCourseInput, offerNewChatInput } from './validators';
 import { listBriefProblems, normalizeBriefDraft } from '../lib/briefs';
-import { searchCourseRows } from '../courseSearch/search';
+import { readCourseHitLink, searchCourseRows } from '../courseSearch/search';
 
 import type { CreateCourseRequestOutcome, DrawDiagramOutcome, ShowCoursesOutcome } from '../lib/types';
 import type { ProposeSubCourseOutcome, WriteBriefOutcome } from '../lib/types';
@@ -43,18 +43,21 @@ function buildSearchCourseTool(toolContext: ChatToolContext, course: CourseSourc
 }
 
 async function readOtherCourseModule(toolContext: ChatToolContext, courseId: string, module: string) {
-  const source = await toolContext.actionContext.runQuery(internal.courseSearch.search.readOwnedCourseSource, {
+  const owned = await toolContext.actionContext.runQuery(internal.courseSearch.search.readOwnedCourseSource, {
     ownerId: toolContext.userId,
     courseId
   });
-  if (!source) return { kind: 'missingCourse' as const };
-  return readModuleForTool(source, module);
+  if (!owned) return { kind: 'missingCourse' as const };
+  const outcome = readModuleForTool(owned.source, module);
+  if (outcome.kind !== 'module' || !owned.courseChatId) return outcome;
+  const link = readCourseHitLink(owned.courseChatId, outcome.moduleNumber);
+  return { ...outcome, citeAs: `[Module ${outcome.moduleNumber} of ${owned.source.title}](${link})` };
 }
 
 function buildReadModuleTool(toolContext: ChatToolContext, course: CourseSource | null) {
   return tool({
     description:
-      "Read the full text of one module. Leave out courseId for this chat's course, when the answer is in a module other than the one open in the pane. Pass courseId to read a module of another course of theirs that search_my_courses found.",
+      "Read the full text of one module. Leave out courseId for this chat's course, when the answer is in a module other than the one open in the pane. Pass courseId to read a module of another course of theirs that search_my_courses found; the answer then must end with its citeAs link.",
     inputSchema: readModuleInput,
     execute: async ({ module, courseId }) => {
       if (courseId && courseId !== toolContext.learnerCourseId)
