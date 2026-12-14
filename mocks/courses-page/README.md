@@ -10,7 +10,6 @@ Query options:
 - `?state=loading` shows the loading skeleton.
 - `?search=<text>` starts with a search typed in.
 - `?scheme=dark` shows the dark scheme.
-- `?layout=groups` shows the narrow list grouped by progress.
-- `?layout=cards` shows the card grid.
+- `?filter=started`, `fresh` or `finished` starts with a progress filter on.
 
 `node mocks/courses-page/screenshot.cjs` saves the screenshots in `screenshots/` while that server runs.

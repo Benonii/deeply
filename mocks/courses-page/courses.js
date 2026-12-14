@@ -216,6 +216,56 @@ function drawEntries(entries) {
   return entries.map((entry) => drawCourse(entry.course, entry.visibleSubCourses)).join('');
 }
 
+function readActiveFilter() {
+  return document.querySelector('#course-filter [aria-pressed="true"]').dataset.filter;
+}
+
+function selectFilter(event) {
+  const button = event.target.closest('button');
+  if (!button) return;
+  for (const filterButton of document.querySelectorAll('#course-filter button')) {
+    filterButton.setAttribute('aria-pressed', String(filterButton === button));
+  }
+  renderList();
+}
+
+function applyFilter(entries) {
+  const filter = readActiveFilter();
+  if (filter === 'all') return entries;
+  return entries.filter((entry) => readGroupKey(entry.course) === filter);
+}
+
+function markWords(text, searchText) {
+  const escapedSearchText = searchText.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
+  const pattern = new RegExp(`(${escapedSearchText})`, 'gi');
+  return text.replace(pattern, '<mark>$1</mark>');
+}
+
+function findModuleHits(searchText) {
+  if (searchText.length < 2) return [];
+  return MOCK_MODULE_HITS.filter((hit) => hit.words.some((word) => word.startsWith(searchText) || searchText.includes(word)));
+}
+
+function drawModuleHit(hit, searchText) {
+  return `<li class="course-row course-hit" style="--course-color: ${hit.color}"><a class="course-row-link" href="#">
+    <span class="chat-item-mark">${drawIcon(hit.icon, 'chat-item-mark-icon')}</span>
+    <span class="course-row-main">
+      <span class="course-row-title">${markWords(hit.title, searchText)}</span>
+      <span class="course-hit-snippet">${markWords(hit.snippet, searchText)}</span>
+      <span class="course-row-subtitle">${hit.courseTitle}, module ${hit.moduleNumber}: ${hit.moduleTitle}</span>
+    </span>
+    ${drawIcon('chevronRight', 'course-row-chevron')}
+  </a></li>`;
+}
+
+function renderModuleHits(searchText) {
+  const hitSection = document.getElementById('course-hits');
+  const hits = findModuleHits(searchText);
+  hitSection.hidden = hits.length === 0;
+  document.getElementById('course-hit-list').innerHTML = hits.map((hit) => drawModuleHit(hit, searchText)).join('');
+  return hits.length;
+}
+
 function drawSkeletonRows() {
   return Array.from({ length: SKELETON_ROW_COUNT }, () => {
     return `<li class="course-row is-skeleton" aria-hidden="true"><span class="course-row-link">
@@ -258,11 +308,21 @@ function renderList() {
   }
   const searchText = document.getElementById('course-search').value.trim().toLowerCase();
   const sortKey = document.getElementById('course-sort').value;
-  const entries = filterCourses(sortCourses(courses, sortKey), searchText);
+  const entries = applyFilter(filterCourses(sortCourses(courses, sortKey), searchText));
+  const hitCount = renderModuleHits(searchText);
+  document.body.dataset.searching = String(searchText.length > 0);
+  if (entries.length === 0 && hitCount > 0) {
+    listElement.innerHTML = '';
+    return;
+  }
+  if (entries.length === 0 && !searchText) {
+    listElement.innerHTML = drawNotice('Nothing here yet', 'No course matches this filter.', '');
+    return;
+  }
   if (entries.length === 0) {
     listElement.innerHTML = drawNotice(
       'No matches',
-      `No course or sub-course has "${searchText}" in its title.`,
+      `Nothing in your courses matches "${searchText}".`,
       '<button class="btn ghost" type="button" id="clear-search">Clear search</button>'
     );
     document.getElementById('clear-search').addEventListener('click', clearSearch);
@@ -292,6 +352,12 @@ function applyPageOptions() {
   document.body.dataset.layout = pageParameters.get('layout') ?? 'list';
   if (pageParameters.get('scheme') === 'dark') document.documentElement.dataset.scheme = 'dark';
   if (pageParameters.get('search')) document.getElementById('course-search').value = pageParameters.get('search');
+  const filter = pageParameters.get('filter');
+  if (filter) {
+    for (const filterButton of document.querySelectorAll('#course-filter button')) {
+      filterButton.setAttribute('aria-pressed', String(filterButton.dataset.filter === filter));
+    }
+  }
 }
 
 function toggleSidebar() {
@@ -304,4 +370,5 @@ renderSidebarItems();
 renderList();
 document.getElementById('course-search').addEventListener('input', renderList);
 document.getElementById('course-sort').addEventListener('change', renderList);
+document.getElementById('course-filter').addEventListener('click', selectFilter);
 document.querySelector('.chat-menu').addEventListener('click', toggleSidebar);

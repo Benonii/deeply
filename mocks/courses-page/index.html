@@ -43,6 +43,12 @@
               <span data-icon="search"></span>
               <input id="course-search" type="search" placeholder="Search courses" aria-label="Search your courses" />
             </label>
+            <div class="courses-filter" id="course-filter" role="group" aria-label="Show courses">
+              <button type="button" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" data-filter="started" aria-pressed="false">In progress</button>
+              <button type="button" data-filter="fresh" aria-pressed="false">Not started</button>
+              <button type="button" data-filter="finished" aria-pressed="false">Finished</button>
+            </div>
             <label class="courses-sort">
               <span data-icon="arrowDownUp"></span>
               <select id="course-sort" aria-label="Sort courses">
@@ -55,6 +61,10 @@
         </header>
         <div class="courses-body">
           <ul class="courses-list" id="course-list" aria-label="Your courses"></ul>
+          <section class="courses-hits" id="course-hits" hidden>
+            <h2 class="courses-hits-title">Inside your courses</h2>
+            <ul class="courses-list" id="course-hit-list"></ul>
+          </section>
         </div>
       </main>
     </div>
