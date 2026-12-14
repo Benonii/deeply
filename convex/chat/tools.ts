@@ -71,11 +71,7 @@ export function buildChatTools(toolContext: ChatToolContext) {
         "Search the person's other courses, by meaning and by exact words. This chat's own course is not in them, so use search_course for that one. Returns up to 5 matching sections, glossary terms and quoted claims, each with its course title, courseId, module number and the chat that course lives in.",
       inputSchema: searchMyCoursesInput,
       execute: async ({ query }) => ({
-        hits: await searchCourseRows(actionContext, {
-          ownerId: userId,
-          query,
-          ...(learnerCourseId ? { excludeCourseId: learnerCourseId } : {})
-        })
+        hits: await searchCourseRows(actionContext, { ownerId: userId, query, excludeCourseId: learnerCourseId })
       })
     }),
     ...(editScope ? buildCourseEditTools({ actionContext, ownerId: userId, scope: editScope }) : {}),

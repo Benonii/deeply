@@ -3,7 +3,8 @@ import { describe, it } from 'node:test';
 
 import { chatCourse, createSearchActionContext, otherCourse } from '../courseSearch/courseSearch.fixture';
 import { CHAT_COURSE_ID, OTHER_COURSE_ID, OTHER_COURSE_SLUG } from '../courseSearch/courseSearch.fixture';
-import { SEARCH_OWNER, seedSearchedCourses, withFakeEmbeddings } from '../courseSearch/courseSearch.fixture';
+import { SEARCH_OWNER, STRANGER_OWNER, seedSearchedCourses } from '../courseSearch/courseSearch.fixture';
+import { withFakeEmbeddings } from '../courseSearch/courseSearch.fixture';
 import { pythonGeneratorsSource } from '../lib/fixtures/pythonGenerators';
 import { NO_COURSE_PROBLEM } from '../lib/subCourses';
 import { findCoveringCourse, listTopicWords } from './subCourseCoverage';
@@ -13,8 +14,6 @@ import type { CoursePageHit } from '../courseSearch/types';
 import type { SeededSearch } from '../courseSearch/courseSearch.fixture';
 import type { ProposeSubCourseOutcome } from '../lib/types';
 import type { CourseSource } from '../player/types';
-
-const STRANGER_OWNER = 'user-another-learner';
 
 const toolCall = { toolCallId: 'call-1', messages: [] };
 

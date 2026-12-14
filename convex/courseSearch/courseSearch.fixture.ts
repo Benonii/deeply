@@ -14,6 +14,8 @@ import type { CourseSource } from '../player/types';
 
 export const SEARCH_OWNER = 'user-search-owner';
 
+export const STRANGER_OWNER = 'user-another-learner';
+
 export const CHAT_COURSE_SLUG = 'python-generators';
 
 export const OTHER_COURSE_SLUG = 'secret-storage';

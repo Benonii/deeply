@@ -37,7 +37,7 @@ export async function readSubCourseCoverage(
   const hits = await listLinkedCourseHits(actionContext, {
     ownerId: userId,
     query: topic,
-    ...(learnerCourseId ? { excludeCourseId: learnerCourseId } : {})
+    excludeCourseId: learnerCourseId
   });
   return findCoveringCourse(hits, topicWords);
 }

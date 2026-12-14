@@ -107,16 +107,13 @@ export async function readRowHits(
   const courseIds = [...new Set(rows.map((row) => row.courseId))];
   const courses = new Map(
     await Promise.all(
-      courseIds.map(
-        async (courseId) =>
-          [
-            courseId,
-            {
-              title: await readCourseTitle(context, ownerId, courseId),
-              chatId: await readCourseChatId(context, ownerId, courseId)
-            }
-          ] as const
-      )
+      courseIds.map(async (courseId) => {
+        const [title, chatId] = await Promise.all([
+          readCourseTitle(context, ownerId, courseId),
+          readCourseChatId(context, ownerId, courseId)
+        ]);
+        return [courseId, { title, chatId }] as const;
+      })
     )
   );
   return rows.map((row) => {
@@ -130,18 +127,24 @@ export const readHits = internalQuery({
   handler: (context, request) => readRowHits(context, request)
 });
 
-async function searchByMeaning(
-  actionContext: ActionCtx,
-  { ownerId, query, courseId, excludeCourseId }: CourseRowQuery
-) {
+function readMeaningLimit({ excludeCourseId }: CourseRowQuery): number {
+  return excludeCourseId ? OTHER_COURSE_MEANING_LIMIT : CANDIDATE_LIMIT;
+}
+
+async function searchByMeaning(actionContext: ActionCtx, indexQuery: CourseRowQuery) {
+  const { ownerId, query, courseId } = indexQuery;
   const vector = await embedQuery(query);
   if (!vector) return [];
   const matches = await actionContext.vectorSearch('courseSearchRows', 'by_embedding', {
     vector,
-    limit: excludeCourseId ? OTHER_COURSE_MEANING_LIMIT : CANDIDATE_LIMIT,
+    limit: readMeaningLimit(indexQuery),
     filter: (filter) => (courseId ? filter.eq('courseId', courseId) : filter.eq('ownerId', ownerId))
   });
   return matches.map((match) => match._id);
+}
+
+function readIndexQuery({ ownerId, query, excludeCourseId }: OtherCoursesRowQuery): CourseRowQuery {
+  return { ownerId, query, ...(excludeCourseId ? { excludeCourseId } : {}) };
 }
 
 async function readRankedHits(actionContext: ActionCtx, indexQuery: CourseRowQuery): Promise<CourseRowHit[]> {
@@ -150,7 +153,7 @@ async function readRankedHits(actionContext: ActionCtx, indexQuery: CourseRowQue
     searchByMeaning(actionContext, indexQuery),
     actionContext.runQuery(internal.courseSearch.search.searchText, indexQuery)
   ]);
-  const candidateLimit = excludeCourseId ? CANDIDATE_LIMIT + OTHER_COURSE_MEANING_LIMIT : CANDIDATE_LIMIT * 2;
+  const candidateLimit = CANDIDATE_LIMIT + readMeaningLimit(indexQuery);
   const rowIds: Id<'courseSearchRows'>[] = fuseRankings([meaningIds, textIds], candidateLimit);
   const hits = await actionContext.runQuery(internal.courseSearch.search.readHits, {
     ownerId: indexQuery.ownerId,
@@ -161,7 +164,7 @@ async function readRankedHits(actionContext: ActionCtx, indexQuery: CourseRowQue
 }
 
 export async function searchCourseRows(actionContext: ActionCtx, query: OtherCoursesRowQuery): Promise<CourseRowHit[]> {
-  const hits = await readRankedHits(actionContext, query);
+  const hits = await readRankedHits(actionContext, readIndexQuery(query));
   return hits.slice(0, HIT_LIMIT);
 }
 
@@ -169,7 +172,7 @@ export async function listLinkedCourseHits(
   actionContext: ActionCtx,
   query: OtherCoursesRowQuery
 ): Promise<CoursePageHit[]> {
-  return listPageHits(await readRankedHits(actionContext, query));
+  return listPageHits(await readRankedHits(actionContext, readIndexQuery(query)));
 }
 
 export async function searchOneCourseRows(
@@ -193,7 +196,11 @@ export const searchMine = action({
     if (!userLimit.ok) return { kind: 'rate', retryAfterMs: userLimit.retryAfter };
     const globalLimit = await rateLimiter.limit(actionContext, 'courseSearchGlobal');
     if (!globalLimit.ok) return { kind: 'rate', retryAfterMs: globalLimit.retryAfter };
-    const hits = await listLinkedCourseHits(actionContext, { ownerId: String(user._id), query: trimmedQuery });
+    const hits = await listLinkedCourseHits(actionContext, {
+      ownerId: String(user._id),
+      query: trimmedQuery,
+      excludeCourseId: null
+    });
     return { kind: 'searched', hits: hits.slice(0, HIT_LIMIT) };
   }
 });

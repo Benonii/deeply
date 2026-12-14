@@ -3,10 +3,9 @@ import { describe, it } from 'node:test';
 
 import { chatCourse, createSearchActionContext, otherCourse } from './courseSearch.fixture';
 import { CHAT_COURSE_ID, OTHER_COURSE_ID, OTHER_COURSE_SLUG } from './courseSearch.fixture';
-import { SEARCH_OWNER, seedSearchedCourses, withFakeEmbeddings } from './courseSearch.fixture';
+import { SEARCH_OWNER, STRANGER_OWNER, seedSearchedCourses } from './courseSearch.fixture';
+import { withFakeEmbeddings } from './courseSearch.fixture';
 import { HIT_LIMIT, listLinkedCourseHits, listTextRowIds, searchCourseRows } from './search';
-
-const STRANGER_OWNER = 'user-another-learner';
 
 describe('searching the courses a learner owns', () => {
   it('finds the course that teaches the words, with a link into its chat', async () => {
@@ -14,7 +13,8 @@ describe('searching the courses a learner owns', () => {
       const seeded = await seedSearchedCourses([chatCourse, otherCourse]);
       const hits = await searchCourseRows(createSearchActionContext(seeded), {
         ownerId: SEARCH_OWNER,
-        query: 'key derivation'
+        query: 'key derivation',
+        excludeCourseId: null
       });
       const hit = hits.find((candidate) => candidate.courseId === OTHER_COURSE_ID && candidate.kind === 'section');
       assert.equal(hit?.courseTitle, 'Secret storage, Deeply');
@@ -42,7 +42,7 @@ describe('searching the courses a learner owns', () => {
     await withFakeEmbeddings(async () => {
       const seeded = await seedSearchedCourses([chatCourse, otherCourse]);
       const actionContext = createSearchActionContext(seeded);
-      const query = { ownerId: SEARCH_OWNER, query: 'key derivation' };
+      const query = { ownerId: SEARCH_OWNER, query: 'key derivation', excludeCourseId: null };
       assert.equal((await searchCourseRows(actionContext, query))[0]?.kind, 'course');
       const linked = await listLinkedCourseHits(actionContext, query);
       assert.equal(linked.length >= HIT_LIMIT, true);
