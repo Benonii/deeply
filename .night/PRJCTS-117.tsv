@@ -23,3 +23,6 @@ ts	phase	decision	why	evidence	result
 2026-12-14T07:27:35Z	design	mocked two ways to separate courses: a line under each course with its sub-courses, and a box around each course with its sub-courses; both line up with the toolbar edges	review asked for containers or separators	mocks/courses-page/screenshots/list-1440.png, boxes-1440.png	open
 2026-12-14T07:30:11Z	design	kept boxes as the only course frame and removed the line option	chosen in review	this thread	done
 2026-12-14T07:35:40Z	design	collapsed every course box by default with a chevron after the ring that opens its sub-courses; search opens the boxes whose sub-courses match	review asked for same-size boxes by default with a chevron to expand	click test: box grows on click, aria-expanded true	done
+2026-12-14T07:59:43Z	start	start building the real page	review said spec and build	this thread	started
+2026-12-14T07:59:43Z	build	page reads chats.mine rows and a new searchMine action over the course search index	reuses the sidebar query and the existing index, no new tables	src/courses, convex/courseSearch/search.ts	done
+2026-12-14T07:59:43Z	verify	checks and screenshots from the real components in an esbuild harness with stubbed Convex hooks	no Convex dev deployment or sign-in from the cloud container	format, typecheck, names, fields, 1075 tests, build all exit 0	done
