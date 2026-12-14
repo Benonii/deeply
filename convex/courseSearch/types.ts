@@ -29,3 +29,8 @@ export interface CourseRowHit {
 }
 
 export type CourseRowSearch = { kind: 'searched'; hits: CourseRowHit[] } | { kind: 'notIndexed' };
+
+export type CoursePageSearch =
+  | { kind: 'searched'; hits: CourseRowHit[] }
+  | { kind: 'signedOut' }
+  | { kind: 'rate'; retryAfterMs: number };

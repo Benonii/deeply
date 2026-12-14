@@ -1,7 +1,9 @@
 import { v } from 'convex/values';
 
 import { internal } from '../_generated/api';
-import { internalQuery } from '../_generated/server';
+import { action, internalQuery } from '../_generated/server';
+import { currentUser } from '../auth';
+import { rateLimiter } from '../rateLimits';
 import { listQueryWords, readSnippet } from '../chat/courseTools';
 import { readCourseSource, readGeneratedCourseSlug } from '../player/courseSource';
 import { embedQuery } from './embeddings';
@@ -9,9 +11,13 @@ import { fuseRankings } from './rank';
 
 import type { Doc, Id } from '../_generated/dataModel';
 import type { ActionCtx, QueryCtx } from '../_generated/server';
-import type { CourseRowHit, CourseRowSearch } from './types';
+import type { CourseRowHit, CourseRowSearch, CoursePageSearch } from './types';
 
 const CANDIDATE_LIMIT = 8;
+
+const PAGE_SEARCH_MIN_LENGTH = 2;
+
+const PAGE_SEARCH_MAX_LENGTH = 200;
 
 export const HIT_LIMIT = 5;
 
@@ -143,6 +149,26 @@ export async function searchCourseRows(actionContext: ActionCtx, search: CourseR
   });
   return { kind: 'searched', hits };
 }
+
+function isPageHit(hit: CourseRowHit): boolean {
+  return hit.kind !== 'course' && hit.link !== undefined;
+}
+
+export const searchMine = action({
+  args: { query: v.string() },
+  handler: async (actionContext, { query }): Promise<CoursePageSearch> => {
+    const trimmedQuery = query.trim().slice(0, PAGE_SEARCH_MAX_LENGTH);
+    if (trimmedQuery.length < PAGE_SEARCH_MIN_LENGTH) return { kind: 'searched', hits: [] };
+    const user = await currentUser(actionContext);
+    if (!user) return { kind: 'signedOut' };
+    const mine = await rateLimiter.limit(actionContext, 'courseSearch', { key: user._id });
+    if (!mine.ok) return { kind: 'rate', retryAfterMs: mine.retryAfter };
+    const everyone = await rateLimiter.limit(actionContext, 'courseSearchGlobal');
+    if (!everyone.ok) return { kind: 'rate', retryAfterMs: everyone.retryAfter };
+    const search = await searchCourseRows(actionContext, { ownerId: String(user._id), query: trimmedQuery });
+    return { kind: 'searched', hits: search.kind === 'searched' ? search.hits.filter(isPageHit) : [] };
+  }
+});
 
 export const readOwnedCourseSource = internalQuery({
   args: { ownerId: v.string(), courseId: v.string() },
