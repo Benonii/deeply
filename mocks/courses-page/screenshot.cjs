@@ -7,6 +7,8 @@ const shots = [
   ['list-768', 768, 1024, ''],
   ['list-390', 390, 844, ''],
   ['list-dark-1440', 1440, 900, '?scheme=dark'],
+  ['expanded-1440', 1440, 900, '?expand=all'],
+  ['expanded-390', 390, 844, '?expand=all'],
   ['filter-started-1440', 1440, 900, '?filter=started'],
   ['search-1440', 1440, 900, '?search=index'],
   ['search-390', 390, 844, '?search=index'],

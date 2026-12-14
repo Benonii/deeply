@@ -289,6 +289,62 @@ a.course-row-link:focus-visible {
   height: 18px;
 }
 
+#course-list > .course-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34px;
+  align-items: center;
+}
+#course-list > .course-row > .course-sub-panel {
+  grid-column: 1 / -1;
+}
+.course-row.is-sub-course {
+  margin-right: 34px;
+}
+.course-row-expand {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-faint);
+  cursor: pointer;
+  transition:
+    background 0.2s var(--ease-out),
+    color 0.2s var(--ease-out);
+}
+.course-row-expand:hover {
+  background: var(--panel);
+  color: var(--text-strong);
+}
+.course-row-expand:focus-visible {
+  outline: 2px solid var(--line2);
+  outline-offset: -2px;
+}
+.course-row-expand svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.3s var(--ease-out);
+}
+.course-row.is-expanded .course-row-expand svg {
+  transform: rotate(180deg);
+}
+.course-sub-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s var(--ease-out);
+}
+.course-row.is-expanded .course-sub-panel {
+  grid-template-rows: 1fr;
+}
+.course-sub-panel > .course-sub-list {
+  min-height: 0;
+  overflow: hidden;
+}
 .course-sub-list {
   display: grid;
   margin: 0 0 2px 20px;
@@ -514,6 +570,8 @@ mark {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .course-sub-panel,
+  .course-row-expand svg,
   .course-row-link {
     transition: none;
   }

@@ -73,18 +73,25 @@ function drawSubCourse(subCourse) {
   </a></li>`;
 }
 
-function drawCourse(course, visibleSubCourses) {
+function drawExpandButton(course, isExpanded) {
+  if (course.subCourses.length === 0) return '';
+  const label = `${isExpanded ? 'Hide' : 'Show'} sub-courses of ${course.title}`;
+  return `<button class="course-row-expand" type="button" aria-expanded="${isExpanded}" aria-label="${label}">${drawIcon('chevronDown')}</button>`;
+}
+
+function drawCourse(course, visibleSubCourses, isExpanded) {
   const subCourseList = visibleSubCourses.length
-    ? `<ul class="course-sub-list">${visibleSubCourses.map(drawSubCourse).join('')}</ul>`
+    ? `<div class="course-sub-panel"><ul class="course-sub-list">${visibleSubCourses.map(drawSubCourse).join('')}</ul></div>`
     : '';
-  return `<li class="course-row is-${course.status}" style="--course-color: ${course.color}"><a class="course-row-link" href="#">
+  const expandedClass = isExpanded ? ' is-expanded' : '';
+  return `<li class="course-row is-${course.status}${expandedClass}" style="--course-color: ${course.color}"><a class="course-row-link" href="#">
     <span class="chat-item-mark">${drawIcon(course.icon, 'chat-item-mark-icon')}</span>
     <span class="course-row-main">
       <span class="course-row-title">${course.title}</span>
       <span class="course-row-subtitle">${readSubtitle(course)}<span class="course-row-subtitle-opened">, ${formatOpenedTime(course.openedAgo)}</span></span>
     </span>
     ${drawRowEnd(course)}
-  </a>${subCourseList}</li>`;
+  </a>${drawExpandButton(course, isExpanded)}${subCourseList}</li>`;
 }
 
 function readLatestOpened(course) {
@@ -133,8 +140,29 @@ function readGroupKey(course) {
   return 'started';
 }
 
-function drawEntries(entries) {
-  return entries.map((entry) => drawCourse(entry.course, entry.visibleSubCourses)).join('');
+const expandedCourseTitles = new Set();
+
+function readIsExpanded(entry, searchText) {
+  if (pageParameters.get('expand') === 'all') return true;
+  if (searchText && entry.visibleSubCourses.length > 0) return true;
+  return expandedCourseTitles.has(entry.course.title);
+}
+
+function drawEntries(entries, searchText) {
+  return entries.map((entry) => drawCourse(entry.course, entry.visibleSubCourses, readIsExpanded(entry, searchText))).join('');
+}
+
+function toggleCourse(event) {
+  const button = event.target.closest('.course-row-expand');
+  if (!button) return;
+  const row = button.closest('.course-row');
+  const isExpanded = !row.classList.contains('is-expanded');
+  const title = row.querySelector('.course-row-title').textContent;
+  row.classList.toggle('is-expanded', isExpanded);
+  button.setAttribute('aria-expanded', String(isExpanded));
+  button.setAttribute('aria-label', `${isExpanded ? 'Hide' : 'Show'} sub-courses of ${title}`);
+  if (isExpanded) expandedCourseTitles.add(title);
+  if (!isExpanded) expandedCourseTitles.delete(title);
 }
 
 function readActiveFilter() {
@@ -248,7 +276,7 @@ function renderList() {
     document.getElementById('clear-search').addEventListener('click', clearSearch);
     return;
   }
-  listElement.innerHTML = drawEntries(entries);
+  listElement.innerHTML = drawEntries(entries, searchText);
 }
 
 function clearSearch() {
@@ -290,4 +318,5 @@ renderList();
 document.getElementById('course-search').addEventListener('input', renderList);
 document.getElementById('course-sort').addEventListener('change', renderList);
 document.getElementById('course-filter').addEventListener('click', selectFilter);
+document.getElementById('course-list').addEventListener('click', toggleCourse);
 document.querySelector('.chat-menu').addEventListener('click', toggleSidebar);
