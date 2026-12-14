@@ -120,9 +120,10 @@ export function buildChatTools(toolContext: ChatToolContext) {
         "Offer the person a sub-course that goes deeper on one side topic of this chat's course. It first searches their other courses, and returns covered with that course and module when one already teaches the topic. Otherwise it does not start anything: the person sees a card with the topic and confirms or cancels it. Returns proposed, covered, or the problem. After proposed, the sub-course does not exist yet, so ask them in one short sentence to confirm it on the card.",
       inputSchema: startSubCourseInput,
       execute: async (request): Promise<ProposeSubCourseOutcome> => {
-        const coverage = await readSubCourseCoverage(toolContext, request.topic);
-        if (coverage) return { kind: 'covered', ...coverage };
-        return proposeSubCourse(toolContext, request);
+        const proposal = proposeSubCourse(toolContext, request);
+        if (proposal.kind !== 'proposed') return proposal;
+        const coverage = await readSubCourseCoverage(toolContext, proposal.topic);
+        return coverage ? { kind: 'covered', ...coverage } : proposal;
       }
     }),
     show_courses: tool({

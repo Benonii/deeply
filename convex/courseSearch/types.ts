@@ -34,6 +34,7 @@ export interface CourseRowQuery {
   ownerId: string;
   query: string;
   courseId?: string;
+  excludeCourseId?: string;
 }
 
 export interface OneCourseRowQuery {

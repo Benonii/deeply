@@ -78,13 +78,35 @@ function buildSearch(conditions: RangeCondition[], onQuery: (field: string, quer
   return search;
 }
 
+interface FieldMarker {
+  fieldName: string;
+}
+
+function isFieldMarker(operand: unknown): operand is FieldMarker {
+  return typeof operand === 'object' && operand !== null && 'fieldName' in operand;
+}
+
+function buildCheck() {
+  const readOperand = (row: StoredRow, operand: unknown) => (isFieldMarker(operand) ? row[operand.fieldName] : operand);
+  const compare = (left: unknown, right: unknown, isWanted: (order: number) => boolean) => (row: StoredRow) =>
+    isWanted(compareValues(readOperand(row, left), readOperand(row, right)));
+  return {
+    field: (fieldName: string): FieldMarker => ({ fieldName }),
+    eq: (left: unknown, right: unknown) => compare(left, right, (order) => order === 0),
+    neq: (left: unknown, right: unknown) => compare(left, right, (order) => order !== 0)
+  };
+}
+
 function buildQuery(readRows: () => StoredRow[], table: string) {
   const conditions: RangeCondition[] = [];
+  const filters: ((row: StoredRow) => boolean)[] = [];
   let sortFields = ['_creationTime'];
   let isDescending = false;
   let readRelevance: ((row: StoredRow) => number) | null = null;
   const readMatches = () => {
-    const matches = readRows().filter((row) => conditions.every(({ field, compare }) => compare(row[field])));
+    const matches = readRows()
+      .filter((row) => conditions.every(({ field, compare }) => compare(row[field])))
+      .filter((row) => filters.every((keepRow) => keepRow(row)));
     if (readRelevance) {
       const scored = readRelevance;
       return matches.filter((row) => scored(row) > 0).sort((left, right) => scored(right) - scored(left));
@@ -113,6 +135,10 @@ function buildQuery(readRows: () => StoredRow[], table: string) {
           readRelevance = (row) => countSearchWords(row[field], words);
         })
       );
+      return builder;
+    },
+    filter: (describeFilter: (check: ReturnType<typeof buildCheck>) => (row: StoredRow) => boolean) => {
+      filters.push(describeFilter(buildCheck()));
       return builder;
     },
     order: (direction: 'asc' | 'desc') => {

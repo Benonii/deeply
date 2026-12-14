@@ -1,5 +1,5 @@
 import { quizTransferThresholds } from '../checks/quizTransfer/thresholds';
-import { searchLinkedCourseRows } from '../courseSearch/search';
+import { listLinkedCourseHits } from '../courseSearch/search';
 import { listQueryWords } from './courseTools';
 
 import type { CoursePageHit } from '../courseSearch/types';
@@ -9,7 +9,7 @@ import type { SubCourseCoverageSource } from './types';
 const COMMON_WORDS = new Set(quizTransferThresholds.commonWords);
 
 export function listTopicWords(topic: string): string[] {
-  return listQueryWords(topic).filter((word) => !COMMON_WORDS.has(word));
+  return listQueryWords(topic.replaceAll(/[()]/g, ' ')).filter((word) => !COMMON_WORDS.has(word));
 }
 
 function readCoverage(hit: CoursePageHit, topicWords: string[]): SubCourseCoverage | null {
@@ -34,7 +34,7 @@ export async function readSubCourseCoverage(
 ): Promise<SubCourseCoverage | null> {
   const topicWords = listTopicWords(topic);
   if (topicWords.length === 0) return null;
-  const hits = await searchLinkedCourseRows(actionContext, {
+  const hits = await listLinkedCourseHits(actionContext, {
     ownerId: userId,
     query: topic,
     ...(learnerCourseId ? { excludeCourseId: learnerCourseId } : {})

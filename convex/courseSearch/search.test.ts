@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { chatCourse, createSearchActionContext, otherCourse } from './courseSearch.fixture';
 import { CHAT_COURSE_ID, OTHER_COURSE_ID, OTHER_COURSE_SLUG } from './courseSearch.fixture';
 import { SEARCH_OWNER, seedSearchedCourses, withFakeEmbeddings } from './courseSearch.fixture';
-import { HIT_LIMIT, searchCourseRows, searchLinkedCourseRows } from './search';
+import { HIT_LIMIT, listLinkedCourseHits, listTextRowIds, searchCourseRows } from './search';
 
 const STRANGER_OWNER = 'user-another-learner';
 
@@ -38,19 +38,34 @@ describe('searching the courses a learner owns', () => {
     });
   });
 
-  it('fills every slot with a hit the learner can open, even when a course overview ranks first', async () => {
+  it('keeps enough hits the learner can open, even when a course overview ranks first', async () => {
     await withFakeEmbeddings(async () => {
       const seeded = await seedSearchedCourses([chatCourse, otherCourse]);
       const actionContext = createSearchActionContext(seeded);
       const query = { ownerId: SEARCH_OWNER, query: 'key derivation' };
       assert.equal((await searchCourseRows(actionContext, query))[0]?.kind, 'course');
-      const linked = await searchLinkedCourseRows(actionContext, query);
-      assert.equal(linked.length, HIT_LIMIT);
+      const linked = await listLinkedCourseHits(actionContext, query);
+      assert.equal(linked.length >= HIT_LIMIT, true);
       assert.equal(
         linked.every((hit) => hit.kind !== 'course' && hit.link.length > 0),
         true
       );
     });
+  });
+
+  it('asks the text index for the other courses alone, so this chat course cannot take the slots', async () => {
+    const seeded = await seedSearchedCourses([chatCourse, otherCourse]);
+    const readCourseIds = async (excludeCourseId?: string) => {
+      const rowIds = await listTextRowIds(seeded.context, {
+        ownerId: SEARCH_OWNER,
+        query: 'function',
+        ...(excludeCourseId ? { excludeCourseId } : {})
+      });
+      const rows = seeded.listRows('courseSearchRows');
+      return [...new Set(rowIds.map((rowId) => rows.find((row) => row._id === rowId)?.courseId))];
+    };
+    assert.equal((await readCourseIds()).includes(CHAT_COURSE_ID), true);
+    assert.deepEqual(await readCourseIds(CHAT_COURSE_ID), [OTHER_COURSE_ID]);
   });
 
   it('never reaches a course another learner owns', async () => {

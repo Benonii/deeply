@@ -5,12 +5,14 @@ import { chatCourse, createSearchActionContext, otherCourse } from '../courseSea
 import { CHAT_COURSE_ID, OTHER_COURSE_ID, OTHER_COURSE_SLUG } from '../courseSearch/courseSearch.fixture';
 import { SEARCH_OWNER, seedSearchedCourses, withFakeEmbeddings } from '../courseSearch/courseSearch.fixture';
 import { pythonGeneratorsSource } from '../lib/fixtures/pythonGenerators';
+import { NO_COURSE_PROBLEM } from '../lib/subCourses';
 import { findCoveringCourse, listTopicWords } from './subCourseCoverage';
 import { buildChatTools } from './tools';
 
 import type { CoursePageHit } from '../courseSearch/types';
 import type { SeededSearch } from '../courseSearch/courseSearch.fixture';
 import type { ProposeSubCourseOutcome } from '../lib/types';
+import type { CourseSource } from '../player/types';
 
 const STRANGER_OWNER = 'user-another-learner';
 
@@ -31,12 +33,16 @@ function buildCoveredHit(fields: Partial<CoursePageHit> = {}): CoursePageHit {
   };
 }
 
-async function offerSubCourse(seeded: SeededSearch, topic: string): Promise<ProposeSubCourseOutcome> {
+async function offerSubCourse(
+  seeded: SeededSearch,
+  topic: string,
+  openCourse: CourseSource | null = pythonGeneratorsSource
+): Promise<ProposeSubCourseOutcome> {
   const tools = buildChatTools({
     actionContext: createSearchActionContext(seeded),
     userId: SEARCH_OWNER,
     chatId: 'chats:1',
-    course: pythonGeneratorsSource,
+    course: openCourse,
     editScope: null,
     pane: { moduleId: 'writing-generators', sectionId: 'why-memory-stays-flat' },
     learnerCourseId: CHAT_COURSE_ID
@@ -71,6 +77,16 @@ describe('offering a sub-course when another course already teaches the topic', 
     });
   });
 
+  it('still refuses a chat that has no course of its own', async () => {
+    await withFakeEmbeddings(async () => {
+      const seeded = await seedSearchedCourses([chatCourse, otherCourse]);
+      assert.deepEqual(await offerSubCourse(seeded, 'key derivation', null), {
+        kind: 'rejected',
+        problem: NO_COURSE_PROBLEM
+      });
+    });
+  });
+
   it('ignores a course another learner owns', async () => {
     await withFakeEmbeddings(async () => {
       const seeded = await seedSearchedCourses([chatCourse, { ...otherCourse, ownerId: STRANGER_OWNER }]);
@@ -81,8 +97,9 @@ describe('offering a sub-course when another course already teaches the topic', 
 });
 
 describe('reading the course that covers a topic', () => {
-  it('drops the common words from the topic', () => {
+  it('drops the common words and the brackets from the topic', () => {
     assert.deepEqual(listTopicWords('how a key is derived from the password'), ['key', 'derived', 'password']);
+    assert.deepEqual(listTopicWords('key derivation function (KDF)'), ['key', 'derivation', 'function', 'kdf']);
   });
 
   it('takes a hit only when it mentions every word of the topic', () => {
@@ -96,5 +113,15 @@ describe('reading the course that covers a topic', () => {
     assert.equal(findCoveringCourse([buildCoveredHit({ kind: 'term' })], topicWords), null);
     assert.equal(findCoveringCourse([buildCoveredHit({ moduleNumber: undefined })], topicWords), null);
     assert.equal(findCoveringCourse([buildCoveredHit({ courseTitle: '' })], topicWords), null);
+  });
+
+  it('reads past the glossary and claim hits that rank above the section', () => {
+    const topicWords = listTopicWords('key derivation');
+    const hits = [
+      buildCoveredHit({ kind: 'term', moduleNumber: undefined, moduleTitle: undefined }),
+      buildCoveredHit({ kind: 'claim', moduleNumber: undefined, moduleTitle: undefined }),
+      buildCoveredHit()
+    ];
+    assert.equal(findCoveringCourse(hits, topicWords)?.moduleNumber, 2);
   });
 });
