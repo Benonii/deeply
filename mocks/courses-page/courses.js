@@ -2,6 +2,7 @@ const RING_RADIUS = 6.5;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 const SKELETON_ROW_COUNT = 5;
 const LONG_AGO_DAYS = 30;
+const GROUP_TITLES = { started: 'In progress', fresh: 'Not started', finished: 'Finished' };
 
 const pageParameters = new URLSearchParams(window.location.search);
 const relativeTimeFormat = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
@@ -141,6 +142,80 @@ function drawNotice(title, text, actionHTML) {
   return `<li class="courses-notice"><p class="courses-notice-title">${title}</p><p class="chat-note">${text}</p>${actionHTML}</li>`;
 }
 
+function readGroupKey(course) {
+  if (course.status !== 'ready') return 'started';
+  const percent = readPercent(course);
+  if (percent === 100) return 'finished';
+  if (percent === 0) return 'fresh';
+  return 'started';
+}
+
+function drawBar(course) {
+  if (course.status === 'failed') return '';
+  const isBuilding = course.status === 'building';
+  const share = isBuilding ? Math.round((course.stepsDone / course.stepCount) * 100) : readPercent(course);
+  return `<span class="course-bar${isBuilding ? ' is-building' : ''}"><span style="width: ${share}%"></span></span>`;
+}
+
+function readShelfMeta(course) {
+  const opened = formatOpenedTime(course.openedAgo);
+  if (course.status === 'building') return `Building, ${course.stepsDone} of ${course.stepCount} steps, ${opened}`;
+  if (course.status === 'failed') return `Build failed, ${opened}`;
+  const percent = readPercent(course);
+  const learned = percent === 100 ? 'Learned' : `${percent}% learned`;
+  return `${learned}, ${course.moduleCount} modules, ${opened}`;
+}
+
+function drawSubCourseNames(visibleSubCourses) {
+  if (visibleSubCourses.length === 0) return '';
+  const names = visibleSubCourses.map((subCourse) => `<a class="course-sub-chip" href="#">${subCourse.title}</a>`);
+  return `<span class="course-sub-chips">${names.join('')}</span>`;
+}
+
+function drawShelfRow(course, visibleSubCourses) {
+  return `<li class="course-shelf-row is-${course.status}" style="--course-color: ${course.color}">
+    <a class="course-shelf-link" href="#">
+      <span class="chat-item-mark">${drawIcon(course.icon, 'chat-item-mark-icon')}</span>
+      <span class="course-row-main">
+        <span class="course-row-title">${course.title}</span>
+        ${drawBar(course)}
+        <span class="course-shelf-meta">${readShelfMeta(course)}</span>
+      </span>
+    </a>
+    ${drawSubCourseNames(visibleSubCourses)}
+  </li>`;
+}
+
+function drawCard(course, visibleSubCourses) {
+  return `<li class="course-card is-${course.status}" style="--course-color: ${course.color}">
+    <a class="course-card-link" href="#">
+      <span class="chat-item-mark">${drawIcon(course.icon, 'chat-item-mark-icon')}</span>
+      <span class="course-row-title">${course.title}</span>
+      <span class="course-card-foot">${drawBar(course)}<span class="course-shelf-meta">${readShelfMeta(course)}</span></span>
+    </a>
+    ${drawSubCourseNames(visibleSubCourses)}
+  </li>`;
+}
+
+function drawGroups(entries) {
+  const groupKeys = Object.keys(GROUP_TITLES);
+  return groupKeys
+    .map((groupKey) => {
+      const groupEntries = entries.filter((entry) => readGroupKey(entry.course) === groupKey);
+      if (groupEntries.length === 0) return '';
+      const rows = groupEntries.map((entry) => drawShelfRow(entry.course, entry.visibleSubCourses)).join('');
+      return `<li class="course-group"><h2 class="course-group-title">${GROUP_TITLES[groupKey]}<span>${groupEntries.length}</span></h2><ul class="course-group-list">${rows}</ul></li>`;
+    })
+    .join('');
+}
+
+function drawEntries(entries) {
+  const layout = document.body.dataset.layout;
+  if (layout === 'groups') return drawGroups(entries);
+  if (layout === 'cards') return entries.map((entry) => drawCard(entry.course, entry.visibleSubCourses)).join('');
+  return entries.map((entry) => drawCourse(entry.course, entry.visibleSubCourses)).join('');
+}
+
 function drawSkeletonRows() {
   return Array.from({ length: SKELETON_ROW_COUNT }, () => {
     return `<li class="course-row is-skeleton" aria-hidden="true"><span class="course-row-link">
@@ -193,7 +268,7 @@ function renderList() {
     document.getElementById('clear-search').addEventListener('click', clearSearch);
     return;
   }
-  listElement.innerHTML = entries.map((entry) => drawCourse(entry.course, entry.visibleSubCourses)).join('');
+  listElement.innerHTML = drawEntries(entries);
 }
 
 function clearSearch() {
@@ -214,6 +289,7 @@ function renderSidebarItems() {
 }
 
 function applyPageOptions() {
+  document.body.dataset.layout = pageParameters.get('layout') ?? 'list';
   if (pageParameters.get('scheme') === 'dark') document.documentElement.dataset.scheme = 'dark';
   if (pageParameters.get('search')) document.getElementById('course-search').value = pageParameters.get('search');
 }

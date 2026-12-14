@@ -311,11 +311,19 @@ a.course-row-link:focus-visible {
   width: 70px;
 }
 
+.courses-body:has(.courses-notice) {
+  display: grid;
+}
+.courses-list:has(.courses-notice) {
+  align-content: center;
+  padding-bottom: 14vh;
+}
 .courses-notice {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: 10px;
   padding: 48px 12px;
+  text-align: center;
 }
 .courses-notice-title {
   margin: 0;
@@ -326,6 +334,166 @@ a.course-row-link:focus-visible {
 .courses-notice .chat-note {
   max-width: 44ch;
   margin-bottom: 8px;
+}
+
+.course-row,
+.course-shelf-row,
+.course-card {
+  --course-ink: color-mix(in oklab, var(--course-color, var(--fg2)) 62%, #000);
+}
+:root[data-scheme='dark'] :is(.course-shelf-row, .course-card) {
+  --course-ink: var(--course-color, var(--fg2));
+}
+.course-bar {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.course-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--course-ink) 75%, var(--bg));
+}
+.course-bar.is-building span {
+  background: var(--fg2);
+}
+.course-shelf-meta {
+  color: var(--text-faint);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.is-failed .course-shelf-meta {
+  color: var(--accent2-ink);
+}
+.course-sub-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.course-sub-chip {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text-subtle);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+  transition: border-color 0.2s var(--ease-out);
+}
+.course-sub-chip:hover {
+  border-color: var(--line2);
+  color: var(--text-strong);
+}
+
+body[data-layout='groups'] .courses-head,
+body[data-layout='groups'] .courses-list {
+  width: min(100%, 760px);
+}
+body[data-layout='groups'] .courses-search {
+  max-width: none;
+}
+.course-group {
+  display: grid;
+  gap: 4px;
+  padding-top: 20px;
+}
+.course-group-title {
+  display: flex;
+  gap: 8px;
+  margin: 0 12px 4px;
+  color: var(--text-subtle);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+}
+.course-group-title span {
+  color: var(--text-faint);
+  font-weight: var(--font-weight-regular);
+}
+.course-group-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.course-shelf-row {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  transition: background 0.2s var(--ease-out);
+}
+.course-shelf-row:hover {
+  background: var(--panel);
+}
+.course-shelf-link {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.course-shelf-row .chat-item-mark,
+.course-card .chat-item-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--course-ink) 8%, var(--bg));
+}
+.course-shelf-row .chat-item-mark-icon,
+.course-card .chat-item-mark-icon {
+  width: 18px;
+  height: 18px;
+}
+.course-shelf-row .course-row-main {
+  gap: 8px;
+}
+.course-shelf-row .course-sub-chips {
+  margin-left: 50px;
+}
+
+body[data-layout='cards'] .courses-list {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  padding-inline: 32px;
+}
+.course-card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  transition: border-color 0.2s var(--ease-out);
+}
+.course-card:hover {
+  border-color: var(--line2);
+}
+.course-card-link {
+  display: grid;
+  gap: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.course-card .course-row-title {
+  white-space: normal;
+  line-height: 1.3;
+}
+.course-card-foot {
+  display: grid;
+  gap: 8px;
+}
+@container (max-width: 620px) {
+  body[data-layout='cards'] .courses-list {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 16px;
+  }
+  .course-shelf-row .course-sub-chips {
+    margin-left: 0;
+  }
 }
 
 @container (max-width: 620px) {
