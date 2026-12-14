@@ -17,6 +17,7 @@ import { ComposerVoiceStatus } from './ComposerVoiceStatus';
 import { useActiveChatId, useSendOnSecondEnter } from './chatHooks';
 import { useExplainBackAnswer } from './explainBackAnswer';
 import { useHasFailedImage } from './imageHooks';
+import { focusChatComposerUnlessTouchScreen } from './paneDom';
 import { takeSignedOutDraft } from './signedOutDraft';
 import { PaneIcon } from './PaneIcon';
 import { usePaneReading } from './turnStore';
@@ -58,6 +59,10 @@ export const ChatComposer = () => {
     if (draftText && !composer.getState().text) composer.setText(draftText);
   }, [aui]);
 
+  useEffect(() => {
+    focusChatComposerUnlessTouchScreen();
+  }, []);
+
   if (allowance && !allowance.isAllowed) {
     return <p className="chat-capped">{readMessageCapMessage(allowance.retryAfterMs)}</p>;
   }
@@ -97,7 +102,6 @@ export const ChatComposer = () => {
               data-live={voice.pendingRange ? '' : undefined}
               rows={1}
               maxRows={8}
-              autoFocus
               addAttachmentOnPaste
               submitMode="ctrlEnter"
               onKeyDown={sendOnSecondEnter}

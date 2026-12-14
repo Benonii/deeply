@@ -44,6 +44,7 @@
   top: var(--visible-top);
   height: var(--visible-height);
   overflow: hidden;
+  contain: layout;
 }
 :root[data-keyboard='open'] .chat-main {
   height: 100%;

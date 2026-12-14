@@ -9,7 +9,7 @@ import { CoursePaneContent } from './CoursePaneContent';
 import { CoursePaneLoading } from './CoursePaneLoading';
 import { PHONE_MEDIA_QUERY } from './layout';
 import { usePaneControl } from './paneControl';
-import { focusChatComposer } from './paneDom';
+import { focusChatComposerUnlessTouchScreen } from './paneDom';
 import { useEscapeToClose, usePaneCourse, useSheetDrag } from './paneHooks';
 
 import type { ChatListRow } from '../../convex/lib/types';
@@ -50,7 +50,7 @@ export const CoursePane = ({
   useEscapeToClose(!isClosing, onClose);
   useEffect(() => {
     paneReference.current?.focus({ preventScroll: true });
-    return focusChatComposer;
+    return focusChatComposerUnlessTouchScreen;
   }, []);
   return (
     <section

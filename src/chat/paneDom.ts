@@ -1,4 +1,5 @@
-import { OTHER_LAYER_SELECTOR } from './layout';
+import { readMediaQueryMatch } from '../lib/hooks';
+import { OTHER_LAYER_SELECTOR, TOUCH_MEDIA_QUERY } from './layout';
 import { readCourseLinkTarget } from './paneParams';
 
 import type { MouseEvent } from 'react';
@@ -39,4 +40,9 @@ export function openCourseLinkInPane(event: MouseEvent, courseBase: string, onOp
 
 export function focusChatComposer() {
   document.querySelector<HTMLElement>('.chat-input')?.focus();
+}
+
+export function focusChatComposerUnlessTouchScreen() {
+  if (readMediaQueryMatch(TOUCH_MEDIA_QUERY)) return;
+  focusChatComposer();
 }
