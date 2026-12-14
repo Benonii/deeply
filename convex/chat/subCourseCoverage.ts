@@ -1,6 +1,5 @@
 import { quizTransferThresholds } from '../checks/quizTransfer/thresholds';
-import { listPageHits } from '../courseSearch/pageSearch';
-import { searchCourseRows } from '../courseSearch/search';
+import { searchLinkedCourseRows } from '../courseSearch/search';
 import { listQueryWords } from './courseTools';
 
 import type { CoursePageHit } from '../courseSearch/types';
@@ -35,10 +34,10 @@ export async function readSubCourseCoverage(
 ): Promise<SubCourseCoverage | null> {
   const topicWords = listTopicWords(topic);
   if (topicWords.length === 0) return null;
-  const hits = await searchCourseRows(actionContext, {
+  const hits = await searchLinkedCourseRows(actionContext, {
     ownerId: userId,
     query: topic,
     ...(learnerCourseId ? { excludeCourseId: learnerCourseId } : {})
   });
-  return findCoveringCourse(listPageHits(hits), topicWords);
+  return findCoveringCourse(hits, topicWords);
 }

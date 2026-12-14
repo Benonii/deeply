@@ -12,7 +12,7 @@ import { fuseRankings } from './rank';
 
 import type { Doc, Id } from '../_generated/dataModel';
 import type { ActionCtx, QueryCtx } from '../_generated/server';
-import type { CourseRowHit, CourseRowSearch, CoursePageSearch } from './types';
+import type { CourseRowHit, CourseRowSearch, CoursePageHit, CoursePageSearch } from './types';
 import type { CourseRowQuery, OneCourseRowQuery, OtherCoursesRowQuery } from './types';
 
 const CANDIDATE_LIMIT = 8;
@@ -142,22 +142,29 @@ async function readRankedHits(
     searchByMeaning(actionContext, indexQuery),
     actionContext.runQuery(internal.courseSearch.search.searchText, indexQuery)
   ]);
-  const candidateLimit = excludeCourseId ? CANDIDATE_LIMIT * 2 : HIT_LIMIT;
-  const rowIds: Id<'courseSearchRows'>[] = fuseRankings([meaningIds, textIds], candidateLimit);
+  const rowIds: Id<'courseSearchRows'>[] = fuseRankings([meaningIds, textIds], CANDIDATE_LIMIT * 2);
   const hits = await actionContext.runQuery(internal.courseSearch.search.readHits, {
     ownerId: indexQuery.ownerId,
     rowIds,
     words: listQueryWords(indexQuery.query)
   });
-  const kept = excludeCourseId ? hits.filter((hit) => hit.courseId !== excludeCourseId) : hits;
-  return kept.slice(0, HIT_LIMIT);
+  return excludeCourseId ? hits.filter((hit) => hit.courseId !== excludeCourseId) : hits;
 }
 
-export function searchCourseRows(
+export async function searchCourseRows(
   actionContext: ActionCtx,
   { ownerId, query, excludeCourseId }: OtherCoursesRowQuery
 ): Promise<CourseRowHit[]> {
-  return readRankedHits(actionContext, { ownerId, query }, excludeCourseId ?? null);
+  const hits = await readRankedHits(actionContext, { ownerId, query }, excludeCourseId ?? null);
+  return hits.slice(0, HIT_LIMIT);
+}
+
+export async function searchLinkedCourseRows(
+  actionContext: ActionCtx,
+  { ownerId, query, excludeCourseId }: OtherCoursesRowQuery
+): Promise<CoursePageHit[]> {
+  const hits = await readRankedHits(actionContext, { ownerId, query }, excludeCourseId ?? null);
+  return listPageHits(hits).slice(0, HIT_LIMIT);
 }
 
 export async function searchOneCourseRows(
@@ -166,7 +173,8 @@ export async function searchOneCourseRows(
 ): Promise<CourseRowSearch> {
   const isIndexed = await actionContext.runQuery(internal.courseSearch.search.hasCourseRows, { ownerId, courseId });
   if (!isIndexed) return { kind: 'notIndexed' };
-  return { kind: 'searched', hits: await readRankedHits(actionContext, { ownerId, query, courseId }, null) };
+  const hits = await readRankedHits(actionContext, { ownerId, query, courseId }, null);
+  return { kind: 'searched', hits: hits.slice(0, HIT_LIMIT) };
 }
 
 export const searchMine = action({
@@ -180,8 +188,8 @@ export const searchMine = action({
     if (!userLimit.ok) return { kind: 'rate', retryAfterMs: userLimit.retryAfter };
     const globalLimit = await rateLimiter.limit(actionContext, 'courseSearchGlobal');
     if (!globalLimit.ok) return { kind: 'rate', retryAfterMs: globalLimit.retryAfter };
-    const hits = await searchCourseRows(actionContext, { ownerId: String(user._id), query: trimmedQuery });
-    return { kind: 'searched', hits: listPageHits(hits) };
+    const hits = await searchLinkedCourseRows(actionContext, { ownerId: String(user._id), query: trimmedQuery });
+    return { kind: 'searched', hits };
   }
 });
 
