@@ -8,6 +8,8 @@ export const BRIEF_MINIMUM_SOURCES = 2;
 
 export const BRIEF_MAXIMUM_SOURCES = 10;
 
+export type BriefBasis = 'web' | 'material';
+
 export interface BriefSource {
   title: string;
   url: string;
@@ -43,7 +45,7 @@ export function normalizeBriefDraft(draft: BriefDraft): BriefDraft {
   return { title: draft.title.trim(), body: draft.body.trim(), sources };
 }
 
-export function listBriefProblems(draft: BriefDraft): string[] {
+export function listBriefProblems(draft: BriefDraft, basis: BriefBasis = 'web'): string[] {
   const problems: string[] = [];
   if (draft.title.length === 0 || draft.title.length > BRIEF_TITLE_LIMIT)
     problems.push(`Give the brief a title of 1 to ${BRIEF_TITLE_LIMIT} characters.`);
@@ -55,7 +57,8 @@ export function listBriefProblems(draft: BriefDraft): string[] {
   const badSources = draft.sources.filter((source) => !isWebAddress(source.url));
   if (badSources.length > 0)
     problems.push(`These sources are not https links: ${badSources.map((source) => source.url).join(', ')}.`);
-  if (draft.sources.length < BRIEF_MINIMUM_SOURCES || draft.sources.length > BRIEF_MAXIMUM_SOURCES)
+  const minimumSources = basis === 'material' ? 0 : BRIEF_MINIMUM_SOURCES;
+  if (draft.sources.length < minimumSources || draft.sources.length > BRIEF_MAXIMUM_SOURCES)
     problems.push(
       `List ${BRIEF_MINIMUM_SOURCES} to ${BRIEF_MAXIMUM_SOURCES} different pages you found with web_search as sources.`
     );

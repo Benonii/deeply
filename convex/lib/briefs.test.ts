@@ -31,4 +31,8 @@ describe('listBriefProblems', () => {
     assert.equal(normalized.sources.length, 1);
     assert.match(listBriefProblems(normalized).join(' '), /different pages/);
   });
+
+  it('accepts a brief written from the person own material with no sources', () => {
+    assert.deepEqual(listBriefProblems({ ...FAKE_BRIEF, sources: [] }, 'material'), []);
+  });
 });
