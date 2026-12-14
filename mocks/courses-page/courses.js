@@ -2,7 +2,6 @@ const RING_RADIUS = 6.5;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 const SKELETON_ROW_COUNT = 5;
 const LONG_AGO_DAYS = 30;
-const GROUP_TITLES = { started: 'In progress', fresh: 'Not started', finished: 'Finished' };
 
 const pageParameters = new URLSearchParams(window.location.search);
 const relativeTimeFormat = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
@@ -39,24 +38,21 @@ function formatOpenedTime(openedAgo) {
   return shortDateFormat.format(new Date(Date.now() - openedAgo));
 }
 
-function drawRing(percent) {
+function drawRing(percent, color) {
   const offset = RING_LENGTH * (1 - percent / 100);
-  return `<span class="chat-item-ring" style="color: ${readProgressColor(percent)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="chat-item-ring-track" cx="8" cy="8" r="${RING_RADIUS}"/><circle class="chat-item-ring-fill" cx="8" cy="8" r="${RING_RADIUS}" stroke-dasharray="${RING_LENGTH}" stroke-dashoffset="${offset}"/></svg></span>`;
+  return `<span class="chat-item-ring" style="color: ${color}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="chat-item-ring-track" cx="8" cy="8" r="${RING_RADIUS}"/><circle class="chat-item-ring-fill" cx="8" cy="8" r="${RING_RADIUS}" stroke-dasharray="${RING_LENGTH}" stroke-dashoffset="${offset}"/></svg><span class="chat-item-ring-percent">${percent}% learned</span></span>`;
 }
 
 function drawProgress(course) {
-  if (course.status === 'building') {
-    const share = Math.round((course.stepsDone / course.stepCount) * 100);
-    return `<span class="course-progress is-building"><span class="chat-item-bar"><span style="width: ${share}%"></span></span><span>Building, ${course.stepsDone} of ${course.stepCount}</span></span>`;
-  }
-  if (course.status === 'failed') return '<span class="course-progress is-failed">Build failed</span>';
+  if (course.status === 'failed') return '';
+  if (course.status === 'building') return '<span class="chat-item-spinner" aria-label="Building"></span>';
   const percent = readPercent(course);
-  if (percent === 100) return `<span class="course-progress is-done">${drawRing(percent)}<span>Learned</span></span>`;
-  return `<span class="course-progress">${drawRing(percent)}<span>${percent}%</span></span>`;
+  return drawRing(percent, readProgressColor(percent));
 }
 
 function readSubtitle(course) {
-  if (course.status === 'failed') return course.reason;
+  if (course.status === 'failed') return `Build failed: ${course.reason}`;
+  if (course.status === 'building') return `Building, ${course.stepsDone} of ${course.stepCount} steps`;
   const parts = [`${course.moduleCount} modules`];
   if (course.subCourses.length > 0) {
     parts.push(`${course.subCourses.length} sub-course${course.subCourses.length === 1 ? '' : 's'}`);
@@ -64,27 +60,17 @@ function readSubtitle(course) {
   return parts.join(', ');
 }
 
-function drawSubCourse(subCourse) {
-  const percent = readPercent(subCourse);
-  return `<li class="course-row is-sub-course"><a class="course-row-link" href="#">
-    <span class="chat-item-mark">${drawIcon(subCourse.icon, 'chat-item-mark-icon')}</span>
-    <span class="course-row-main">
-      <span class="course-row-title">${subCourse.title}</span>
-      <span class="course-row-meta-compact">${percent}%, ${formatOpenedTime(subCourse.openedAgo)}</span>
-    </span>
-    <span class="course-row-progress">${drawProgress({ ...subCourse, status: 'ready' })}</span>
-    <span class="course-row-opened">${formatOpenedTime(subCourse.openedAgo)}</span>
-    ${drawIcon('chevronRight', 'course-row-chevron')}
-  </a></li>`;
+function drawRowEnd(course) {
+  return `<span class="course-row-opened">${formatOpenedTime(course.openedAgo)}</span>
+    <span class="course-row-progress">${drawProgress(course)}</span>`;
 }
 
-function readCompactMeta(course) {
-  const opened = formatOpenedTime(course.openedAgo);
-  if (course.status === 'building') return `Building, ${opened}`;
-  if (course.status === 'failed') return `Build failed, ${opened}`;
-  const percent = readPercent(course);
-  if (percent === 100) return `Learned, ${opened}`;
-  return `${percent}% learned, ${opened}`;
+function drawSubCourse(subCourse) {
+  return `<li class="course-row is-sub-course" style="--course-color: ${subCourse.color}"><a class="course-row-link" href="#">
+    <span class="chat-item-mark">${drawIcon('cornerDownRight', 'chat-item-mark-icon')}</span>
+    <span class="course-row-main"><span class="course-row-title">${subCourse.title}</span></span>
+    ${drawRowEnd({ ...subCourse, status: 'ready' })}
+  </a></li>`;
 }
 
 function drawCourse(course, visibleSubCourses) {
@@ -95,12 +81,9 @@ function drawCourse(course, visibleSubCourses) {
     <span class="chat-item-mark">${drawIcon(course.icon, 'chat-item-mark-icon')}</span>
     <span class="course-row-main">
       <span class="course-row-title">${course.title}</span>
-      <span class="course-row-subtitle">${readSubtitle(course)}</span>
-      <span class="course-row-meta-compact">${readCompactMeta(course)}</span>
+      <span class="course-row-subtitle">${readSubtitle(course)}<span class="course-row-subtitle-opened">, ${formatOpenedTime(course.openedAgo)}</span></span>
     </span>
-    <span class="course-row-progress">${drawProgress(course)}</span>
-    <span class="course-row-opened">${formatOpenedTime(course.openedAgo)}</span>
-    ${drawIcon('chevronRight', 'course-row-chevron')}
+    ${drawRowEnd(course)}
   </a>${subCourseList}</li>`;
 }
 
@@ -150,69 +133,7 @@ function readGroupKey(course) {
   return 'started';
 }
 
-function drawBar(course) {
-  if (course.status === 'failed') return '';
-  const isBuilding = course.status === 'building';
-  const share = isBuilding ? Math.round((course.stepsDone / course.stepCount) * 100) : readPercent(course);
-  return `<span class="course-bar${isBuilding ? ' is-building' : ''}"><span style="width: ${share}%"></span></span>`;
-}
-
-function readShelfMeta(course) {
-  const opened = formatOpenedTime(course.openedAgo);
-  if (course.status === 'building') return `Building, ${course.stepsDone} of ${course.stepCount} steps, ${opened}`;
-  if (course.status === 'failed') return `Build failed, ${opened}`;
-  const percent = readPercent(course);
-  const learned = percent === 100 ? 'Learned' : `${percent}% learned`;
-  return `${learned}, ${course.moduleCount} modules, ${opened}`;
-}
-
-function drawSubCourseNames(visibleSubCourses) {
-  if (visibleSubCourses.length === 0) return '';
-  const names = visibleSubCourses.map((subCourse) => `<a class="course-sub-chip" href="#">${subCourse.title}</a>`);
-  return `<span class="course-sub-chips">${names.join('')}</span>`;
-}
-
-function drawShelfRow(course, visibleSubCourses) {
-  return `<li class="course-shelf-row is-${course.status}" style="--course-color: ${course.color}">
-    <a class="course-shelf-link" href="#">
-      <span class="chat-item-mark">${drawIcon(course.icon, 'chat-item-mark-icon')}</span>
-      <span class="course-row-main">
-        <span class="course-row-title">${course.title}</span>
-        ${drawBar(course)}
-        <span class="course-shelf-meta">${readShelfMeta(course)}</span>
-      </span>
-    </a>
-    ${drawSubCourseNames(visibleSubCourses)}
-  </li>`;
-}
-
-function drawCard(course, visibleSubCourses) {
-  return `<li class="course-card is-${course.status}" style="--course-color: ${course.color}">
-    <a class="course-card-link" href="#">
-      <span class="chat-item-mark">${drawIcon(course.icon, 'chat-item-mark-icon')}</span>
-      <span class="course-row-title">${course.title}</span>
-      <span class="course-card-foot">${drawBar(course)}<span class="course-shelf-meta">${readShelfMeta(course)}</span></span>
-    </a>
-    ${drawSubCourseNames(visibleSubCourses)}
-  </li>`;
-}
-
-function drawGroups(entries) {
-  const groupKeys = Object.keys(GROUP_TITLES);
-  return groupKeys
-    .map((groupKey) => {
-      const groupEntries = entries.filter((entry) => readGroupKey(entry.course) === groupKey);
-      if (groupEntries.length === 0) return '';
-      const rows = groupEntries.map((entry) => drawShelfRow(entry.course, entry.visibleSubCourses)).join('');
-      return `<li class="course-group"><h2 class="course-group-title">${GROUP_TITLES[groupKey]}<span>${groupEntries.length}</span></h2><ul class="course-group-list">${rows}</ul></li>`;
-    })
-    .join('');
-}
-
 function drawEntries(entries) {
-  const layout = document.body.dataset.layout;
-  if (layout === 'groups') return drawGroups(entries);
-  if (layout === 'cards') return entries.map((entry) => drawCard(entry.course, entry.visibleSubCourses)).join('');
   return entries.map((entry) => drawCourse(entry.course, entry.visibleSubCourses)).join('');
 }
 
@@ -254,7 +175,6 @@ function drawModuleHit(hit, searchText) {
       <span class="course-hit-snippet">${markWords(hit.snippet, searchText)}</span>
       <span class="course-row-subtitle">${hit.courseTitle}, module ${hit.moduleNumber}: ${hit.moduleTitle}</span>
     </span>
-    ${drawIcon('chevronRight', 'course-row-chevron')}
   </a></li>`;
 }
 
@@ -271,8 +191,8 @@ function drawSkeletonRows() {
     return `<li class="course-row is-skeleton" aria-hidden="true"><span class="course-row-link">
       <span class="chat-item-mark skel"></span>
       <span class="course-row-main"><span class="skel skel-text course-skeleton-title"></span><span class="skel skel-text course-skeleton-subtitle"></span></span>
-      <span class="course-row-progress"><span class="skel skel-text course-skeleton-progress"></span></span>
       <span class="course-row-opened"><span class="skel skel-text course-skeleton-opened"></span></span>
+      <span class="course-row-progress"><span class="skel course-skeleton-ring"></span></span>
     </span></li>`;
   }).join('');
 }
@@ -349,7 +269,6 @@ function renderSidebarItems() {
 }
 
 function applyPageOptions() {
-  document.body.dataset.layout = pageParameters.get('layout') ?? 'list';
   if (pageParameters.get('scheme') === 'dark') document.documentElement.dataset.scheme = 'dark';
   if (pageParameters.get('search')) document.getElementById('course-search').value = pageParameters.get('search');
   const filter = pageParameters.get('filter');

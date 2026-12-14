@@ -13,8 +13,8 @@ const MOCK_COURSES = [
     moduleCount: 7,
     openedAgo: 2 * HOUR,
     subCourses: [
-      { title: 'Indexes and range scans', icon: 'database', conceptsPassed: 5, conceptCount: 6, openedAgo: 3 * HOUR },
-      { title: 'Why queries are deterministic', icon: 'lock', conceptsPassed: 1, conceptCount: 4, openedAgo: 2 * DAY }
+      { title: 'Indexes and range scans', icon: 'database', color: '#3f9a8a', conceptsPassed: 5, conceptCount: 6, openedAgo: 3 * HOUR },
+      { title: 'Why queries are deterministic', icon: 'lock', color: '#c46f7a', conceptsPassed: 1, conceptCount: 4, openedAgo: 2 * DAY }
     ]
   },
   {
@@ -49,7 +49,7 @@ const MOCK_COURSES = [
     moduleCount: 8,
     openedAgo: 6 * DAY,
     subCourses: [
-      { title: 'Quaternions without the fear', icon: 'atom', conceptsPassed: 0, conceptCount: 5, openedAgo: 6 * DAY }
+      { title: 'Quaternions without the fear', icon: 'atom', color: '#3f9a8a', conceptsPassed: 0, conceptCount: 5, openedAgo: 6 * DAY }
     ]
   },
   {
