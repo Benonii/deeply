@@ -14,4 +14,4 @@ export const OTHER_LAYER_SELECTOR = '.cd.open, .ask-panel, .simp-menu, .term-ref
 
 export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
-export const TOUCH_MEDIA_QUERY = '(pointer: coarse)';
+export const FINE_POINTER_MEDIA_QUERY = '(pointer: fine)';

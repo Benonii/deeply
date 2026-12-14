@@ -1,5 +1,5 @@
 import { readMediaQueryMatch } from '../lib/hooks';
-import { OTHER_LAYER_SELECTOR, TOUCH_MEDIA_QUERY } from './layout';
+import { FINE_POINTER_MEDIA_QUERY, OTHER_LAYER_SELECTOR } from './layout';
 import { readCourseLinkTarget } from './paneParams';
 
 import type { MouseEvent } from 'react';
@@ -42,7 +42,7 @@ export function focusChatComposer() {
   document.querySelector<HTMLElement>('.chat-input')?.focus();
 }
 
-export function focusChatComposerUnlessTouchScreen() {
-  if (readMediaQueryMatch(TOUCH_MEDIA_QUERY)) return;
+export function focusChatComposerOnFinePointer() {
+  if (!readMediaQueryMatch(FINE_POINTER_MEDIA_QUERY)) return;
   focusChatComposer();
 }
