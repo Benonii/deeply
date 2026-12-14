@@ -23,9 +23,10 @@ function listShownSources(parts: readonly { type: string }[]): ShownSource[] {
   for (const part of parts) {
     if (part.type !== 'source') continue;
     const source = part as { type: 'source'; sourceType: string; url?: string; title?: string };
-    if (source.sourceType !== 'url' || !source.url || seen.has(source.url)) continue;
-    seen.add(source.url);
+    if (source.sourceType !== 'url' || !source.url) continue;
     const host = readHost(source.url);
+    if (seen.has(host)) continue;
+    seen.add(host);
     sources.push({ url: source.url, title: source.title?.trim() || host, host });
   }
   return sources.slice(0, SOURCE_LIMIT);
