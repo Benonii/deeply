@@ -323,8 +323,17 @@ export interface SubCourseProposal {
   sectionTitle?: string;
 }
 
+export interface SubCourseCoverage {
+  courseId: string;
+  courseTitle: string;
+  moduleNumber: number;
+  moduleTitle: string;
+  link: string;
+}
+
 export type ProposeSubCourseOutcome =
   | ({ kind: 'proposed' } & SubCourseProposal)
+  | ({ kind: 'covered' } & SubCourseCoverage)
   | { kind: 'rejected'; problem: string };
 
 export interface SubCourseLineData {

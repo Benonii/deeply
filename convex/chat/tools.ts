@@ -6,11 +6,12 @@ import { buildCourseEditTools } from './courseEditTools';
 import { readModuleForTool, searchCourse } from './courseTools';
 import { checkChart } from './diagram';
 import { checkDiagram, countDiagramRejections } from './diagramCheck';
+import { readSubCourseCoverage } from './subCourseCoverage';
 import { proposeSubCourse } from './subCourseProposal';
 import { createCourseRequestInput, readModuleInput, searchCourseInput } from './validators';
 import { drawChartInput, drawDiagramInput, showCoursesInput } from './validators';
 import { searchMyCoursesInput, startSubCourseInput } from './validators';
-import { searchCourseRows } from '../courseSearch/search';
+import { searchCourseRows, searchOneCourseRows } from '../courseSearch/search';
 
 import type { CreateCourseRequestOutcome, DrawDiagramOutcome, ShowCoursesOutcome } from '../lib/types';
 import type { ProposeSubCourseOutcome } from '../lib/types';
@@ -30,7 +31,7 @@ function buildSearchCourseTool(toolContext: ChatToolContext, course: CourseSourc
     inputSchema: searchCourseInput,
     execute: async ({ query }) => {
       if (!learnerCourseId) return { hits: searchCourse(course, query) };
-      const search = await searchCourseRows(actionContext, { ownerId: userId, query, courseId: learnerCourseId });
+      const search = await searchOneCourseRows(actionContext, { ownerId: userId, query, courseId: learnerCourseId });
       return search.kind === 'searched'
         ? { hits: search.hits.map(toCourseHit) }
         : { hits: searchCourse(course, query) };
@@ -61,18 +62,21 @@ function buildReadModuleTool(toolContext: ChatToolContext, course: CourseSource 
 }
 
 export function buildChatTools(toolContext: ChatToolContext) {
-  const { actionContext, userId, chatId, course, editScope } = toolContext;
+  const { actionContext, userId, chatId, course, editScope, learnerCourseId } = toolContext;
   return {
     read_module: buildReadModuleTool(toolContext, course),
     ...(course ? { search_course: buildSearchCourseTool(toolContext, course) } : {}),
     search_my_courses: tool({
       description:
-        'Search every course this person owns, by meaning and by exact words. Returns up to 5 matching sections, glossary terms and quoted claims, each with its course title, courseId, module number and the chat that course lives in.',
+        "Search the person's other courses, by meaning and by exact words. This chat's own course is not in them, so use search_course for that one. Returns up to 5 matching sections, glossary terms and quoted claims, each with its course title, courseId, module number and the chat that course lives in.",
       inputSchema: searchMyCoursesInput,
-      execute: async ({ query }) => {
-        const search = await searchCourseRows(actionContext, { ownerId: userId, query });
-        return { hits: search.kind === 'searched' ? search.hits : [] };
-      }
+      execute: async ({ query }) => ({
+        hits: await searchCourseRows(actionContext, {
+          ownerId: userId,
+          query,
+          ...(learnerCourseId ? { excludeCourseId: learnerCourseId } : {})
+        })
+      })
     }),
     ...(editScope ? buildCourseEditTools({ actionContext, ownerId: userId, scope: editScope }) : {}),
     draw_diagram: tool({
@@ -113,9 +117,13 @@ export function buildChatTools(toolContext: ChatToolContext) {
     }),
     start_sub_course: tool({
       description:
-        "Offer the person a sub-course that goes deeper on one side topic of this chat's course. It does not start anything: the person sees a card with the topic and confirms or cancels it. Returns proposed, or the problem. After proposed, the sub-course does not exist yet, so ask them in one short sentence to confirm it on the card.",
+        "Offer the person a sub-course that goes deeper on one side topic of this chat's course. It first searches their other courses, and returns covered with that course and module when one already teaches the topic. Otherwise it does not start anything: the person sees a card with the topic and confirms or cancels it. Returns proposed, covered, or the problem. After proposed, the sub-course does not exist yet, so ask them in one short sentence to confirm it on the card.",
       inputSchema: startSubCourseInput,
-      execute: async (request): Promise<ProposeSubCourseOutcome> => proposeSubCourse(toolContext, request)
+      execute: async (request): Promise<ProposeSubCourseOutcome> => {
+        const coverage = await readSubCourseCoverage(toolContext, request.topic);
+        if (coverage) return { kind: 'covered', ...coverage };
+        return proposeSubCourse(toolContext, request);
+      }
     }),
     show_courses: tool({
       description:

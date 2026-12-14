@@ -13,29 +13,29 @@ import { fuseRankings } from './rank';
 import type { Doc, Id } from '../_generated/dataModel';
 import type { ActionCtx, QueryCtx } from '../_generated/server';
 import type { CourseRowHit, CourseRowSearch, CoursePageSearch } from './types';
+import type { CourseRowQuery, OneCourseRowQuery, OtherCoursesRowQuery } from './types';
 
 const CANDIDATE_LIMIT = 8;
 
 export const HIT_LIMIT = 5;
 
-export interface CourseRowQuery {
-  ownerId: string;
-  query: string;
-  courseId?: string;
+export async function listTextRowIds(
+  context: QueryCtx,
+  { ownerId, query, courseId }: CourseRowQuery
+): Promise<Id<'courseSearchRows'>[]> {
+  const rows = await context.db
+    .query('courseSearchRows')
+    .withSearchIndex('search_text', (search) => {
+      const byOwner = search.search('text', query).eq('ownerId', ownerId);
+      return courseId ? byOwner.eq('courseId', courseId) : byOwner;
+    })
+    .take(CANDIDATE_LIMIT);
+  return rows.map((row) => row._id);
 }
 
 export const searchText = internalQuery({
   args: { ownerId: v.string(), query: v.string(), courseId: v.optional(v.string()) },
-  handler: async (context, { ownerId, query, courseId }) => {
-    const rows = await context.db
-      .query('courseSearchRows')
-      .withSearchIndex('search_text', (search) => {
-        const byOwner = search.search('text', query).eq('ownerId', ownerId);
-        return courseId ? byOwner.eq('courseId', courseId) : byOwner;
-      })
-      .take(CANDIDATE_LIMIT);
-    return rows.map((row) => row._id);
-  }
+  handler: (context, query) => listTextRowIds(context, query)
 });
 
 export const hasCourseRows = internalQuery({
@@ -89,32 +89,37 @@ function toHit(row: Doc<'courseSearchRows'>, courseTitle: string, courseChatId: 
   return hit;
 }
 
+export async function readRowHits(
+  context: QueryCtx,
+  { ownerId, rowIds, words }: { ownerId: string; rowIds: Id<'courseSearchRows'>[]; words: string[] }
+): Promise<CourseRowHit[]> {
+  const rows = (await Promise.all(rowIds.map((rowId) => context.db.get(rowId)))).flatMap((row) =>
+    row && row.ownerId === ownerId ? [row] : []
+  );
+  const courseIds = [...new Set(rows.map((row) => row.courseId))];
+  const courses = new Map(
+    await Promise.all(
+      courseIds.map(
+        async (courseId) =>
+          [
+            courseId,
+            {
+              title: await readCourseTitle(context, ownerId, courseId),
+              chatId: await readCourseChatId(context, ownerId, courseId)
+            }
+          ] as const
+      )
+    )
+  );
+  return rows.map((row) => {
+    const course = courses.get(row.courseId);
+    return toHit(row, course?.title ?? '', course?.chatId ?? null, words);
+  });
+}
+
 export const readHits = internalQuery({
   args: { ownerId: v.string(), rowIds: v.array(v.id('courseSearchRows')), words: v.array(v.string()) },
-  handler: async (context, { ownerId, rowIds, words }): Promise<CourseRowHit[]> => {
-    const rows = (await Promise.all(rowIds.map((rowId) => context.db.get(rowId)))).flatMap((row) =>
-      row && row.ownerId === ownerId ? [row] : []
-    );
-    const courseIds = [...new Set(rows.map((row) => row.courseId))];
-    const courses = new Map(
-      await Promise.all(
-        courseIds.map(
-          async (courseId) =>
-            [
-              courseId,
-              {
-                title: await readCourseTitle(context, ownerId, courseId),
-                chatId: await readCourseChatId(context, ownerId, courseId)
-              }
-            ] as const
-        )
-      )
-    );
-    return rows.map((row) => {
-      const course = courses.get(row.courseId);
-      return toHit(row, course?.title ?? '', course?.chatId ?? null, words);
-    });
-  }
+  handler: (context, request) => readRowHits(context, request)
 });
 
 async function searchByMeaning(actionContext: ActionCtx, { ownerId, query, courseId }: CourseRowQuery) {
@@ -128,23 +133,40 @@ async function searchByMeaning(actionContext: ActionCtx, { ownerId, query, cours
   return matches.map((match) => match._id);
 }
 
-export async function searchCourseRows(actionContext: ActionCtx, search: CourseRowQuery): Promise<CourseRowSearch> {
-  const { ownerId, courseId } = search;
-  if (courseId) {
-    const isIndexed = await actionContext.runQuery(internal.courseSearch.search.hasCourseRows, { ownerId, courseId });
-    if (!isIndexed) return { kind: 'notIndexed' };
-  }
+async function readRankedHits(
+  actionContext: ActionCtx,
+  indexQuery: CourseRowQuery,
+  excludeCourseId: string | null
+): Promise<CourseRowHit[]> {
   const [meaningIds, textIds] = await Promise.all([
-    searchByMeaning(actionContext, search),
-    actionContext.runQuery(internal.courseSearch.search.searchText, search)
+    searchByMeaning(actionContext, indexQuery),
+    actionContext.runQuery(internal.courseSearch.search.searchText, indexQuery)
   ]);
-  const rowIds: Id<'courseSearchRows'>[] = fuseRankings([meaningIds, textIds], HIT_LIMIT);
+  const candidateLimit = excludeCourseId ? CANDIDATE_LIMIT * 2 : HIT_LIMIT;
+  const rowIds: Id<'courseSearchRows'>[] = fuseRankings([meaningIds, textIds], candidateLimit);
   const hits = await actionContext.runQuery(internal.courseSearch.search.readHits, {
-    ownerId,
+    ownerId: indexQuery.ownerId,
     rowIds,
-    words: listQueryWords(search.query)
+    words: listQueryWords(indexQuery.query)
   });
-  return { kind: 'searched', hits };
+  const kept = excludeCourseId ? hits.filter((hit) => hit.courseId !== excludeCourseId) : hits;
+  return kept.slice(0, HIT_LIMIT);
+}
+
+export function searchCourseRows(
+  actionContext: ActionCtx,
+  { ownerId, query, excludeCourseId }: OtherCoursesRowQuery
+): Promise<CourseRowHit[]> {
+  return readRankedHits(actionContext, { ownerId, query }, excludeCourseId ?? null);
+}
+
+export async function searchOneCourseRows(
+  actionContext: ActionCtx,
+  { ownerId, query, courseId }: OneCourseRowQuery
+): Promise<CourseRowSearch> {
+  const isIndexed = await actionContext.runQuery(internal.courseSearch.search.hasCourseRows, { ownerId, courseId });
+  if (!isIndexed) return { kind: 'notIndexed' };
+  return { kind: 'searched', hits: await readRankedHits(actionContext, { ownerId, query, courseId }, null) };
 }
 
 export const searchMine = action({
@@ -158,8 +180,8 @@ export const searchMine = action({
     if (!userLimit.ok) return { kind: 'rate', retryAfterMs: userLimit.retryAfter };
     const globalLimit = await rateLimiter.limit(actionContext, 'courseSearchGlobal');
     if (!globalLimit.ok) return { kind: 'rate', retryAfterMs: globalLimit.retryAfter };
-    const search = await searchCourseRows(actionContext, { ownerId: String(user._id), query: trimmedQuery });
-    return { kind: 'searched', hits: search.kind === 'searched' ? listPageHits(search.hits) : [] };
+    const hits = await searchCourseRows(actionContext, { ownerId: String(user._id), query: trimmedQuery });
+    return { kind: 'searched', hits: listPageHits(hits) };
   }
 });
 

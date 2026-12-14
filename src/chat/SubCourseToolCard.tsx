@@ -30,6 +30,14 @@ export const SubCourseToolCard = ({
   if (status.type === 'incomplete') return <p className="chat-note">That sub-course could not be offered.</p>;
   if (!result || !chatId || (subCourses === undefined && !decision)) return <CourseCardSkeleton />;
   if (result.kind === 'rejected') return <p className="chat-note">{result.problem}</p>;
+  if (result.kind === 'covered') {
+    return (
+      <p className="chat-note">
+        Already in <Link href={result.link}>{result.courseTitle}</Link>, module {result.moduleNumber}:{' '}
+        {result.moduleTitle}
+      </p>
+    );
+  }
   const decide = (next: SubCourseDecision) => {
     saveSubCourseDecision(toolCallId, next);
     setDecision(next);
