@@ -1,0 +1,3 @@
+ts	phase	decision	why	evidence	result
+2026-12-14T06:30:04Z	kind	chose mock, not build	issue says scope is open (progress, last opened, sub-courses, sorting, search, relation to chat list) and says do not build until Ben says start; no comments	Linear PRJCTS-117 description	open
+2026-12-14T06:30:04Z	sweep	found Courses is a static heading in the sidebar and /courses redirects to /	a mock must fit the existing sidebar and route	src/chat/ChatSidebar.tsx:44, src/app/courses/page.tsx	done
