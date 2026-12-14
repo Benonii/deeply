@@ -7,6 +7,7 @@ import { readModuleForTool, searchCourse } from './courseTools';
 import { checkChart } from './diagram';
 import { checkDiagram, countDiagramRejections } from './diagramCheck';
 import { proposeSubCourse } from './subCourseProposal';
+import { buildWebSearchTool } from './webSearch';
 import { createCourseRequestInput, readModuleInput, searchCourseInput } from './validators';
 import { drawChartInput, drawDiagramInput, showCoursesInput } from './validators';
 import { searchMyCoursesInput, startSubCourseInput } from './validators';
@@ -64,6 +65,7 @@ export function buildChatTools(toolContext: ChatToolContext) {
   const { actionContext, userId, chatId, course, editScope } = toolContext;
   return {
     read_module: buildReadModuleTool(toolContext, course),
+    web_search: buildWebSearchTool(),
     ...(course ? { search_course: buildSearchCourseTool(toolContext, course) } : {}),
     search_my_courses: tool({
       description:

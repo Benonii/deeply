@@ -88,6 +88,24 @@ describe('readSavableParts', () => {
     ]);
   });
 
+  it('keeps web sources and drops the web search call, which only the provider can replay', () => {
+    const source = { type: 'source-url', sourceId: 'source-1', url: 'https://docs.example.com/a', title: 'A' } as const;
+    const webSearch = {
+      type: 'tool-web_search',
+      toolCallId: 'search-1',
+      state: 'output-available',
+      input: {},
+      output: {},
+      providerExecuted: true
+    } as UIMessage['parts'][number];
+    const text = { type: 'text', text: 'From the web.' } as const;
+    assert.deepEqual(readSavableParts([{ type: 'step-start' }, webSearch, source, text]), [
+      { type: 'step-start' },
+      source,
+      text
+    ]);
+  });
+
   it('saves nothing when the reply was empty', () => {
     assert.deepEqual(readSavableParts([{ type: 'step-start' }, { type: 'text', text: '  ' }]), []);
   });
