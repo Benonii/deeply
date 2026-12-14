@@ -10,7 +10,7 @@ export const MakeBriefAction = () => {
   const { activeRow } = usePaneControl();
   const hasSources = useAuiState((state) => state.message.parts.some((part) => part.type === 'source'));
   const isLast = useAuiState((state) => state.message.isLast);
-  if (!hasSources || !isLast || activeRow?.courseId || activeRow?.requestId) return null;
+  if (!hasSources || !isLast || activeRow?.courseId || activeRow?.requestId || activeRow?.briefId) return null;
   const makeBrief = () => aui.thread().append({ role: 'user', content: [{ type: 'text', text: MAKE_BRIEF_REQUEST }] });
   return (
     <button className="chat-action chat-action-labelled" type="button" onClick={makeBrief}>
