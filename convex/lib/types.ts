@@ -85,12 +85,8 @@ export interface CourseRequestView {
   updatedAt: number;
   parent: ParentCourseView | null;
   isServerBuilt: boolean;
-  brief: RequestBriefView | null;
-}
-
-export interface RequestBriefView {
-  title: string;
-  sources: { title: string; url: string }[];
+  size: 'brief' | null;
+  material: string | null;
 }
 
 export type CourseModuleStatus = 'pending' | 'writing' | 'ready' | 'failed';
@@ -152,7 +148,7 @@ export type FinishAttemptResult =
   | { status: 'unknownModule' };
 
 export type SaveResearchResult =
-  | { status: 'saved' }
+  | { status: 'saved'; size: 'brief' | null }
   | { status: 'unknownRequest' }
   | { status: 'serverBuilt' }
   | { status: 'wrongStage'; stage: CourseRequestStatus };
@@ -215,6 +211,7 @@ export type CourseCardStatus =
 export interface CourseRequestProgress {
   status: CourseRequestStatus;
   origin: CourseRequestOrigin;
+  size?: 'brief';
   error?: string;
 }
 
@@ -439,7 +436,6 @@ export interface ChatSummary {
   title: string;
   courseId: string | null;
   requestId: Id<'courseRequests'> | null;
-  briefId: Id<'briefs'> | null;
   parentChatId: Id<'chats'> | null;
   updatedAt: number;
 }
@@ -963,7 +959,10 @@ export type ServerBuildOutcome =
   | { kind: 'claimed' }
   | { kind: 'missing' };
 
-export type CoursePickup = { kind: 'waitingForClaude'; serverBuildAt: number | null } | { kind: 'builtByDeeply' };
+export type CoursePickup =
+  | { kind: 'waitingForClaude'; serverBuildAt: number | null }
+  | { kind: 'builtByDeeply' }
+  | { kind: 'writingBrief' };
 
 export interface FlowNode {
   id: string;
@@ -1084,19 +1083,3 @@ export type CodeDiagramMessage = CodeDiagram['messages'][number];
 export type CodeDiagramPartyCode = NonNullable<CodeDiagramParty['code']>[number];
 
 export type ReaderQuestion = NonNullable<FlowBlock['readerQuestions']>[number];
-
-export interface BriefView {
-  id: Id<'briefs'>;
-  title: string;
-  body: string;
-  sources: { title: string; url: string }[];
-  updatedAt: number;
-}
-
-export type SaveBriefOutcome =
-  | { kind: 'saved'; briefId: Id<'briefs'>; isRewrite: boolean }
-  | { kind: 'refused'; problem: string };
-
-export type WriteBriefOutcome =
-  | { kind: 'saved'; briefId: string; title: string; isRewrite: boolean }
-  | { kind: 'rejected'; problems: string[] };

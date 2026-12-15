@@ -1,7 +1,6 @@
 import { deleteImage, releaseMessageImages } from './chatImageRows';
 import { removeChatCourse } from './courseRemoval';
 import { buildSubCourseLinePart } from './lib/subCourses';
-import { deleteChatBrief } from './briefs';
 
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
@@ -57,7 +56,6 @@ async function deleteChatRows(context: MutationCtx, chat: Doc<'chats'>): Promise
   await deleteChatMessages(context, chat._id);
   await deleteChatImages(context, chat._id);
   await deleteQuizAttempts(context, chat._id);
-  await deleteChatBrief(context, chat._id);
   const removedCourseId = await removeChatCourse(context, chat);
   await context.db.delete(chat._id);
   return removedCourseId;

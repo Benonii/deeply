@@ -2,7 +2,7 @@ import { v } from 'convex/values';
 import { z } from 'zod';
 
 import { QUOTE_MAX_LENGTH, QUOTE_NOTE_MAX_LENGTH } from '../lib/chatParts';
-import { GOAL_MAX_LENGTH, TOPIC_MAX_LENGTH } from '../lib/courseRequests';
+import { BRIEF_MATERIAL_MAX_LENGTH, GOAL_MAX_LENGTH, TOPIC_MAX_LENGTH } from '../lib/courseRequests';
 
 export const createCourseRequestInput = z.object({
   topic: z
@@ -14,6 +14,25 @@ export const createCourseRequestInput = z.object({
     .max(GOAL_MAX_LENGTH * 2)
     .optional()
     .describe('why the person wants it, in their own words, when they said')
+});
+
+export const makeBriefInput = z.object({
+  question: z
+    .string()
+    .max(TOPIC_MAX_LENGTH * 2)
+    .describe('the question the brief answers, in a few plain words, like "how gear ratios work"'),
+  goal: z
+    .string()
+    .max(GOAL_MAX_LENGTH * 2)
+    .optional()
+    .describe('why the person wants it, in their own words, when they said'),
+  material: z
+    .string()
+    .max(BRIEF_MATERIAL_MAX_LENGTH)
+    .optional()
+    .describe(
+      'only when the brief is built from material the person sent: a faithful, complete transcription of it, every value, label and formula, with unreadable parts marked [unreadable]'
+    )
 });
 
 export const startSubCourseInput = z.object({
@@ -89,24 +108,6 @@ export const searchCourseInput = z.object({
 
 export const webSearchInput = z.object({
   query: z.string().min(2).max(300).describe('what to search the web for')
-});
-
-export const writeBriefInput = z.object({
-  title: z.string().max(120).describe('a short title naming the subject, like "How TLS sets up a connection"'),
-  body: z
-    .string()
-    .max(12000)
-    .describe(
-      'the brief in markdown: a two sentence summary, then 3 to 8 short sections with ## headings, about 300 to 900 words'
-    ),
-  sources: z
-    .array(z.object({ title: z.string().max(200), url: z.string().max(500) }))
-    .max(12)
-    .describe('the pages from web_search the brief relies on, 2 to 10; empty when basis is material'),
-  basis: z
-    .enum(['web', 'material'])
-    .default('web')
-    .describe('web when written from web_search, material when written from what the person sent (photos, notes, text)')
 });
 
 export const searchMyCoursesInput = z.object({

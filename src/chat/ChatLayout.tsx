@@ -8,7 +8,6 @@ import { ChatHeader } from './ChatHeader';
 import { ChatHome } from './ChatHome';
 import { ChatSidebar } from './ChatSidebar';
 import { CoursePane } from './CoursePane';
-import { BriefPane } from './BriefPane';
 import { DiagramPane } from './DiagramPane';
 import { useChatRows } from './chatHooks';
 import { useDockWidth } from './dockWidthHooks';
@@ -21,7 +20,7 @@ import { usePanePresence, useSheetDrag } from './paneHooks';
 
 import type { CSSProperties, TransitionEvent } from 'react';
 import type { ChatDiagram, ChatListRow } from '../../convex/lib/types';
-import type { ChatPage, ChatPaneItem, PaneSectionRequest, PaneSectionTarget, ShownPane } from '../types';
+import type { ChatPage, PaneSectionRequest, PaneSectionTarget, ShownPane } from '../types';
 
 interface ChatLayoutProps {
   routeChatId: string | undefined;
@@ -48,19 +47,19 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
   const activeRow = routeChatId ? rowsByID.get(routeChatId) : undefined;
   const isRowLoading = isAuthLoading || (isAuthenticated && rows === undefined);
   const pane = useCoursePane(routeChatId, activeRow, isRowLoading);
-  const [openedItem, setOpenedItem] = useState<ChatPaneItem | null>(null);
-  const [itemChatId, setItemChatId] = useState(routeChatId);
-  if (itemChatId !== routeChatId) {
-    setItemChatId(routeChatId);
-    setOpenedItem(null);
+  const [openedDiagram, setOpenedDiagram] = useState<ChatDiagram | null>(null);
+  const [diagramChatId, setDiagramChatId] = useState(routeChatId);
+  if (diagramChatId !== routeChatId) {
+    setDiagramChatId(routeChatId);
+    setOpenedDiagram(null);
   }
-  const [shownItem, setShownItem] = useState<ChatPaneItem | null>(null);
-  if (openedItem && openedItem !== shownItem) setShownItem(openedItem);
-  const openKind = openedItem ? openedItem.kind : pane.moduleParameter !== null ? 'course' : null;
+  const [shownDiagram, setShownDiagram] = useState<ChatDiagram | null>(null);
+  if (openedDiagram && openedDiagram !== shownDiagram) setShownDiagram(openedDiagram);
+  const openKind = openedDiagram ? 'diagram' : pane.moduleParameter !== null ? 'course' : null;
   const [lastOpenKind, setLastOpenKind] = useState(openKind);
   if (openKind && openKind !== lastOpenKind) setLastOpenKind(openKind);
   const shownKind = openKind ?? lastOpenKind;
-  const presence = usePanePresence(pane.moduleParameter !== null || openedItem !== null);
+  const presence = usePanePresence(pane.moduleParameter !== null || openedDiagram !== null);
   useSavePaneModule(routeChatId, activeRow !== undefined, pane.moduleParameter);
   const [shownPane, setShownPane] = useState<ShownPane | null>(null);
   if (pane.moduleParameter !== null && !isSamePane(shownPane, activeRow, pane.moduleParameter)) {
@@ -118,12 +117,7 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
       openDiagram: (diagram: ChatDiagram) => {
         setIsChatDocked(true);
         setIsChatOverlayOpen(false);
-        setOpenedItem({ kind: 'diagram', diagram });
-      },
-      openBrief: (briefId: string) => {
-        setIsChatDocked(true);
-        setIsChatOverlayOpen(false);
-        setOpenedItem({ kind: 'brief', briefId });
+        setOpenedDiagram(diagram);
       }
     }),
     [activeRow, openPane, closePane, isSplit, isPaneOpen, isChatDocked, isChatOverlayOpen, isSheet]
@@ -155,20 +149,12 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
         {isPhone && isDrawerOpen && (
           <button className="chat-scrim" type="button" aria-label="Close the chat list" onClick={closeDrawer} />
         )}
-        {presence.isShown && shownKind === 'diagram' && shownItem?.kind === 'diagram' && (
+        {presence.isShown && shownKind === 'diagram' && shownDiagram && (
           <DiagramPane
-            diagram={shownItem.diagram}
+            diagram={shownDiagram}
             isSheet={isSheet}
             isClosing={presence.isClosing}
-            onClose={() => setOpenedItem(null)}
-          />
-        )}
-        {presence.isShown && shownKind === 'brief' && shownItem?.kind === 'brief' && (
-          <BriefPane
-            briefId={shownItem.briefId}
-            isSheet={isSheet}
-            isClosing={presence.isClosing}
-            onClose={() => setOpenedItem(null)}
+            onClose={() => setOpenedDiagram(null)}
           />
         )}
         {presence.isShown && shownKind === 'course' && shownPane && (

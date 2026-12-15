@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { internal } from '../_generated/api';
 import { CheckSubmission } from '../checks/submissionSchema';
 import { MAX_RETRIES } from '../checks/runner';
+import { lintBriefPack } from '../lib/briefRules';
 import { ModulePack } from '../lib/courseSchema';
 import { isLastModule, lintCodeSamples } from '../lib/codeSampleRules';
 import { lintLessonV2 } from '../lib/lessonLint';
@@ -61,8 +62,8 @@ const getModuleBrief = defineAgentTool({
     const plan = findPlan(loaded.map, moduleId);
     if (!plan) return { status: 'failed', message: describeUnknownModule(loaded.map, moduleId) };
     const earlierModules = await listEarlierModules(context, requestId, loaded.map, plan.order);
-    const parent = loaded.state.request.parent;
-    return { status: 'ok', text: buildModuleBrief({ map: loaded.map, plan, earlierModules, parent }) };
+    const { parent, size } = loaded.state.request;
+    return { status: 'ok', text: buildModuleBrief({ map: loaded.map, plan, earlierModules, parent, size }) };
   }
 });
 
@@ -110,7 +111,8 @@ const submitModule = defineAgentTool({
         pack: parsedPack.data,
         earlierPacks: earlierModules.map((earlier) => earlier.pack),
         isClosingModule: isLastModule(map, plan)
-      })
+      }),
+      ...(loaded.state.request.size === 'brief' ? lintBriefPack(parsedPack.data) : [])
     ];
     if (lintProblems.length > 0)
       return {

@@ -51,18 +51,11 @@ export interface SubCourseParentContext {
   mastery: LearnerConceptState[];
 }
 
-export interface TopicBrief {
-  title: string;
-  body: string;
-  sources: { title: string; url: string }[];
-}
-
 export interface ChatContextInput {
   parent?: SubCourseParentContext | null;
   subCourseTopics?: string[];
   course: CourseSource | null;
   request: ChatCourseRequestBrief | null;
-  topicBrief?: TopicBrief | null;
   pane: PaneModulePosition | null;
   mastery: LearnerConceptState[];
   attempts: QuizAttemptView[];

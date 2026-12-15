@@ -33,7 +33,7 @@ export const CoursePaneSheetHeader = ({ course, index, onSelect, onClose }: Cour
           <PaneModuleMenu
             modules={course.modules}
             index={index}
-            label={`Module ${index + 1} of ${course.modules.length}`}
+            label={course.isBrief ? 'Brief' : `Module ${index + 1} of ${course.modules.length}`}
             className="cpane-count cpane-count-menu"
             onSelect={onSelect}
             footer={<CourseColorPicker course={course} />}
