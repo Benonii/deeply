@@ -19,6 +19,7 @@ export const ASSISTANT_PARTS = {
   tools: {
     by_name: {
       create_course_request: guardToolCard(CourseRequestToolCard),
+      make_brief: guardToolCard(CourseRequestToolCard),
       show_courses: guardToolCard(CoursesToolCard),
       draw_diagram: guardToolCard(DiagramToolCard),
       draw_chart: guardToolCard(ChartToolCard),

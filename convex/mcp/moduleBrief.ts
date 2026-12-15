@@ -7,6 +7,7 @@ import { codeLogicPrompt } from '../checks/codeLogic/prompt';
 import { codeRunsPrompt } from '../checks/codeRuns/prompt';
 import { loadThresholds } from '../checks/load/thresholds';
 import { readableNamesRule } from '../checks/readableNames/prompt';
+import { BRIEF_MODULE_RULES } from '../lib/briefRules';
 import { SHORT_TITLE_RULE } from '../lib/titles';
 import { DEFAULT_SAMPLE_LANGUAGES, PRODUCTION_SECTION_TITLE } from '../lib/codeSampleRules';
 import { hasCodeSamples, isLastModule } from '../lib/codeSampleRules';
@@ -37,6 +38,7 @@ interface BriefInput {
   plan: ModulePlan;
   earlierModules: EarlierModule[];
   parent?: ParentCourseView | null;
+  size?: 'brief' | null;
 }
 
 function describeSourceOfConcept(source: Source, conceptId: string): string[] {
@@ -120,7 +122,7 @@ function listCodeSampleRules(earlierModules: EarlierModule[], isClosingModule: b
   ];
 }
 
-export function buildModuleBrief({ map, plan, earlierModules, parent }: BriefInput): string {
+export function buildModuleBrief({ map, plan, earlierModules, parent, size }: BriefInput): string {
   const taughtHere = plan.conceptIds
     .map((conceptId) => map.concepts.find((concept) => concept.id === conceptId))
     .filter((concept): concept is Concept => concept !== undefined);
@@ -165,6 +167,7 @@ export function buildModuleBrief({ map, plan, earlierModules, parent }: BriefInp
     `- ${EXPLAIN_BACK_RULE}`,
     '',
     ...listCodeSampleRules(earlierModules, isLastModule(map, plan)),
+    ...(size === 'brief' ? [BRIEF_MODULE_RULES] : []),
     '## Marks',
     MARK_SYNTAX,
     '',

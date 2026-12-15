@@ -96,7 +96,7 @@ export const saveResearch = internalMutation({
     if (build) await context.db.patch(build._id, { sources, updatedAt });
     else await context.db.insert('courseBuilds', { requestId: request._id, sources, updatedAt });
     await reachStage(context, request, 'researching');
-    return { status: 'saved' };
+    return { status: 'saved', size: request.size ?? null };
   }
 });
 
@@ -120,7 +120,8 @@ export const saveMap = internalMutation({
       kind: 'concept',
       status: 'writing',
       meta: { schemaVersion: 2, kind: 'concept', challenges: [] },
-      ...(request.parent ? { parentCourseId: request.parent.courseId } : {})
+      ...(request.parent ? { parentCourseId: request.parent.courseId } : {}),
+      ...(request.size ? { size: request.size } : {})
     });
     for (const outline of moduleOutlines)
       await context.db.insert('courseModules', {

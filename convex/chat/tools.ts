@@ -10,7 +10,7 @@ import { proposeSubCourse } from './subCourseProposal';
 import { buildWebSearchTool } from './webSearch';
 import { createCourseRequestInput, readModuleInput, searchCourseInput } from './validators';
 import { drawChartInput, drawDiagramInput, showCoursesInput } from './validators';
-import { searchMyCoursesInput, startSubCourseInput } from './validators';
+import { makeBriefInput, searchMyCoursesInput, startSubCourseInput } from './validators';
 import { searchCourseRows } from '../courseSearch/search';
 
 import type { CreateCourseRequestOutcome, DrawDiagramOutcome, ShowCoursesOutcome } from '../lib/types';
@@ -61,6 +61,36 @@ function buildReadModuleTool(toolContext: ChatToolContext, course: CourseSource 
   });
 }
 
+interface PlacedRequest {
+  topic: string;
+  goal?: string;
+  size?: 'brief';
+  material?: string;
+}
+
+async function placeCourseRequest(
+  { actionContext, userId, chatId }: ChatToolContext,
+  { topic, goal, size, material }: PlacedRequest
+): Promise<CreateCourseRequestOutcome> {
+  const normalizedTopic = normalizeTopic(topic);
+  const topicProblem = readTopicProblem(normalizedTopic);
+  if (topicProblem) return { kind: 'rejected', problem: topicProblem };
+  const normalizedGoal = goal?.trim() ?? '';
+  const goalProblem = readGoalProblem(normalizedGoal);
+  if (goalProblem) return { kind: 'rejected', problem: goalProblem };
+  const normalizedMaterial = material?.trim() ?? '';
+  const placement = await actionContext.runMutation(internal.courseRequests.createInChat, {
+    ownerId: userId,
+    chatId,
+    topic: normalizedTopic,
+    ...(normalizedGoal ? { goal: normalizedGoal } : {}),
+    ...(size ? { size } : {}),
+    ...(normalizedMaterial ? { material: normalizedMaterial } : {}),
+    origin: 'chat'
+  });
+  return { kind: 'created', topic: normalizedTopic, ...placement };
+}
+
 export function buildChatTools(toolContext: ChatToolContext) {
   const { actionContext, userId, chatId, course, editScope } = toolContext;
   return {
@@ -94,24 +124,15 @@ export function buildChatTools(toolContext: ChatToolContext) {
       description:
         'Record a request for a new course on a topic. The card it returns shows the person how their own Claude picks the request up. Each chat holds one course, so when this chat already has one the request starts in a new chat and isInNewChat is true.',
       inputSchema: createCourseRequestInput,
-      execute: async ({ topic, goal }): Promise<CreateCourseRequestOutcome> => {
-        const normalizedTopic = normalizeTopic(topic);
-        const topicProblem = readTopicProblem(normalizedTopic);
-        if (topicProblem) return { kind: 'rejected', problem: topicProblem };
-
-        const normalizedGoal = goal?.trim() ?? '';
-        const goalProblem = readGoalProblem(normalizedGoal);
-        if (goalProblem) return { kind: 'rejected', problem: goalProblem };
-
-        const placement = await actionContext.runMutation(internal.courseRequests.createInChat, {
-          ownerId: userId,
-          chatId,
-          topic: normalizedTopic,
-          ...(normalizedGoal ? { goal: normalizedGoal } : {}),
-          origin: 'chat'
-        });
-        return { kind: 'created', topic: normalizedTopic, ...placement };
-      }
+      execute: async ({ topic, goal }): Promise<CreateCourseRequestOutcome> =>
+        await placeCourseRequest(toolContext, { topic, goal })
+    }),
+    make_brief: tool({
+      description:
+        'Start a brief: a single-page course that answers one question, researched and written by the course engine and checked like a course. It opens beside the chat when ready, in a few minutes. The card it returns shows the progress. Each chat holds one course or brief, so when this chat already has one the brief starts in a new chat and isInNewChat is true.',
+      inputSchema: makeBriefInput,
+      execute: async ({ question, goal, material }): Promise<CreateCourseRequestOutcome> =>
+        await placeCourseRequest(toolContext, { topic: question, goal, size: 'brief', material })
     }),
     start_sub_course: tool({
       description:
