@@ -104,7 +104,8 @@ export type ProseBlock =
   | { kind: 'heading'; text: string }
   | { kind: 'paragraph'; text: string }
   | { kind: 'unordered'; entries: string[] }
-  | { kind: 'ordered'; entries: string[]; start: number };
+  | { kind: 'ordered'; entries: string[]; start: number }
+  | { kind: 'table'; header: string[] | null; rows: string[][] };
 
 export type InlineToken =
   | { kind: 'text'; text: string }
@@ -666,6 +667,10 @@ export interface SubCourseConfirmRequest {
   chatId: string;
   proposal: SubCourseProposal;
 }
+
+export type CourseOfferDecision =
+  | { kind: 'started'; requestId: string; chatId: string; isInNewChat: boolean }
+  | { kind: 'declined' };
 
 export type SubCourseDecision = { kind: 'started'; chatId: string } | { kind: 'cancelled' };
 

@@ -193,3 +193,9 @@ export const drawChartInput = z.object({
 });
 
 export const realtimeClientSecretSchema = z.object({ value: z.string().min(1), expires_at: z.number() });
+
+export const offerCourseInput = createCourseRequestInput;
+
+export const offerNewChatInput = z.object({
+  question: z.string().min(2).max(2000).describe("the person's question about the new subject, in their own words")
+});

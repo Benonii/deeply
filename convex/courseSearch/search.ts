@@ -146,5 +146,9 @@ export async function searchCourseRows(actionContext: ActionCtx, search: CourseR
 
 export const readOwnedCourseSource = internalQuery({
   args: { ownerId: v.string(), courseId: v.string() },
-  handler: (context, { ownerId, courseId }) => readCourseSource(context, courseId, ownerId)
+  handler: async (context, { ownerId, courseId }) => {
+    const source = await readCourseSource(context, courseId, ownerId);
+    if (!source) return null;
+    return { source, courseChatId: await readCourseChatId(context, ownerId, courseId) };
+  }
 });

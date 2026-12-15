@@ -11,10 +11,12 @@ import { buildWebSearchTool } from './webSearch';
 import { createCourseRequestInput, readModuleInput, searchCourseInput } from './validators';
 import { drawChartInput, drawDiagramInput, showCoursesInput } from './validators';
 import { makeBriefInput, searchMyCoursesInput, startSubCourseInput } from './validators';
-import { searchCourseRows } from '../courseSearch/search';
+import { offerCourseInput, offerNewChatInput } from './validators';
+import { readCourseHitLink, searchCourseRows } from '../courseSearch/search';
 
 import type { CreateCourseRequestOutcome, DrawDiagramOutcome, ShowCoursesOutcome } from '../lib/types';
 import type { ProposeSubCourseOutcome } from '../lib/types';
+import type { OfferCourseOutcome, OfferNewChatOutcome } from '../lib/types';
 import type { CourseSource } from '../player/types';
 import type { CourseRowHit } from '../courseSearch/types';
 import type { ChatToolContext } from './types';
@@ -40,18 +42,21 @@ function buildSearchCourseTool(toolContext: ChatToolContext, course: CourseSourc
 }
 
 async function readOtherCourseModule(toolContext: ChatToolContext, courseId: string, module: string) {
-  const source = await toolContext.actionContext.runQuery(internal.courseSearch.search.readOwnedCourseSource, {
+  const owned = await toolContext.actionContext.runQuery(internal.courseSearch.search.readOwnedCourseSource, {
     ownerId: toolContext.userId,
     courseId
   });
-  if (!source) return { kind: 'missingCourse' as const };
-  return readModuleForTool(source, module);
+  if (!owned) return { kind: 'missingCourse' as const };
+  const outcome = readModuleForTool(owned.source, module);
+  if (outcome.kind !== 'module' || !owned.courseChatId) return outcome;
+  const link = readCourseHitLink(owned.courseChatId, outcome.moduleNumber);
+  return { ...outcome, citeAs: `[Module ${outcome.moduleNumber} of ${owned.source.title}](${link})` };
 }
 
 function buildReadModuleTool(toolContext: ChatToolContext, course: CourseSource | null) {
   return tool({
     description:
-      "Read the full text of one module. Leave out courseId for this chat's course, when the answer is in a module other than the one open in the pane. Pass courseId to read a module of another course of theirs that search_my_courses found.",
+      "Read the full text of one module. Leave out courseId for this chat's course, when the answer is in a module other than the one open in the pane. Pass courseId to read a module of another course of theirs that search_my_courses found; the answer then must end with its citeAs link.",
     inputSchema: readModuleInput,
     execute: async ({ module, courseId }) => {
       if (courseId && courseId !== toolContext.learnerCourseId)
@@ -133,6 +138,30 @@ export function buildChatTools(toolContext: ChatToolContext) {
       inputSchema: makeBriefInput,
       execute: async ({ question, goal, material }): Promise<CreateCourseRequestOutcome> =>
         await placeCourseRequest(toolContext, { topic: question, goal, size: 'brief', material })
+    }),
+    offer_course: tool({
+      description:
+        'Offer the person a course on a topic. It does not start anything: the person sees a card and builds the course or says not now. Use it when they want to be able to do something, or after several follow-ups on a brief. Returns offered, or the problem. After offered, ask in one short sentence whether they want it, then stop.',
+      inputSchema: offerCourseInput,
+      execute: async ({ topic, goal }): Promise<OfferCourseOutcome> => {
+        const normalizedTopic = normalizeTopic(topic);
+        const topicProblem = readTopicProblem(normalizedTopic);
+        if (topicProblem) return { kind: 'rejected', problem: topicProblem };
+        const normalizedGoal = goal?.trim() ?? '';
+        const goalProblem = readGoalProblem(normalizedGoal);
+        if (goalProblem) return { kind: 'rejected', problem: goalProblem };
+        return { kind: 'offered', topic: normalizedTopic, ...(normalizedGoal ? { goal: normalizedGoal } : {}) };
+      }
+    }),
+    offer_new_chat: tool({
+      description:
+        'Offer to ask a question in a new chat of its own, because it is about a different subject than this chat. The person sees a button that starts the new chat with the question. Call it after answering the question briefly.',
+      inputSchema: offerNewChatInput,
+      execute: async ({ question }): Promise<OfferNewChatOutcome> => {
+        const trimmedQuestion = question.trim();
+        if (trimmedQuestion.length < 2) return { kind: 'rejected', problem: 'The question is empty.' };
+        return { kind: 'offered', question: trimmedQuestion };
+      }
     }),
     start_sub_course: tool({
       description:
