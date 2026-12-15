@@ -4,7 +4,7 @@ import { askRow } from './player/validators';
 import { checkMode } from './checks/validators';
 import { courseEditStatus, courseEditTool } from './edits/validators';
 import { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './lib/courseRequests';
-import { courseRequestParent } from './lib/courseRequests';
+import { courseRequestParent, courseSize } from './lib/courseRequests';
 import { chatImageMediaType, chatMemory, chatMessageRole } from './lib/validators';
 import { conceptActivityRow, quickCheckAnswerRow } from './lib/validators';
 import { conceptScore, masteryRow, quizAttemptAnswer } from './lib/validators';
@@ -84,19 +84,11 @@ export default defineSchema({
       v.union(v.literal('pending'), v.literal('writing'), v.literal('ready'), v.literal('failed'))
     ),
     parentCourseId: v.optional(v.string()),
-    retiredCourseId: v.optional(v.string())
+    retiredCourseId: v.optional(v.string()),
+    size: v.optional(courseSize)
   })
     .index('by_slug', ['slug'])
     .index('by_owner', ['ownerId']),
-
-  briefs: defineTable({
-    ownerId: v.string(),
-    chatId: v.id('chats'),
-    title: v.string(),
-    body: v.string(),
-    sources: v.array(v.object({ title: v.string(), url: v.string() })),
-    updatedAt: v.number()
-  }).index('by_chat', ['chatId']),
 
   courseSearchRows: defineTable({
     ownerId: v.string(),
@@ -134,7 +126,8 @@ export default defineSchema({
     parent: v.optional(courseRequestParent),
     serverBuildAt: v.optional(v.number()),
     isServerBuilt: v.optional(v.boolean()),
-    briefId: v.optional(v.id('briefs')),
+    size: v.optional(courseSize),
+    material: v.optional(v.string()),
     updatedAt: v.number()
   })
     .index('by_owner', ['ownerId'])
@@ -145,7 +138,6 @@ export default defineSchema({
     title: v.string(),
     courseId: v.optional(v.string()),
     requestId: v.optional(v.id('courseRequests')),
-    briefId: v.optional(v.id('briefs')),
     memory: v.optional(chatMemory),
     parentChatId: v.optional(v.id('chats')),
     updatedAt: v.number()

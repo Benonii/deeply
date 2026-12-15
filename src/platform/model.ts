@@ -34,6 +34,7 @@ export type ShellCourse = {
   challenges?: Challenge[];
   generating?: boolean;
   parentCourseId?: string | null;
+  isBrief?: boolean;
 };
 
 export function listGeneratedModuleLinks(generatedCourse: GeneratedCourseDocument): ParentModuleOutline[] {
@@ -65,6 +66,7 @@ export type GeneratedCourseDocument = {
     meta?: GeneratedCourseMeta;
     error?: string;
     parentCourseId?: string | null;
+    size?: 'brief' | null;
   };
   modules: {
     n: number;
@@ -92,6 +94,7 @@ export function fromGenerated(generatedCourse: GeneratedCourseDocument, fallback
     pages: [],
     generating: generatedCourse.course.status !== 'ready' && generatedCourse.course.status !== 'failed',
     parentCourseId: generatedCourse.course.parentCourseId ?? null,
+    isBrief: generatedCourse.course.size === 'brief',
     modules: [...generatedCourse.modules]
       .sort((first, second) => first.n - second.n)
       .map((courseModule) => {

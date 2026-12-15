@@ -68,7 +68,6 @@ export function toChatSummary(chat: Doc<'chats'>): ChatSummary {
     title: chat.title,
     courseId: chat.courseId ?? null,
     requestId: chat.requestId ?? null,
-    briefId: chat.briefId ?? null,
     parentChatId: chat.parentChatId ?? null,
     updatedAt: chat.updatedAt
   };

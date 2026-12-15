@@ -4,7 +4,8 @@ import { internal } from '../_generated/api';
 import { lintConceptMap } from '../lib/conceptMapLint';
 import { ConceptMap } from '../lib/conceptMapSchema';
 import { SERVER_BUILT_REFUSAL } from '../lib/serverBuilds';
-import { UNKNOWN_REQUEST } from './engineState';
+import { readEngineState, UNKNOWN_REQUEST } from './engineState';
+import { BRIEF_MAP_RULE, lintBriefMap } from '../lib/briefRules';
 import { CONCEPT_MAP_RULES, describeSourceTiers, numberProblems } from './engineText';
 import { defineAgentTool } from './server';
 import { submitConceptMapInput, submitResearchInput } from './validators';
@@ -72,7 +73,8 @@ const submitResearch = defineAgentTool({
         '',
         'Next: build the concept map and send it with submit_concept_map.',
         '',
-        CONCEPT_MAP_RULES
+        CONCEPT_MAP_RULES,
+        ...(saved.size === 'brief' ? ['', BRIEF_MAP_RULE] : [])
       ].join('\n')
     };
   }
@@ -91,7 +93,9 @@ const submitConceptMap = defineAgentTool({
         status: 'failed',
         message: `The concept map does not match the schema. Nothing was stored.\n\n${z.prettifyError(parsed.error)}\n\n${CONCEPT_MAP_RULES}`
       };
-    const problems = lintConceptMap(parsed.data);
+    const state = await readEngineState(context, requestId);
+    const isBrief = state?.request.size === 'brief';
+    const problems = [...lintConceptMap(parsed.data), ...(isBrief ? lintBriefMap(parsed.data) : [])];
     if (problems.length > 0)
       return {
         status: 'failed',
@@ -100,7 +104,8 @@ const submitConceptMap = defineAgentTool({
           '',
           numberProblems(problems),
           '',
-          CONCEPT_MAP_RULES
+          CONCEPT_MAP_RULES,
+          ...(isBrief ? ['', BRIEF_MAP_RULE] : [])
         ].join('\n')
       };
     const saved = await context.actionContext.runMutation(internal.courseBuilds.saveMap, {

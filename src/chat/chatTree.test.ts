@@ -12,7 +12,6 @@ function makeRow(id: string, updatedAt: number, parentChatId: string | null = nu
     title: id,
     courseId: null,
     requestId: null,
-    briefId: null,
     parentChatId: parentChatId as Id<'chats'> | null,
     updatedAt,
     course: null

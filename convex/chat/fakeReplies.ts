@@ -225,33 +225,6 @@ export const FAKE_WEB_RESULTS = [
   }
 ];
 
-const FAKE_BRIEF_SECTION =
-  'The thing takes an input, checks that it is complete, and only then writes the result where the next step can read it. Each step hands a smaller, cleaner piece of work to the next one, so a failure shows up early and close to its cause.';
-
-export const FAKE_BRIEF = {
-  title: 'How the thing works',
-  body: [
-    'The thing turns an input into a result in three steps. Each step checks the work of the one before it.',
-    '## Reading the input',
-    FAKE_BRIEF_SECTION,
-    '## Checking it',
-    FAKE_BRIEF_SECTION,
-    '## Writing the result',
-    FAKE_BRIEF_SECTION,
-    '## Where it goes wrong',
-    `${FAKE_BRIEF_SECTION} Most failures come from skipping the check.`
-  ].join('\n\n'),
-  sources: FAKE_WEB_RESULTS.map((page) => ({ title: page.title, url: page.url }))
-};
-
-export const FAKE_BRIEF_FOLLOW_UP = 'The brief walks through the three steps and where each one tends to fail.';
-
-const TOPIC_BRIEF_TITLE = /<topic-brief>[\s\S]*?\n# (.+)\n/;
-
-export function readTopicBriefTitle(contextText: string): string | null {
-  return TOPIC_BRIEF_TITLE.exec(contextText)?.[1]?.trim() ?? null;
-}
-
 export const FAKE_COURSE_OFFER_FOLLOW_UP = 'Want a course on this?';
 
 export const FAKE_NEW_SUBJECT_ANSWER = 'That is a different subject, so here is the short answer.';

@@ -1,5 +1,6 @@
 import { v } from 'convex/values';
 
+import { internal } from './_generated/api';
 import { internalMutation, internalQuery, mutation } from './_generated/server';
 import { insertChat, loadChatForOwner, readOwnerId } from './chats';
 import { readRequestParent } from './subCourseParents';
@@ -10,7 +11,7 @@ import { courseRequestFields, normalizeTopic, readGoalProblem, readTopicProblem 
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
 import type { CourseRequestFields, CourseRequestPlacement, CourseRequestView } from './lib/types';
-import type { CourseRequestParent, RequestBriefView, StartOfferedCourseOutcome } from './lib/types';
+import type { CourseRequestParent, StartOfferedCourseOutcome } from './lib/types';
 
 const LIST_LIMIT = 25;
 
@@ -23,12 +24,6 @@ export async function loadRequestForOwner(
   if (!id) return null;
   const request = await context.db.get(id);
   return request && request.ownerId === ownerId ? request : null;
-}
-
-async function readRequestBrief(context: QueryCtx, request: Doc<'courseRequests'>): Promise<RequestBriefView | null> {
-  const brief = request.briefId ? await context.db.get(request.briefId) : null;
-  if (brief?.ownerId !== request.ownerId) return null;
-  return { title: brief.title, sources: brief.sources };
 }
 
 export async function toCourseRequestView(
@@ -48,7 +43,8 @@ export async function toCourseRequestView(
     updatedAt: request.updatedAt,
     parent: await readRequestParent(context, request),
     isServerBuilt: request.isServerBuilt === true,
-    brief: await readRequestBrief(context, request)
+    size: request.size ?? null,
+    material: request.material ?? null
   };
 }
 
@@ -87,10 +83,13 @@ export async function insertRequest(
     origin: fields.origin,
     chatId,
     ...(parent ? { parent } : {}),
+    ...(fields.size ? { size: fields.size } : {}),
+    ...(fields.material ? { material: fields.material } : {}),
     updatedAt: Date.now()
   });
   await context.db.patch(chatId, { requestId, updatedAt: Date.now() });
-  await scheduleServerBuild(context, requestId, fields.origin);
+  if (fields.size === 'brief') await context.scheduler.runAfter(0, internal.briefEngine.build, { requestId });
+  else await scheduleServerBuild(context, requestId, fields.origin);
   return requestId;
 }
 
@@ -113,7 +112,6 @@ async function placeInChat(
   const chat = await loadChatForOwner(context, fields.ownerId, chatId);
   if (!chat || hasCourse(chat)) return placeInNewChat(context, fields);
   const requestId = await insertRequest(context, fields, chat._id);
-  if (chat.briefId) await context.db.patch(requestId, { briefId: chat.briefId });
   return { requestId, chatId: chat._id, isInNewChat: false };
 }
 

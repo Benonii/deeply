@@ -11,14 +11,6 @@ function readNextStep(request: CourseRequestView): string {
   return isServerBuilding ? SERVER_BUILD_NOTE : readStageInstruction(request.status);
 }
 
-function listBriefLines(brief: CourseRequestView['brief']): string[] {
-  if (!brief) return [];
-  return [
-    `Started from a brief: ${brief.title}. The learner read it first, so build on it. Its sources are a good start for research:`,
-    ...brief.sources.map((source) => `  - ${source.title}: ${source.url}`)
-  ];
-}
-
 function listRequestLines(request: CourseRequestView): string[] {
   return [
     `Request id: ${request.id}`,
@@ -32,8 +24,7 @@ function listRequestLines(request: CourseRequestView): string[] {
     `Updated at: ${new Date(request.updatedAt).toISOString()}`,
     ...(request.courseId ? [`Course id: ${request.courseId}`] : []),
     ...(request.error ? [`Error: ${request.error}`] : []),
-    ...listParentLines(request.parent),
-    ...listBriefLines(request.brief)
+    ...listParentLines(request.parent)
   ];
 }
 

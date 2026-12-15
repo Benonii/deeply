@@ -45,16 +45,18 @@ export const CoursePaneHeader = ({ course, index, onSelect, onClose }: CoursePan
         onSelect={onSelect}
         footer={<CourseColorPicker course={course} />}
       />
-      <PaneModuleSteps
-        index={index}
-        moduleCount={course.modules.length}
-        label={
-          <span className="cpane-count">
-            Module {index + 1} of {course.modules.length}
-          </span>
-        }
-        onSelect={onSelect}
-      />
+      {course.modules.length > 1 && (
+        <PaneModuleSteps
+          index={index}
+          moduleCount={course.modules.length}
+          label={
+            <span className="cpane-count">
+              Module {index + 1} of {course.modules.length}
+            </span>
+          }
+          onSelect={onSelect}
+        />
+      )}
       <div className="cpane-actions">
         <PaneResources modules={course.modules} />
         <button

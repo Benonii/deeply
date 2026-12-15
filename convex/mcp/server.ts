@@ -27,8 +27,16 @@ function toCallToolResult(toolResult: AgentToolResult): CallToolResult {
 
 export function defineAgentTool<TInput extends ZodType>(definition: AgentToolDefinition<TInput>): AgentTool {
   const advertisedSchema: ZodType = definition.inputSchema;
+  const call = async (input: unknown, context: AgentToolContext): Promise<AgentToolResult> => {
+    const parsed = definition.inputSchema.safeParse(input);
+    if (!parsed.success) return { status: 'failed', message: z.prettifyError(parsed.error) };
+    return await definition.run(parsed.data, context);
+  };
   return {
     name: definition.name,
+    description: definition.description,
+    inputSchema: advertisedSchema,
+    call,
     registerOn: (server, context) => {
       server.registerTool(
         definition.name,
@@ -37,13 +45,7 @@ export function defineAgentTool<TInput extends ZodType>(definition: AgentToolDef
           description: definition.description,
           inputSchema: advertisedSchema
         },
-        async (input) => {
-          const parsed = definition.inputSchema.safeParse(input);
-          if (!parsed.success) {
-            return toCallToolResult({ status: 'failed', message: z.prettifyError(parsed.error) });
-          }
-          return toCallToolResult(await definition.run(parsed.data, context));
-        }
+        async (input) => toCallToolResult(await call(input, context))
       );
     }
   };
