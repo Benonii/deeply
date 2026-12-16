@@ -1,0 +1,154 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { writeBlockMarkdown } from './blockMarkdown';
+import { writeCourseMarkdown, writeModuleMarkdown } from './courseMarkdown';
+import { pythonGeneratorsPack } from './fixtures/pythonGenerators';
+import { crdtsCourse } from './retiredCourses/crdts/index';
+
+import type { Block, CoursePack } from './courseSchema';
+import type { CourseMarkdownSource, ModuleMarkdownSource } from './types';
+
+function readCourseSource(pack: CoursePack): CourseMarkdownSource {
+  return {
+    title: pack.title,
+    tagline: pack.tagline,
+    summary: pack.summary,
+    modules: pack.modules.map((modulePack) => ({
+      n: modulePack.n,
+      title: modulePack.title,
+      summary: modulePack.summary,
+      status: 'ready',
+      pack: modulePack
+    }))
+  };
+}
+
+const blocksByType: { [Type in Block['type']]: Extract<Block, { type: Type }> } = {
+  p: { type: 'p', text: 'A [[sealed-box|sealed box]] hides the sender[^rfc-9180].' },
+  h3: { type: 'h3', text: 'Roles' },
+  list: { type: 'list', ordered: true, items: ['Seal', 'Store'] },
+  callout: { type: 'callout', kind: 'warn', title: 'Mind the nonce', text: 'Never reuse it.' },
+  keyterms: { type: 'keyterms', terms: [{ term: 'Nonce', def: 'A number used once.' }] },
+  compare: { type: 'compare', caption: 'Modes', head: ['Mode', 'Use'], rows: [['GCM', 'a | b']] },
+  code: {
+    type: 'code',
+    title: 'Seal',
+    lang: 'python',
+    code: 'print(1)',
+    runnable: 'python',
+    expectedOutput: '1',
+    variants: [{ lang: 'typescript', code: 'console.log(1);' }]
+  },
+  flow: {
+    type: 'flow',
+    title: 'Request path',
+    caption: 'One write.',
+    nodes: [
+      { id: 'client', label: 'Client' },
+      { id: 'server', label: 'Server' }
+    ],
+    edges: [{ id: 'send', from: 'client', to: 'server' }],
+    steps: [
+      { title: 'Send', text: 'The client sends.' },
+      { title: 'Store', text: 'The server stores.' },
+      { title: 'Reply', text: 'The server replies.' }
+    ]
+  },
+  check: { type: 'check', q: 'Who opens it?', options: ['Store', 'Server'], answer: 1, explain: 'The server.' },
+  video: {
+    type: 'video',
+    youtubeId: 'Bzfu83LiEZs',
+    title: 'Generators [part 1]',
+    channel: 'Tutorials',
+    startSec: 0,
+    endSec: 90,
+    conceptId: 'generator-function'
+  },
+  article: {
+    type: 'article',
+    url: 'https://docs.example/howto',
+    title: 'Functional HOWTO',
+    site: 'docs.example',
+    conceptId: 'lazy-evaluation',
+    minutes: 25
+  },
+  explainback: {
+    type: 'explainback',
+    conceptId: 'iterator',
+    prompt: 'Say why a list is not an iterator.',
+    rubric: ['Names the list as an iterable']
+  }
+};
+
+describe('course markdown export', () => {
+  it('writes every block type as readable markdown, never an empty string', () => {
+    for (const block of Object.values(blocksByType)) assert.notEqual(writeBlockMarkdown(block).trim(), '');
+  });
+
+  it('keeps term display words and drops citation marks', () => {
+    assert.equal(writeBlockMarkdown(blocksByType.p), 'A sealed box hides the sender.');
+  });
+
+  it('writes a comparison as a table and escapes pipes inside cells', () => {
+    assert.equal(
+      writeBlockMarkdown(blocksByType.compare),
+      '*Modes*\n\n| Mode | Use |\n| --- | --- |\n| GCM | a \\| b |'
+    );
+  });
+
+  it('writes a quiz with its options and answer, and media as links', () => {
+    assert.equal(
+      writeBlockMarkdown(blocksByType.check),
+      '**Quiz.** Who opens it?\n\n1. Store\n2. Server\n\nAnswer: option 2. The server.'
+    );
+    assert.equal(
+      writeBlockMarkdown(blocksByType.video),
+      '**Video.** [Generators \\[part 1\\]](https://www.youtube.com/watch?v=Bzfu83LiEZs) from Tutorials.'
+    );
+    assert.match(writeBlockMarkdown(blocksByType.article), /\[Functional HOWTO\]\(https:\/\/docs\.example\/howto\)/);
+  });
+
+  it('writes code with its other languages and output, without the run marker', () => {
+    const markdown = writeBlockMarkdown(blocksByType.code);
+    assert.match(markdown, /^\*\*Seal\*\*\n\n```python\nprint\(1\)\n```/);
+    assert.match(markdown, /```typescript\nconsole\.log\(1\);\n```/);
+    assert.match(markdown, /Output:\n\n```text\n1\n```/);
+    assert.doesNotMatch(markdown, /run=/);
+  });
+
+  it('keeps the explain-back rubric out, since the learner never sees it', () => {
+    assert.doesNotMatch(writeBlockMarkdown(blocksByType.explainback), /iterable/);
+  });
+
+  it('writes every module of a real course in order under the course title', () => {
+    const markdown = writeCourseMarkdown(readCourseSource(crdtsCourse.pack));
+    const moduleHeadings = [...markdown.matchAll(/^## Module (\d+): (.+)$/gm)];
+    assert.ok(markdown.startsWith('# CRDTs, Deeply\n'));
+    assert.deepEqual(
+      moduleHeadings.map((heading) => heading[2]),
+      crdtsCourse.pack.modules.map((modulePack) => modulePack.title)
+    );
+    for (const modulePack of crdtsCourse.pack.modules)
+      for (const section of modulePack.sections) assert.ok(markdown.includes(`### ${section.title}`));
+  });
+
+  it('names modules that are not ready as skipped and marks unverified ones', () => {
+    const [firstModule, secondModule] = readCourseSource(pythonGeneratorsPack).modules;
+    const pendingModule: ModuleMarkdownSource = { ...secondModule, status: 'pending', pack: undefined };
+    const markdown = writeCourseMarkdown({
+      ...readCourseSource(pythonGeneratorsPack),
+      modules: [pendingModule, { ...firstModule, isUnverified: true }]
+    });
+    assert.match(markdown, /## Module 2: Writing generators\n\n.+\n\n\*Skipped: it is not written yet\.\*/);
+    assert.match(markdown, /## Module 1: [^\n]+\n\n[^\n]+\n\n> \*\*Unverified\.\*\*/);
+    assert.ok(markdown.indexOf('## Module 1') < markdown.indexOf('## Module 2'));
+  });
+
+  it('writes one module on its own with the same headings the course export uses', () => {
+    const [firstModule] = readCourseSource(pythonGeneratorsPack).modules;
+    const markdown = writeModuleMarkdown(firstModule);
+    assert.ok(markdown.startsWith(`## Module 1: ${firstModule.title}\n\n`));
+    assert.ok(writeCourseMarkdown(readCourseSource(pythonGeneratorsPack)).includes(markdown));
+  });
+});

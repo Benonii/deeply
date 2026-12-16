@@ -107,16 +107,6 @@ export type ProseBlock =
   | { kind: 'unordered'; entries: string[] }
   | { kind: 'ordered'; entries: string[]; start: number };
 
-export type InlineToken =
-  | { kind: 'text'; text: string }
-  | { kind: 'code'; text: string }
-  | { kind: 'bold'; text: string }
-  | { kind: 'emphasis'; text: string }
-  | { kind: 'citation'; text: string }
-  | { kind: 'term'; text: string; termId: string }
-  | { kind: 'definition'; text: string; definition: string }
-  | { kind: 'link'; text: string; href: string };
-
 export type CodeBlockData = Extract<Block, { type: 'code' }>;
 
 export type CodeView = 'logic' | 'diagram' | 'code';
