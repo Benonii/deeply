@@ -580,7 +580,8 @@ export type PaneIconName =
   | 'deeper'
   | 'plus'
   | 'camera'
-  | 'send';
+  | 'send'
+  | 'download';
 
 export type CourseChatState =
   | { kind: 'offline' }

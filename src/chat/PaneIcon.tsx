@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CornerDownRight,
+  Download,
   ImagePlus,
   Maximize2,
   Mic,
@@ -37,7 +38,8 @@ const PANE_ICONS: Record<PaneIconName, LucideIcon> = {
   stop: Square,
   plus: Plus,
   camera: Camera,
-  send: ArrowUp
+  send: ArrowUp,
+  download: Download
 };
 
 interface PaneIconProps {
