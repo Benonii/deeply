@@ -90,6 +90,17 @@ describe('course markdown export', () => {
     assert.equal(writeBlockMarkdown(blocksByType.p), 'A sealed box hides the sender.');
   });
 
+  it('escapes text a Markdown viewer would read as a tag or emphasis, and leaves inline code alone', () => {
+    assert.equal(
+      writeBlockMarkdown({ type: 'p', text: 'Call __next__() at https://<name>.example with `x_y`.' }),
+      'Call \\_\\_next\\_\\_() at https://\\<name>.example with `x_y`.'
+    );
+    assert.equal(
+      writeBlockMarkdown({ type: 'keyterms', terms: [{ term: 'Infer<typeof v>', def: 'A type.' }] }),
+      '- **Infer\\<typeof v>**: A type.'
+    );
+  });
+
   it('writes a comparison as a table and escapes pipes inside cells', () => {
     assert.equal(
       writeBlockMarkdown(blocksByType.compare),

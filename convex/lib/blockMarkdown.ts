@@ -16,20 +16,26 @@ export const CALLOUT_LABELS: Record<CalloutBlock['kind'], string> = {
 
 const BLOCK_HEADING = '####';
 
+const MARKDOWN_SPECIAL_CHARACTERS = /[\\`*_<[\]]/g;
+
+function escapeMarkdownText(text: string): string {
+  return text.replace(MARKDOWN_SPECIAL_CHARACTERS, (character) => `\\${character}`);
+}
+
 function writeInlineToken(token: InlineToken): string {
   switch (token.kind) {
     case 'code':
       return `\`${token.text}\``;
     case 'bold':
-      return `**${token.text}**`;
+      return `**${escapeMarkdownText(token.text)}**`;
     case 'emphasis':
-      return `*${token.text}*`;
+      return `*${escapeMarkdownText(token.text)}*`;
     case 'link':
-      return `[${token.text}](${token.href})`;
+      return `[${escapeMarkdownText(token.text)}](${token.href})`;
     case 'citation':
       return '';
     default:
-      return token.text;
+      return escapeMarkdownText(token.text);
   }
 }
 
@@ -43,19 +49,15 @@ export function writeListMarkdown(listEntries: string[], isOrdered = false): str
     .join('\n');
 }
 
-export function writeCalloutMarkdown(block: CalloutBlock): string {
+function writeCalloutMarkdown(block: CalloutBlock): string {
   const label = block.title
     ? `${CALLOUT_LABELS[block.kind]}: ${writeInlineMarkdown(block.title)}.`
     : `${CALLOUT_LABELS[block.kind]}:`;
   return `**${label}** ${writeInlineMarkdown(block.text)}`;
 }
 
-export function writeKeyTermsMarkdown(terms: KeyTerm[]): string {
-  return terms.map((term) => `- **${term.term}**: ${writeInlineMarkdown(term.def)}`).join('\n');
-}
-
-function escapeLinkText(text: string): string {
-  return text.replace(/[[\]]/g, (bracket) => `\\${bracket}`);
+function writeKeyTermsMarkdown(terms: KeyTerm[]): string {
+  return terms.map((term) => `- **${escapeMarkdownText(term.term)}**: ${writeInlineMarkdown(term.def)}`).join('\n');
 }
 
 function writeTableRow(cells: string[]): string {
@@ -130,9 +132,9 @@ export function writeBlockMarkdown(block: Block): string {
     case 'check':
       return writeCheckMarkdown(block);
     case 'video':
-      return `**Video.** [${escapeLinkText(block.title)}](${buildWatchUrl(block.youtubeId)}) from ${block.channel}.`;
+      return `**Video.** [${escapeMarkdownText(block.title)}](${buildWatchUrl(block.youtubeId)}) from ${escapeMarkdownText(block.channel)}.`;
     case 'article':
-      return `**Reading.** [${escapeLinkText(block.title)}](${block.url}) on ${block.site}, ${block.minutes} min.`;
+      return `**Reading.** [${escapeMarkdownText(block.title)}](${block.url}) on ${escapeMarkdownText(block.site)}, ${block.minutes} min.`;
     case 'explainback':
       return `**Explain it back.** ${writeInlineMarkdown(block.prompt)}`;
   }
