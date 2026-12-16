@@ -6,6 +6,8 @@ import { PaneIcon } from './PaneIcon';
 
 import type { ShellCourse } from '../platform/model';
 
+const OBJECT_URL_LIFETIME_MS = 60_000;
+
 interface CourseMarkdownExportProps {
   course: ShellCourse;
 }
@@ -15,8 +17,10 @@ function downloadMarkdownFile(fileName: string, markdown: string) {
   const link = document.createElement('a');
   link.href = fileURL;
   link.download = fileName;
+  document.body.append(link);
   link.click();
-  setTimeout(() => URL.revokeObjectURL(fileURL), 0);
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(fileURL), OBJECT_URL_LIFETIME_MS);
 }
 
 export const CourseMarkdownExport = ({ course }: CourseMarkdownExportProps) => {

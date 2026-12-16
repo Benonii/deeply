@@ -16,7 +16,7 @@ export const CALLOUT_LABELS: Record<CalloutBlock['kind'], string> = {
 
 const BLOCK_HEADING = '####';
 
-const MARKDOWN_SPECIAL_CHARACTERS = /[\\`*_<[\]]/g;
+const MARKDOWN_SPECIAL_CHARACTERS = /[\\`*_<[\]~&]/g;
 
 function escapeMarkdownText(text: string): string {
   return text.replace(MARKDOWN_SPECIAL_CHARACTERS, (character) => `\\${character}`);
@@ -43,10 +43,12 @@ export function writeInlineMarkdown(text: string): string {
   return readInlineTokens(text).map(writeInlineToken).join('').trim();
 }
 
-export function writeListMarkdown(listEntries: string[], isOrdered = false): string {
-  return listEntries
-    .map((listEntry, index) => `${isOrdered ? `${index + 1}.` : '-'} ${writeInlineMarkdown(listEntry)}`)
-    .join('\n');
+function joinListMarkdown(writtenEntries: string[], isOrdered: boolean): string {
+  return writtenEntries.map((entry, index) => `${isOrdered ? `${index + 1}.` : '-'} ${entry}`).join('\n');
+}
+
+function writeListMarkdown(listEntries: string[], isOrdered = false): string {
+  return joinListMarkdown(listEntries.map(writeInlineMarkdown), isOrdered);
 }
 
 function writeCalloutMarkdown(block: CalloutBlock): string {
@@ -56,8 +58,11 @@ function writeCalloutMarkdown(block: CalloutBlock): string {
   return `**${label}** ${writeInlineMarkdown(block.text)}`;
 }
 
-function writeKeyTermsMarkdown(terms: KeyTerm[]): string {
-  return terms.map((term) => `- **${escapeMarkdownText(term.term)}**: ${writeInlineMarkdown(term.def)}`).join('\n');
+export function writeKeyTermsMarkdown(terms: KeyTerm[]): string {
+  return joinListMarkdown(
+    terms.map((term) => `**${escapeMarkdownText(term.term)}**: ${writeInlineMarkdown(term.def)}`),
+    false
+  );
 }
 
 function writeTableRow(cells: string[]): string {
@@ -76,20 +81,26 @@ function writeCompareMarkdown(block: CompareBlock): string {
 }
 
 function writeStepsMarkdown(steps: { title: string; text: string }[]): string {
-  return writeListMarkdown(
-    steps.map((step) => `**${step.title}.** ${step.text}`),
+  return joinListMarkdown(
+    steps.map((step) => `**${writeInlineMarkdown(step.title)}.** ${writeInlineMarkdown(step.text)}`),
     true
   );
+}
+
+function writeLongEnoughFence(language: string, code: string): string {
+  const longestBacktickRun = Math.max(0, ...(code.match(/`+/g) ?? []).map((backtickRun) => backtickRun.length));
+  const fence = '`'.repeat(Math.max(3, longestBacktickRun + 1));
+  return writeCodeFence(language, code).replace(/^```/, fence).replace(/```$/, fence);
 }
 
 function writeCodeMarkdown(block: CodeBlock): string {
   return [
     ...(block.title ? [`**${writeInlineMarkdown(block.title)}**`] : []),
-    writeCodeFence(block.lang, block.code),
+    writeLongEnoughFence(block.lang, block.code),
     ...(block.variants ?? []).map(
-      (variant) => `The same sample in ${variant.lang}:\n\n${writeCodeFence(variant.lang, variant.code)}`
+      (variant) => `The same sample in ${variant.lang}:\n\n${writeLongEnoughFence(variant.lang, variant.code)}`
     ),
-    ...(block.expectedOutput ? [`Output:\n\n${writeCodeFence('text', block.expectedOutput)}`] : []),
+    ...(block.expectedOutput ? [`Output:\n\n${writeLongEnoughFence('text', block.expectedOutput)}`] : []),
     ...(block.note ? [writeInlineMarkdown(block.note)] : []),
     ...(block.logic ? [writeStepsMarkdown(block.logic.steps)] : [])
   ].join('\n\n');

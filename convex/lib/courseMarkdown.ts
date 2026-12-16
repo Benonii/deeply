@@ -1,4 +1,4 @@
-import { writeBlockMarkdown, writeInlineMarkdown, writeListMarkdown } from './blockMarkdown';
+import { writeBlockMarkdown, writeInlineMarkdown, writeKeyTermsMarkdown } from './blockMarkdown';
 
 import type { ModulePack } from './courseSchema';
 import type { CourseMarkdownSource, CourseModuleStatus, ModuleMarkdownSource } from './types';
@@ -18,8 +18,11 @@ function writePackMarkdown(pack: ModulePack): string[] {
     ...section.blocks.map(writeBlockMarkdown)
   ]);
   if (!pack.glossary?.length) return sections;
-  const glossaryEntries = pack.glossary.map((term) => `**${term.term}**: ${term.definition}`);
-  return [...sections, '### Glossary', writeListMarkdown(glossaryEntries)];
+  const glossaryTerms = pack.glossary.map((glossaryTerm) => ({
+    term: glossaryTerm.term,
+    def: glossaryTerm.definition
+  }));
+  return [...sections, '### Glossary', writeKeyTermsMarkdown(glossaryTerms)];
 }
 
 function writeModuleBody(courseModule: ModuleMarkdownSource): string[] {

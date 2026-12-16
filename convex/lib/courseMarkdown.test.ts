@@ -101,6 +101,16 @@ describe('course markdown export', () => {
     );
   });
 
+  it('keeps a code sample that holds a fence inside one longer fence', () => {
+    const markdown = writeBlockMarkdown({ type: 'code', lang: 'markdown', code: '```js\nx\n```' });
+    assert.equal(markdown, '````markdown\n```js\nx\n```\n````');
+  });
+
+  it('keeps inline code in step titles and escapes tildes in prose', () => {
+    const flow = { ...blocksByType.flow, steps: [{ title: 'Call `next()`', text: 'About ~5 ms.' }] };
+    assert.match(writeBlockMarkdown(flow), /^1\. \*\*Call `next\(\)`\.\*\* About \\~5 ms\.$/m);
+  });
+
   it('writes a comparison as a table and escapes pipes inside cells', () => {
     assert.equal(
       writeBlockMarkdown(blocksByType.compare),
@@ -137,7 +147,7 @@ describe('course markdown export', () => {
     const moduleHeadings = [...markdown.matchAll(/^## Module (\d+): (.+)$/gm)];
     assert.ok(markdown.startsWith('# CRDTs, Deeply\n'));
     assert.deepEqual(
-      moduleHeadings.map((heading) => heading[2]),
+      moduleHeadings.map((heading) => heading[2].replace(/\\(.)/g, '$1')),
       crdtsCourse.pack.modules.map((modulePack) => modulePack.title)
     );
     for (const modulePack of crdtsCourse.pack.modules)
