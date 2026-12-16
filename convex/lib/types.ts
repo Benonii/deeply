@@ -1102,6 +1102,11 @@ export type CheckBlock = Extract<Block, { type: 'check' }>;
 
 export type KeyTerm = Extract<Block, { type: 'keyterms' }>['terms'][number];
 
+export interface TitledStep {
+  title: string;
+  text: string;
+}
+
 export type CodeDiagram = NonNullable<CodeLogic['diagram']>;
 
 export type CodeDiagramParty = CodeDiagram['parties'][number];

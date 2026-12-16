@@ -5,6 +5,7 @@ import { buildWatchUrl } from './youtube';
 import type { Block, CodeBlock } from './courseSchema';
 import type { CalloutBlock, CheckBlock, CompareBlock } from './types';
 import type { FlowBlock, InlineToken, KeyTerm } from './types';
+import type { TitledStep } from './types';
 
 export const CALLOUT_LABELS: Record<CalloutBlock['kind'], string> = {
   insight: 'Key insight',
@@ -80,7 +81,7 @@ function writeCompareMarkdown(block: CompareBlock): string {
   return block.caption ? `*${writeInlineMarkdown(block.caption)}*\n\n${table}` : table;
 }
 
-function writeStepsMarkdown(steps: { title: string; text: string }[]): string {
+function writeStepsMarkdown(steps: TitledStep[]): string {
   return joinListMarkdown(
     steps.map((step) => `**${writeInlineMarkdown(step.title)}.** ${writeInlineMarkdown(step.text)}`),
     true
