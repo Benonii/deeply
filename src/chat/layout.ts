@@ -13,3 +13,5 @@ export const PANE_CLOSE_MILLISECONDS = 180;
 export const OTHER_LAYER_SELECTOR = '.cd.open, .ask-panel, .simp-menu, .term-ref-pop, .cpane-menu-list, .chat-viewer';
 
 export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+export const FINE_POINTER_MEDIA_QUERY = '(pointer: fine)';
