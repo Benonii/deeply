@@ -1,4 +1,5 @@
 import type { CoursePack } from '../courseSchema';
+import type { CourseSource } from '../../player/types';
 import { pythonGeneratorsMap } from './pythonGeneratorsMap';
 import { iteratorProtocolModule, writingGeneratorsModule } from './pythonGeneratorsModules';
 
@@ -63,3 +64,11 @@ export const pythonGeneratorsPack: CoursePack = {
 };
 
 export const pythonGeneratorsCourse = { map: pythonGeneratorsMap, pack: pythonGeneratorsPack };
+
+export const pythonGeneratorsSource: CourseSource = {
+  title: pythonGeneratorsPack.title,
+  tagline: pythonGeneratorsPack.tagline,
+  summary: pythonGeneratorsPack.summary,
+  map: pythonGeneratorsMap,
+  modules: pythonGeneratorsPack.modules
+};

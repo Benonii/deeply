@@ -6,7 +6,10 @@ type StoredRow = Record<string, unknown> & { _id: string; _creationTime: number 
 
 type RangeCondition = { field: string; compare: (fieldValue: unknown) => boolean };
 
-type IndexedTable = { indexes: { indexDescriptor: string; fields: string[] }[] };
+type IndexedTable = {
+  indexes: { indexDescriptor: string; fields: string[] }[];
+  searchIndexes: { indexDescriptor: string; searchField: string }[];
+};
 
 const tableDefinitions = schema.tables as unknown as Record<string, IndexedTable>;
 
@@ -30,6 +33,21 @@ function readIndexFields(table: string, indexName: string): string[] {
   return [...index.fields, '_creationTime'];
 }
 
+function readSearchField(table: string, indexName: string): string {
+  const index = tableDefinitions[table]?.searchIndexes.find((candidate) => candidate.indexDescriptor === indexName);
+  if (!index) throw new Error(`No search index ${indexName} on ${table}`);
+  return index.searchField;
+}
+
+export function listSearchWords(text: string): string[] {
+  return [...new Set(text.toLowerCase().match(/[a-z0-9_]+/g) ?? [])];
+}
+
+function countSearchWords(fieldValue: unknown, words: string[]): number {
+  const text = String(fieldValue ?? '').toLowerCase();
+  return words.filter((word) => text.includes(word)).length;
+}
+
 function buildRange(conditions: RangeCondition[]) {
   const range = {
     eq: (field: string, expected: unknown) =>
@@ -46,12 +64,53 @@ function buildRange(conditions: RangeCondition[]) {
   return range;
 }
 
+function buildSearch(conditions: RangeCondition[], onQuery: (field: string, query: string) => void) {
+  const search = {
+    search: (field: string, query: string) => {
+      onQuery(field, query);
+      return search;
+    },
+    eq: (field: string, expected: unknown) => {
+      conditions.push({ field, compare: (fieldValue) => compareValues(fieldValue, expected) === 0 });
+      return search;
+    }
+  };
+  return search;
+}
+
+interface FieldMarker {
+  fieldName: string;
+}
+
+function isFieldMarker(operand: unknown): operand is FieldMarker {
+  return typeof operand === 'object' && operand !== null && 'fieldName' in operand;
+}
+
+function buildCheck() {
+  const readOperand = (row: StoredRow, operand: unknown) => (isFieldMarker(operand) ? row[operand.fieldName] : operand);
+  const compare = (left: unknown, right: unknown, isWanted: (order: number) => boolean) => (row: StoredRow) =>
+    isWanted(compareValues(readOperand(row, left), readOperand(row, right)));
+  return {
+    field: (fieldName: string): FieldMarker => ({ fieldName }),
+    eq: (left: unknown, right: unknown) => compare(left, right, (order) => order === 0),
+    neq: (left: unknown, right: unknown) => compare(left, right, (order) => order !== 0)
+  };
+}
+
 function buildQuery(readRows: () => StoredRow[], table: string) {
   const conditions: RangeCondition[] = [];
+  const filters: ((row: StoredRow) => boolean)[] = [];
   let sortFields = ['_creationTime'];
   let isDescending = false;
+  let readRelevance: ((row: StoredRow) => number) | null = null;
   const readMatches = () => {
-    const matches = readRows().filter((row) => conditions.every(({ field, compare }) => compare(row[field])));
+    const matches = readRows()
+      .filter((row) => conditions.every(({ field, compare }) => compare(row[field])))
+      .filter((row) => filters.every((keepRow) => keepRow(row)));
+    if (readRelevance) {
+      const scored = readRelevance;
+      return matches.filter((row) => scored(row) > 0).sort((left, right) => scored(right) - scored(left));
+    }
     const sorted = matches.sort((left, right) => {
       for (const field of sortFields) {
         const order = compareValues(left[field], right[field]);
@@ -65,6 +124,21 @@ function buildQuery(readRows: () => StoredRow[], table: string) {
     withIndex: (indexName: string, describeRange?: (range: ReturnType<typeof buildRange>) => unknown) => {
       sortFields = readIndexFields(table, indexName);
       describeRange?.(buildRange(conditions));
+      return builder;
+    },
+    withSearchIndex: (indexName: string, describeSearch: (search: ReturnType<typeof buildSearch>) => unknown) => {
+      const searchField = readSearchField(table, indexName);
+      describeSearch(
+        buildSearch(conditions, (field, query) => {
+          if (field !== searchField) throw new Error(`Search index ${indexName} does not search ${field}`);
+          const words = listSearchWords(query);
+          readRelevance = (row) => countSearchWords(row[field], words);
+        })
+      );
+      return builder;
+    },
+    filter: (describeFilter: (check: ReturnType<typeof buildCheck>) => (row: StoredRow) => boolean) => {
+      filters.push(describeFilter(buildCheck()));
       return builder;
     },
     order: (direction: 'asc' | 'desc') => {

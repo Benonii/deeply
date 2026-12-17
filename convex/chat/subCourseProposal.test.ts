@@ -1,23 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { pythonGeneratorsCourse } from '../lib/fixtures/pythonGenerators';
+import { pythonGeneratorsSource } from '../lib/fixtures/pythonGenerators';
 import { NO_COURSE_PROBLEM } from '../lib/subCourses';
 import { proposeSubCourse, UNREADABLE_COURSE_PROBLEM } from './subCourseProposal';
 
-import type { CourseSource } from '../player/types';
-
-const source: CourseSource = {
-  title: pythonGeneratorsCourse.pack.title,
-  tagline: pythonGeneratorsCourse.pack.tagline,
-  summary: pythonGeneratorsCourse.pack.summary,
-  map: pythonGeneratorsCourse.map,
-  modules: pythonGeneratorsCourse.pack.modules
-};
-
 const pane = { moduleId: 'writing-generators', sectionId: 'why-memory-stays-flat' };
 
-const readable = { course: source, pane, learnerCourseId: 'python-generators' };
+const readable = { course: pythonGeneratorsSource, pane, learnerCourseId: 'python-generators' };
 
 describe('offering a sub-course from the chat', () => {
   it('anchors the offer at the module and section open in the pane', () => {
