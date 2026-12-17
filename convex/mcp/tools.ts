@@ -4,6 +4,7 @@ import { describeCourseRequest, describeEngineState, summarizeCourseRequest } fr
 import { FINDER_TOOLS } from './finderTools';
 import { MODULE_TOOLS } from './moduleTools';
 import { PUBLISH_TOOLS } from './publishTools';
+import { READ_TOOLS } from './readTools';
 import { RESEARCH_TOOLS } from './researchTools';
 import { defineAgentTool } from './server';
 import { courseStatusInput, listCourseRequestsInput, startCourseInput } from './validators';
@@ -71,6 +72,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
   startCourse,
   courseStatus,
   listCourseRequests,
+  ...READ_TOOLS,
   ...RESEARCH_TOOLS,
   ...MODULE_TOOLS,
   ...FINDER_TOOLS,

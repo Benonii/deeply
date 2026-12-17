@@ -116,6 +116,14 @@ export interface ModuleMarkdownSource {
   pack?: ModulePack;
 }
 
+export interface OwnedCourseSummary {
+  slug: string;
+  title: string;
+  status: string;
+  readyModuleCount: number;
+  moduleCount: number;
+}
+
 export interface CourseMarkdownSource {
   title: string;
   tagline: string;
