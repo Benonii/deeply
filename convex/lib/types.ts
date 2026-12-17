@@ -28,6 +28,16 @@ export interface TermReference {
   display: string;
 }
 
+export type InlineToken =
+  | { kind: 'text'; text: string }
+  | { kind: 'code'; text: string }
+  | { kind: 'bold'; text: string }
+  | { kind: 'emphasis'; text: string }
+  | { kind: 'citation'; text: string }
+  | { kind: 'term'; text: string; termId: string }
+  | { kind: 'definition'; text: string; definition: string }
+  | { kind: 'link'; text: string; href: string };
+
 export interface DefinitionReference {
   display: string;
   definition: string;
@@ -95,6 +105,22 @@ export interface CourseModuleView {
   status: CourseModuleStatus;
   attempts: number;
   isUnverified: boolean;
+}
+
+export interface ModuleMarkdownSource {
+  n: number;
+  title: string;
+  summary: string;
+  status: CourseModuleStatus;
+  isUnverified?: boolean;
+  pack?: ModulePack;
+}
+
+export interface CourseMarkdownSource {
+  title: string;
+  tagline: string;
+  summary: string;
+  modules: ModuleMarkdownSource[];
 }
 
 export interface EngineCourseView {
@@ -1067,6 +1093,21 @@ export interface LabelledDiagramShape extends DiagramShape {
 }
 
 export type FlowBlock = Extract<Block, { type: 'flow' }>;
+
+export type CalloutBlock = Extract<Block, { type: 'callout' }>;
+
+export type CompareBlock = Extract<Block, { type: 'compare' }>;
+
+export type CheckBlock = Extract<Block, { type: 'check' }>;
+
+export type KeyTerm = Extract<Block, { type: 'keyterms' }>['terms'][number];
+
+export type TermNames = ReadonlyMap<string, string>;
+
+export interface TitledStep {
+  title: string;
+  text: string;
+}
 
 export type CodeDiagram = NonNullable<CodeLogic['diagram']>;
 

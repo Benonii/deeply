@@ -1,12 +1,13 @@
 import { readMarkdownSegments } from '../../convex/lib/fencedCode';
 import { CodeRunner } from './CodeRunner';
 import { DefinitionMark } from './DefinitionMark';
-import { readInlineTokens } from './inlineTokens';
+import { readInlineTokens } from '../../convex/lib/inlineTokens';
 import { readProseBlocks } from './proseBlocks';
 import { ScriptText } from './ScriptText';
 import { TermMark } from './TermMark';
 
-import type { CodeSegment, InlineToken, ProseBlock } from '../types';
+import type { CodeSegment, ProseBlock } from '../types';
+import type { InlineToken } from '../../convex/lib/types';
 
 function InlineBit({ token }: { token: InlineToken }) {
   switch (token.kind) {

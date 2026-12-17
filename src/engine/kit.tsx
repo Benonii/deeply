@@ -15,6 +15,7 @@ import { FlowEdgeLabel } from './FlowEdgeLabel';
 import { FLOW_NODE_WIDTH, measureNode } from '../../convex/lib/flowGeometry';
 import { fitNodeText, NODE_LABEL_CHARACTER_WIDTH, NODE_SUB_CHARACTER_WIDTH } from '../../convex/lib/flowGeometry';
 import { routeFlowEdges } from '../../convex/lib/flowRouting';
+import { CALLOUT_LABELS } from '../../convex/lib/blockMarkdown';
 import { Inline } from './md';
 import { useQuickCheckAnswer } from './quickCheckHooks';
 import { useLearningHost } from './learningHost';
@@ -198,13 +199,6 @@ export function Section({
 }
 
 type CalloutKind = 'insight' | 'warn' | 'deep' | 'analogy' | 'rule';
-const calloutLabel: Record<CalloutKind, string> = {
-  insight: 'Key insight',
-  warn: 'Gotcha',
-  deep: 'Under the hood',
-  analogy: 'Mental model',
-  rule: 'Rule of thumb'
-};
 export function Callout({
   kind = 'insight',
   title,
@@ -215,9 +209,9 @@ export function Callout({
   children: React.ReactNode;
 }) {
   return (
-    <Copyable label={title ?? calloutLabel[kind]} className={`callout callout-${kind}`}>
+    <Copyable label={title ?? CALLOUT_LABELS[kind]} className={`callout callout-${kind}`}>
       {(kind === 'insight' || kind === 'warn') && <GlassLayer />}
-      <div className="callout-kicker">{calloutLabel[kind]}</div>
+      <div className="callout-kicker">{CALLOUT_LABELS[kind]}</div>
       {title && <div className="callout-title">{title}</div>}
       <div className="callout-text">{children}</div>
     </Copyable>
