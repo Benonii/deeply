@@ -1102,6 +1102,8 @@ export type CheckBlock = Extract<Block, { type: 'check' }>;
 
 export type KeyTerm = Extract<Block, { type: 'keyterms' }>['terms'][number];
 
+export type TermNames = ReadonlyMap<string, string>;
+
 export interface TitledStep {
   title: string;
   text: string;

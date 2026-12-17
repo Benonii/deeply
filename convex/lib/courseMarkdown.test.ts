@@ -24,13 +24,31 @@ function readCourseSource(pack: CoursePack): CourseMarkdownSource {
   };
 }
 
-const blocksByType: { [Type in Block['type']]: Extract<Block, { type: Type }> } = {
-  p: { type: 'p', text: 'A [[sealed-box|sealed box]] hides the sender[^rfc-9180].' },
+const blocksByType: {
+  [Type in Block['type']]: Extract<Block, { type: Type }>;
+} = {
+  p: {
+    type: 'p',
+    text: 'A [[sealed-box|sealed box]] hides the sender[^rfc-9180].'
+  },
   h3: { type: 'h3', text: 'Roles' },
   list: { type: 'list', ordered: true, items: ['Seal', 'Store'] },
-  callout: { type: 'callout', kind: 'warn', title: 'Mind the nonce', text: 'Never reuse it.' },
-  keyterms: { type: 'keyterms', terms: [{ term: 'Nonce', def: 'A number used once.' }] },
-  compare: { type: 'compare', caption: 'Modes', head: ['Mode', 'Use'], rows: [['GCM', 'a | b']] },
+  callout: {
+    type: 'callout',
+    kind: 'warn',
+    title: 'Mind the nonce',
+    text: 'Never reuse it.'
+  },
+  keyterms: {
+    type: 'keyterms',
+    terms: [{ term: 'Nonce', def: 'A number used once.' }]
+  },
+  compare: {
+    type: 'compare',
+    caption: 'Modes',
+    head: ['Mode', 'Use'],
+    rows: [['GCM', 'a | b']]
+  },
   code: {
     type: 'code',
     title: 'Seal',
@@ -55,7 +73,13 @@ const blocksByType: { [Type in Block['type']]: Extract<Block, { type: Type }> } 
       { title: 'Reply', text: 'The server replies.' }
     ]
   },
-  check: { type: 'check', q: 'Who opens it?', options: ['Store', 'Server'], answer: 1, explain: 'The server.' },
+  check: {
+    type: 'check',
+    q: 'Who opens it?',
+    options: ['Store', 'Server'],
+    answer: 1,
+    explain: 'The server.'
+  },
   video: {
     type: 'video',
     youtubeId: 'Bzfu83LiEZs',
@@ -92,22 +116,35 @@ describe('course markdown export', () => {
 
   it('escapes text a Markdown viewer would read as a tag or emphasis, and leaves inline code alone', () => {
     assert.equal(
-      writeBlockMarkdown({ type: 'p', text: 'Call __next__() at https://<name>.example with `x_y`.' }),
+      writeBlockMarkdown({
+        type: 'p',
+        text: 'Call __next__() at https://<name>.example with `x_y`.'
+      }),
       'Call \\_\\_next\\_\\_() at https://\\<name>.example with `x_y`.'
     );
     assert.equal(
-      writeBlockMarkdown({ type: 'keyterms', terms: [{ term: 'Infer<typeof v>', def: 'A type.' }] }),
+      writeBlockMarkdown({
+        type: 'keyterms',
+        terms: [{ term: 'Infer<typeof v>', def: 'A type.' }]
+      }),
       '- **Infer\\<typeof v>**: A type.'
     );
   });
 
   it('keeps a code sample that holds a fence inside one longer fence', () => {
-    const markdown = writeBlockMarkdown({ type: 'code', lang: 'markdown', code: '```js\nx\n```' });
+    const markdown = writeBlockMarkdown({
+      type: 'code',
+      lang: 'markdown',
+      code: '```js\nx\n```'
+    });
     assert.equal(markdown, '````markdown\n```js\nx\n```\n````');
   });
 
   it('keeps inline code in step titles and escapes tildes in prose', () => {
-    const flow = { ...blocksByType.flow, steps: [{ title: 'Call `next()`', text: 'About ~5 ms.' }] };
+    const flow = {
+      ...blocksByType.flow,
+      steps: [{ title: 'Call `next()`', text: 'About ~5 ms.' }]
+    };
     assert.match(writeBlockMarkdown(flow), /^1\. \*\*Call `next\(\)`\.\*\* About \\~5 ms\.$/m);
   });
 
@@ -156,7 +193,11 @@ describe('course markdown export', () => {
 
   it('names modules that are not ready as skipped and marks unverified ones', () => {
     const [firstModule, secondModule] = readCourseSource(pythonGeneratorsPack).modules;
-    const pendingModule: ModuleMarkdownSource = { ...secondModule, status: 'pending', pack: undefined };
+    const pendingModule: ModuleMarkdownSource = {
+      ...secondModule,
+      status: 'pending',
+      pack: undefined
+    };
     const markdown = writeCourseMarkdown({
       ...readCourseSource(pythonGeneratorsPack),
       modules: [pendingModule, { ...firstModule, isUnverified: true }]
@@ -171,5 +212,48 @@ describe('course markdown export', () => {
     const markdown = writeModuleMarkdown(firstModule);
     assert.ok(markdown.startsWith(`## Module 1: ${firstModule.title}\n\n`));
     assert.ok(writeCourseMarkdown(readCourseSource(pythonGeneratorsPack)).includes(markdown));
+  });
+
+  it('writes a bare term mark as its glossary name, also when an earlier module taught it', () => {
+    const glossaryTerm = {
+      id: 'sealed-box',
+      term: 'sealed box',
+      definition: 'A box only the owner opens.'
+    };
+    const teachingModule: ModuleMarkdownSource = {
+      n: 1,
+      title: 'Boxes',
+      summary: '',
+      status: 'ready',
+      pack: {
+        id: 'boxes',
+        n: 1,
+        title: 'Boxes',
+        kicker: '',
+        minutes: 5,
+        summary: '',
+        sections: [
+          {
+            id: 'one',
+            title: 'One',
+            blocks: [{ type: 'p', text: 'A [[sealed-box]] hides it.' }]
+          }
+        ],
+        glossary: [glossaryTerm]
+      }
+    };
+    const laterModule: ModuleMarkdownSource = {
+      ...teachingModule,
+      n: 2,
+      pack: { ...teachingModule.pack!, id: 'later', n: 2, glossary: [] }
+    };
+    const markdown = writeCourseMarkdown({
+      title: 'Boxes',
+      tagline: '',
+      summary: '',
+      modules: [teachingModule, laterModule]
+    });
+    assert.doesNotMatch(markdown, /sealed-box/);
+    assert.equal(markdown.match(/A sealed box hides it\./g)?.length, 2);
   });
 });
