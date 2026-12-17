@@ -1,8 +1,6 @@
 import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 
-import { useChatRows } from './chatHooks';
-import { readListedParent } from './chatTree';
-import { readCourseIcon } from './courseIcons';
+import { useCourseIcon } from './chatHooks';
 import { PaneCourseLinks } from './PaneCourseLinks';
 import { PaneIcon } from './PaneIcon';
 import { PaneModuleMenu } from './PaneModuleMenu';
@@ -26,8 +24,7 @@ interface CoursePaneHeaderProps {
 export const CoursePaneHeader = ({ course, index, onSelect, onClose }: CoursePaneHeaderProps) => {
   const expandedPath = readExpandedModulePath(course.base, course.modules[index]?.id ?? '');
   const { isChatDocked, toggleChatDock, activeRow } = usePaneControl();
-  const { rowsByID } = useChatRows();
-  const CourseIcon = readCourseIcon(course.title, readListedParent(activeRow, rowsByID)?.title);
+  const CourseIcon = useCourseIcon(activeRow, course.title);
   return (
     <header className="cpane-head">
       <span
