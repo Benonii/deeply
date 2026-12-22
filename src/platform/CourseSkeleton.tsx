@@ -4,7 +4,7 @@ import { ExpandedBackLink } from '../expanded/ExpandedBackLink';
 import { CourseHomeSkeleton } from './CourseHomeSkeleton';
 import { CourseTocSkeleton } from './CourseTocSkeleton';
 import { ModuleSkeleton } from './ModuleSkeleton';
-import { Themed } from './Shell';
+import { Themed } from './Themed';
 import '../chat/chat.css';
 import '../chat/pane.css';
 import '../expanded/expanded.css';
