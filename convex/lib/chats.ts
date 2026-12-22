@@ -1,5 +1,4 @@
 import { shorten } from '../checks/moduleText';
-import { CHAT_MESSAGE_TOO_LONG_MESSAGE, USER_MESSAGE_MAX_LENGTH } from './chat';
 import { EMPTY_MESSAGE_MESSAGE, readImageIds } from './chatImages';
 import { readQuotes } from './chatQuotes';
 
@@ -36,9 +35,6 @@ export function readTurnInput(parts: unknown[]): TurnInput {
   const text = readUserText(parts);
   const isEmpty = !text && images.imageIds.length === 0 && quotes.quotes.length === 0;
   if (isEmpty) return { kind: 'rejected', status: 400, message: EMPTY_MESSAGE_MESSAGE };
-  if (text.length > USER_MESSAGE_MAX_LENGTH) {
-    return { kind: 'rejected', status: 413, message: CHAT_MESSAGE_TOO_LONG_MESSAGE };
-  }
   return { kind: 'accepted', text, imageIds: images.imageIds, quotes: quotes.quotes };
 }
 

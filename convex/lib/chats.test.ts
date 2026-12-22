@@ -142,6 +142,12 @@ describe('quoted passages', () => {
     assert.equal(input.kind === 'accepted' ? input.quotes.length : 0, 2);
   });
 
+  it('accepts a long pasted message whole', () => {
+    const pastedCode = 'const encoded = new Uint8Array(4);\n'.repeat(3000).trim();
+    const input = readTurnInput([{ type: 'text', text: pastedCode }]);
+    assert.equal(input.kind === 'accepted' ? input.text : input.message, pastedCode);
+  });
+
   it('turns away a quote it cannot read and more quotes than the limit', () => {
     const unreadable = readTurnInput([
       { type: 'data-quote', data: { text: '' } },

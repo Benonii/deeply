@@ -53,11 +53,6 @@ describe('readTurnInput', () => {
     const input = readTurnInput([...fourParts, buildFilePart('image-5')]);
     assert.deepEqual(input, { kind: 'rejected', status: 400, message: TOO_MANY_IMAGES_MESSAGE });
   });
-
-  it('rejects text over the length limit even with an image', () => {
-    const input = readTurnInput([buildFilePart('image-1'), { type: 'text', text: 'a'.repeat(4001) }]);
-    assert.equal(input.kind === 'rejected' && input.status, 413);
-  });
 });
 
 describe('readImageIds', () => {

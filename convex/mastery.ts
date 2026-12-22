@@ -59,9 +59,13 @@ export const listCourse = query({
 });
 
 function readSavedDetail(input: ConceptActivityInput): ConceptActivityDetail {
-  if (input.kind === 'explainBack')
-    return { kind: input.kind, text: input.text.slice(0, MAXIMUM_EXPLAIN_BACK_LENGTH), status: 'pending grading' };
+  if (input.kind === 'explainBack') return { kind: input.kind, text: input.text, status: 'pending grading' };
   return input;
+}
+
+function clipExplainBack(input: ConceptActivityInput): ConceptActivityInput {
+  if (input.kind !== 'explainBack') return input;
+  return { ...input, text: input.text.slice(0, MAXIMUM_EXPLAIN_BACK_LENGTH) };
 }
 
 function shouldReplacePreviousActivity(kind: ConceptActivityInput['kind']) {
@@ -169,7 +173,8 @@ export const record = mutation({
     if (input.conceptId.length > MAXIMUM_ID_LENGTH || input.subjectId.length > MAXIMUM_SUBJECT_LENGTH)
       throw new Error('Invalid concept or subject id');
     const { deviceId, ...activity } = input;
-    await saveConceptActivity(context, await readLearner(context, deviceId), activity);
+    const clippedActivity = { ...activity, detail: clipExplainBack(activity.detail) };
+    await saveConceptActivity(context, await readLearner(context, deviceId), clippedActivity);
   }
 });
 
