@@ -11,15 +11,15 @@ import { pickFreeCourseSlug } from './lib/slug';
 import { parseRepoUrl } from './generate/github';
 import { WATCHDOG_MS } from './generate/state';
 
-import type { Id } from './_generated/dataModel';
+import type { Doc, Id } from './_generated/dataModel';
 
 async function userId(context: QueryCtx | MutationCtx): Promise<string | null> {
   const user = await currentUser(context);
   return user ? String(user._id) : null;
 }
 
-async function moduleCounts(context: QueryCtx, courseId: Id<'courses'>) {
-  const progress = await readCourseModuleProgress(context, courseId);
+async function moduleCounts(context: QueryCtx, course: Doc<'courses'>) {
+  const progress = await readCourseModuleProgress(context, course);
   return { moduleCount: progress.total, readyModules: progress.ready };
 }
 
@@ -80,7 +80,7 @@ export const myCourses = query({
         topic: course.topic,
         kind: course.kind,
         status: course.status,
-        ...(await moduleCounts(context, course._id)),
+        ...(await moduleCounts(context, course)),
         createdAt: course._creationTime
       });
     }

@@ -4,6 +4,7 @@ import { internalMutation, internalQuery } from './_generated/server';
 import { checkMode } from './checks/validators';
 import { listCourseModules, reachStage, toModuleView } from './courseBuilds';
 import { loadRequestForOwner } from './courseRequests';
+import { saveCourseModuleProgress } from './lib/courseCards';
 import { readPlannedModuleId } from './lib/courseDocuments';
 
 import type { Doc } from './_generated/dataModel';
@@ -77,6 +78,7 @@ export const finishAttempt = internalMutation({
         error: undefined,
         unverified: input.fate === 'publish-unverified' ? true : undefined
       });
+    await saveCourseModuleProgress(context, request.courseId);
     await context.db.insert('generationEvents', {
       courseId: request.courseId,
       message: FATE_EVENTS[input.fate](input.moduleId, input.attempt),
