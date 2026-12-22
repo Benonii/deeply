@@ -412,7 +412,7 @@ export interface ChatQuoteData {
 
 export type TurnInput =
   | { kind: 'accepted'; text: string; imageIds: string[]; quotes: ChatQuoteData[] }
-  | { kind: 'rejected'; status: 400 | 413; message: string };
+  | { kind: 'rejected'; status: 400; message: string };
 
 export type QuoteReading = { kind: 'read'; quotes: ChatQuoteData[] } | { kind: 'rejected'; message: string };
 
