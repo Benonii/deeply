@@ -29,3 +29,12 @@ export interface CourseRowHit {
 }
 
 export type CourseRowSearch = { kind: 'searched'; hits: CourseRowHit[] } | { kind: 'notIndexed' };
+
+export interface CoursePageHit extends CourseRowHit {
+  link: string;
+}
+
+export type CoursePageSearch =
+  | { kind: 'searched'; hits: CoursePageHit[] }
+  | { kind: 'signedOut' }
+  | { kind: 'rate'; retryAfterMs: number };

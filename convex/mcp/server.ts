@@ -15,6 +15,7 @@ const SERVER_INSTRUCTIONS = [
   'While writing a module, find_videos and score_videos pick its video, vet_articles and score_articles pick its reading.',
   'submit_challenges is optional and belongs before publish_course.',
   'Every tool answers with the next step. Read course_status for one request, or list_course_requests for the recent ones.',
+  'To answer from what a finished course teaches, call list_courses, then read_course for the whole course as Markdown or read_course_module for one module.',
   'Every request belongs to the signed-in account: the one that connected this server, or the owner of the API key.'
 ].join(' ');
 

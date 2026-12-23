@@ -16,6 +16,8 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
   explainBackGlobal: { kind: 'token bucket', rate: 900, period: HOUR, capacity: 180, shards: 4 },
   simplify: { kind: 'token bucket', rate: 12, period: MINUTE, capacity: 6 },
   simplifyGlobal: { kind: 'token bucket', rate: 300, period: MINUTE, shards: 4 },
+  courseSearch: { kind: 'token bucket', rate: 60, period: MINUTE, capacity: 20 },
+  courseSearchGlobal: { kind: 'token bucket', rate: 1200, period: MINUTE, capacity: 240, shards: 4 },
   generateCourse: { kind: 'fixed window', rate: 3, period: HOUR },
   generateCourseDaily: { kind: 'fixed window', rate: 10, period: 24 * HOUR },
   generateCourseGlobal: { kind: 'fixed window', rate: 30, period: HOUR },

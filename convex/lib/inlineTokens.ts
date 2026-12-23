@@ -1,6 +1,6 @@
-import { parseDefinitionMark, parseTermReferences } from '../../convex/lib/lessonMarks';
+import { parseDefinitionMark, parseTermReferences } from './lessonMarks';
 
-import type { InlineToken } from '../types';
+import type { InlineToken } from './types';
 
 const INLINE =
   /(`[^`\n]+`)|(\[\[[^\]\n]+\]\])|(\[\^[A-Za-z0-9_-]+\])|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(\[[^\]\n]+\]\(((?:https?:\/\/|\/chat\/)[^)\s]+)\))/g;

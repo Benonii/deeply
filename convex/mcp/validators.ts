@@ -35,6 +35,17 @@ export const courseStatusInput = z.object({
 
 export const listCourseRequestsInput = z.object({});
 
+const courseSlug = z.string().min(1).describe('The course slug that list_courses returned.');
+
+export const listCoursesInput = z.object({});
+
+export const readCourseInput = z.object({ courseSlug });
+
+export const readCourseModuleInput = z.object({
+  courseSlug,
+  moduleNumber: z.number().int().min(1).describe('The module number, 1 for the first module.')
+});
+
 export const submitResearchInput = z.object({
   requestId,
   sources: z
