@@ -113,6 +113,18 @@ export default defineSchema({
       filterFields: ['ownerId', 'courseId']
     }),
 
+  courseSearchSummaries: defineTable({
+    courseId: v.string(),
+    rows: v.array(
+      v.object({
+        rowID: v.id('courseSearchRows'),
+        rowKey: v.string(),
+        textHash: v.string(),
+        hasEmbedding: v.boolean()
+      })
+    )
+  }).index('by_course', ['courseId']),
+
   courseRequests: defineTable({
     ownerId: v.string(),
     topic: v.string(),

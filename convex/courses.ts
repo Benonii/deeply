@@ -11,7 +11,7 @@ import { pickFreeCourseSlug } from './lib/slug';
 import { parseRepoUrl } from './generate/github';
 import { WATCHDOG_MS } from './generate/state';
 
-import type { Doc, Id } from './_generated/dataModel';
+import type { Doc } from './_generated/dataModel';
 
 async function userId(context: QueryCtx | MutationCtx): Promise<string | null> {
   const user = await currentUser(context);
