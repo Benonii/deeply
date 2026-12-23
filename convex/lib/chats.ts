@@ -12,6 +12,8 @@ export const NEW_CHAT_TITLE = 'New chat';
 
 const FINISHED_TOOL_STATES = new Set(['output-available', 'output-error']);
 
+export const WEB_SEARCH_TOOL_PART = 'tool-web_search';
+
 type MessagePart = UIMessage['parts'][number];
 
 export function readChatTitle(text: string): string {
@@ -68,7 +70,8 @@ function isTextPart(part: unknown): part is { type: 'text'; text: string } {
 
 function isSavablePart(part: MessagePart): boolean {
   if (part.type === 'text') return part.text.trim().length > 0;
-  if (part.type === 'step-start') return true;
+  if (part.type === 'step-start' || part.type === 'source-url') return true;
+  if (part.type === WEB_SEARCH_TOOL_PART) return false;
   if (part.type === 'dynamic-tool' || part.type.startsWith('tool-')) return isFinishedToolPart(part);
   return false;
 }

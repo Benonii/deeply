@@ -97,6 +97,7 @@ async function streamReply(actionContext: ActionCtx, replyRequest: ReplyRequest)
   return stream.toUIMessageStreamResponse({
     headers: { [CHAT_ID_HEADER]: chatId },
     generateMessageId: generateId,
+    sendSources: true,
     onEnd: async ({ responseMessage, outcome }) => {
       const parts = readSavableParts(responseMessage.parts);
       const isCutOff = outcome.status !== 'completed';

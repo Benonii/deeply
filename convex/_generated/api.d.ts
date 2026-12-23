@@ -39,6 +39,7 @@ import type * as chat_turnData from "../chat/turnData.js";
 import type * as chat_types from "../chat/types.js";
 import type * as chat_validators from "../chat/validators.js";
 import type * as chat_voiceAccess from "../chat/voiceAccess.js";
+import type * as chat_webSearch from "../chat/webSearch.js";
 import type * as chatCourses from "../chatCourses.js";
 import type * as chatImageRows from "../chatImageRows.js";
 import type * as chatImages from "../chatImages.js";
@@ -386,6 +387,7 @@ declare const fullApi: ApiFromModules<{
   "chat/types": typeof chat_types;
   "chat/validators": typeof chat_validators;
   "chat/voiceAccess": typeof chat_voiceAccess;
+  "chat/webSearch": typeof chat_webSearch;
   chatCourses: typeof chatCourses;
   chatImageRows: typeof chatImageRows;
   chatImages: typeof chatImages;

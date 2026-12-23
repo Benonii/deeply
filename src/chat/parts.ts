@@ -28,6 +28,7 @@ export const ASSISTANT_PARTS = {
       read_module: guardToolCard(ChatToolNote),
       search_course: guardToolCard(ChatToolNote),
       search_my_courses: guardToolCard(ChatToolNote),
+      web_search: guardToolCard(ChatToolNote),
       rewrite_section: guardedEditCard,
       add_example: guardedEditCard,
       fix_code_sample: guardedEditCard,

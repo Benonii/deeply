@@ -87,6 +87,10 @@ export const searchCourseInput = z.object({
   query: z.string().min(2).max(200).describe('a few words naming what to look for')
 });
 
+export const webSearchInput = z.object({
+  query: z.string().min(2).max(300).describe('what to search the web for')
+});
+
 export const searchMyCoursesInput = z.object({
   query: z.string().min(2).max(300).describe('the question, or the idea to look for, in plain words')
 });
