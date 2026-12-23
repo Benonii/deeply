@@ -16,10 +16,6 @@ function isAppPath(href: string): boolean {
   return href.startsWith('/');
 }
 
-function isAppPath(href: string): boolean {
-  return href.startsWith('/');
-}
-
 function InlineBit({ token }: { token: InlineToken }) {
   switch (token.kind) {
     case 'code':
