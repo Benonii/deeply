@@ -14,10 +14,12 @@ function readWaitingText(serverBuildAt: number | null): string {
   return `Waiting for your Claude. Deeply builds it itself at ${formatTime(serverBuildAt)} if no Claude picks it up.`;
 }
 
+function readPickupText(pickup: CoursePickup): string {
+  if (pickup.kind === 'builtByDeeply') return 'No Claude picked this up, so Deeply is building it itself.';
+  if (pickup.kind === 'writingBrief') return 'Deeply is researching and writing this brief. It takes a few minutes.';
+  return readWaitingText(pickup.serverBuildAt);
+}
+
 export const CoursePickupNote = ({ pickup }: CoursePickupNoteProps) => (
-  <p className="ccard-pickup">
-    {pickup.kind === 'builtByDeeply'
-      ? 'No Claude picked this up, so Deeply is building it itself.'
-      : readWaitingText(pickup.serverBuildAt)}
-  </p>
+  <p className="ccard-pickup">{readPickupText(pickup)}</p>
 );

@@ -5,6 +5,7 @@ import { buildFakeToolFollowUp, hasCourseContext, readContextText } from './fake
 import { FAKE_CHART, FAKE_DIAGRAM, FAKE_DIAGRAM_FOLLOW_UP } from './fakeReplies';
 import { buildFakeCaption, describeFakeImages } from './fakeReplies';
 import { CAPTION_REQUEST } from './prompt';
+import { FAKE_WEB_ANSWER, FAKE_WEB_RESULTS, buildFakeCourseHitAnswer, readFakeCourseHit } from './fakeReplies';
 
 import type { LanguageModelV4FilePart, LanguageModelV4Prompt } from '@ai-sdk/provider';
 import type { LanguageModelV4StreamPart, LanguageModelV4Usage } from '@ai-sdk/provider';
@@ -49,6 +50,8 @@ const MODULE_READ_PATTERN = /\bread module\s+([a-z0-9-]+)/i;
 const COURSE_SEARCH_PATTERN = /\bsearch (?:the course )?for\s+(.+)/i;
 
 const FOLLOW_UP_TOOLS = new Set(['read_module', 'search_course']);
+
+const QUESTION_PATTERN = /\?\s*$/;
 
 const CHART_PATTERN = /\b(chart|graph|plot)/i;
 
@@ -114,9 +117,35 @@ function toolCallParts(toolName: string, input: object): LanguageModelV4StreamPa
   ];
 }
 
+function unwrapToolOutput(toolOutput: unknown): unknown {
+  const isWrapped = typeof toolOutput === 'object' && toolOutput !== null && 'value' in toolOutput;
+  return isWrapped ? Reflect.get(toolOutput, 'value') : toolOutput;
+}
+
+function planCourseSearchFollowUp(prompt: LanguageModelV4Prompt, toolOutput: unknown): LanguageModelV4StreamPart[] {
+  const hit = readFakeCourseHit(unwrapToolOutput(toolOutput));
+  if (hit) return textParts(buildFakeCourseHitAnswer(hit));
+  return toolCallParts('web_search', { query: readLastUserText(prompt) });
+}
+
+function planWebSearchFollowUp(): LanguageModelV4StreamPart[] {
+  const sources = FAKE_WEB_RESULTS.map(
+    (page, index): LanguageModelV4StreamPart => ({
+      type: 'source',
+      sourceType: 'url',
+      id: `fake-source-${index}`,
+      url: page.url,
+      title: page.title
+    })
+  );
+  return [...sources, ...textParts(FAKE_WEB_ANSWER)];
+}
+
 function planToolFollowUp(prompt: LanguageModelV4Prompt): LanguageModelV4StreamPart[] {
   const last = prompt.at(-1);
   const toolResult = last?.role === 'tool' ? last.content.find((part) => part.type === 'tool-result') : undefined;
+  if (toolResult?.toolName === 'search_my_courses') return planCourseSearchFollowUp(prompt, toolResult.output);
+  if (toolResult?.toolName === 'web_search') return planWebSearchFollowUp();
   if (toolResult?.toolName === 'draw_diagram' || toolResult?.toolName === 'draw_chart')
     return textParts(FAKE_DIAGRAM_FOLLOW_UP);
   if (!toolResult || !FOLLOW_UP_TOOLS.has(toolResult.toolName)) return [FINISH_AFTER_TEXT];
@@ -155,6 +184,7 @@ function planFakeReply(prompt: LanguageModelV4Prompt): LanguageModelV4StreamPart
   if (CHART_PATTERN.test(text)) return toolCallParts('draw_chart', FAKE_CHART);
   if (DIAGRAM_PATTERN.test(text)) return toolCallParts('draw_diagram', FAKE_DIAGRAM);
   if (hasCourseContext(contextText)) return textParts(buildFakeCourseAnswer(contextText, text));
+  if (QUESTION_PATTERN.test(text)) return toolCallParts('search_my_courses', { query: text.trim() });
   return textParts(FALLBACK_TEXT);
 }
 

@@ -19,6 +19,7 @@ export const ASSISTANT_PARTS = {
   tools: {
     by_name: {
       create_course_request: guardToolCard(CourseRequestToolCard),
+      make_brief: guardToolCard(CourseRequestToolCard),
       show_courses: guardToolCard(CoursesToolCard),
       draw_diagram: guardToolCard(DiagramToolCard),
       draw_chart: guardToolCard(ChartToolCard),
@@ -28,6 +29,7 @@ export const ASSISTANT_PARTS = {
       read_module: guardToolCard(ChatToolNote),
       search_course: guardToolCard(ChatToolNote),
       search_my_courses: guardToolCard(ChatToolNote),
+      web_search: guardToolCard(ChatToolNote),
       rewrite_section: guardedEditCard,
       add_example: guardedEditCard,
       fix_code_sample: guardedEditCard,

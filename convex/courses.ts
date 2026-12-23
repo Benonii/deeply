@@ -48,6 +48,7 @@ export const getBySlug = query({
         error: course.error ?? null,
         challengesStatus: course.challengesStatus ?? null,
         parentCourseId: course.parentCourseId ?? null,
+        size: course.size ?? null,
         createdAt: course._creationTime
       },
       modules: courseModules.map((courseModule) => ({

@@ -4,7 +4,7 @@ import { askRow } from './player/validators';
 import { checkMode } from './checks/validators';
 import { courseEditStatus, courseEditTool } from './edits/validators';
 import { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './lib/courseRequests';
-import { courseRequestParent } from './lib/courseRequests';
+import { courseRequestParent, courseSize } from './lib/courseRequests';
 import { chatImageMediaType, chatMemory, chatMessageRole } from './lib/validators';
 import { conceptActivityRow, quickCheckAnswerRow } from './lib/validators';
 import { conceptScore, masteryRow, quizAttemptAnswer } from './lib/validators';
@@ -85,7 +85,8 @@ export default defineSchema({
     ),
     parentCourseId: v.optional(v.string()),
     retiredCourseId: v.optional(v.string()),
-    moduleProgress: v.optional(v.object({ total: v.number(), ready: v.number(), conceptCount: v.number() }))
+    moduleProgress: v.optional(v.object({ total: v.number(), ready: v.number(), conceptCount: v.number() })),
+    size: v.optional(courseSize)
   })
     .index('by_slug', ['slug'])
     .index('by_owner', ['ownerId']),
@@ -138,6 +139,8 @@ export default defineSchema({
     parent: v.optional(courseRequestParent),
     serverBuildAt: v.optional(v.number()),
     isServerBuilt: v.optional(v.boolean()),
+    size: v.optional(courseSize),
+    material: v.optional(v.string()),
     updatedAt: v.number()
   })
     .index('by_owner', ['ownerId'])
