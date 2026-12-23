@@ -10,6 +10,7 @@ import type { ConceptActivityRow, MasteryRow, QuickCheckAnswerRow } from '../con
 import type { ChatDiagram, ChatListRow, PanePosition } from '../convex/lib/types';
 import type { QuizQuestion, QuizResult } from '../convex/lib/types';
 import type { SubCourseProposal } from '../convex/lib/types';
+import type { CoursePageHit } from '../convex/courseSearch/types';
 import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
 import type { CodeSegment } from '../convex/lib/types';
 import type { CodeDiagram, CodeDiagramMessage } from '../convex/lib/types';
@@ -106,16 +107,6 @@ export type ProseBlock =
   | { kind: 'unordered'; entries: string[] }
   | { kind: 'ordered'; entries: string[]; start: number }
   | { kind: 'table'; header: string[] | null; rows: string[][] };
-
-export type InlineToken =
-  | { kind: 'text'; text: string }
-  | { kind: 'code'; text: string }
-  | { kind: 'bold'; text: string }
-  | { kind: 'emphasis'; text: string }
-  | { kind: 'citation'; text: string }
-  | { kind: 'term'; text: string; termId: string }
-  | { kind: 'definition'; text: string; definition: string }
-  | { kind: 'link'; text: string; href: string };
 
 export type CodeBlockData = Extract<Block, { type: 'code' }>;
 
@@ -590,7 +581,8 @@ export type PaneIconName =
   | 'deeper'
   | 'plus'
   | 'camera'
-  | 'send';
+  | 'send'
+  | 'download';
 
 export type CourseChatState =
   | { kind: 'offline' }
@@ -886,4 +878,40 @@ export type ReplyProblem = { kind: 'cut off'; message: string } | { kind: 'serve
 export interface ChatPage {
   title: string;
   content: ReactNode;
+}
+
+export type CourseFilter = 'all' | 'started' | 'fresh' | 'finished';
+
+export type CourseSort = 'opened' | 'progress' | 'name';
+
+export interface CourseEntry {
+  row: ChatListRow;
+  subCourses: ChatListRow[];
+}
+
+export interface ShownCourseEntry extends CourseEntry {
+  visibleSubCourses: ChatListRow[];
+  hasSubCourseMatch: boolean;
+}
+
+export interface CourseOption<Key extends string> {
+  key: Key;
+  label: string;
+}
+
+export interface SnippetPart {
+  text: string;
+  isMatch: boolean;
+}
+
+export type CourseHitsStatus = 'idle' | 'searching' | 'searched' | 'rateLimited' | 'failed';
+
+export interface CourseHitsState {
+  hits: CoursePageHit[];
+  status: CourseHitsStatus;
+}
+
+export interface FinishedCourseSearch {
+  query: string;
+  hitsState: CourseHitsState;
 }

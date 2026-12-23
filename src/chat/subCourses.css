@@ -651,8 +651,12 @@
 .chat-side-foot .chat-side-divider {
   margin: 4px 10px 6px;
 }
-.chat-side-settings {
+.chat-side-settings,
+.chat-side-courses {
   text-decoration: none;
+}
+.chat-side-courses[aria-current='page'] {
+  background: var(--panel);
 }
 .chat-side:not(.is-rail) .chat-side-settings {
   gap: 10px;

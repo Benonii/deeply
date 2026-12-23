@@ -1,7 +1,7 @@
 import { PaneModuleMenu } from '../chat/PaneModuleMenu';
 import { ExpandedBackLink } from './ExpandedBackLink';
 import { ExpandedChatToggle } from './ExpandedChatToggle';
-import { CourseColorPicker } from '../chat/CourseColorPicker';
+import { CourseMenuFooter } from '../chat/CourseMenuFooter';
 
 import type { ShellCourse } from '../platform/model';
 import type { BackToChatLink, CourseChatState } from '../types';
@@ -42,7 +42,7 @@ export const ExpandedHeader = ({
           label={readModuleMenuLabel(moduleIndex, course.modules.length)}
           className="cpane-count-menu"
           onSelect={onSelectModule}
-          footer={<CourseColorPicker course={course} />}
+          footer={<CourseMenuFooter course={course} />}
         />
       </div>
       <div className="xwin-actions">

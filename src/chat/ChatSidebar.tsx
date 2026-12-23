@@ -1,5 +1,6 @@
 import { Library, PanelLeftClose, PanelLeftOpen, Settings, SquarePen } from 'lucide-react';
 import { Link } from '@farm.js/core/client';
+import { usePathname } from '@farm.js/core/navigation';
 import { ThreadListPrimitive } from '@assistant-ui/react';
 
 import { AccountButton } from '../account';
@@ -16,6 +17,7 @@ interface ChatSidebarProps {
 
 export const ChatSidebar = ({ isHidden, isRail, onOpenChat, onCollapse }: ChatSidebarProps) => {
   const { rows } = useChatRows();
+  const route = usePathname();
   useChatListReload(rows);
   useAdoptCourseChats();
   useUnfoldOpenSubCourse();
@@ -41,10 +43,14 @@ export const ChatSidebar = ({ isHidden, isRail, onOpenChat, onCollapse }: ChatSi
         <ThreadListPrimitive.New className="chat-new" title="New chat" onClick={() => onOpenChat(undefined)}>
           <SquarePen size={18} aria-hidden /> <span className="chat-new-label">New chat</span>
         </ThreadListPrimitive.New>
-        <h2 className="chat-side-heading">
-          <Library size={18} aria-hidden />
-          <span>Courses</span>
-        </h2>
+        <Link
+          className="chat-new chat-side-courses"
+          href="/courses"
+          title="Courses"
+          aria-current={route === '/courses' ? 'page' : undefined}
+        >
+          <Library size={18} aria-hidden /> <span className="chat-new-label">Courses</span>
+        </Link>
         <hr className="chat-side-divider" />
         <h2 className="chat-side-label">Chats</h2>
         <ChatList rows={rows} onOpenChat={onOpenChat} />
