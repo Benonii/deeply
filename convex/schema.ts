@@ -85,6 +85,7 @@ export default defineSchema({
     ),
     parentCourseId: v.optional(v.string()),
     retiredCourseId: v.optional(v.string()),
+    moduleProgress: v.optional(v.object({ total: v.number(), ready: v.number(), conceptCount: v.number() })),
     size: v.optional(courseSize)
   })
     .index('by_slug', ['slug'])
@@ -112,6 +113,18 @@ export default defineSchema({
       dimensions: 1536,
       filterFields: ['ownerId', 'courseId']
     }),
+
+  courseSearchSummaries: defineTable({
+    courseId: v.string(),
+    rows: v.array(
+      v.object({
+        rowID: v.id('courseSearchRows'),
+        rowKey: v.string(),
+        textHash: v.string(),
+        hasEmbedding: v.boolean()
+      })
+    )
+  }).index('by_course', ['courseId']),
 
   courseRequests: defineTable({
     ownerId: v.string(),

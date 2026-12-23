@@ -12,7 +12,7 @@ import { setProgressNamespace } from '../engine/progress';
 import { DEEPLY_BRAND } from '../engine/theme';
 import { useMediaQuery } from '../lib/hooks';
 import { deviceId } from '../platform/convexClient';
-import { Themed } from '../platform/Shell';
+import { Themed } from '../platform/Themed';
 import { ChatDrawer } from './ChatDrawer';
 import { ChatDrawerTab } from './ChatDrawerTab';
 import { ExpandedHeader } from './ExpandedHeader';
