@@ -95,6 +95,8 @@ export interface CourseRequestView {
   updatedAt: number;
   parent: ParentCourseView | null;
   isServerBuilt: boolean;
+  size: 'brief' | null;
+  material: string | null;
 }
 
 export type CourseModuleStatus = 'pending' | 'writing' | 'ready' | 'failed';
@@ -180,7 +182,7 @@ export type FinishAttemptResult =
   | { status: 'unknownModule' };
 
 export type SaveResearchResult =
-  | { status: 'saved' }
+  | { status: 'saved'; size: 'brief' | null }
   | { status: 'unknownRequest' }
   | { status: 'serverBuilt' }
   | { status: 'wrongStage'; stage: CourseRequestStatus };
@@ -243,6 +245,7 @@ export type CourseCardStatus =
 export interface CourseRequestProgress {
   status: CourseRequestStatus;
   origin: CourseRequestOrigin;
+  size?: 'brief';
   error?: string;
 }
 
@@ -990,7 +993,10 @@ export type ServerBuildOutcome =
   | { kind: 'claimed' }
   | { kind: 'missing' };
 
-export type CoursePickup = { kind: 'waitingForClaude'; serverBuildAt: number | null } | { kind: 'builtByDeeply' };
+export type CoursePickup =
+  | { kind: 'waitingForClaude'; serverBuildAt: number | null }
+  | { kind: 'builtByDeeply' }
+  | { kind: 'writingBrief' };
 
 export interface FlowNode {
   id: string;

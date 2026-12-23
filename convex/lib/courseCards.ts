@@ -85,7 +85,7 @@ export function readCourseStatus(course: Doc<'courses'>): CourseCardStatus {
 }
 
 function isWaitingForPickup(request: CourseRequestProgress): boolean {
-  return request.status === 'queued' && request.origin === 'chat';
+  return request.status === 'queued' && request.origin === 'chat' && request.size !== 'brief';
 }
 
 export function readRequestCardStatus(request: CourseRequestProgress): CourseCardStatus {
@@ -103,6 +103,8 @@ function readLinkedCourseStatus(request: Doc<'courseRequests'>, course: Doc<'cou
 
 export function readCoursePickup(request: Doc<'courseRequests'>): CoursePickup | null {
   if (request.isServerBuilt) return { kind: 'builtByDeeply' };
+  if (request.size === 'brief')
+    return request.status === 'published' || request.status === 'failed' ? null : { kind: 'writingBrief' };
   if (!isWaitingForPickup(request) || request.stepsDone.length > 0) return null;
   return { kind: 'waitingForClaude', serverBuildAt: request.serverBuildAt ?? null };
 }

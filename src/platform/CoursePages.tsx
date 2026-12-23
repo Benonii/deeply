@@ -219,7 +219,7 @@ export function ModulePage({ course, moduleId }: { course: ShellCourse; moduleId
           </div>
           <div className="module-head-inner">
             <div className="eyebrow">
-              Module {padTwoDigits(courseModule.n)}
+              {course.isBrief ? 'Brief' : `Module ${padTwoDigits(courseModule.n)}`}
               {courseModule.kicker ? ` · ${courseModule.kicker}` : ''} · {courseModule.minutes} min
               {courseModule.isUnverified && (
                 <span className="muted" title="Some checks on this module did not pass before it was published.">
