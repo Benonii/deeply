@@ -1,7 +1,7 @@
 import { useAuiState } from '@assistant-ui/react';
 import { Globe } from 'lucide-react';
 
-const SOURCE_LIMIT = 6;
+const SOURCE_LIMIT = 12;
 
 interface ShownSource {
   url: string;
