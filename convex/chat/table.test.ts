@@ -41,21 +41,32 @@ describe('draw_table', () => {
     ]);
   });
 
-  it('names what cannot be shown: a value past the last column, a row of no values, a column with no header', () => {
+  it('draws a row whose only value is unknown, since the card says so', () => {
+    const rows = [
+      ['Free', 0],
+      ['Team', null]
+    ];
+    assert.deepEqual(checkTable({ columns: ['Plan', 'Price'], rows }), { kind: 'drawn' });
+  });
+
+  it('names what cannot be shown: a value past the last column, an empty row, a column with no header', () => {
     const outcome = checkTable({
       columns: ['Option', 'Pros', ' '],
       rows: [
         ['Bus', 'Cheap', 'Slow', 'Late'],
-        ['Train', '', null]
+        ['', null]
       ]
     });
     assert.deepEqual(outcome, {
       kind: 'rejected',
-      problems: [
-        'column 3 has no header',
-        'row "Bus" has 4 cells for 3 columns',
-        'row "Train" has no values after its label'
-      ]
+      problems: ['column 3 has no header', 'row "Bus" has 4 cells for 3 columns', 'row 2 is empty']
+    });
+  });
+
+  it('rejects a table of labels with no values at all', () => {
+    assert.deepEqual(checkTable({ columns: ['Option', 'Pros'], rows: [['Bus'], ['Train']] }), {
+      kind: 'rejected',
+      problems: ['no row has a value after its label']
     });
   });
 

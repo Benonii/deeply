@@ -92,12 +92,14 @@ function listRowProblems(table: ChatTable, row: ChatTableCell[], rowIndex: numbe
   const hasExtraCell = row.slice(table.columns.length).some((cell) => readCellText(cell) !== null);
   return [
     ...(hasExtraCell ? [`${rowName} has ${row.length} cells for ${table.columns.length} columns`] : []),
-    ...(valueTexts.every((text) => text === null) ? [`${rowName} has no values after its label`] : [])
+    ...(label === null && valueTexts.every((text) => text === null) ? [`${rowName} is empty`] : [])
   ];
 }
 
 export function checkTable(table: ChatTable): DrawDiagramOutcome {
+  const hasAnyValue = table.rows.some((row) => readTableRow(table, row).valueTexts.some((text) => text !== null));
   const problems = [
+    ...(hasAnyValue ? [] : ['no row has a value after its label']),
     ...table.columns.flatMap((column, columnIndex) =>
       columnIndex > 0 && readCellText(column) === null ? [`column ${columnIndex + 1} has no header`] : []
     ),

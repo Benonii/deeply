@@ -47,7 +47,9 @@ export const DrawnTable = ({ table }: DrawnTableProps) => {
                 return (
                   <tr key={rowIndex}>
                     <th scope="row">
-                      <TableCellText text={label} />
+                      <div className="chat-table-label">
+                        <TableCellText text={label} />
+                      </div>
                     </th>
                     {valueTexts.map((text, valueIndex) => (
                       <td key={valueIndex}>

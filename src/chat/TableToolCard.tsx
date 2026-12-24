@@ -1,4 +1,5 @@
 import { DrawnTable } from './DrawnTable';
+import { stripTableMarkers } from './tableText';
 
 import type { ToolCallMessagePartProps } from '@assistant-ui/react';
 import type { ChatTable, DrawDiagramOutcome } from '../../convex/lib/types';
@@ -11,5 +12,5 @@ export const TableToolCard = ({ args, result, status }: ToolCallMessagePartProps
       </div>
     );
   if (result?.kind !== 'drawn') return null;
-  return <DrawnTable table={args} />;
+  return <DrawnTable table={stripTableMarkers(args)} />;
 };

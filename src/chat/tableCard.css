@@ -1,11 +1,3 @@
-.chat-table {
-  margin: 0;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--bg2);
-  overflow: hidden;
-  min-width: 0;
-}
 .chat-table-frame {
   position: relative;
 }
@@ -23,6 +15,7 @@
   opacity: 1;
 }
 .chat-table-scroll {
+  container-type: inline-size;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-behavior: smooth;
@@ -50,6 +43,10 @@
 .chat-table th {
   color: var(--text-strong);
   font-weight: var(--font-weight-medium);
+}
+.chat-table-label {
+  max-width: 36cqw;
+  overflow-wrap: break-word;
 }
 .chat-table strong {
   color: var(--text-strong);

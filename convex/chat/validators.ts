@@ -194,7 +194,7 @@ export const drawChartInput = z.object({
 
 export const TABLE_COLUMN_LIMIT = 6;
 
-export const TABLE_ROW_LIMIT = 20;
+export const TABLE_ROW_LIMIT = 12;
 
 export const drawTableInput = z.object({
   title: z.string().max(120).optional().describe('what the table shows, in a few words'),
@@ -211,7 +211,7 @@ export const drawTableInput = z.object({
     .min(1)
     .max(TABLE_ROW_LIMIT)
     .describe(
-      'the rows, top to bottom. Each row has one cell per column, in the same order, and its first cell is the row label. Keep a cell under 15 words. A cell can hold **bold**, `code` and [[term]] marks, but no lists or line breaks. Use null for a value you do not know, never a guess'
+      `the rows, top to bottom, at most ${TABLE_ROW_LIMIT}. Each row has one cell per column, in the same order, and its first cell is the row label. Keep a cell under 15 words. A cell can hold **bold**, \`code\` and [[term]] marks, but no lists or line breaks. Use null for a value you do not know, never a guess`
     )
 });
 
