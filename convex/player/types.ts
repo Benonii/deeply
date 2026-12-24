@@ -97,6 +97,7 @@ export interface ModuleTextLimits {
   selectedCharacters: number;
   nearbyCharacters: number;
   selectedMarker: string;
+  hasBlockNumbers: boolean;
 }
 
 export interface GradeRequest {

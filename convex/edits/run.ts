@@ -1,6 +1,7 @@
 import { internal } from '../_generated/api';
 import { lintLessonV2 } from '../lib/lessonLint';
 import { addExample, rewriteSection } from './sectionEdits';
+import { splitSection } from './sectionSplit';
 import { fixCodeSample, fixQuizQuestion } from './blockEdits';
 import { addTerm } from './termEdits';
 import { listNewFixNotes } from './checkProblems';
@@ -19,6 +20,7 @@ const NO_OPEN_MODULE =
 
 function buildModuleEdit(open: OpenModule, edit: Exclude<CourseEditInput, { tool: 'add_term' }>): PackEditBuild {
   if (edit.tool === 'rewrite_section') return rewriteSection(open, edit.input);
+  if (edit.tool === 'split_section') return splitSection(open, edit.input);
   if (edit.tool === 'add_example') return addExample(open, edit.input);
   if (edit.tool === 'fix_code_sample') return fixCodeSample(open, edit.input);
   return fixQuizQuestion(open, edit.input);
