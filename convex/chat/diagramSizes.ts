@@ -17,17 +17,20 @@ function measureWidestWord(text: string, fontSize: number, averageEm?: number): 
   return Math.max(0, ...text.split(/\s+/).map((word) => measureTextWidth(word, fontSize, averageEm)));
 }
 
-function breakLongWords(text: string, maximumWidth: number, characterWidth: number): string {
-  const mostCharacters = Math.max(1, Math.floor(maximumWidth / characterWidth));
-  return text
-    .split(/\s+/)
-    .flatMap((word) => word.match(new RegExp(`.{1,${mostCharacters}}`, 'gu')) ?? [])
-    .join(' ');
+function breakLongWord(word: string, maximumWidth: number, fontSize: number, averageEm?: number): string[] {
+  const pieces: string[] = [];
+  for (const character of word) {
+    const piece = `${pieces.at(-1) ?? ''}${character}`;
+    if (pieces.length > 0 && measureTextWidth(piece, fontSize, averageEm) <= maximumWidth)
+      pieces[pieces.length - 1] = piece;
+    else pieces.push(character);
+  }
+  return pieces;
 }
 
 function wrapNodeText(text: string, maximumWidth: number, fontSize: number, averageEm?: number): string[] {
-  const words = breakLongWords(text, maximumWidth, measureTextWidth('x', fontSize, averageEm));
-  return wrapWords(words, maximumWidth, fontSize, averageEm);
+  const words = text.split(/\s+/).flatMap((word) => breakLongWord(word, maximumWidth, fontSize, averageEm));
+  return wrapWords(words.join(' '), maximumWidth, fontSize, averageEm);
 }
 
 export function measureNarrowestNode(nodes: DrawableDiagramNode[]): number {

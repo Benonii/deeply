@@ -6,6 +6,8 @@ import { fitColumns, measureNarrowestNode, measureRowGap, sizeNodes } from './di
 import type { ChatDiagramLayout, DiagramFrame, DiagramPlacement } from '../lib/types';
 import type { DrawableDiagram, FlowNode } from '../lib/types';
 
+const SMALLEST_DRAWING_WIDTH = 200;
+
 const MARGINS = [
   { sideMargin: 8, topMargin: 14 },
   { sideMargin: 52, topMargin: 14 },
@@ -39,7 +41,7 @@ function buildLayout(
 }
 
 export function layoutChatDiagram(diagram: DrawableDiagram, containerWidth: number): ChatDiagramLayout {
-  const width = Math.max(1, Math.floor(containerWidth) - 2 * FLOW_CANVAS_PADDING);
+  const width = Math.max(SMALLEST_DRAWING_WIDTH, Math.floor(containerWidth) - 2 * FLOW_CANVAS_PADDING);
   const arrangements = listPlacements(diagram);
   const candidates = MARGINS.flatMap((margins) =>
     arrangements.flatMap((arrangement) => {

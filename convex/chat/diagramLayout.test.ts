@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import { listLabelProblems } from '../checks/diagramLayout/flowFit';
 import { boxesOverlap, listSegments, measureNode, segmentCrossesBox } from '../lib/flowGeometry';
+import { NODE_LABEL_FONT_SIZE } from '../lib/flowGeometry';
 import { routeFlowEdges } from '../lib/flowRouting';
 import { completeDiagram } from './diagramCompletion';
 import { layoutChatDiagram } from './diagramLayout';
@@ -61,6 +62,17 @@ const DIAGRAMS: Record<string, ChatDiagram> = {
       { from: 'check', to: 'store', label: 'after the check passes' }
     ]
   },
+  chinese: {
+    nodes: [
+      { id: 'ask', label: '浏览器向域名解析服务器发送查询请求', sub: '端口五十三' },
+      { id: 'find', label: '服务器查找对应的网络地址' },
+      { id: 'reply', label: '返回结果并缓存' }
+    ],
+    edges: [
+      { from: 'ask', to: 'find', label: '查询' },
+      { from: 'find', to: 'reply', label: '找到地址' }
+    ]
+  },
   unlinked: { nodes: ['Memory', 'Disk', 'Network disk', 'Object storage'].map((label) => ({ label })) }
 };
 
@@ -98,6 +110,18 @@ describe('the chat diagram layout', () => {
     const labelLines = placeNodes(diagram, 326).get('read')?.labelLines ?? [];
     assert.ok(labelLines.length > 1);
     assert.equal(labelLines.join(''), label);
+  });
+
+  it('gives a Chinese character its full width, so no line is wider than its box', () => {
+    for (const width of CARD_WIDTHS)
+      for (const node of layoutChatDiagram(completeDiagram(DIAGRAMS.chinese), width).nodes)
+        for (const line of node.labelLines ?? [])
+          assert.ok(line.length * NODE_LABEL_FONT_SIZE <= (node.w ?? 0), `${line} spills at ${width}px`);
+  });
+
+  it('keeps every box a real size in a card narrower than a phone', () => {
+    const { nodes, width } = layoutChatDiagram(completeDiagram(DIAGRAMS.chain), 90);
+    assert.ok(nodes.every((node) => (node.w ?? 0) >= 72 && node.x >= 0 && node.x + (node.w ?? 0) <= width));
   });
 
   it('keeps the arrangement the model gave when it fits', () => {
