@@ -3,12 +3,15 @@ import { useMemo } from 'react';
 
 import { completeDiagram } from '../../convex/chat/diagramCompletion';
 import { layoutChatDiagram } from '../../convex/chat/diagramLayout';
+import { stripDiagramMarkers } from './diagramMarkers';
 import { usePaneControl } from './paneControl';
 import { useContainerWidth } from './useContainerWidth';
 import { Flow } from '../engine/kit';
 
 import type { ToolCallMessagePartProps } from '@assistant-ui/react';
 import type { ChatDiagram, DrawableDiagram, DrawDiagramOutcome } from '../../convex/lib/types';
+
+const WIDTH_STEP = 16;
 
 const DiagramDrawing = () => (
   <div className="chat-diagram-drawing" role="status">
@@ -18,9 +21,10 @@ const DiagramDrawing = () => (
 
 export function DrawnDiagram({ diagram }: { diagram: DrawableDiagram }) {
   const { containerReference, containerWidth } = useContainerWidth();
+  const layoutWidth = containerWidth === null ? null : Math.floor(containerWidth / WIDTH_STEP) * WIDTH_STEP;
   const layout = useMemo(
-    () => (containerWidth === null ? null : layoutChatDiagram(diagram, containerWidth)),
-    [diagram, containerWidth]
+    () => (layoutWidth === null ? null : layoutChatDiagram(diagram, layoutWidth)),
+    [diagram, layoutWidth]
   );
   return (
     <div className="chat-diagram" ref={containerReference}>
@@ -51,7 +55,7 @@ export const DiagramToolCard = ({
 }: ToolCallMessagePartProps<ChatDiagram, DrawDiagramOutcome>) => {
   const { openDiagram } = usePaneControl();
   const isDrawn = status.type !== 'running' && result?.kind === 'drawn';
-  const diagram = useMemo(() => (isDrawn ? completeDiagram(args) : null), [args, isDrawn]);
+  const diagram = useMemo(() => (isDrawn ? stripDiagramMarkers(completeDiagram(args)) : null), [args, isDrawn]);
   if (status.type === 'running') return <DiagramDrawing />;
   if (diagram === null) return null;
   if (!openDiagram) return <DrawnDiagram diagram={diagram} />;

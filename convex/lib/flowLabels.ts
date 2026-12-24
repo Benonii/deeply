@@ -1,4 +1,5 @@
-import { boxesOverlap, isHorizontalSegment, listSegments } from './flowGeometry';
+import { countWideCharacters } from './diagramText';
+import { boxesOverlap, EDGE_LABEL_FONT_SIZE, isHorizontalSegment, listSegments } from './flowGeometry';
 import { measureSegment, pickCheapest, segmentCrossesBox } from './flowGeometry';
 
 import type { FlowBounds, FlowBox, FlowEdge } from './types';
@@ -27,8 +28,13 @@ function pointAlong(segment: FlowSegment, fraction: number): FlowPoint {
   };
 }
 
+function measureLine(line: string): number {
+  const wideCount = countWideCharacters(line);
+  return (line.length - wideCount) * LABEL_CHARACTER_WIDTH + wideCount * EDGE_LABEL_FONT_SIZE;
+}
+
 function measureLines(lines: string[]): number {
-  return Math.max(...lines.map((line) => line.length)) * LABEL_CHARACTER_WIDTH;
+  return Math.max(...lines.map(measureLine));
 }
 
 function splitLabelWords(text: string): string[] {
@@ -39,15 +45,14 @@ function splitLabelWords(text: string): string[] {
 
 export function measureWidestLabelWord(edges: FlowEdge[]): number {
   const words = edges.flatMap((edge) => splitLabelWords(describeEdgeLabel(edge)));
-  return Math.max(0, ...words.map((word) => word.length * LABEL_CHARACTER_WIDTH));
+  return Math.max(0, ...words.map(measureLine));
 }
 
 function wrapLabel(text: string, maximumWidth: number): string[] {
   const lines: string[] = [];
   for (const word of splitLabelWords(text)) {
     const current = lines[lines.length - 1];
-    const fitsOnCurrentLine =
-      current !== undefined && `${current} ${word}`.length * LABEL_CHARACTER_WIDTH <= maximumWidth;
+    const fitsOnCurrentLine = current !== undefined && measureLine(`${current} ${word}`) <= maximumWidth;
     if (fitsOnCurrentLine) lines[lines.length - 1] = `${current} ${word}`;
     else lines.push(word);
   }
