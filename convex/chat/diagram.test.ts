@@ -58,6 +58,19 @@ describe('draw_diagram', () => {
     ]);
   });
 
+  it('finds an arrow a step names by the labels of its boxes', () => {
+    const labelled = {
+      nodes: [
+        { id: 'c', label: 'Client' },
+        { id: 's', label: 'Server' }
+      ],
+      edges: [{ id: 'ask', from: 'Client', to: 'Server' }],
+      steps: [{ title: 'Ask', edges: ['client -> server'] }]
+    };
+    assert.deepEqual(parseAndCheck(labelled), DRAWN);
+    assert.deepEqual(completeDiagram(drawDiagramInput.parse(labelled)).steps[0].edges, ['ask']);
+  });
+
   it('keeps two arrows that share an id, and lights up both', () => {
     const { edges, steps } = completeDiagram({
       nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],

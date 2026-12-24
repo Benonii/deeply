@@ -40,7 +40,7 @@ export const DiagramPane = ({ diagram, isSheet, isClosing, onClose }: DiagramPan
         </div>
       </header>
       <div className="cpane-read cpane-diagram-body">
-        <DrawnDiagram diagram={diagram} />
+        <DrawnDiagram key={JSON.stringify(diagram)} diagram={diagram} />
       </div>
     </section>
   );

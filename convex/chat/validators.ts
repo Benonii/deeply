@@ -156,7 +156,7 @@ export const drawDiagramInput = z.object({
     )
     .max(24)
     .optional()
-    .describe('the arrows. For a cycle, add the arrow back to the first box'),
+    .describe('the arrows, only the ones the explanation needs. For a cycle, add the arrow back to the first box'),
   steps: z
     .array(
       z.object({

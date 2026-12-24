@@ -1,6 +1,6 @@
-import { listDiagramLayers, placeRow } from './diagramLayers';
+import { listDiagramLayers, listForwardEdges, placeRow } from './diagramLayers';
 
-import type { DiagramArrangement, DiagramCell, DiagramPlacement, DrawableDiagram } from '../lib/types';
+import type { DiagramArrangement, DiagramCell, DiagramPlacement, DrawableDiagram, FlowEdge } from '../lib/types';
 
 const MOST_COLUMNS = 6;
 
@@ -35,7 +35,7 @@ function splitRows(layers: string[][], columnCount: number): string[][] {
   );
 }
 
-function placeLayers(diagram: DrawableDiagram, layers: string[][], columnLimit: number): DiagramPlacement {
+function placeLayers(layers: string[][], forward: FlowEdge[], columnLimit: number): DiagramPlacement {
   const rows = splitRows(layers, columnLimit);
   const columnCount = Math.max(...rows.map((row) => row.length));
   const widestRow = rows.findIndex((row) => row.length === columnCount);
@@ -44,7 +44,7 @@ function placeLayers(diagram: DrawableDiagram, layers: string[][], columnLimit: 
   );
   const columns = new Map<string, number>();
   for (const rowIndex of order)
-    for (const [id, column] of placeRow(rows[rowIndex], columns, diagram.edges, columnCount)) columns.set(id, column);
+    for (const [id, column] of placeRow(rows[rowIndex], columns, forward, columnCount)) columns.set(id, column);
   return new Map(
     rows.flatMap((row, rowIndex) => row.map((id) => [id, { column: columns.get(id) ?? 0, row: rowIndex }]))
   );
@@ -69,7 +69,8 @@ function readPlacementKey(placement: DiagramPlacement): string {
 
 export function listPlacements(diagram: DrawableDiagram): DiagramArrangement[] {
   const given = readGivenPlacement(diagram);
-  const layers = listDiagramLayers(diagram);
+  const forward = listForwardEdges(diagram);
+  const layers = listDiagramLayers(diagram, forward);
   const isChain = layers.every((layer) => layer.length === 1);
   const arrange = (placement: DiagramPlacement, splitCount: number): DiagramArrangement => ({
     placement,
@@ -77,7 +78,7 @@ export function listPlacements(diagram: DrawableDiagram): DiagramArrangement[] {
     isRearranged: given !== null
   });
   const layered = COLUMN_COUNTS.map((columnLimit) =>
-    arrange(placeLayers(diagram, layers, columnLimit), splitRows(layers, columnLimit).length - layers.length)
+    arrange(placeLayers(layers, forward, columnLimit), splitRows(layers, columnLimit).length - layers.length)
   );
   const snakes = COLUMN_COUNTS.slice(1).map((columnCount) => arrange(placeSnake(layers.flat(), columnCount), 0));
   const arrangements = [

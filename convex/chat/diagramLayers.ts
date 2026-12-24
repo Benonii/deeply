@@ -1,7 +1,12 @@
 import type { DrawableDiagram, FlowEdge } from '../lib/types';
 
-function averageOf(values: number[]): number | null {
-  return values.length === 0 ? null : values.reduce((total, value) => total + value, 0) / values.length;
+function averageNeighborPosition(id: string, positions: ReadonlyMap<string, number>, edges: FlowEdge[]): number | null {
+  const found = edges.flatMap((edge) => {
+    if (edge.from !== id && edge.to !== id) return [];
+    return positions.get(edge.from === id ? edge.to : edge.from) ?? [];
+  });
+  if (found.length === 0) return null;
+  return found.reduce((total, position) => total + position, 0) / found.length;
 }
 
 function canReach(start: string, goal: string, edges: FlowEdge[], visited = new Set<string>()): boolean {
@@ -10,7 +15,7 @@ function canReach(start: string, goal: string, edges: FlowEdge[], visited = new 
   return edges.some((edge) => edge.from === start && !visited.has(edge.to) && canReach(edge.to, goal, edges, visited));
 }
 
-function listForwardEdges({ nodes, edges }: DrawableDiagram): FlowEdge[] {
+export function listForwardEdges({ nodes, edges }: DrawableDiagram): FlowEdge[] {
   const readingOrder = new Map(nodes.map((node, index) => [node.id, index]));
   const followsReadingOrder = ({ from, to }: FlowEdge) => (readingOrder.get(from) ?? 0) < (readingOrder.get(to) ?? 0);
   const forward = edges.filter(followsReadingOrder);
@@ -28,19 +33,11 @@ function measureDepths(diagram: DrawableDiagram, forward: FlowEdge[]): Map<strin
 
 function sortByNeighbors(layer: string[], neighborLayer: string[], edges: FlowEdge[]): string[] {
   const positions = new Map(neighborLayer.map((id, index) => [id, index]));
-  const measureCenter = (id: string, ownIndex: number) => {
-    const neighbors = edges.flatMap((edge) => {
-      if (edge.from !== id && edge.to !== id) return [];
-      return positions.get(edge.from === id ? edge.to : edge.from) ?? [];
-    });
-    return averageOf(neighbors) ?? ownIndex;
-  };
-  const centers = new Map(layer.map((id, index) => [id, measureCenter(id, index)]));
+  const centers = new Map(layer.map((id, index) => [id, averageNeighborPosition(id, positions, edges) ?? index]));
   return [...layer].sort((first, second) => (centers.get(first) ?? 0) - (centers.get(second) ?? 0));
 }
 
-export function listDiagramLayers(diagram: DrawableDiagram): string[][] {
-  const forward = listForwardEdges(diagram);
+export function listDiagramLayers(diagram: DrawableDiagram, forward: FlowEdge[]): string[][] {
   const depths = measureDepths(diagram, forward);
   const layerCount = Math.max(...depths.values()) + 1;
   const layers = Array.from({ length: layerCount }, (_, depth) =>
@@ -60,13 +57,7 @@ export function placeRow(
   columnCount: number
 ): Map<string, number> {
   const start = (columnCount - row.length) / 2;
-  const wanted = row.map((id, index) => {
-    const neighbors = edges.flatMap((edge) => {
-      if (edge.from !== id && edge.to !== id) return [];
-      return placed.get(edge.from === id ? edge.to : edge.from) ?? [];
-    });
-    return averageOf(neighbors) ?? start + index;
-  });
+  const wanted = row.map((id, index) => averageNeighborPosition(id, placed, edges) ?? start + index);
   const columns: number[] = [];
   wanted.forEach((column, index) => {
     columns.push(Math.max(column, index === 0 ? 0 : columns[index - 1] + 1));

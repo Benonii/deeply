@@ -3,6 +3,7 @@ import { measureNode, measureSegment, pickCheapest } from './flowGeometry';
 import { pullBackEnd, segmentCrossesBox } from './flowGeometry';
 import { placeLabels } from './flowLabels';
 import { PORT_CORNER_MARGIN, buildRoutePoints, listRouteCandidates, MINIMUM_STUB } from './flowRouteCandidates';
+import { LOOP_CLEARANCES, WIDE_LOOP_CLEARANCES } from './flowRouteCandidates';
 import { spreadPorts } from './flowPorts';
 
 import type { FlowBounds, FlowEdge, FlowNode, FlowNodeBox } from './types';
@@ -110,6 +111,7 @@ function chooseRoutes(
 ) {
   const routed: { edge: FlowEdge; segments: FlowSegment[] }[] = [];
   const choices = new Map<string, FlowRouteCandidate>();
+  const loopClearances = joinsPlainArrows ? WIDE_LOOP_CLEARANCES : LOOP_CLEARANCES;
   for (const edge of sortByRoutingPriority(edges, boxes)) {
     const source = boxes.get(edge.from)!;
     const target = boxes.get(edge.to)!;
@@ -119,7 +121,7 @@ function chooseRoutes(
     const routedSegments = routed
       .filter((other) => !joinsPlainArrows || !areJoined(edge, other.edge))
       .flatMap(({ segments }) => segments);
-    const best = pickCheapest(listRouteCandidates(source, target), (candidate) =>
+    const best = pickCheapest(listRouteCandidates(source, target, loopClearances), (candidate) =>
       scoreRoute(buildPoints(candidate), obstacles, routedSegments, bounds)
     );
     choices.set(edge.id, best);

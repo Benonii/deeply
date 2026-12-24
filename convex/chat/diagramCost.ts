@@ -9,10 +9,10 @@ import type { FlowNode, RoutedFlowEdge } from '../lib/types';
 const COMFORTABLE_HEIGHT = 420;
 
 const COSTS = {
-  blockedArrow: 2000,
+  blockedArrow: 100000,
   labelProblem: 500,
   mergedArrow: 400,
-  rearrangement: 260,
+  rearrangement: 120,
   struckLabel: 200,
   crossing: 160,
   layerSplit: 190,

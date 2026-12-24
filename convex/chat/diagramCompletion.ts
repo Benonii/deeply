@@ -36,7 +36,13 @@ export function completeDiagram(diagram: ChatDiagram): DrawableDiagram {
   const findBox = buildBoxFinder(nodes);
   const arrows = completeEdges(diagram, findBox);
   const findArrows = (reference: string): string[] => {
-    const named = arrows.filter(({ references }) => references.includes(reference)).map(({ edge }) => edge.id);
+    const ends = reference
+      .split('->')
+      .map((end) => findBox(end.trim()))
+      .join('->');
+    const named = arrows
+      .filter(({ references }) => references.includes(reference) || references.includes(ends))
+      .map(({ edge }) => edge.id);
     return named.length > 0 ? named : [reference];
   };
   return {

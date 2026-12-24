@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { listLabelProblems } from '../checks/diagramLayout/flowFit';
 import { boxesOverlap, listSegments, measureNode, segmentCrossesBox } from '../lib/flowGeometry';
 import { routeFlowEdges } from '../lib/flowRouting';
 import { completeDiagram } from './diagramCompletion';
@@ -49,6 +50,17 @@ const DIAGRAMS: Record<string, ChatDiagram> = {
       { from: 'poll', to: 'work', label: 'got a job' }
     ]
   },
+  longText: {
+    nodes: [
+      { id: 'read', label: 'readSessionTokenFromTheRequestHeader', sub: 'https://api.example/v1/sessions/current' },
+      { id: 'check' },
+      { id: 'store' }
+    ],
+    edges: [
+      { from: 'read', to: 'check', label: 'only when the request has a valid session token' },
+      { from: 'check', to: 'store', label: 'after the check passes' }
+    ]
+  },
   unlinked: { nodes: ['Memory', 'Disk', 'Network disk', 'Object storage'].map((label) => ({ label })) }
 };
 
@@ -67,7 +79,9 @@ describe('the chat diagram layout', () => {
           assert.ok(box.left >= 0 && box.right <= cardWidth - 20 && box.bottom <= layout.height, `${id} is cut off`);
           for (const other of boxes) if (other.id !== id) assert.ok(!boxesOverlap(box, other.box), `${id} overlaps`);
         }
-        for (const { edge, points } of routeFlowEdges(layout.nodes, diagram.edges, layout, { joinsPlainArrows: true }))
+        const routes = routeFlowEdges(layout.nodes, diagram.edges, layout, { joinsPlainArrows: true });
+        assert.deepEqual(listLabelProblems(layout.nodes, routes, layout), [], `labels at ${cardWidth}px`);
+        for (const { edge, points } of routes)
           for (const { id, box } of boxes)
             if (id !== edge.from && id !== edge.to)
               assert.ok(
@@ -77,6 +91,14 @@ describe('the chat diagram layout', () => {
       }
     });
   }
+
+  it('splits a word that is wider than its box and keeps every character', () => {
+    const label = 'readSessionTokenFromTheRequestHeader';
+    const diagram = completeDiagram({ nodes: [{ id: 'read', label }, { id: 'check' }] });
+    const labelLines = placeNodes(diagram, 326).get('read')?.labelLines ?? [];
+    assert.ok(labelLines.length > 1);
+    assert.equal(labelLines.join(''), label);
+  });
 
   it('keeps the arrangement the model gave when it fits', () => {
     const diagram = completeDiagram({

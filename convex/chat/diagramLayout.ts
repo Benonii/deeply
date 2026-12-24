@@ -1,7 +1,7 @@
 import { FLOW_CANVAS_PADDING, pickCheapest } from '../lib/flowGeometry';
 import { measureLayoutCost } from './diagramCost';
 import { listPlacements } from './diagramPlacements';
-import { fitColumns, measureNarrowestNode, sizeNodes } from './diagramSizes';
+import { fitColumns, measureNarrowestNode, measureRowGap, sizeNodes } from './diagramSizes';
 
 import type { ChatDiagramLayout, DiagramFrame, DiagramPlacement } from '../lib/types';
 import type { DrawableDiagram, FlowNode } from '../lib/types';
@@ -9,10 +9,9 @@ import type { DrawableDiagram, FlowNode } from '../lib/types';
 const MARGINS = [
   { sideMargin: 8, topMargin: 14 },
   { sideMargin: 52, topMargin: 14 },
+  { sideMargin: 84, topMargin: 14 },
   { sideMargin: 8, topMargin: 52 }
 ];
-
-const ROW_GAP = 46;
 
 function buildLayout(
   diagram: DrawableDiagram,
@@ -24,6 +23,7 @@ function buildLayout(
   if (columns === null) return null;
   const { nodeWidth, gap } = columns;
   const sizedNodes = sizeNodes(diagram.nodes, nodeWidth);
+  const rowGap = measureRowGap(diagram.edges, width);
   const nodeHeight = Math.max(...sizedNodes.map((node) => node.h));
   const left = (width - columnCount * nodeWidth - (columnCount - 1) * gap) / 2;
   const nodes = sizedNodes.map((node): FlowNode => {
@@ -32,7 +32,7 @@ function buildLayout(
       ...node,
       h: nodeHeight,
       x: Math.round(left + column * (nodeWidth + gap)),
-      y: Math.round(topMargin + row * (nodeHeight + ROW_GAP))
+      y: Math.round(topMargin + row * (nodeHeight + rowGap))
     };
   });
   return { nodes, width, height: Math.max(...nodes.map((node) => node.y)) + nodeHeight + topMargin };
