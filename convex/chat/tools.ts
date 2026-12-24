@@ -121,7 +121,7 @@ export function buildChatTools(toolContext: ChatToolContext) {
     }),
     draw_table: tool({
       description:
-        'Draw a table card in the chat, with one labelled row per thing and one column per point. Use it every time the person asks for a table, a comparison or pros and cons. Also use it without being asked when your answer in the chat compares two or more things on the same points. Never write a markdown table or line up text with pipes. The table carries the comparison, so write at most two short sentences around it and do not repeat its cells. Returns drawn, or the problems to fix. When it returns problems, fix them and call it again once.',
+        'Draw a table card in the chat, with one labelled row per thing and one column per point. Use it when the person asks for a table, a comparison or pros and cons. The exception is a chat with no course where they want help choosing between options: make_brief answers that. Also use it without being asked when your answer in the chat compares two or more things on the same points. Never write a markdown table or line up text with pipes. The table carries the comparison, so write at most two short sentences around it and do not repeat its cells. Returns drawn, or the problems to fix.',
       inputSchema: drawTableInput,
       execute: async (table): Promise<DrawDiagramOutcome> => checkTable(table)
     }),

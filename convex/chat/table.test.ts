@@ -70,6 +70,20 @@ describe('draw_table', () => {
     });
   });
 
+  it('says which size to use when a table is too long or has too many or too few columns', () => {
+    const columns = Array.from({ length: 7 }, (_, index) => `Column ${index + 1}`);
+    const rows = Array.from({ length: 13 }, (_, index) => [`Row ${index + 1}`, 'value']);
+    const table = drawTableInput.parse({ columns, rows });
+    assert.deepEqual(checkTable(table), {
+      kind: 'rejected',
+      problems: ['the table has 7 columns, use 2 to 6', 'the table has 13 rows, use at most 12']
+    });
+    assert.deepEqual(checkTable({ columns: ['Option'], rows: [['Bus']] }), {
+      kind: 'rejected',
+      problems: ['the table has 1 columns, use 2 to 6', 'no row has a value after its label']
+    });
+  });
+
   it('ignores blank cells past the last column', () => {
     assert.deepEqual(checkTable({ columns: ['Option', 'Pros'], rows: [['Bus', 'Cheap', '']] }), { kind: 'drawn' });
   });

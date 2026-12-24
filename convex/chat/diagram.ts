@@ -81,6 +81,8 @@ export function describeChart(chart: ChatChart): string {
   return `[drew the ${chart.kind} chart "${chart.title}", ${chart.yAxisLabel} by ${chart.xAxisLabel}. ${seriesLines.join('; ')}]`;
 }
 
+const TABLE_LIMITS = { fewestColumns: 2, mostColumns: 6, mostRows: 12 };
+
 export const MISSING_CELL_TEXT = 'Not given';
 
 export function readCellText(cell: ChatTableCell | undefined): string | null {
@@ -103,9 +105,19 @@ function listRowProblems(table: ChatTable, row: ChatTableCell[], rowIndex: numbe
   ];
 }
 
+function listTableSizeProblems({ columns, rows }: ChatTable): string[] {
+  const { fewestColumns, mostColumns, mostRows } = TABLE_LIMITS;
+  const hasColumnCount = columns.length >= fewestColumns && columns.length <= mostColumns;
+  return [
+    ...(hasColumnCount ? [] : [`the table has ${columns.length} columns, use ${fewestColumns} to ${mostColumns}`]),
+    ...(rows.length <= mostRows ? [] : [`the table has ${rows.length} rows, use at most ${mostRows}`])
+  ];
+}
+
 export function checkTable(table: ChatTable): DrawDiagramOutcome {
   const hasAnyValue = table.rows.some((row) => readTableRow(table, row).valueTexts.some((text) => text !== null));
   const problems = [
+    ...listTableSizeProblems(table),
     ...(hasAnyValue ? [] : ['no row has a value after its label']),
     ...table.columns.flatMap((column, columnIndex) =>
       columnIndex > 0 && readCellText(column) === null ? [`column ${columnIndex + 1} has no header`] : []
