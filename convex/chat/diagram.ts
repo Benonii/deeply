@@ -1,3 +1,5 @@
+import { completeDiagram } from './diagramCompletion';
+
 import type { ChatChart, ChatDiagram, ChatTable, ChatTableCell } from '../lib/types';
 import type { DiagramShape, DrawDiagramOutcome } from '../lib/types';
 
@@ -11,11 +13,13 @@ function listDuplicates(ids: string[]): string[] {
   return [...duplicates];
 }
 
-function listEdgeProblems(diagram: DiagramShape, nodeIds: Set<string>): string[] {
+function listEdgeProblems(diagram: DiagramShape, nodeIds: Set<string>, canPointAtItself: boolean): string[] {
   return diagram.edges.flatMap((edge) => {
     const missingEnds = [edge.from, edge.to].filter((end) => !nodeIds.has(end));
     const unknownEnds = missingEnds.map((end) => `arrow ${edge.id} points at unknown box ${end}`);
-    return edge.from === edge.to ? [...unknownEnds, `arrow ${edge.id} starts and ends at the same box`] : unknownEnds;
+    return edge.from === edge.to && !canPointAtItself
+      ? [...unknownEnds, `arrow ${edge.id} starts and ends at the same box`]
+      : unknownEnds;
   });
 }
 
@@ -30,20 +34,23 @@ function listStepProblems(diagram: DiagramShape, nodeIds: Set<string>, edgeIds: 
   ]);
 }
 
-export function listDiagramProblems(diagram: DiagramShape): string[] {
+export function listDiagramProblems(diagram: DiagramShape, canPointAtItself = false): string[] {
   const nodeIds = new Set(diagram.nodes.map((node) => node.id));
   const edgeIds = new Set(diagram.edges.map((edge) => edge.id));
   return [
     ...listDuplicates(diagram.nodes.map((node) => node.id)).map((id) => `two boxes have the id ${id}`),
     ...listDuplicates(diagram.edges.map((edge) => edge.id)).map((id) => `two arrows have the id ${id}`),
-    ...listEdgeProblems(diagram, nodeIds),
+    ...listEdgeProblems(diagram, nodeIds, canPointAtItself),
     ...listStepProblems(diagram, nodeIds, edgeIds)
   ];
 }
 
 export function describeDiagram(diagram: ChatDiagram): string {
-  const steps = diagram.steps.map((step, stepIndex) => `${stepIndex + 1}. ${step.title}`).join('; ');
-  return `[drew the diagram "${diagram.title}" with the steps: ${steps}]`;
+  const { title, nodes, steps } = completeDiagram(diagram);
+  if (steps.length === 0)
+    return `[drew the diagram "${title}" with the boxes: ${nodes.map((node) => node.label).join('; ')}]`;
+  const stepLines = steps.map((step, stepIndex) => `${stepIndex + 1}. ${step.title || step.text}`).join('; ');
+  return `[drew the diagram "${title}" with the steps: ${stepLines}]`;
 }
 
 function listSeriesProblems(chart: ChatChart): string[] {

@@ -71,10 +71,19 @@ export function boxAroundLabel(placement: FlowLabelPlacement): FlowBox {
   };
 }
 
-function placeBesideSegment(segment: FlowSegment, fraction: number, side: number, text: string): FlowLabelPlacement {
+function placeBesideSegment(
+  segment: FlowSegment,
+  fraction: number,
+  side: number,
+  { text, bounds }: { text: string; bounds: FlowBounds }
+): FlowLabelPlacement {
   const point = pointAlong(segment, fraction);
-  if (!isHorizontalSegment(segment))
-    return { x: point.x + side * (LABEL_GAP + 2), y: point.y, anchor: side > 0 ? 'start' : 'end', lines: [text] };
+  if (!isHorizontalSegment(segment)) {
+    const x = point.x + side * (LABEL_GAP + 2);
+    const room = (side > 0 ? bounds.width - x : x) - LABEL_PADDING;
+    const lines = measureLines([text]) > room ? wrapLabel(text, room) : [text];
+    return { x, y: point.y, anchor: side > 0 ? 'start' : 'end', lines };
+  }
   const lines = wrapLabel(text, measureSegment(segment) - 12);
   const height = lines.length * EDGE_LABEL_LINE_HEIGHT;
   return { x: point.x, y: point.y + side * (height / 2 + LABEL_GAP), anchor: 'middle', lines };
@@ -94,13 +103,13 @@ function scorePlacementPreference(segment: FlowSegment, placement: FlowLabelPlac
   );
 }
 
-function listLabelCandidates(points: FlowPoint[], text: string): FlowLabelCandidate[] {
+function listLabelCandidates(points: FlowPoint[], text: string, bounds: FlowBounds): FlowLabelCandidate[] {
   const allSegments = listSegments(points);
   const longSegments = allSegments.filter((segment) => measureSegment(segment) >= MINIMUM_LABEL_SEGMENT);
   return (longSegments.length ? longSegments : allSegments).flatMap((segment) =>
     LABEL_FRACTIONS.flatMap((fraction) =>
       [-1, 1].map((side) => {
-        const placement = placeBesideSegment(segment, fraction, side, text);
+        const placement = placeBesideSegment(segment, fraction, side, { text, bounds });
         return {
           placement,
           box: boxAroundLabel(placement),
@@ -137,7 +146,7 @@ export function placeLabels(
   const placedBoxes: FlowBox[] = [];
   return edges.map((edge, index) => {
     const text = describeEdgeLabel(edge);
-    const candidates = listLabelCandidates(routes[index], text);
+    const candidates = listLabelCandidates(routes[index], text, bounds);
     if (!text || !candidates.length) return null;
     const best = pickCheapest(candidates, (candidate) =>
       scoreLabel(candidate, [...nodeBoxes, ...placedBoxes], segments, bounds)

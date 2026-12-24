@@ -6,12 +6,18 @@ export function measureTextWidth(text: string, fontSize: number, averageEm = LEX
   return text.length * averageEm * fontSize;
 }
 
-export function wrapWords(text: string, maximumWidth: number, fontSize: number): string[] {
+export function wrapWords(
+  text: string,
+  maximumWidth: number,
+  fontSize: number,
+  averageEm = LEXEND_AVERAGE_EM
+): string[] {
   const lines: string[] = [];
   for (const word of text.split(/\s+/).filter(Boolean)) {
     const current = lines.at(-1);
     const joined = current === undefined ? word : `${current} ${word}`;
-    if (current !== undefined && measureTextWidth(joined, fontSize) <= maximumWidth) lines[lines.length - 1] = joined;
+    if (current !== undefined && measureTextWidth(joined, fontSize, averageEm) <= maximumWidth)
+      lines[lines.length - 1] = joined;
     else lines.push(word);
   }
   return lines;

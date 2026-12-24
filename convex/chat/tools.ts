@@ -5,7 +5,7 @@ import { normalizeTopic, readGoalProblem, readTopicProblem } from '../lib/course
 import { buildCourseEditTools } from './courseEditTools';
 import { readModuleForTool, searchCourse } from './courseTools';
 import { checkChart, checkTable } from './diagram';
-import { checkDiagram, countDiagramRejections } from './diagramCheck';
+import { checkDiagram } from './diagramCheck';
 import { proposeSubCourse } from './subCourseProposal';
 import { buildWebSearchTool } from './webSearch';
 import { createCourseRequestInput, readModuleInput, searchCourseInput } from './validators';
@@ -109,10 +109,9 @@ export function buildChatTools(toolContext: ChatToolContext) {
     ...(editScope ? buildCourseEditTools({ actionContext, ownerId: userId, scope: editScope }) : {}),
     draw_diagram: tool({
       description:
-        'Draw an interactive diagram in the chat: boxes on a grid joined by arrows, plus steps the person clicks through. Each step highlights the boxes and arrows it talks about. Returns drawn, or the problems to fix.',
+        'Draw a diagram in the chat: boxes joined by arrows, plus optional steps the person clicks through. Good for a process, a decision with branches, a cycle, one thing reaching many, a hierarchy or a structure. Give the boxes and arrows; the app arranges them to fit the screen, so do not work out positions. Each step lights up the boxes and arrows it names, so name the ones its text talks about. Boxes and arrows that no step names are still drawn. Returns drawn, or rejected with the ids to fix; then fix those and call it again.',
       inputSchema: drawDiagramInput,
-      execute: async (diagram, { messages }): Promise<DrawDiagramOutcome> =>
-        checkDiagram(diagram, countDiagramRejections(messages))
+      execute: async (diagram): Promise<DrawDiagramOutcome> => checkDiagram(diagram)
     }),
     draw_chart: tool({
       description:
