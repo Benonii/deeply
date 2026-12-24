@@ -12,7 +12,9 @@ function pickFreeSectionId(pack: ModulePack, title: string): string {
   return sectionId;
 }
 
-function findMoveProblem(section: Section, moved: Set<number>): string | null {
+function findSplitProblem(pack: ModulePack, section: Section, moved: Set<number>, newTitle: string): string | null {
+  const hasTitle = pack.sections.some((candidate) => candidate.title.toLowerCase() === newTitle.toLowerCase());
+  if (hasTitle) return `The module already has a section called "${newTitle}". Give the new one another title.`;
   const missing = [...moved].find((blockNumber) => blockNumber > section.blocks.length);
   if (missing !== undefined) return `The section has no block ${missing} to move.`;
   if (moved.size === section.blocks.length)
@@ -24,7 +26,7 @@ export function splitSection(open: OpenModule, input: SplitSectionInput): PackEd
   const section = findSection(open.pack, input.section, open.sectionId);
   if (!section) return { kind: 'refused', problem: describeMissingSection(open.pack, input.section) };
   const moved = new Set(input.moveBlocks);
-  const problem = findMoveProblem(section, moved);
+  const problem = findSplitProblem(open.pack, section, moved, input.newTitle);
   if (problem) return refuseWithOutline(problem, section);
   const movedBlocks = section.blocks.filter((_, index) => moved.has(index + 1));
   const shortened = { ...section, blocks: section.blocks.filter((_, index) => !moved.has(index + 1)) };

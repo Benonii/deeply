@@ -47,9 +47,10 @@ describe('split_section', () => {
     assert.deepEqual(listChangedQuestionIds(iteratorProtocolModule, pack), []);
   });
 
-  it('gives the new section an id no other section has', () => {
+  it('gives the new section an id and a title no other section has', () => {
     const { pack } = expectSplit({ newTitle: 'Running out' });
     assert.equal(pack.sections[1]?.id, 'running-out-2');
+    assert.match(expectRefused({ newTitle: 'two calls, not one' }), /already has a section called/);
   });
 
   it('refuses a block that is not there or a split that empties the section, and lists the blocks', () => {

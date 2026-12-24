@@ -163,13 +163,22 @@ export interface OpenModule {
   sectionId: string | null;
 }
 
-export type PackEditBuild =
-  | { kind: 'built'; pack: ModulePack; change: EditChange }
-  | { kind: 'refused'; problem: string };
+export interface BuiltEdit {
+  kind: 'built';
+  pack: ModulePack;
+  change: EditChange;
+}
+
+export type PackEditBuild = BuiltEdit | { kind: 'refused'; problem: string };
 
 export interface EditCheckReport {
   checkResults: CheckResult[];
   lintProblems: string[];
+}
+
+export interface MovedSection {
+  oldSectionId: string;
+  newSectionId: string;
 }
 
 export interface StoredModule {

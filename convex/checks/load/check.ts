@@ -21,7 +21,7 @@ function checkLoad({ pack, map }: CheckInput): CheckOutcome {
     if (words <= loadThresholds.maxWordsPerSection) continue;
     const limit = loadThresholds.maxWordsPerSection;
     const advice = `cut at least ${words - limit} words or split it into two sections`;
-    problems.push({ where: section.id, message: `runs ${words} words, the limit is ${limit}; ${advice}` });
+    problems.push({ where: section.id, size: words, message: `runs ${words} words, the limit is ${limit}; ${advice}` });
     notes.push(`section "${section.title}" runs ${words} words against a limit of ${limit}; ${advice}`);
   }
   return { pass: problems.length === 0, problems, fixNote: notes.join('; ') };

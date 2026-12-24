@@ -26,6 +26,7 @@ import type * as chat_explainBackTurn from "../chat/explainBackTurn.js";
 import type * as chat_fake from "../chat/fake.js";
 import type * as chat_fakeReplies from "../chat/fakeReplies.js";
 import type * as chat_images from "../chat/images.js";
+import type * as chat_lastStep from "../chat/lastStep.js";
 import type * as chat_memory from "../chat/memory.js";
 import type * as chat_model from "../chat/model.js";
 import type * as chat_prompt from "../chat/prompt.js";
@@ -378,6 +379,7 @@ declare const fullApi: ApiFromModules<{
   "chat/fake": typeof chat_fake;
   "chat/fakeReplies": typeof chat_fakeReplies;
   "chat/images": typeof chat_images;
+  "chat/lastStep": typeof chat_lastStep;
   "chat/memory": typeof chat_memory;
   "chat/model": typeof chat_model;
   "chat/prompt": typeof chat_prompt;
