@@ -494,6 +494,10 @@ export interface ChatListRow extends ChatSummary {
   course: ChatCourseState | null;
 }
 
+export interface SubCourseListRow extends ChatListRow {
+  topic: string;
+}
+
 export interface ChatWithMessages {
   chat: ChatSummary;
   messages: UIMessage[];
