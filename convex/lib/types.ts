@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import type { Infer, ObjectType } from 'convex/values';
 
 import type { Doc, Id } from '../_generated/dataModel';
-import type { drawChartInput, drawDiagramInput } from '../chat/validators';
+import type { drawChartInput, drawDiagramInput, drawTableInput } from '../chat/validators';
 import type { courseCardFilter } from './courseCards';
 import type { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './courseRequests';
 import type { courseRequestFields } from './courseRequests';
@@ -504,6 +504,10 @@ export type ChatDiagram = z.infer<typeof drawDiagramInput>;
 export type DrawDiagramOutcome = { kind: 'drawn' } | { kind: 'rejected'; problems: string[] };
 
 export type ChatChart = z.infer<typeof drawChartInput>;
+
+export type ChatTable = z.infer<typeof drawTableInput>;
+
+export type ChatTableCell = ChatTable['rows'][number][number];
 
 export type PlacedDiagramNode = ChatDiagram['nodes'][number] & { column: number; row: number };
 

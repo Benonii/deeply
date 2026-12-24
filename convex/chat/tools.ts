@@ -4,12 +4,12 @@ import { internal } from '../_generated/api';
 import { normalizeTopic, readGoalProblem, readTopicProblem } from '../lib/courseRequests';
 import { buildCourseEditTools } from './courseEditTools';
 import { readModuleForTool, searchCourse } from './courseTools';
-import { checkChart } from './diagram';
+import { checkChart, checkTable } from './diagram';
 import { checkDiagram, countDiagramRejections } from './diagramCheck';
 import { proposeSubCourse } from './subCourseProposal';
 import { buildWebSearchTool } from './webSearch';
 import { createCourseRequestInput, readModuleInput, searchCourseInput } from './validators';
-import { drawChartInput, drawDiagramInput, showCoursesInput } from './validators';
+import { drawChartInput, drawDiagramInput, drawTableInput, showCoursesInput } from './validators';
 import { makeBriefInput, searchMyCoursesInput, startSubCourseInput } from './validators';
 import { searchCourseRows } from '../courseSearch/search';
 
@@ -119,6 +119,12 @@ export function buildChatTools(toolContext: ChatToolContext) {
         'Draw an interactive line or bar chart of numbers in the chat. The person can tap a point to read its values and turn series on and off. Returns drawn, or the problems to fix.',
       inputSchema: drawChartInput,
       execute: async (chart): Promise<DrawDiagramOutcome> => checkChart(chart)
+    }),
+    draw_table: tool({
+      description:
+        'Draw a table card in the chat, with one labelled row per thing and one column per point. Use it every time the person asks for a table, a comparison or pros and cons. Also use it without being asked when your answer in the chat compares two or more things on the same points. Never write a markdown table or line up text with pipes. The table carries the comparison, so write at most two short sentences around it and do not repeat its cells. Returns drawn, or the problems to fix. When it returns problems, fix them and call it again once.',
+      inputSchema: drawTableInput,
+      execute: async (table): Promise<DrawDiagramOutcome> => checkTable(table)
     }),
     create_course_request: tool({
       description:

@@ -1,0 +1,101 @@
+.chat-table {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg2);
+  overflow: hidden;
+  min-width: 0;
+}
+.chat-table-frame {
+  position: relative;
+}
+.chat-table-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 44px;
+  background: linear-gradient(to right, transparent, var(--bg2));
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+  pointer-events: none;
+}
+.chat-table-frame[data-more-after='true']::after {
+  opacity: 1;
+}
+.chat-table-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+}
+.chat-table-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.chat-table table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+}
+.chat-table th,
+.chat-table td {
+  min-width: 112px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-body);
+  text-align: left;
+  vertical-align: top;
+}
+.chat-table th {
+  color: var(--text-strong);
+  font-weight: var(--font-weight-medium);
+}
+.chat-table strong {
+  color: var(--text-strong);
+  font-weight: var(--font-weight-semibold);
+}
+.chat-table thead th {
+  color: var(--text-subtle);
+  font-size: var(--font-size-sm);
+  vertical-align: bottom;
+}
+.chat-table th:first-child {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  min-width: 96px;
+  padding-left: 16px;
+  box-shadow: inset -1px 0 transparent;
+  background: var(--bg2);
+  transition: box-shadow 0.3s var(--ease-out);
+}
+.chat-table-frame[data-more-before='true'] th:first-child {
+  box-shadow: inset -1px 0 var(--line2);
+}
+.chat-table tbody tr:last-child > * {
+  border-bottom: none;
+}
+.chat-table-missing {
+  color: var(--text-subtle);
+  font-style: italic;
+}
+.chat-table-arrows {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+.chat-table-arrows .chat-action:disabled {
+  display: inline-grid;
+  opacity: 0.35;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-table-scroll {
+    scroll-behavior: auto;
+  }
+  .chat-table-frame::after,
+  .chat-table th:first-child {
+    transition: none;
+  }
+}

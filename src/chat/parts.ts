@@ -10,6 +10,7 @@ import { ExplainBackPromptCard } from './ExplainBackPromptCard';
 import { QuizReviewCard } from './QuizReviewCard';
 import { SubCourseLine } from './SubCourseLine';
 import { SubCourseToolCard } from './SubCourseToolCard';
+import { TableToolCard } from './TableToolCard';
 import { guardToolCard } from './ToolCardGuard';
 
 const guardedEditCard = guardToolCard(CourseEditToolCard, 'The edit did not go through, so the course is unchanged.');
@@ -23,6 +24,7 @@ export const ASSISTANT_PARTS = {
       show_courses: guardToolCard(CoursesToolCard),
       draw_diagram: guardToolCard(DiagramToolCard),
       draw_chart: guardToolCard(ChartToolCard),
+      draw_table: guardToolCard(TableToolCard),
       quiz_review: guardToolCard(QuizReviewCard),
       explain_back: guardToolCard(ExplainBackPromptCard),
       explain_back_grade: guardToolCard(ExplainBackGradeCard),
