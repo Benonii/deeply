@@ -292,10 +292,12 @@ export const create = mutation({
 
 export const rename = mutation({
   args: { chatId: v.string(), title: v.string() },
-  handler: async (context, { chatId, title }): Promise<void> => {
+  handler: async (context, { chatId, title }): Promise<boolean> => {
     const ownerId = await readOwnerId(context);
     const chat = ownerId ? await loadChatForOwner(context, ownerId, chatId) : null;
-    if (chat) await context.db.patch(chat._id, { title: readChatTitle(title) });
+    if (!chat) return false;
+    await context.db.patch(chat._id, { title: readChatTitle(title) });
+    return true;
   }
 });
 

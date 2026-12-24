@@ -126,7 +126,8 @@ export function useRenameChat(chatId: string, currentTitle: string, onRenamed: (
     setIsSaving(true);
     setProblem(null);
     try {
-      await renameChat({ chatId, title: chatRename.title });
+      const isRenamed: boolean = await renameChat({ chatId, title: chatRename.title });
+      if (!isRenamed) return setProblem(SAVE_FAILED_PROBLEM);
       onRenamed();
     } catch (caughtError) {
       console.error(caughtError instanceof Error ? caughtError.message : String(caughtError));

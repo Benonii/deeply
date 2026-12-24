@@ -27,7 +27,7 @@ export const ChatRenameDialog = ({ chatId, title, onClose }: ChatRenameDialogPro
 
   const save = (event: FormEvent) => {
     event.preventDefault();
-    if (!isSaving) void rename(name);
+    void rename(name);
   };
 
   return (
@@ -69,7 +69,7 @@ export const ChatRenameDialog = ({ chatId, title, onClose }: ChatRenameDialogPro
             {isSaving ? 'Saving…' : 'Save'}
           </button>
           <button className="chat-dialog-button is-quiet" type="button" onClick={close}>
-            Cancel
+            {isSaving ? 'Close' : 'Cancel'}
           </button>
         </div>
       </form>
