@@ -14,13 +14,7 @@ import { buildChatTools } from './tools';
 import type { CourseSource } from '../player/types';
 import type { ChatToolContext } from './types';
 
-const source: CourseSource = {
-  title: pythonGeneratorsCourse.pack.title,
-  tagline: pythonGeneratorsCourse.pack.tagline,
-  summary: pythonGeneratorsCourse.pack.summary,
-  map: pythonGeneratorsCourse.map,
-  modules: pythonGeneratorsCourse.pack.modules
-};
+const source: CourseSource = { ...pythonGeneratorsCourse.pack, map: pythonGeneratorsCourse.map };
 
 const tools = buildChatTools({
   actionContext: {} as ChatToolContext['actionContext'],

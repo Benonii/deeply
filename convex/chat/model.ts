@@ -11,8 +11,6 @@ import type { ChatContext, ChatPrompt, ChatTextRequest } from './types';
 
 const CACHED_PROVIDER_OPTIONS = { anthropic: { cacheControl: { type: 'ephemeral' } } };
 
-export const REPLY_EFFORT: ModelEffort = 'medium';
-
 const SHORT_TEXT_EFFORT: ModelEffort = 'low';
 
 export function selectChatModel(effort: ModelEffort, promptCacheKey?: string) {

@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { pythonGeneratorsCourse } from '../lib/fixtures/pythonGenerators';
 import { buildChatContext } from './context';
 import { SITUATION_NOTE_TAG } from './contextLayers';
-import { buildChatPrompt, REPLY_EFFORT, selectChatModel } from './model';
+import { buildChatPrompt, selectChatModel } from './model';
 
 import type { ModelMessage } from 'ai';
 import type { StoredChatRow } from '../lib/types';
@@ -126,7 +126,7 @@ describe('the chat prompt order', () => {
 
 describe('the chat model options', () => {
   it('keys the OpenAI prompt cache by chat id', () => {
-    assert.equal(selectChatModel(REPLY_EFFORT, 'chat-1').providerOptions?.openai.promptCacheKey, 'chat-1');
+    assert.equal(selectChatModel('low', 'chat-1').providerOptions?.openai.promptCacheKey, 'chat-1');
   });
 
   it('asks either provider for the effort the caller chose', () => {

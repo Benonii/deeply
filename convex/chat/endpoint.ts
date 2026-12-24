@@ -11,18 +11,20 @@ import { rateLimiter } from '../rateLimits';
 import { respondWithExplainBackGrade } from './explainBackTurn';
 import { loadChatContext } from './images';
 import { buildChatPrompt, logChatContext, logChatUsage } from './model';
-import { REPLY_EFFORT, selectChatModel } from './model';
+import { selectChatModel } from './model';
 import { buildChatTools } from './tools';
 import { readCourseEditScope } from './courseEditTools';
 import { chatRequestBody } from './validators';
 
 import type { Id } from '../_generated/dataModel';
 import type { ActionCtx } from '../_generated/server';
-import type { PanePosition } from '../lib/types';
+import type { ModelEffort, PanePosition } from '../lib/types';
 
 const MAX_OUTPUT_TOKENS = 6000;
 
 const MAX_STEPS = 8;
+
+const REPLY_EFFORT: ModelEffort = 'medium';
 
 const FALLBACK_DEVICE_ID = 'chat';
 
