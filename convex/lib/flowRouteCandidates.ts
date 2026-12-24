@@ -13,6 +13,7 @@ const FACING_SIDES: [FlowSide, FlowSide][] = [
 ];
 const CHANNEL_SHIFTS = [0, -14, 14, -28, 28];
 const LOOP_CLEARANCES = [30, 46];
+const SELF_LOOP_PORT_SHIFT = 8;
 
 function measureGap(source: FlowNodeBox, target: FlowNodeBox, startSide: FlowSide): number {
   if (startSide === 'right') return target.left - source.right;
@@ -87,14 +88,15 @@ function findLoopChannel(source: FlowNodeBox, target: FlowNodeBox, side: FlowSid
 }
 
 function listLoopCandidates(source: FlowNodeBox, target: FlowNodeBox): FlowRouteCandidate[] {
+  const portShift = source === target ? SELF_LOOP_PORT_SHIFT : 0;
   return SIDES.flatMap((side) =>
     LOOP_CLEARANCES.map((clearance) => ({
       startSide: side,
       endSide: side,
       shape: 'channel' as const,
       channel: findLoopChannel(source, target, side, clearance),
-      startOffset: 0,
-      endOffset: 0
+      startOffset: -portShift,
+      endOffset: portShift
     }))
   );
 }

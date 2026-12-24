@@ -5,10 +5,10 @@ import { DrawnDiagram } from './DiagramToolCard';
 import { PaneIcon } from './PaneIcon';
 import { useEscapeToClose } from './paneHooks';
 
-import type { ChatDiagram } from '../../convex/lib/types';
+import type { DrawableDiagram } from '../../convex/lib/types';
 
 interface DiagramPaneProps {
-  diagram: ChatDiagram;
+  diagram: DrawableDiagram;
   isSheet: boolean;
   isClosing: boolean;
   onClose: () => void;

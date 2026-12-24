@@ -1008,9 +1008,16 @@
   margin: 0;
 }
 .chat-diagram .flow-canvas svg {
-  min-width: var(--diagram-smallest-width);
-  max-width: var(--diagram-canvas-width);
-  margin: 0 auto;
+  min-width: 0;
+}
+.chat-diagram .flow-text:only-child {
+  grid-column: 1 / -1;
+}
+.chat-diagram .packet {
+  r: 4px;
+}
+.chat-diagram .edge.on path {
+  stroke-width: 1.8;
 }
 .chat-diagram .node.has-step {
   cursor: pointer;
