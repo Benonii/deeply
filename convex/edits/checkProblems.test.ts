@@ -49,6 +49,14 @@ describe('a split of a section with problems it already had', () => {
     assert.equal(listNewFixNotes(edited, baseline).length, 2);
   });
 
+  it('does not mix up a new section whose id is part of the old one', () => {
+    const report = buildReport('order', [{ where: 'running-out/Start', message: 'uses a term too early' }]);
+    const running = { oldSectionId: 'running-out', newSectionId: 'running' };
+    assert.deepEqual(listNewFixNotes(report, report, running), []);
+    const renamed = buildReport('order', [{ where: 'running/Start', message: 'uses a term too early' }]);
+    assert.deepEqual(listNewFixNotes(renamed, report, running), []);
+  });
+
   it('does not report quiz grouping again because there is one more section', () => {
     const readGrouping = (sectionCount: number) => ({
       where: 'end/block 2',

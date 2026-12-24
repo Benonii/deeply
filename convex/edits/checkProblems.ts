@@ -22,7 +22,8 @@ function hidePositions(text: string): string {
 }
 
 function nameOldSection(text: string, moved: MovedSection | null): string {
-  return moved ? text.replaceAll(moved.newSectionId, moved.oldSectionId) : text;
+  if (!moved) return text;
+  return text.replace(new RegExp(`(?<![\\w-])${moved.newSectionId}(?![\\w-])`, 'g'), moved.oldSectionId);
 }
 
 function readProblemKey({ where, message, size }: CheckProblem, moved: MovedSection | null): string {

@@ -89,6 +89,22 @@ describe('an edit that is too long for one section', () => {
   });
 });
 
+describe('edits called together in one step', () => {
+  it('run one after another, so none is refused because another one saved', async () => {
+    const tools = buildTools(await seedEditableCourse(), { ...openRunningOut, sectionId: 'two-calls' });
+    const outcomes = await Promise.all([
+      callTool(tools, 'split_section', { moveBlocks: [2, 3], newTitle: 'By hand', reason }),
+      callTool(tools, 'add_example', { afterBlock: 1, blocks: [{ type: 'p', text: 'A list is iterable.' }], reason }),
+      callTool(tools, 'add_example', {
+        afterBlock: 1,
+        blocks: [{ type: 'p', text: 'A string is iterable too.' }],
+        reason
+      })
+    ]);
+    outcomes.forEach(expectSaved);
+  });
+});
+
 describe('the block numbers an edit uses', () => {
   it('are in the open module the model reads', () => {
     const source = { title: 'Generators', tagline: '', summary: '', map: null, modules: [iteratorProtocolModule] };

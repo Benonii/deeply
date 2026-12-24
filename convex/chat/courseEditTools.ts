@@ -72,6 +72,12 @@ export function buildCourseEditTools(runContext: EditRunContext) {
       blocksNow: describeEditedSections(pack, change)
     };
   };
+  let lastEdit: Promise<unknown> = Promise.resolve();
+  const runInTurn = (run: () => Promise<CourseEditOutcome>): Promise<CourseEditOutcome> => {
+    const outcome = lastEdit.then(run, run);
+    lastEdit = outcome;
+    return outcome;
+  };
   const buildEditTool = <Input>(
     description: string,
     schema: z.ZodType<Input>,
@@ -80,7 +86,7 @@ export function buildCourseEditTools(runContext: EditRunContext) {
     tool({
       description: `${description} ${CHECKED_NOTE}`,
       inputSchema: jsonSchema<unknown>(() => zodSchema(schema).jsonSchema),
-      execute: (input) => runTool(schema.safeParse(input), toEdit),
+      execute: (input) => runInTurn(() => runTool(schema.safeParse(input), toEdit)),
       toModelOutput: ({ output }) => describeOutcomeForModel(output)
     });
   return {
