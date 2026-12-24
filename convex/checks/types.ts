@@ -29,9 +29,9 @@ export type CheckStage = 'code' | 'network' | 'agent';
 export type CheckMode = 'on' | 'off' | 'shadow';
 
 export interface CheckProblem {
-  size?: number;
   where: string;
   message: string;
+  size?: number;
 }
 
 export interface CheckOutcome {

@@ -41,19 +41,6 @@ export function describeOutcomeForModel(outcome: CourseEditOutcome): ToolResultO
   return { type: 'json', value: { kind: 'saved', where: change.where, summary, reason, blocksNow } };
 }
 
-function buildEditTool<Input>(
-  description: string,
-  schema: z.ZodType<Input>,
-  runInput: (parsed: z.ZodSafeParseResult<Input>) => Promise<CourseEditOutcome>
-) {
-  return tool({
-    description: `${description} ${CHECKED_NOTE}`,
-    inputSchema: jsonSchema<unknown>(() => zodSchema(schema).jsonSchema),
-    execute: (input) => runInput(schema.safeParse(input)),
-    toModelOutput: ({ output }) => describeOutcomeForModel(output)
-  });
-}
-
 export function buildCourseEditTools(runContext: EditRunContext) {
   let failedTries = 0;
   const refuse = (notes: string[]): CourseEditOutcome => {
@@ -85,36 +72,47 @@ export function buildCourseEditTools(runContext: EditRunContext) {
       blocksNow: describeEditedSections(pack, change)
     };
   };
+  const buildEditTool = <Input>(
+    description: string,
+    schema: z.ZodType<Input>,
+    toEdit: (input: Input) => CourseEditInput
+  ) =>
+    tool({
+      description: `${description} ${CHECKED_NOTE}`,
+      inputSchema: jsonSchema<unknown>(() => zodSchema(schema).jsonSchema),
+      execute: (input) => runTool(schema.safeParse(input), toEdit),
+      toModelOutput: ({ output }) => describeOutcomeForModel(output)
+    });
   return {
     rewrite_section: buildEditTool(
       `Rewrite one section of the module open in the pane, when the person finds it confusing or wrong, or change the prompt or rubric of its explain-back. Send the whole new section. ${WORD_LIMIT_NOTE} When it needs more, call split_section first, then rewrite each part. ${BLOCK_NUMBERS_NOTE}`,
       rewriteSectionInput,
-      (parsed) => runTool(parsed, (input) => ({ tool: 'rewrite_section', input }))
+      (input) => ({ tool: 'rewrite_section', input })
     ),
     split_section: buildEditTool(
       `Move some blocks of one section of the module open in the pane, unchanged, into a new section right after it. Use it when an edit is refused because a section is too long, or when the person asks to split a section or an edit. Then change each part with its own edit, one at a time. ${BLOCK_NUMBERS_NOTE}`,
       splitSectionInput,
-      (parsed) => runTool(parsed, (input) => ({ tool: 'split_section', input }))
+      (input) => ({ tool: 'split_section', input })
     ),
     add_example: buildEditTool(
       'Add a worked example, in prose or code, to a section of the module open in the pane.',
       addExampleInput,
-      (parsed) => runTool(parsed, (input) => ({ tool: 'add_example', input }))
+      (input) => ({ tool: 'add_example', input })
     ),
     fix_code_sample: buildEditTool(
       'Replace one code sample of the module open in the pane, with its exact printed output when it runs in the reader.',
       fixCodeSampleInput,
-      (parsed) => runTool(parsed, (input) => ({ tool: 'fix_code_sample', input }))
+      (input) => ({ tool: 'fix_code_sample', input })
     ),
     fix_quiz_question: buildEditTool(
       'Fix one quiz question of the module open in the pane: its wording, options, right answer and explanation.',
       fixQuizQuestionInput,
-      (parsed) => runTool(parsed, (input) => ({ tool: 'fix_quiz_question', input }))
+      (input) => ({ tool: 'fix_quiz_question', input })
     ),
     add_term: buildEditTool(
       'Add a glossary entry for a word the course uses without defining it. The server marks its first use in the course.',
       addTermInput,
-      (parsed) => runTool(parsed, (input) => ({ tool: 'add_term', input }))
+      (input) => ({ tool: 'add_term', input })
     )
   };
 }
