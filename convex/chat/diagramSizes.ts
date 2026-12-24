@@ -5,11 +5,11 @@ import { EDGE_LABEL_LINE_HEIGHT, measureWidestLabelWord } from '../lib/flowLabel
 
 import type { DiagramColumns, DrawableDiagram, DrawableDiagramNode, FlowEdge } from '../lib/types';
 
-const SMALLEST_NODE_WIDTH = 74;
+const SMALLEST_NODE_WIDTH = 72;
 
 const NODE_TEXT_PADDING = 24;
 
-const COLUMN_GAPS = { smallest: 32, largest: 104, aroundLabel: 24 };
+const COLUMN_GAPS = { smallest: 36, largest: 104, aroundLabel: 24 };
 
 const ROW_GAP = { smallest: 46, aroundLabel: 18 };
 
