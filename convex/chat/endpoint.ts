@@ -12,6 +12,7 @@ import { respondWithExplainBackGrade } from './explainBackTurn';
 import { loadChatContext } from './images';
 import { buildChatPrompt, logChatContext, logChatUsage } from './model';
 import { selectChatModel } from './model';
+import { endInWords } from './lastStep';
 import { buildChatTools } from './tools';
 import { readCourseEditScope } from './courseEditTools';
 import { chatRequestBody } from './validators';
@@ -90,6 +91,7 @@ async function streamReply(actionContext: ActionCtx, replyRequest: ReplyRequest)
       learnerCourseId: turnData.learnerCourseId
     }),
     stopWhen: stepCountIs(MAX_STEPS),
+    prepareStep: endInWords(MAX_STEPS),
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     abortSignal,
     onEnd: ({ totalUsage }) => logChatUsage(chatId, totalUsage)

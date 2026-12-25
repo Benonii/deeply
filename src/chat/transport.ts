@@ -1,7 +1,7 @@
 import { AssistantChatTransport } from '@assistant-ui/react-ai-sdk';
 
 import { fetchConvexAuthToken } from '../lib/api';
-import { deviceId } from '../platform/convexClient';
+import { deviceId } from '../platform/browserLearner';
 import { buildChatRequestBody } from './chatRequest';
 
 const CHAT_API_PATH = '/api/chat';

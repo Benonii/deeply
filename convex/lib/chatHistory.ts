@@ -7,6 +7,7 @@ import { DRAW_CHART_PART_TYPE, DRAW_DIAGRAM_PART_TYPE, DRAW_TABLE_PART_TYPE } fr
 import { EXPLAIN_BACK_GRADE_PART_TYPE, EXPLAIN_BACK_PART_TYPE } from './chatParts';
 import { QUIZ_REVIEW_PART_TYPE, QUOTE_PART_TYPE } from './chatParts';
 import { formatQuizReviewForModel } from './quizReview';
+import { COURSE_EDIT_TOOLS, refusedEditOutcome } from '../edits/validators';
 
 import type { FilePart, ModelMessage, TextPart } from 'ai';
 import type { ChatChart, ChatDiagram, ChatTable } from './types';
@@ -14,6 +15,10 @@ import type { DrawDiagramOutcome, ExplainBackGradeView, ExplainBackPrompt } from
 import type { ChatImageContent, ChatQuoteData, QuizReview, StoredChatRow } from './types';
 
 const TOOL_RESULT_PREVIEW_LENGTH = 200;
+
+const EDIT_NOTES_LENGTH = 2000;
+
+const COURSE_EDIT_TOOL_NAMES = new Set<string>(COURSE_EDIT_TOOLS);
 
 interface LoosePart {
   type?: unknown;
@@ -66,8 +71,12 @@ function formatToolPart(type: string, part: LoosePart): string {
   if (type === DRAW_CHART_PART_TYPE) return formatDrawingPart(part, describeChart);
   if (type === DRAW_TABLE_PART_TYPE) return formatDrawingPart(part, describeTable);
   const toolName = type.slice('tool-'.length);
+  const calledWith = `${toolName} ${JSON.stringify(part.input ?? {})}`;
+  const refused = COURSE_EDIT_TOOL_NAMES.has(toolName) ? refusedEditOutcome.safeParse(toolOutput).data : undefined;
+  if (refused)
+    return `[${calledWith} was refused and saved nothing: ${shorten(refused.notes.join(' '), EDIT_NOTES_LENGTH)}]`;
   const preview = shorten(JSON.stringify(toolOutput ?? null), TOOL_RESULT_PREVIEW_LENGTH);
-  return `[${toolName} ${JSON.stringify(part.input ?? {})} returned ${preview}]`;
+  return `[${calledWith} returned ${preview}]`;
 }
 
 function formatPart(part: unknown, captions: ReadonlyMap<string, string>): string {

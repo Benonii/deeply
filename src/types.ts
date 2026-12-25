@@ -856,6 +856,13 @@ export interface VoiceRecordingOptions {
 
 export type ChatDeleteStep = { kind: 'confirm' } | { kind: 'choose'; subCourseCount: number };
 
+export type ChatHeaderDialog = 'rename' | 'delete';
+
+export type ChatRename =
+  | { kind: 'changed'; title: string }
+  | { kind: 'unchanged' }
+  | { kind: 'rejected'; problem: string };
+
 export interface SubCourseChoiceLabels {
   question: string;
   deleteLabel: string;

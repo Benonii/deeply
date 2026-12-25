@@ -45,6 +45,9 @@
   height: var(--visible-height);
   overflow: hidden;
 }
+:root[data-keyboard='open'] .chat-shell.is-chat-over {
+  contain: layout;
+}
 :root[data-keyboard='open'] .chat-main {
   height: 100%;
 }
@@ -303,6 +306,9 @@
 .chat-head-more {
   position: relative;
   margin-left: auto;
+}
+.cpane-menu.chat-head-more {
+  flex: none;
 }
 .cpane-menu-list.chat-head-menu {
   right: 0;
@@ -1420,12 +1426,11 @@
 }
 .cbrief-start {
   justify-self: start;
-  margin-top: 4px;
 }
 .cbrief-howto {
   display: grid;
   gap: 10px;
-  margin: 8px 0 0;
+  margin: 0;
   padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -1447,7 +1452,7 @@
 .cbrief-modules {
   display: grid;
   gap: 6px;
-  margin: 4px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }

@@ -46,12 +46,23 @@ function buildRange(conditions: RangeCondition[]) {
   return range;
 }
 
+function buildRowFilter() {
+  return {
+    field: (field: string) => field,
+    eq: (field: string, expected: unknown) => (row: StoredRow) => compareValues(row[field], expected) === 0
+  };
+}
+
 function buildQuery(readRows: () => StoredRow[], table: string) {
   const conditions: RangeCondition[] = [];
+  const rowFilters: ((row: StoredRow) => boolean)[] = [];
   let sortFields = ['_creationTime'];
   let isDescending = false;
   const readMatches = () => {
-    const matches = readRows().filter((row) => conditions.every(({ field, compare }) => compare(row[field])));
+    const matches = readRows().filter(
+      (row) =>
+        conditions.every(({ field, compare }) => compare(row[field])) && rowFilters.every((isKept) => isKept(row))
+    );
     const sorted = matches.sort((left, right) => {
       for (const field of sortFields) {
         const order = compareValues(left[field], right[field]);
@@ -65,6 +76,10 @@ function buildQuery(readRows: () => StoredRow[], table: string) {
     withIndex: (indexName: string, describeRange?: (range: ReturnType<typeof buildRange>) => unknown) => {
       sortFields = readIndexFields(table, indexName);
       describeRange?.(buildRange(conditions));
+      return builder;
+    },
+    filter: (describeFilter: (row: ReturnType<typeof buildRowFilter>) => (row: StoredRow) => boolean) => {
+      rowFilters.push(describeFilter(buildRowFilter()));
       return builder;
     },
     order: (direction: 'asc' | 'desc') => {
