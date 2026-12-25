@@ -75,13 +75,24 @@ function buildSearch(conditions: RangeCondition[], onQuery: (field: string, quer
   return search;
 }
 
+function buildRowFilter() {
+  return {
+    field: (field: string) => field,
+    eq: (field: string, expected: unknown) => (row: StoredRow) => compareValues(row[field], expected) === 0
+  };
+}
+
 function buildQuery(readRows: () => StoredRow[], table: string) {
   const conditions: RangeCondition[] = [];
+  const rowFilters: ((row: StoredRow) => boolean)[] = [];
   let sortFields = ['_creationTime'];
   let isDescending = false;
   let readRelevance: ((row: StoredRow) => number) | null = null;
   const readMatches = () => {
-    const matches = readRows().filter((row) => conditions.every(({ field, compare }) => compare(row[field])));
+    const matches = readRows().filter(
+      (row) =>
+        conditions.every(({ field, compare }) => compare(row[field])) && rowFilters.every((isKept) => isKept(row))
+    );
     if (readRelevance) {
       const scored = readRelevance;
       return matches.filter((row) => scored(row) > 0).sort((left, right) => scored(right) - scored(left));
@@ -109,6 +120,10 @@ function buildQuery(readRows: () => StoredRow[], table: string) {
           readRelevance = (row) => countSearchWords(row[field], query);
         })
       );
+      return builder;
+    },
+    filter: (describeFilter: (row: ReturnType<typeof buildRowFilter>) => (row: StoredRow) => boolean) => {
+      rowFilters.push(describeFilter(buildRowFilter()));
       return builder;
     },
     order: (direction: 'asc' | 'desc') => {

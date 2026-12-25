@@ -71,6 +71,7 @@ const CONVEX_FUNCTION_SHAPES: Record<string, string[]> = {
 
 const AI_SDK_MESSAGE_PARTS: Record<string, string[]> = {
   'convex/chat/context.test.ts': ['data'],
+  'convex/chat/courseEditRetries.test.ts': ['output'],
   'convex/chat/diagram.test.ts': ['output'],
   'convex/chat/explainBackTurn.ts': ['output'],
   'convex/explainBacks.ts': ['output'],

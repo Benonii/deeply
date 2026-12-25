@@ -12,12 +12,12 @@ import { useActiveChatId } from './chatHooks';
 import { readSubCourseDecision, saveSubCourseDecision } from './subCourseStore';
 
 import type { ToolCallMessagePartProps } from '@assistant-ui/react';
-import type { ChatListRow, ProposeSubCourseOutcome } from '../../convex/lib/types';
+import type { ProposeSubCourseOutcome, SubCourseListRow } from '../../convex/lib/types';
 import type { SubCourseDecision } from '../types';
 
-function findStartedChatId(subCourses: ChatListRow[] | undefined, topic: string): string | null {
+function findStartedChatId(subCourses: SubCourseListRow[] | undefined, topic: string): string | null {
   const title = readChatTitle(topic);
-  return subCourses?.find((row) => row.title === title)?.id ?? null;
+  return subCourses?.find((row) => readChatTitle(row.topic) === title)?.id ?? null;
 }
 
 export const SubCourseToolCard = ({
@@ -28,7 +28,7 @@ export const SubCourseToolCard = ({
   const chatId = useActiveChatId();
   const [decision, setDecision] = useState<SubCourseDecision | null>(() => readSubCourseDecision(toolCallId));
   const [isWantedAnyway, setIsWantedAnyway] = useState(false);
-  const subCourses = useQuery(anyApi.subCourses.list, chatId ? { chatId } : 'skip') as ChatListRow[] | undefined;
+  const subCourses = useQuery(anyApi.subCourses.list, chatId ? { chatId } : 'skip') as SubCourseListRow[] | undefined;
   if (status.type === 'incomplete') return <p className="chat-note">That sub-course could not be offered.</p>;
   if (!result || !chatId || (subCourses === undefined && !decision)) return <CourseCardSkeleton />;
   if (result.kind === 'rejected') return <p className="chat-note">{result.problem}</p>;

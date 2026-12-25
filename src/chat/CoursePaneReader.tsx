@@ -4,7 +4,7 @@ import { LearningHostContext } from '../engine/learningHost';
 import { LessonContext, useLessonState } from '../engine/lesson';
 import { setProgressNamespace } from '../engine/progress';
 import { readThemedStyle, useBrandFonts } from '../engine/theme';
-import { deviceId } from '../platform/convexClient';
+import { deviceId } from '../platform/browserLearner';
 import { ModulePage } from '../platform/CoursePages';
 import { PaneQuiz } from './PaneQuiz';
 import { readNextModule } from './paneQuizResult';
@@ -42,7 +42,7 @@ export const CoursePaneReader = ({
   onOpenQuiz,
   onClose
 }: CoursePaneReaderProps) => {
-  const learnerDeviceID = useMemo(deviceId, []);
+  const learnerDeviceID = deviceId();
   const scrollReference = useRef<HTMLDivElement>(null);
   const style = useMemo(() => readThemedStyle(course.brand), [course.brand]);
   useBrandFonts(course.brand);

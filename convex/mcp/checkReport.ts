@@ -42,3 +42,14 @@ export function describeVerdict(verdict: ModuleVerdict, moduleId: string, attemp
     'The course can publish with it. Send a fixed pack whenever you have one and the mark comes off.'
   ];
 }
+
+export function toCheckRunRow({ checkId, version, mode, pass, problems, fixNote }: CheckResult) {
+  return {
+    checkId,
+    version,
+    mode,
+    pass,
+    problems: problems.map(({ where, message }) => ({ where, message })),
+    fixNote
+  };
+}

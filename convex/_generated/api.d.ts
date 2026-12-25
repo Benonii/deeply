@@ -26,6 +26,7 @@ import type * as chat_explainBackTurn from "../chat/explainBackTurn.js";
 import type * as chat_fake from "../chat/fake.js";
 import type * as chat_fakeReplies from "../chat/fakeReplies.js";
 import type * as chat_images from "../chat/images.js";
+import type * as chat_lastStep from "../chat/lastStep.js";
 import type * as chat_memory from "../chat/memory.js";
 import type * as chat_model from "../chat/model.js";
 import type * as chat_prompt from "../chat/prompt.js";
@@ -169,6 +170,7 @@ import type * as edits_proseDiff from "../edits/proseDiff.js";
 import type * as edits_rows from "../edits/rows.js";
 import type * as edits_run from "../edits/run.js";
 import type * as edits_sectionEdits from "../edits/sectionEdits.js";
+import type * as edits_sectionSplit from "../edits/sectionSplit.js";
 import type * as edits_termEdits from "../edits/termEdits.js";
 import type * as edits_textDiff from "../edits/textDiff.js";
 import type * as edits_types from "../edits/types.js";
@@ -294,6 +296,7 @@ import type * as lib_retiredCourses_crdts_modules_timeCausality from "../lib/ret
 import type * as lib_retiredCourses_crdts_modules_whySync from "../lib/retiredCourses/crdts/modules/whySync.js";
 import type * as lib_retiredCourses_index from "../lib/retiredCourses/index.js";
 import type * as lib_runnerOutput from "../lib/runnerOutput.js";
+import type * as lib_schemaProblems from "../lib/schemaProblems.js";
 import type * as lib_sequenceGeometry from "../lib/sequenceGeometry.js";
 import type * as lib_serverBuilds from "../lib/serverBuilds.js";
 import type * as lib_simplifyPassage from "../lib/simplifyPassage.js";
@@ -379,6 +382,7 @@ declare const fullApi: ApiFromModules<{
   "chat/fake": typeof chat_fake;
   "chat/fakeReplies": typeof chat_fakeReplies;
   "chat/images": typeof chat_images;
+  "chat/lastStep": typeof chat_lastStep;
   "chat/memory": typeof chat_memory;
   "chat/model": typeof chat_model;
   "chat/prompt": typeof chat_prompt;
@@ -522,6 +526,7 @@ declare const fullApi: ApiFromModules<{
   "edits/rows": typeof edits_rows;
   "edits/run": typeof edits_run;
   "edits/sectionEdits": typeof edits_sectionEdits;
+  "edits/sectionSplit": typeof edits_sectionSplit;
   "edits/termEdits": typeof edits_termEdits;
   "edits/textDiff": typeof edits_textDiff;
   "edits/types": typeof edits_types;
@@ -647,6 +652,7 @@ declare const fullApi: ApiFromModules<{
   "lib/retiredCourses/crdts/modules/whySync": typeof lib_retiredCourses_crdts_modules_whySync;
   "lib/retiredCourses/index": typeof lib_retiredCourses_index;
   "lib/runnerOutput": typeof lib_runnerOutput;
+  "lib/schemaProblems": typeof lib_schemaProblems;
   "lib/sequenceGeometry": typeof lib_sequenceGeometry;
   "lib/serverBuilds": typeof lib_serverBuilds;
   "lib/simplifyPassage": typeof lib_simplifyPassage;
