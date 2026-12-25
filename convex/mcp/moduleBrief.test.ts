@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { checkQuizRepeats } from '../checks/quizRepeats/check';
 import { CHECK_REGISTRY } from '../checks/registry';
 import { pythonGeneratorsMap } from '../lib/fixtures/pythonGeneratorsMap';
 import { iteratorProtocolModule, writingGeneratorsModule } from '../lib/fixtures/pythonGeneratorsModules';
 import { CODE_LOGIC_RULE, codeLogicPrompt } from '../checks/codeLogic/prompt';
 import { codeRunsPrompt } from '../checks/codeRuns/prompt';
 import { readableNamesRule } from '../checks/readableNames/prompt';
-import { MODULE_RULES, modulePrompt } from '../generate/prompts';
-import { QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE, TAUGHT_BEFORE_USE_RULE } from '../lib/writingRules';
+import { fakeModule } from '../generate/fake';
+import { MODULE_RULES, MODULE_SHAPE, modulePrompt } from '../generate/prompts';
+import { lintModule } from '../lib/courseSchema';
+import { lintQuizLength } from '../lib/quizList';
+import { QUIZ_LIST_RULE, QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE, TAUGHT_BEFORE_USE_RULE } from '../lib/writingRules';
 import { buildModuleBrief, listGlossaryTerms } from './moduleBrief';
 
 const firstPlan = pythonGeneratorsMap.modules[0];
@@ -55,9 +59,27 @@ describe('the writing brief', () => {
 });
 
 describe('the quiz list', () => {
-  it('stays out of the brief until writers are asked for it', () => {
+  it('is asked for in the brief, with its length, its rules and its check', () => {
     const brief = buildModuleBrief({ map: pythonGeneratorsMap, plan: secondPlan, earlierModules });
-    assert.doesNotMatch(brief, /quiz-repeats|"quiz":|final quiz/);
+    assert.match(brief, /The quiz list has 3 to 5 questions/);
+    assert.ok(brief.includes(QUIZ_LIST_RULE));
+    assert.match(brief, /need no answer from you: .*quiz-repeats/);
+    assert.match(brief, /"required":\["id","n",[^\]]*"quiz"/);
+    const shortBrief = buildModuleBrief({ map: pythonGeneratorsMap, plan: secondPlan, earlierModules, size: 'brief' });
+    assert.match(shortBrief, /The quiz list has exactly 2 questions/);
+    assert.doesNotMatch(shortBrief, /quiz list has 3/);
+  });
+
+  it('is asked of the server writer in the same words', () => {
+    assert.ok(MODULE_RULES.includes(QUIZ_LIST_RULE));
+    assert.match(MODULE_SHAPE, /"quiz": QuizQuestion\[\]/);
+  });
+
+  it('is part of the fake module, which passes the same rules', () => {
+    const outline = { id: 'fixture', title: 'Fixture', kicker: '', summary: '', minutes: 20, plan: '', files: [] };
+    const pack = fakeModule(outline, 1);
+    assert.deepEqual([...lintModule(pack, new Set()), ...lintQuizLength(pack)], []);
+    assert.equal(checkQuizRepeats(pack, [{ ...pack, id: 'twin' }]).pass, true);
   });
 });
 

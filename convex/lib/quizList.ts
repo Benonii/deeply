@@ -18,9 +18,20 @@ export function lintQuizList(pack: ModulePack): string[] {
   return errors;
 }
 
+const QUESTION_SHAPE =
+  '{ "id": "short-name", "sectionId": "the section that teaches the answer", "q": "...", "options": ["...", "...", "..."], "answer": 0, "explain": "...", "conceptId": "..." }';
+
+export function describeQuizLength(size?: 'brief' | null): string {
+  const { fewest, most } = QUIZ_LENGTH_RANGE;
+  return size === 'brief' ? `exactly ${FEWEST_QUIZ_QUESTIONS} questions` : `${fewest} to ${most} questions`;
+}
+
 export function lintQuizLength(pack: ModulePack, size?: 'brief' | null): string[] {
   const count = pack.quiz?.length;
-  if (count === undefined) return [];
+  if (count === undefined)
+    return [
+      `the module has no quiz list. Add "quiz" next to "sections" with ${describeQuizLength(size)} that no quick check asks. One question looks like ${QUESTION_SHAPE}`
+    ];
   if (size === 'brief')
     return count === FEWEST_QUIZ_QUESTIONS
       ? []

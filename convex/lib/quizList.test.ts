@@ -37,8 +37,8 @@ describe('the quiz list of a module', () => {
   });
 
   it('holds three to five questions, or two in a brief', () => {
-    assert.deepEqual(lintQuizLength(noQuizList), []);
-    assert.deepEqual(lintQuizLength(noQuizList, 'brief'), []);
+    assert.match(lintQuizLength(noQuizList).join(), /no quiz list\. Add "quiz" .* with 3 to 5 questions .*"sectionId"/);
+    assert.match(lintQuizLength(noQuizList, 'brief').join(), /no quiz list\. .* with exactly 2 questions/);
     assert.deepEqual(lintQuizLength(repeatsOwnCheck), []);
     assert.deepEqual(lintQuizLength(passing, 'brief'), []);
     assert.deepEqual(lintQuizLength(passing), ['a quiz has 3 to 5 questions, this one has 2']);

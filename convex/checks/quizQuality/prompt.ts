@@ -5,7 +5,8 @@ For each quiz in this module, say whether its wrong options are mistakes a learn
 Code already checks the mechanical side: one concept tagged, the answer in range, three to five
 options, no option repeated. Your job is the one part code cannot see.
 
-Number the \`check\` blocks of the module from 1, in the order they appear across sections. For each:
+Number the \`check\` blocks of the module from 1, in the order they appear across sections. Then go on
+counting through the questions of the module's \`quiz\` list, in the order of the list. For each:
 
 1. Read the question and the correct option.
 2. Take each wrong option in turn and ask: would a learner who half-understands this topic pick it?

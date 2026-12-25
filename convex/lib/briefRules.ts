@@ -1,3 +1,5 @@
+import { describeQuizLength } from './quizList';
+
 import type { ConceptMap } from './conceptMapSchema';
 import type { ModulePack } from './courseSchema';
 
@@ -15,7 +17,7 @@ export const BRIEF_MODULE_RULES = [
   '- Add a flow block when the idea has parts or steps, with 4 to 6 steps. Leave it out when it has none.',
   '- Add a compare block when the question weighs options.',
   '- Exactly one warn callout, with the most common mistake or gotcha.',
-  '- Exactly one check block, right after the content it tests. No explainback block.',
+  `- Exactly one check block, right after the content it tests, and ${describeQuizLength('brief')} in the quiz list. No explainback block.`,
   '- Find one video for the main concept with find_videos and score_videos, and paste the block it returns into the section that teaches that concept. Add one article only when it adds something the video does not.',
   '- No code samples unless the question is about code.',
   ''
