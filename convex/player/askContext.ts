@@ -134,7 +134,8 @@ export function buildModuleText(pack: ModulePack, sectionId: string, limits: Mod
   for (const section of ordered) {
     const isSelected = section.id === sectionId;
     const limit = isSelected ? limits.selectedCharacters : limits.nearbyCharacters;
-    const rendered = renderSection(section, limit, isSelected ? limits.selectedMarker : '', limits.hasBlockNumbers);
+    const hasBlockNumbers = limits.hasBlockNumbers && pack.sections.includes(section);
+    const rendered = renderSection(section, limit, isSelected ? limits.selectedMarker : '', hasBlockNumbers);
     if (used + rendered.text.length > budget) {
       isTrimmed = true;
       continue;

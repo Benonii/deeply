@@ -69,10 +69,13 @@ describe('buildAskContext', () => {
         budget,
         selectedCharacters: budget,
         nearbyCharacters: budget,
-        selectedMarker: ''
+        selectedMarker: '',
+        hasBlockNumbers: true
       });
     const whole = read(100000);
     const [lesson, quiz] = whole.text.split('## Module quiz\n');
+    assert.match(lesson, /block 1 \(p\):/);
+    assert.doesNotMatch(quiz, /block 1/);
     for (const question of passing.quiz ?? []) {
       assert.ok(quiz.includes(`Quiz: ${question.q}`));
       assert.ok(quiz.includes(`✓ ${question.options[question.answer]}`));
