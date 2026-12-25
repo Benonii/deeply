@@ -5,7 +5,7 @@ import { anyApi } from 'convex/server';
 import { navigateTo } from '@farm.js/core/client';
 
 import { forgetCourseProgress, renameProgressCourse } from '../engine/progress';
-import { deviceId } from '../platform/convexClient';
+import { deviceId } from '../platform/browserLearner';
 import { readFirstDeleteStep } from './chatDelete';
 import { setChatExpanded } from './chatFolds';
 import { OFFLINE_PROBLEM, SAVE_FAILED_PROBLEM, SAVE_WAITING_PROBLEM } from './chatRename';
