@@ -7,7 +7,13 @@ import { FAKE_CHART, FAKE_DIAGRAM, FAKE_DIAGRAM_FOLLOW_UP } from './fakeReplies'
 import { buildFakeCaption, describeFakeImages } from './fakeReplies';
 import { FAKE_COMPARISON_TABLE, FAKE_TABLE, FAKE_TABLE_FOLLOW_UP } from './fakeTables';
 import { CAPTION_REQUEST } from './prompt';
-import { FAKE_WEB_ANSWER, FAKE_WEB_RESULTS, buildFakeCourseHitAnswer, readFakeCourseHit } from './fakeReplies';
+import {
+  FAKE_CHAT_TITLE,
+  FAKE_WEB_ANSWER,
+  FAKE_WEB_RESULTS,
+  buildFakeCourseHitAnswer,
+  readFakeCourseHit
+} from './fakeReplies';
 
 import type { LanguageModelV4FilePart, LanguageModelV4Prompt } from '@ai-sdk/provider';
 import type { LanguageModelV4StreamPart, LanguageModelV4Usage } from '@ai-sdk/provider';
@@ -168,6 +174,7 @@ function planToolFollowUp(prompt: LanguageModelV4Prompt): LanguageModelV4StreamP
 }
 
 function planLearningReply(text: string, contextText: string): LanguageModelV4StreamPart[] | null {
+  if (text.includes('<chat-opening>')) return textParts(FAKE_CHAT_TITLE);
   if (text.includes('<older-turns>')) return textParts(buildFakeSummaryText(text));
   if (text.includes('<quiz-attempt')) return textParts(buildFakeReviewText(text));
   if (!hasCourseContext(contextText)) return null;

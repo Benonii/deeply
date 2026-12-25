@@ -1,6 +1,6 @@
 import { shorten } from '../checks/moduleText';
 import { EMPTY_MESSAGE_MESSAGE, readImageIds } from './chatImages';
-import { readQuotes } from './chatQuotes';
+import { readQuotes, readTurnTitleText } from './chatQuotes';
 
 import type { UIMessage } from 'ai';
 import type { ChatCourseLink, ChatOwnership, MasteryResultRow } from './types';
@@ -27,6 +27,11 @@ export function readUserText(parts: unknown[]): string {
     .map((part) => part.text)
     .join('\n')
     .trim();
+}
+
+export function readOpeningTitle(parts: unknown[]): string {
+  const quotes = readQuotes(parts);
+  return readChatTitle(readTurnTitleText(readUserText(parts), quotes.kind === 'read' ? quotes.quotes : []));
 }
 
 export function readTurnInput(parts: unknown[]): TurnInput {

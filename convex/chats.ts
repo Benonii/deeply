@@ -7,6 +7,7 @@ import { readChatCourseState, readCourseBySlug } from './chatCourses';
 import { attachImages, buildClaimedImageParts, claimImages, releaseMessageImages } from './chatImageRows';
 import { showImages } from './chatImageRows';
 import { resolveQuotedReplies } from './chatQuoteRows';
+import { hasOpeningTitle, nameChatAfterReply, nameCourseChat } from './chatTitleRows';
 import { removeChat } from './subCourseRows';
 import { NEW_CHAT_TITLE, readChatTitle } from './lib/chats';
 import { readTurnTitleText } from './lib/chatQuotes';
@@ -14,9 +15,10 @@ import { readOwnedChat } from './lib/chats';
 import { toUIMessage } from './lib/chats';
 import { buildQuotePart } from './lib/chatHistory';
 import { readWithdrawnTail } from './lib/chatTurns';
-import { readCourseText, saveCourseModuleProgress } from './lib/courseCards';
+import { saveCourseModuleProgress } from './lib/courseCards';
 import { UNAVAILABLE_IMAGE_MESSAGE } from './lib/chatImages';
 import { subCourseChoice } from './lib/courseRequests';
+import { readCourseChatTitle } from './lib/titles';
 import { chatQuote, courseChatOpening } from './lib/validators';
 
 import type { UIMessage } from 'ai';
@@ -94,17 +96,22 @@ export async function saveMessage(
 
 async function withdrawUnshownTail(
   context: MutationCtx,
-  chatId: Id<'chats'>,
+  chat: Doc<'chats'>,
   parentMessageId: string | null,
   keptImageIds: ReadonlySet<string>
 ): Promise<void> {
   const rows = await context.db
     .query('chatMessages')
-    .withIndex('by_chat', (indexRange) => indexRange.eq('chatId', chatId))
+    .withIndex('by_chat', (indexRange) => indexRange.eq('chatId', chat._id))
     .order('desc')
     .take(TAIL_SCAN_LIMIT);
   const tail = rows.reverse().map((row) => ({ ...row, id: row._id }));
-  for (const row of readWithdrawnTail(tail, parentMessageId)) {
+  const withdrawnRows = readWithdrawnTail(tail, parentMessageId);
+  const isOpeningWithdrawn = withdrawnRows.length > 0 && withdrawnRows.length === rows.length;
+  if (isOpeningWithdrawn && (await hasOpeningTitle(context, chat))) {
+    await context.db.patch(chat._id, { title: NEW_CHAT_TITLE });
+  }
+  for (const row of withdrawnRows) {
     await releaseMessageImages(context, row._id, keptImageIds);
     await context.db.delete(row._id);
   }
@@ -127,7 +134,7 @@ export async function toChatListRow(context: QueryCtx, chat: Doc<'chats'>): Prom
   return { ...toChatSummary(chat), course: await readChatCourseState(context, chat) };
 }
 
-async function findCourseChat(context: QueryCtx, ownerId: string, courseId: string) {
+export async function findCourseChat(context: QueryCtx, ownerId: string, courseId: string) {
   return context.db
     .query('chats')
     .withIndex('by_owner_course', (indexRange) => indexRange.eq('ownerId', ownerId).eq('courseId', courseId))
@@ -151,7 +158,8 @@ async function openGeneratedCourseChat(
   const request = await findUnlinkedCourseRequest(context, ownerId, course);
   const requestLink = request ? { requestId: request._id } : {};
   const courseLink = { courseId: course.slug, ...requestLink };
-  const chatId = await insertChat(context, ownerId, readCourseText(course).title, courseLink, updatedAt);
+  const title = readCourseChatTitle(course.meta) ?? course.topic;
+  const chatId = await insertChat(context, ownerId, title, courseLink, updatedAt);
   if (request) await context.db.patch(request._id, { chatId });
   return chatId;
 }
@@ -171,7 +179,11 @@ async function findRequestChatId(context: QueryCtx, ownerId: string, course: Doc
 }
 
 async function adoptCourse(context: MutationCtx, ownerId: string, course: Doc<'courses'>): Promise<boolean> {
-  if (await findCourseChat(context, ownerId, course.slug)) return false;
+  const courseChat = await findCourseChat(context, ownerId, course.slug);
+  if (courseChat) {
+    await nameCourseChat(context, courseChat, course);
+    return false;
+  }
   const requestChatId = await findRequestChatId(context, ownerId, course);
   if (requestChatId) {
     await context.db.patch(requestChatId, { courseId: course.slug });
@@ -244,7 +256,7 @@ export const beginTurn = internalMutation({
     const { ownerId, chatId, parentMessageId, text, quotes, imageIds, clientMessageId } = turn;
     const chat = chatId === undefined ? null : await loadChatForOwner(context, ownerId, chatId);
     if (chat && parentMessageId !== undefined) {
-      await withdrawUnshownTail(context, chat._id, parentMessageId, new Set(imageIds));
+      await withdrawUnshownTail(context, chat, parentMessageId, new Set(imageIds));
     }
     const images = await claimImages(context, ownerId, imageIds);
     if (!images) return { kind: 'image rejected', message: UNAVAILABLE_IMAGE_MESSAGE };
@@ -279,6 +291,7 @@ export const saveReply = internalMutation({
     if (!chat || parts.length === 0) return;
     if (turnMessageId && !(await context.db.get(turnMessageId))) return;
     await saveMessage(context, chat._id, { role: 'assistant', parts, clientMessageId, isCutOff });
+    await nameChatAfterReply(context, chat);
   }
 });
 
