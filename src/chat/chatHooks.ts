@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAui, useAuiState } from '@assistant-ui/react';
-import { useConvexAuth, useMutation, useQuery } from 'convex/react';
+import { useConvexAuth, useConvexConnectionState, useMutation, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 import { navigateTo } from '@farm.js/core/client';
 
@@ -8,6 +8,8 @@ import { forgetCourseProgress, renameProgressCourse } from '../engine/progress';
 import { deviceId } from '../platform/convexClient';
 import { readFirstDeleteStep } from './chatDelete';
 import { setChatExpanded } from './chatFolds';
+import { OFFLINE_PROBLEM, SAVE_FAILED_PROBLEM, SAVE_WAITING_PROBLEM } from './chatRename';
+import { readChatRename } from './chatRename';
 import { groupSubCourses, readListedParent } from './chatTree';
 import { isImeKeyPress, isSecondEnterOnBlankLine } from './composerEnter';
 import { readCourseIcon } from './courseIcons';
@@ -116,6 +118,34 @@ export function useRemoveChat(chatId: string, subCourseCount: number, onRemoved:
     }
   };
   return { step, isRemoving, problem, remove };
+}
+
+export function useRenameChat(chatId: string, currentTitle: string, onRenamed: () => void) {
+  const renameChat = useMutation(anyApi.chats.rename);
+  const { isWebSocketConnected } = useConvexConnectionState();
+  const [isSaving, setIsSaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const rename = async (typedName: string) => {
+    const chatRename = readChatRename(typedName, currentTitle);
+    if (chatRename.kind === 'unchanged') return onRenamed();
+    if (chatRename.kind === 'rejected') return setProblem(chatRename.problem);
+    if (!isWebSocketConnected) return setProblem(OFFLINE_PROBLEM);
+    setIsSaving(true);
+    setProblem(null);
+    try {
+      const isRenamed: boolean = await renameChat({ chatId, title: chatRename.title });
+      if (!isRenamed) return setProblem(SAVE_FAILED_PROBLEM);
+      onRenamed();
+    } catch (caughtError) {
+      console.error(caughtError instanceof Error ? caughtError.message : String(caughtError));
+      setProblem(SAVE_FAILED_PROBLEM);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+  const isWaitingToSave = isSaving && !isWebSocketConnected;
+  const clearProblem = () => setProblem(null);
+  return { isSaving, problem: isWaitingToSave ? SAVE_WAITING_PROBLEM : problem, clearProblem, rename };
 }
 
 export function useUnfoldOpenSubCourse() {

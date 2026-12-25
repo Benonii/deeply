@@ -307,6 +307,9 @@
   position: relative;
   margin-left: auto;
 }
+.cpane-menu.chat-head-more {
+  flex: none;
+}
 .cpane-menu-list.chat-head-menu {
   right: 0;
   left: auto;
