@@ -57,4 +57,16 @@ describe('inline marks', () => {
       { kind: 'text', text: 'plain words [not a mark] still plain' }
     ]);
   });
+
+  it('reads a link to a chat in the app as a link', () => {
+    assert.deepEqual(readInlineTokens('See [Module 2 of Generators](/chat/abc123?m=2).'), [
+      { kind: 'text', text: 'See ' },
+      { kind: 'link', text: 'Module 2 of Generators', href: '/chat/abc123?m=2' },
+      { kind: 'text', text: '.' }
+    ]);
+  });
+
+  it('leaves a link to any other app path as plain text', () => {
+    assert.deepEqual(readInlineTokens('[settings](/settings)'), [{ kind: 'text', text: '[settings](/settings)' }]);
+  });
 });

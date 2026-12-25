@@ -1,12 +1,20 @@
+import { Link } from '@farm.js/core/client';
+import { BookOpen } from 'lucide-react';
+
 import { readMarkdownSegments } from '../../convex/lib/fencedCode';
 import { CodeRunner } from './CodeRunner';
 import { DefinitionMark } from './DefinitionMark';
-import { readInlineTokens } from './inlineTokens';
+import { readInlineTokens } from '../../convex/lib/inlineTokens';
 import { readProseBlocks } from './proseBlocks';
 import { ScriptText } from './ScriptText';
 import { TermMark } from './TermMark';
 
-import type { CodeSegment, InlineToken, ProseBlock } from '../types';
+import type { CodeSegment, ProseBlock } from '../types';
+import type { InlineToken } from '../../convex/lib/types';
+
+function isAppPath(href: string): boolean {
+  return href.startsWith('/');
+}
 
 function InlineBit({ token }: { token: InlineToken }) {
   switch (token.kind) {
@@ -39,6 +47,13 @@ function InlineBit({ token }: { token: InlineToken }) {
         </em>
       );
     case 'link':
+      if (isAppPath(token.href))
+        return (
+          <Link className="course-cite-link" href={token.href}>
+            <BookOpen size={13} aria-hidden />
+            {token.text}
+          </Link>
+        );
       return (
         <a href={token.href} target="_blank" rel="noreferrer">
           {token.text}

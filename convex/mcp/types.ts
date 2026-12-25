@@ -20,5 +20,8 @@ export interface AgentToolDefinition<TInput extends ZodType> {
 
 export interface AgentTool {
   name: string;
+  description: string;
+  inputSchema: ZodType;
+  call: (input: unknown, context: AgentToolContext) => Promise<AgentToolResult>;
   registerOn: (server: McpServer, context: AgentToolContext) => void;
 }

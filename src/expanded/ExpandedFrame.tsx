@@ -1,6 +1,6 @@
 import { Toaster } from '../engine/kit';
 import { DEEPLY_BRAND } from '../engine/theme';
-import { Themed } from '../platform/Shell';
+import { Themed } from '../platform/Themed';
 import { ExpandedBackLink } from './ExpandedBackLink';
 import '../chat/chat.css';
 import '../chat/pane.css';

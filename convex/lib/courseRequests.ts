@@ -36,11 +36,17 @@ export const subCourseStart = {
 
 export const subCourseChoice = v.union(v.literal('delete'), v.literal('moveToTop'));
 
+export const courseSize = v.literal('brief');
+
+export const BRIEF_MATERIAL_MAX_LENGTH = 40_000;
+
 export const courseRequestFields = {
   ownerId: v.string(),
   topic: v.string(),
   goal: v.optional(v.string()),
-  origin: courseRequestOrigin
+  origin: courseRequestOrigin,
+  size: v.optional(courseSize),
+  material: v.optional(v.string())
 };
 
 export const COURSE_REQUEST_STAGES = courseRequestStage.members.map((member) => member.value);

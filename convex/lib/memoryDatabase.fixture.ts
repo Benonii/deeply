@@ -192,6 +192,12 @@ export function createMemoryDatabase() {
       const patched = { ...row, ...fields } as StoredRow;
       readTableOf(id).set(id, withoutUndefined(patched) as StoredRow);
     },
+    replace: async (id: string, fields: Record<string, unknown>) => {
+      const row = readTableOf(id).get(id);
+      if (!row) throw new Error(`Cannot replace missing ${id}`);
+      const { _id, _creationTime } = row;
+      readTableOf(id).set(id, { ...withoutUndefined(fields), _id, _creationTime });
+    },
     delete: async (id: string) => {
       if (!readTableOf(id).delete(id)) throw new Error(`Cannot delete missing ${id}`);
     },

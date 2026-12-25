@@ -28,6 +28,16 @@ export interface TermReference {
   display: string;
 }
 
+export type InlineToken =
+  | { kind: 'text'; text: string }
+  | { kind: 'code'; text: string }
+  | { kind: 'bold'; text: string }
+  | { kind: 'emphasis'; text: string }
+  | { kind: 'citation'; text: string }
+  | { kind: 'term'; text: string; termId: string }
+  | { kind: 'definition'; text: string; definition: string }
+  | { kind: 'link'; text: string; href: string };
+
 export interface DefinitionReference {
   display: string;
   definition: string;
@@ -85,6 +95,8 @@ export interface CourseRequestView {
   updatedAt: number;
   parent: ParentCourseView | null;
   isServerBuilt: boolean;
+  size: 'brief' | null;
+  material: string | null;
 }
 
 export type CourseModuleStatus = 'pending' | 'writing' | 'ready' | 'failed';
@@ -95,6 +107,30 @@ export interface CourseModuleView {
   status: CourseModuleStatus;
   attempts: number;
   isUnverified: boolean;
+}
+
+export interface ModuleMarkdownSource {
+  n: number;
+  title: string;
+  summary: string;
+  status: CourseModuleStatus;
+  isUnverified?: boolean;
+  pack?: ModulePack;
+}
+
+export interface OwnedCourseSummary {
+  slug: string;
+  title: string;
+  status: string;
+  readyModuleCount: number;
+  moduleCount: number;
+}
+
+export interface CourseMarkdownSource {
+  title: string;
+  tagline: string;
+  summary: string;
+  modules: ModuleMarkdownSource[];
 }
 
 export interface EngineCourseView {
@@ -146,7 +182,7 @@ export type FinishAttemptResult =
   | { status: 'unknownModule' };
 
 export type SaveResearchResult =
-  | { status: 'saved' }
+  | { status: 'saved'; size: 'brief' | null }
   | { status: 'unknownRequest' }
   | { status: 'serverBuilt' }
   | { status: 'wrongStage'; stage: CourseRequestStatus };
@@ -209,6 +245,7 @@ export type CourseCardStatus =
 export interface CourseRequestProgress {
   status: CourseRequestStatus;
   origin: CourseRequestOrigin;
+  size?: 'brief';
   error?: string;
 }
 
@@ -387,7 +424,7 @@ export interface ChatQuoteData {
 
 export type TurnInput =
   | { kind: 'accepted'; text: string; imageIds: string[]; quotes: ChatQuoteData[] }
-  | { kind: 'rejected'; status: 400 | 413; message: string };
+  | { kind: 'rejected'; status: 400; message: string };
 
 export type QuoteReading = { kind: 'read'; quotes: ChatQuoteData[] } | { kind: 'rejected'; message: string };
 
@@ -965,7 +1002,10 @@ export type ServerBuildOutcome =
   | { kind: 'claimed' }
   | { kind: 'missing' };
 
-export type CoursePickup = { kind: 'waitingForClaude'; serverBuildAt: number | null } | { kind: 'builtByDeeply' };
+export type CoursePickup =
+  | { kind: 'waitingForClaude'; serverBuildAt: number | null }
+  | { kind: 'builtByDeeply' }
+  | { kind: 'writingBrief' };
 
 export interface FlowNode {
   id: string;
@@ -1076,6 +1116,21 @@ export interface LabelledDiagramShape extends DiagramShape {
 }
 
 export type FlowBlock = Extract<Block, { type: 'flow' }>;
+
+export type CalloutBlock = Extract<Block, { type: 'callout' }>;
+
+export type CompareBlock = Extract<Block, { type: 'compare' }>;
+
+export type CheckBlock = Extract<Block, { type: 'check' }>;
+
+export type KeyTerm = Extract<Block, { type: 'keyterms' }>['terms'][number];
+
+export type TermNames = ReadonlyMap<string, string>;
+
+export interface TitledStep {
+  title: string;
+  text: string;
+}
 
 export type CodeDiagram = NonNullable<CodeLogic['diagram']>;
 

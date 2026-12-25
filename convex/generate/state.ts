@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 import { internalMutation, internalQuery, type MutationCtx } from '../_generated/server';
 import { internal } from '../_generated/api';
 import { scheduleCourseIndex } from '../courseSearch/indexing';
+import { saveCourseModuleProgress } from '../lib/courseCards';
 import { settleServerBuiltRequest } from '../lib/serverBuilds';
 import type { Doc, Id } from '../_generated/dataModel';
 
@@ -75,6 +76,7 @@ export const savePlan = internalMutation({
           attempts: 0
         });
       }
+      await saveCourseModuleProgress(mutationContext, courseId);
     }
     await mutationContext.db.patch(courseId, { meta, status: 'writing', challengesStatus: 'pending', context, repo });
     await logEvent(
@@ -131,6 +133,7 @@ export const moduleResult = internalMutation({
     if (!courseModule || !course || courseModule.status !== 'writing') return;
     if (pack) {
       await context.db.patch(courseModule._id, { status: 'ready', pack, error: undefined });
+      await saveCourseModuleProgress(context, courseId);
       if (codeRefs && Object.keys(codeRefs).length) {
         const meta = course.meta ?? {};
         await context.db.patch(courseId, { meta: { ...meta, codeRefs: { ...(meta.codeRefs ?? {}), ...codeRefs } } });

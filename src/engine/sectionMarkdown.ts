@@ -1,16 +1,9 @@
+import { CALLOUT_LABELS } from '../../convex/lib/blockMarkdown';
 import { writeCodeFence } from '../../convex/lib/fencedCode';
-import { readInlineTokens } from './inlineTokens';
+import { readInlineTokens } from '../../convex/lib/inlineTokens';
 
 import type { Block } from '../../convex/lib/courseSchema';
-import type { InlineToken } from '../types';
-
-const CALLOUT_LABELS: Record<Extract<Block, { type: 'callout' }>['kind'], string> = {
-  insight: 'Key insight',
-  warn: 'Gotcha',
-  deep: 'Under the hood',
-  analogy: 'Mental model',
-  rule: 'Rule of thumb'
-};
+import type { InlineToken } from '../../convex/lib/types';
 
 function writeInlineToken(token: InlineToken): string {
   switch (token.kind) {

@@ -10,7 +10,7 @@ import { PaneModuleSteps } from './PaneModuleSteps';
 import { PaneResources } from './PaneResources';
 import { usePaneControl } from './paneControl';
 import { readExpandedModulePath } from './paneParams';
-import { CourseColorPicker } from './CourseColorPicker';
+import { CourseMenuFooter } from './CourseMenuFooter';
 import { readCourseMarkColor } from '../engine/theme';
 
 import type { CSSProperties } from 'react';
@@ -43,18 +43,20 @@ export const CoursePaneHeader = ({ course, index, onSelect, onClose }: CoursePan
         label={course.title}
         className="cpane-title"
         onSelect={onSelect}
-        footer={<CourseColorPicker course={course} />}
+        footer={<CourseMenuFooter course={course} />}
       />
-      <PaneModuleSteps
-        index={index}
-        moduleCount={course.modules.length}
-        label={
-          <span className="cpane-count">
-            Module {index + 1} of {course.modules.length}
-          </span>
-        }
-        onSelect={onSelect}
-      />
+      {course.modules.length > 1 && (
+        <PaneModuleSteps
+          index={index}
+          moduleCount={course.modules.length}
+          label={
+            <span className="cpane-count">
+              Module {index + 1} of {course.modules.length}
+            </span>
+          }
+          onSelect={onSelect}
+        />
+      )}
       <div className="cpane-actions">
         <PaneResources modules={course.modules} />
         <button

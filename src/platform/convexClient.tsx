@@ -6,6 +6,8 @@ import { getPublicEnv } from '@farm.js/core/env';
 import { readConvexReactClient } from '@farm.js/convex/client';
 import { makeAuthClient, setAuthClient } from '../lib/authClient';
 import { withSteadyConvexToken } from './steadyConvexToken';
+import { BackendUnavailable } from './BackendUnavailable';
+import { ErrorBoundary } from './ErrorBoundary';
 import { AccountHost } from '../account/host';
 import { anyApi } from 'convex/server';
 import { getProgress, setProgress, useProgress } from '../engine/progress';
@@ -88,7 +90,9 @@ function DeploymentConvexProvider({ url, children }: { url: string; children?: R
   return (
     <ConvexBetterAuthProvider client={setup.client} authClient={setup.authClient}>
       <ConnectedClientContext.Provider value={setup.client}>
-        <ConnectedProviders>{children}</ConnectedProviders>
+        <ErrorBoundary fallback={<BackendUnavailable />}>
+          <ConnectedProviders>{children}</ConnectedProviders>
+        </ErrorBoundary>
       </ConnectedClientContext.Provider>
     </ConvexBetterAuthProvider>
   );

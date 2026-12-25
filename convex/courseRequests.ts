@@ -1,5 +1,6 @@
 import { v } from 'convex/values';
 
+import { internal } from './_generated/api';
 import { internalMutation, internalQuery } from './_generated/server';
 import { insertChat, loadChatForOwner } from './chats';
 import { readRequestParent } from './subCourseParents';
@@ -41,7 +42,9 @@ export async function toCourseRequestView(
     createdAt: request._creationTime,
     updatedAt: request.updatedAt,
     parent: await readRequestParent(context, request),
-    isServerBuilt: request.isServerBuilt === true
+    isServerBuilt: request.isServerBuilt === true,
+    size: request.size ?? null,
+    material: request.material ?? null
   };
 }
 
@@ -80,10 +83,13 @@ export async function insertRequest(
     origin: fields.origin,
     chatId,
     ...(parent ? { parent } : {}),
+    ...(fields.size ? { size: fields.size } : {}),
+    ...(fields.material ? { material: fields.material } : {}),
     updatedAt: Date.now()
   });
   await context.db.patch(chatId, { requestId, updatedAt: Date.now() });
-  await scheduleServerBuild(context, requestId, fields.origin);
+  if (fields.size === 'brief') await context.scheduler.runAfter(0, internal.briefEngine.build, { requestId });
+  else await scheduleServerBuild(context, requestId, fields.origin);
   return requestId;
 }
 
