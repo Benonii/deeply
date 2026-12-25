@@ -63,6 +63,11 @@ describe('offering a sub-course', () => {
     assert.equal(outcome.proposal.topic, 'password hashing with a salt');
   });
 
+  it('finds a section that uses other endings of every word of the topic', async () => {
+    for (const topic of ['guesses', 'hashed salts', 'stretching passwords'])
+      assert.equal((await offer({ topic })).outcome.kind, 'covered', topic);
+  });
+
   it('offers it, and says nothing matched, when only the open course teaches the topic', async () => {
     const { outcome } = await offer({ topic: 'generator memory' });
     assert.equal(outcome.kind === 'proposed' && outcome.otherCourses, 'noMatch');

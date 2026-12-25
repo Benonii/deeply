@@ -16,6 +16,9 @@ describe('the words of a topic', () => {
     assert.equal(mentionsTopic('A slow hash with a salt protects passwords.', 'password hashing with a salt'), true);
     assert.equal(mentionsTopic('Rotate the API key.', 'rotating API keys'), true);
     assert.equal(mentionsTopic('The cache answers a query.', 'caching queries'), true);
+    assert.equal(mentionsTopic('An embedding turns text into a vector.', 'embeddings'), true);
+    assert.equal(mentionsTopic('Embeddings place text in space.', 'embedding'), true);
+    assert.equal(mentionsTopic('Join each string once.', 'strings'), true);
     assert.equal(mentionsTopic('A slow hash protects passwords.', 'password rotation'), false);
   });
 

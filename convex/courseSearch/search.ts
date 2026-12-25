@@ -9,7 +9,7 @@ import { readCourseSource, readGeneratedCourseSlug } from '../player/courseSourc
 import { embedQuery } from './embeddings';
 import { isLinkedHit, listPageHits, PAGE_SEARCH_MAX_LENGTH, PAGE_SEARCH_MIN_LENGTH } from './pageSearch';
 import { fuseRankings } from './rank';
-import { mentionsEveryWord } from './topicWords';
+import { listSearchTerms, mentionsEveryWord } from './topicWords';
 
 import type { Doc, Id } from '../_generated/dataModel';
 import type { ActionCtx, QueryCtx } from '../_generated/server';
@@ -17,7 +17,7 @@ import type { CoursePageHit, CoursePageSearch, CourseRowHit, CourseRowSearch } f
 
 const CANDIDATE_LIMIT = 8;
 
-const TOPIC_CANDIDATE_LIMIT = 32;
+const TOPIC_CANDIDATE_LIMIT = 256;
 
 export const HIT_LIMIT = 5;
 
@@ -134,15 +134,13 @@ export const findOtherCourseMatch = internalQuery({
   handler: async (context, { ownerId, topicWords, openCourseId }): Promise<CoursePageHit | null> => {
     const rows = await context.db
       .query('courseSearchRows')
-      .withSearchIndex('search_text', (search) => search.search('text', topicWords.join(' ')).eq('ownerId', ownerId))
-      .filter((row) =>
-        row.and(
-          row.or(row.eq(row.field('kind'), 'section'), row.eq(row.field('kind'), 'course')),
-          row.neq(row.field('courseId'), openCourseId)
-        )
+      .withSearchIndex('search_text', (search) =>
+        search.search('text', listSearchTerms(topicWords).join(' ')).eq('ownerId', ownerId)
       )
       .take(TOPIC_CANDIDATE_LIMIT);
-    const matching = rows.filter((row) => mentionsEveryWord(`${row.moduleTitle ?? ''} ${row.text}`, topicWords));
+    const matching = rows
+      .filter((row) => row.courseId !== openCourseId && (row.kind === 'section' || row.kind === 'course'))
+      .filter((row) => mentionsEveryWord(`${row.moduleTitle ?? ''} ${row.text}`, topicWords));
     const hits = (await readRowHits(context, ownerId, matching, topicWords)).filter(isLinkedHit);
     return hits.find((hit) => hit.kind === 'section') ?? hits[0] ?? null;
   }
