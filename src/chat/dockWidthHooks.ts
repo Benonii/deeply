@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 
+import { readBrowserValue, removeBrowserValue, saveBrowserValue } from '../lib/browserStorage';
 import { DOCK_KEYBOARD_STEP, DOCK_WIDTH_KEY, clampDockWidth, readStoredDockWidth } from './dockWidth';
 
 import type { KeyboardEvent, PointerEvent, RefObject } from 'react';
@@ -20,7 +21,7 @@ function readSplitEdges(shell: HTMLElement): SplitEdges | null {
 
 function readInitialWidth(): number | null {
   if (typeof window === 'undefined') return null;
-  return readStoredDockWidth(window.localStorage.getItem(DOCK_WIDTH_KEY));
+  return readStoredDockWidth(readBrowserValue(DOCK_WIDTH_KEY));
 }
 
 interface DockDrag {
@@ -37,8 +38,8 @@ export function useDockWidth(shellReference: RefObject<HTMLDivElement | null>) {
 
   const saveWidth = (width: number | null) => {
     setDockWidth(width);
-    if (width === null) window.localStorage.removeItem(DOCK_WIDTH_KEY);
-    else window.localStorage.setItem(DOCK_WIDTH_KEY, String(width));
+    if (width === null) removeBrowserValue(DOCK_WIDTH_KEY);
+    else saveBrowserValue(DOCK_WIDTH_KEY, String(width));
   };
 
   const applyWidth = (width: number) => shellReference.current?.style.setProperty(DOCK_WIDTH_PROPERTY, `${width}px`);

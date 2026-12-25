@@ -30,6 +30,7 @@ async function listMastery(context: QueryCtx, learner: Learner, courseId: string
   return await context.db
     .query('mastery')
     .withIndex('by_device', (range) => range.eq('deviceId', learner.deviceId).eq('courseId', courseId))
+    .filter((row) => row.eq(row.field('userId'), undefined))
     .collect();
 }
 
@@ -44,17 +45,21 @@ async function listActivity(context: QueryCtx, learner: Learner, courseId: strin
   return await context.db
     .query('conceptActivity')
     .withIndex('by_device', (range) => range.eq('deviceId', learner.deviceId).eq('courseId', courseId))
+    .filter((row) => row.eq(row.field('userId'), undefined))
     .take(ACTIVITY_PAGE_SIZE);
+}
+
+export async function listCourseLearning(context: QueryCtx, learner: Learner, courseId: string) {
+  return {
+    concepts: await listMastery(context, learner, courseId),
+    activity: await listActivity(context, learner, courseId)
+  };
 }
 
 export const listCourse = query({
   args: { courseId: v.string(), deviceId: v.string() },
   handler: async (context, { courseId, deviceId }) => {
-    const learner = await readLearner(context, deviceId);
-    return {
-      concepts: await listMastery(context, learner, courseId),
-      activity: await listActivity(context, learner, courseId)
-    };
+    return listCourseLearning(context, await readLearner(context, deviceId), courseId);
   }
 });
 
@@ -87,6 +92,7 @@ export async function findActivity(context: QueryCtx, learner: Learner, courseId
     .withIndex('by_device', (range) =>
       range.eq('deviceId', learner.deviceId).eq('courseId', courseId).eq('subjectId', subjectId)
     )
+    .filter((row) => row.eq(row.field('userId'), undefined))
     .first();
 }
 
@@ -105,6 +111,7 @@ async function findMastery(context: QueryCtx, learner: Learner, courseId: string
     .withIndex('by_device', (range) =>
       range.eq('deviceId', learner.deviceId).eq('courseId', courseId).eq('conceptId', conceptId)
     )
+    .filter((row) => row.eq(row.field('userId'), undefined))
     .first();
 }
 
