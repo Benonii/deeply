@@ -88,6 +88,10 @@ function buildCheck() {
       (field: string, expected: unknown): RowCheck =>
       (row) =>
         compareValues(row[field], expected) !== 0,
+    or:
+      (...checks: RowCheck[]): RowCheck =>
+      (row) =>
+        checks.some((check) => check(row)),
     and:
       (...checks: RowCheck[]): RowCheck =>
       (row) =>

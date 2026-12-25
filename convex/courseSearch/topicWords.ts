@@ -1,30 +1,39 @@
 import { quizTransferThresholds } from '../checks/quizTransfer/thresholds';
 
-const COMMON_WORDS = new Set(quizTransferThresholds.commonWords);
+const TOPIC_FILLER_WORDS = [
+  'between',
+  'compare',
+  'compared',
+  'difference',
+  'differences',
+  'versus',
+  'vs',
+  'work',
+  'works'
+];
 
-const STEM_MINIMUM_LENGTH = 4;
+const IGNORED_WORDS = new Set([...quizTransferThresholds.commonWords, ...TOPIC_FILLER_WORDS]);
+
+const WORD_ENDING = /(?:ing|ed|es|e|(?<!s)s)$/;
+
+const STEM_MINIMUM_LENGTH = 3;
 
 function listWords(text: string): string[] {
-  return text.toLowerCase().match(/[\p{L}\p{N}_+#]+/gu) ?? [];
+  const words = text.toLowerCase().match(/[\p{L}\p{M}\p{N}_+#'’]+/gu) ?? [];
+  return words.map((word) => word.replace(/^['’]+|['’].*$/g, '')).filter((word) => word.length > 0);
 }
 
 function readStem(word: string): string {
-  const stem = word.replace(/(?:ing|ed|es|s)$/, '');
-  return stem.length >= STEM_MINIMUM_LENGTH ? stem : word;
+  const singular = word.replace(/ies$/, 'y');
+  const stem = singular.replace(WORD_ENDING, '');
+  return stem.length >= STEM_MINIMUM_LENGTH ? stem : singular;
 }
 
 export function listTopicWords(topic: string): string[] {
-  return [...new Set(listWords(topic).filter((word) => !COMMON_WORDS.has(word)))];
-}
-
-export function buildTopicQuery(topicWords: string[]): string {
-  return [...new Set([...topicWords, ...topicWords.map(readStem)])].join(' ');
+  return [...new Set(listWords(topic).filter((word) => !IGNORED_WORDS.has(word)))];
 }
 
 export function mentionsEveryWord(text: string, topicWords: string[]): boolean {
-  const textWords = listWords(text);
-  return topicWords.map(readStem).every((stem) => {
-    if (stem.length < STEM_MINIMUM_LENGTH) return textWords.includes(stem);
-    return textWords.some((word) => word.startsWith(stem));
-  });
+  const textStems = new Set(listWords(text).map(readStem));
+  return topicWords.every((word) => textStems.has(readStem(word)));
 }

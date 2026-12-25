@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { buildSearchRows } from '../courseSearch/rows';
-import { findOtherCourseSection } from '../courseSearch/search';
+import { findOtherCourseMatch } from '../courseSearch/search';
 import { readGeneratedLearnerCourseId } from '../lib/courseCards';
 import { pythonGeneratorsSource } from '../lib/fixtures/pythonGenerators';
 import { secretStorageSource } from '../lib/fixtures/secretStorage';
@@ -28,15 +28,15 @@ async function indexCourse({ db }: MutationCtx, ownerId: string, slug: string, s
   return db.insert('chats', { ownerId, title: source.title, courseId: slug, updatedAt: 1 });
 }
 
-const findSection = (
-  findOtherCourseSection as unknown as { _handler: (context: MutationCtx, search: unknown) => Promise<unknown> }
+const findMatch = (
+  findOtherCourseMatch as unknown as { _handler: (context: MutationCtx, search: unknown) => Promise<unknown> }
 )._handler;
 
 async function offer(request: SubCourseRequest, otherOwner = LEARNER, fields: Partial<SubCourseOfferSource> = {}) {
   const { context } = createMemoryDatabase();
   await indexCourse(context, LEARNER, OPEN_SLUG, pythonGeneratorsSource);
   const otherChatId = await indexCourse(context, otherOwner, OTHER_SLUG, secretStorageSource);
-  const runQuery = (_reference: unknown, search: unknown) => findSection(context, search);
+  const runQuery = (_reference: unknown, search: unknown) => findMatch(context, search);
   const outcome = await offerSubCourse(
     {
       actionContext: { runQuery } as unknown as ActionCtx,
@@ -52,14 +52,15 @@ async function offer(request: SubCourseRequest, otherOwner = LEARNER, fields: Pa
 }
 
 describe('offering a sub-course', () => {
-  it('points at the section of another course that already teaches the topic', async () => {
+  it('points at another course that mentions the topic, and keeps the offer', async () => {
     const { outcome, otherChatId } = await offer({ topic: 'password hashing with a salt' });
     assert.equal(outcome.kind, 'covered');
     if (outcome.kind !== 'covered') return;
-    assert.equal(outcome.section.courseId, readGeneratedLearnerCourseId(OTHER_SLUG));
-    assert.equal(outcome.section.courseTitle, 'Secret storage, Deeply');
-    assert.equal(outcome.section.moduleTitle, 'From passwords to keys');
-    assert.equal(outcome.section.link, `/chat/${otherChatId}?m=2`);
+    assert.equal(outcome.match.courseId, readGeneratedLearnerCourseId(OTHER_SLUG));
+    assert.equal(outcome.match.courseTitle, 'Secret storage, Deeply');
+    assert.equal(outcome.match.moduleTitle, 'From passwords to keys');
+    assert.equal(outcome.match.link, `/chat/${otherChatId}?m=2`);
+    assert.equal(outcome.proposal.topic, 'password hashing with a salt');
   });
 
   it('offers it, and says nothing matched, when only the open course teaches the topic', async () => {
@@ -72,10 +73,9 @@ describe('offering a sub-course', () => {
     assert.equal(outcome.kind === 'proposed' && outcome.otherCourses, 'noMatch');
   });
 
-  it('offers it without searching when the person still wants a new one', async () => {
-    const { outcome } = await offer({ topic: 'password hashing with a salt', isWantedAnyway: true });
-    assert.equal(outcome.kind, 'proposed');
-    assert.equal(outcome.kind === 'proposed' && outcome.otherCourses, undefined);
+  it('points at a course by its title when no section says the words', async () => {
+    const { outcome, otherChatId } = await offer({ topic: 'secret storage' });
+    assert.equal(outcome.kind === 'covered' && outcome.match.link, `/chat/${otherChatId}`);
   });
 
   it('refuses a chat that has no course of its own before it searches', async () => {

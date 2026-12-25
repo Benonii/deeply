@@ -363,7 +363,7 @@ export interface SubCourseProposal {
 
 export type ProposeSubCourseOutcome =
   | ({ kind: 'proposed'; otherCourses?: 'noMatch' } & SubCourseProposal)
-  | { kind: 'covered'; section: CoursePageHit }
+  | { kind: 'covered'; match: CoursePageHit; proposal: SubCourseProposal }
   | { kind: 'rejected'; problem: string };
 
 export interface SubCourseLineData {

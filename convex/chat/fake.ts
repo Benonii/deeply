@@ -49,7 +49,7 @@ const MODULE_READ_PATTERN = /\bread module\s+([a-z0-9-]+)/i;
 
 const COURSE_SEARCH_PATTERN = /\bsearch (?:the course )?for\s+(.+)/i;
 
-const GO_DEEPER_PATTERN = /\bgo deeper on\s+(.+?)(\s+anyway)?[.?!]*$/i;
+const GO_DEEPER_PATTERN = /\bgo deeper on\s+(.+?)[.?!]*$/i;
 
 const FOLLOW_UP_TOOLS = new Set(['read_module', 'search_course']);
 
@@ -160,8 +160,8 @@ function planLearningReply(text: string, contextText: string): LanguageModelV4St
   if (!hasCourseContext(contextText)) return null;
   const moduleReference = MODULE_READ_PATTERN.exec(text)?.[1];
   if (moduleReference) return toolCallParts('read_module', { module: moduleReference });
-  const [, topic, anyway] = GO_DEEPER_PATTERN.exec(text) ?? [];
-  if (topic) return toolCallParts('start_sub_course', { topic, isWantedAnyway: Boolean(anyway) });
+  const topic = GO_DEEPER_PATTERN.exec(text)?.[1];
+  if (topic) return toolCallParts('start_sub_course', { topic });
   const query = COURSE_SEARCH_PATTERN.exec(text)?.[1];
   if (query) return toolCallParts('search_course', { query: query.replace(/[.?!]+$/, '') });
   return null;

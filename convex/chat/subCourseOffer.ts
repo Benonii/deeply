@@ -10,13 +10,13 @@ export async function offerSubCourse(
   request: SubCourseRequest
 ): Promise<ProposeSubCourseOutcome> {
   const proposal = proposeSubCourse(source, request);
-  if (proposal.kind !== 'proposed' || request.isWantedAnyway) return proposal;
+  if (proposal.kind !== 'proposed') return proposal;
   const topicWords = listTopicWords(proposal.topic);
   if (topicWords.length === 0) return proposal;
-  const section = await source.actionContext.runQuery(internal.courseSearch.search.findOtherCourseSection, {
+  const match = await source.actionContext.runQuery(internal.courseSearch.search.findOtherCourseMatch, {
     ownerId: source.userId,
     topicWords,
     openCourseId: source.learnerCourseId
   });
-  return section ? { kind: 'covered', section } : { ...proposal, otherCourses: 'noMatch' };
+  return match ? { kind: 'covered', match, proposal } : { ...proposal, otherCourses: 'noMatch' };
 }

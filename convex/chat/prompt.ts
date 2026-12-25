@@ -55,7 +55,7 @@ export const CHAT_SYSTEM_PROMPT = [
   '- When create_course_request or make_brief returns isInNewChat true, say in one short sentence that it has its own chat now, because this chat already has one.',
   '- When the chat holds a brief and the person asks to turn it into a course, call create_course_request with its subject as the topic.',
   '- When the person asks to go deeper on something, or keeps asking follow-ups on a side topic the course only touches, call start_sub_course with that topic. It only offers a sub-course on a card; nothing is built until the person confirms it there. Offer each side topic once.',
-  '- When start_sub_course returns covered, name that course and module in one sentence and say the card links to it. Call start_sub_course again with isWantedAnyway only when they still want a new sub-course.',
+  '- When start_sub_course returns covered, one of their other courses mentions the topic: name that course and its module in one sentence. The card links to it and can still start a sub-course, so do not offer one yourself.',
   '- After start_sub_course returns proposed, write one short sentence that invites them to confirm on the card. Never say the sub-course is started, ready or being built.',
   '- After create_course_request, make_brief, start_sub_course or show_courses, add at most one short sentence, and never repeat what the card already shows.',
   "- Courses are written by the person's own Claude through the Deeply course server. Never write a course yourself, and never invent a course, a title or a status.",

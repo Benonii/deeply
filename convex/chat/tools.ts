@@ -136,7 +136,7 @@ export function buildChatTools(toolContext: ChatToolContext) {
     }),
     start_sub_course: tool({
       description:
-        "Offer the person a sub-course that goes deeper on one side topic of this chat's course. It first looks for the topic in their other courses, and returns covered with the matching section and its link when one teaches it. Otherwise the person sees a card with the topic and confirms or cancels it. Returns proposed, covered, or the problem. otherCourses noMatch means no section of their other courses mentions every word of the topic. After proposed, the sub-course does not exist yet, so ask them in one short sentence to confirm it on the card.",
+        "Offer the person a sub-course that goes deeper on one side topic of this chat's course. It first looks for the topic in their other courses, and returns covered with the match and its link when one mentions it. Otherwise the person sees a card with the topic and confirms or cancels it. Returns proposed, covered, or the problem. otherCourses noMatch means none of their other courses mentions every word of the topic. After proposed, the sub-course does not exist yet, so ask them in one short sentence to confirm it on the card.",
       inputSchema: startSubCourseInput,
       execute: async (request): Promise<ProposeSubCourseOutcome> => offerSubCourse(toolContext, request)
     }),

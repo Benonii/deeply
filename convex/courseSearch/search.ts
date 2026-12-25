@@ -7,15 +7,17 @@ import { rateLimiter } from '../rateLimits';
 import { listQueryWords, readSnippet } from '../chat/courseTools';
 import { readCourseSource, readGeneratedCourseSlug } from '../player/courseSource';
 import { embedQuery } from './embeddings';
-import { listPageHits, PAGE_SEARCH_MAX_LENGTH, PAGE_SEARCH_MIN_LENGTH } from './pageSearch';
+import { isLinkedHit, listPageHits, PAGE_SEARCH_MAX_LENGTH, PAGE_SEARCH_MIN_LENGTH } from './pageSearch';
 import { fuseRankings } from './rank';
-import { buildTopicQuery, mentionsEveryWord } from './topicWords';
+import { mentionsEveryWord } from './topicWords';
 
 import type { Doc, Id } from '../_generated/dataModel';
 import type { ActionCtx, QueryCtx } from '../_generated/server';
 import type { CoursePageHit, CoursePageSearch, CourseRowHit, CourseRowSearch } from './types';
 
 const CANDIDATE_LIMIT = 8;
+
+const TOPIC_CANDIDATE_LIMIT = 32;
 
 export const HIT_LIMIT = 5;
 
@@ -127,18 +129,22 @@ export const readHits = internalQuery({
   }
 });
 
-export const findOtherCourseSection = internalQuery({
+export const findOtherCourseMatch = internalQuery({
   args: { ownerId: v.string(), topicWords: v.array(v.string()), openCourseId: v.union(v.string(), v.null()) },
   handler: async (context, { ownerId, topicWords, openCourseId }): Promise<CoursePageHit | null> => {
     const rows = await context.db
       .query('courseSearchRows')
-      .withSearchIndex('search_text', (search) =>
-        search.search('text', buildTopicQuery(topicWords)).eq('ownerId', ownerId)
+      .withSearchIndex('search_text', (search) => search.search('text', topicWords.join(' ')).eq('ownerId', ownerId))
+      .filter((row) =>
+        row.and(
+          row.or(row.eq(row.field('kind'), 'section'), row.eq(row.field('kind'), 'course')),
+          row.neq(row.field('courseId'), openCourseId)
+        )
       )
-      .filter((row) => row.and(row.eq(row.field('kind'), 'section'), row.neq(row.field('courseId'), openCourseId)))
-      .take(CANDIDATE_LIMIT);
-    const covering = rows.filter((row) => mentionsEveryWord(`${row.moduleTitle ?? ''} ${row.text}`, topicWords));
-    return listPageHits(await readRowHits(context, ownerId, covering, topicWords))[0] ?? null;
+      .take(TOPIC_CANDIDATE_LIMIT);
+    const matching = rows.filter((row) => mentionsEveryWord(`${row.moduleTitle ?? ''} ${row.text}`, topicWords));
+    const hits = (await readRowHits(context, ownerId, matching, topicWords)).filter(isLinkedHit);
+    return hits.find((hit) => hit.kind === 'section') ?? hits[0] ?? null;
   }
 });
 
