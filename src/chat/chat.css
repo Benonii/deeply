@@ -1517,3 +1517,24 @@
     max-width: none;
   }
 }
+.chat-text .md-table-wrap {
+  margin: 0 0 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.chat-text .md-table {
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-md);
+}
+.chat-text .md-table th,
+.chat-text .md-table td {
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.chat-text .md-table th {
+  color: var(--text-strong);
+  font-weight: var(--font-weight-semibold);
+}

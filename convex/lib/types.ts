@@ -278,6 +278,16 @@ export type CreateCourseRequestOutcome =
   | { kind: 'created'; requestId: string; topic: string; chatId: string; isInNewChat: boolean }
   | { kind: 'rejected'; problem: string };
 
+export type OfferCourseOutcome =
+  | { kind: 'offered'; topic: string; goal?: string }
+  | { kind: 'rejected'; problem: string };
+
+export type OfferNewChatOutcome = { kind: 'offered'; question: string } | { kind: 'rejected'; problem: string };
+
+export type StartOfferedCourseOutcome =
+  | { kind: 'started'; requestId: string; chatId: string; isInNewChat: boolean }
+  | { kind: 'rejected'; problem: string };
+
 export type CourseRequestFields = ObjectType<typeof courseRequestFields>;
 
 export interface CourseRequestPlacement {
