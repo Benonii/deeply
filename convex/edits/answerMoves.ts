@@ -5,6 +5,7 @@ import type { MutationCtx } from '../_generated/server';
 import type { AnswerMoveCounts } from '../lib/types';
 
 interface AnswerMove {
+  ownerId?: string;
   learnerCourseId: string;
   moves: Map<string, string>;
   shouldWrite: boolean;
@@ -44,15 +45,31 @@ async function moveSubjectRows<RowId extends SubjectRowId>(
   return { moved, duplicatesRemoved };
 }
 
+function readQuickCheckRows(context: MutationCtx, { ownerId, learnerCourseId }: AnswerMove) {
+  if (ownerId === undefined) return context.db.query('quickCheckAnswers').collect();
+  return context.db
+    .query('quickCheckAnswers')
+    .withIndex('by_user', (indexRange) => indexRange.eq('userId', ownerId).eq('courseId', learnerCourseId))
+    .collect();
+}
+
+function readActivityRows(context: MutationCtx, { ownerId, learnerCourseId }: AnswerMove) {
+  if (ownerId === undefined) return context.db.query('conceptActivity').collect();
+  return context.db
+    .query('conceptActivity')
+    .withIndex('by_user', (indexRange) => indexRange.eq('userId', ownerId).eq('courseId', learnerCourseId))
+    .collect();
+}
+
 async function moveQuickCheckAnswers(context: MutationCtx, move: AnswerMove) {
-  const rows = (await context.db.query('quickCheckAnswers').collect())
+  const rows = (await readQuickCheckRows(context, move))
     .filter((row) => row.courseId === move.learnerCourseId)
     .map((row) => ({ _id: row._id, owner: row.userId, subjectId: row.checkId, updatedAt: row.updatedAt }));
   return moveSubjectRows(context, rows, move, (rowId, checkId) => context.db.patch(rowId, { checkId }));
 }
 
 async function moveConceptActivity(context: MutationCtx, move: AnswerMove) {
-  const rows = (await context.db.query('conceptActivity').collect())
+  const rows = (await readActivityRows(context, move))
     .filter((row) => row.courseId === move.learnerCourseId)
     .map((row) => ({
       _id: row._id,

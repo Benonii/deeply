@@ -22,7 +22,9 @@ export const LEARNER_COURSE_ID = `g-${COURSE_SLUG}`;
 
 type ModuleChecksHandler = (context: ActionCtx, input: { request: unknown }) => Promise<unknown>;
 
-export async function seedEditableCourse() {
+const FIXTURE_MODULES = [iteratorProtocolModule, writingGeneratorsModule];
+
+export async function seedEditableCourse(modules: ModulePack[] = FIXTURE_MODULES) {
   const memory = createMemoryDatabase();
   const { db } = memory.context;
   const courseId = (await db.insert('courses', {
@@ -42,7 +44,7 @@ export async function seedEditableCourse() {
     updatedAt: 1
   });
   await db.insert('courseBuilds', { requestId, map: pythonGeneratorsMap, updatedAt: 1 });
-  for (const pack of [iteratorProtocolModule, writingGeneratorsModule])
+  for (const pack of modules)
     await db.insert('courseModules', { courseId, n: pack.n, status: 'ready', outline: { id: pack.id }, pack });
   return { ...memory, courseId };
 }

@@ -12,7 +12,7 @@ import { lintLessonV2 } from '../lib/lessonLint';
 import { lintQuizLength } from '../lib/quizList';
 import { toKnownGlossaryTerms } from '../lib/subCourseParents';
 import { describeLeftOut, describeResults, describeRewritesLeft } from './checkReport';
-import { describeVerdict, listProblems } from './checkReport';
+import { describeVerdict, listProblems, toCheckRunRow } from './checkReport';
 import { listEarlierModules, listStoredModules, readMappedState } from './engineState';
 import { numberProblems } from './engineText';
 import { buildModuleBrief, listGlossaryTerms } from './moduleBrief';
@@ -159,14 +159,7 @@ const submitModule = defineAgentTool({
       attempt: begun.attempt,
       fate: verdict.kind,
       ...(verdict.kind === 'retry' ? {} : { pack: trimmed?.pack ?? parsedPack.data }),
-      results: results.map((checkResult) => ({
-        checkId: checkResult.checkId,
-        version: checkResult.version,
-        mode: checkResult.mode,
-        pass: checkResult.pass,
-        problems: checkResult.problems,
-        fixNote: checkResult.fixNote
-      }))
+      results: results.map(toCheckRunRow)
     });
     if (finished.status !== 'stored')
       return { status: 'failed', message: 'The checks ran but the result could not be stored. Call course_status.' };

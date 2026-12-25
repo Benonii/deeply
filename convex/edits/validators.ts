@@ -4,6 +4,7 @@ import { RunnableLanguage } from '../lib/courseSchema';
 
 export const COURSE_EDIT_TOOLS = [
   'rewrite_section',
+  'split_section',
   'add_example',
   'fix_code_sample',
   'fix_quiz_question',
@@ -32,6 +33,8 @@ const sectionReference = z
   .max(200)
   .optional()
   .describe('the section id or title. Leave it out for the section open in the pane');
+
+const sectionTitle = z.string().trim().min(1).max(120);
 
 const paragraphBlock = z.object({ type: z.literal('p'), text: prose });
 
@@ -123,7 +126,7 @@ export const sectionBlock = z.discriminatedUnion('type', [
 
 export const rewriteSectionInput = z.object({
   section: sectionReference,
-  title: z.string().trim().min(1).max(120).optional().describe('a new section title, only when it should change'),
+  title: sectionTitle.optional().describe('a new section title, only when it should change'),
   blocks: z
     .array(sectionBlock)
     .min(1)
@@ -132,6 +135,21 @@ export const rewriteSectionInput = z.object({
       'the whole new section in order. Keep quiz questions, explain-backs, videos, articles and diagrams with {"type":"keep","block":N}. To change an explain-back, send {"type":"explainback","block":N} with a new prompt, rubric or both'
     ),
   reason
+});
+
+export const splitSectionInput = z.object({
+  section: sectionReference,
+  moveBlocks: z
+    .array(z.number().int().min(1))
+    .min(1)
+    .describe('the numbers of the blocks to move into the new section, counted from 1. They keep their order'),
+  newTitle: sectionTitle.describe('the title of the new section, which comes right after the old one'),
+  reason
+});
+
+export const refusedEditOutcome = z.object({
+  kind: z.literal('refused'),
+  notes: z.array(z.string()).min(1)
 });
 
 export const addExampleInput = z.object({

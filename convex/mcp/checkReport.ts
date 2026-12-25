@@ -62,3 +62,14 @@ export function describeLeftOut(leftOut: string[]): string[] {
   if (leftOut.length === 0) return [];
   return ['', 'Left out of the stored module, because each one repeats another question:', numberProblems(leftOut)];
 }
+
+export function toCheckRunRow({ checkId, version, mode, pass, problems, fixNote }: CheckResult) {
+  return {
+    checkId,
+    version,
+    mode,
+    pass,
+    problems: problems.map(({ where, message }) => ({ where, message })),
+    fixNote
+  };
+}

@@ -75,7 +75,8 @@ export function renderPaneLayer(source: CourseSource | null, pane: PaneModulePos
     budget,
     selectedCharacters: budget,
     nearbyCharacters: Math.floor(budget / 2),
-    selectedMarker: OPEN_SECTION_MARKER
+    selectedMarker: OPEN_SECTION_MARKER,
+    hasBlockNumbers: true
   });
   const attributes = `n="${pack.n}" id="${pack.id}" title="${pack.title}" section="${section?.title ?? ''}"`;
   return {
