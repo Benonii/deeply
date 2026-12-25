@@ -30,7 +30,8 @@ export function readModuleForTool(source: CourseSource, reference: string): Read
     budget: READ_MODULE_CHARACTERS,
     selectedCharacters: READ_MODULE_CHARACTERS,
     nearbyCharacters: READ_MODULE_CHARACTERS,
-    selectedMarker: ''
+    selectedMarker: '',
+    hasBlockNumbers: false
   });
   return { kind: 'module', moduleNumber: pack.n, moduleId: pack.id, title: pack.title, text: moduleText.text };
 }

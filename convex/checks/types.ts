@@ -31,6 +31,7 @@ export type CheckMode = 'on' | 'off' | 'shadow';
 export interface CheckProblem {
   where: string;
   message: string;
+  size?: number;
 }
 
 export interface CheckOutcome {

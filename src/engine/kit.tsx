@@ -12,8 +12,8 @@ import { listCodeVersions, normalizeLanguage } from '../../convex/lib/codeVersio
 import { GlassLayer } from './GlassLayer';
 import { highlight } from './highlight';
 import { FlowEdgeLabel } from './FlowEdgeLabel';
+import { FlowNodeText } from './FlowNodeText';
 import { FLOW_NODE_WIDTH, measureNode } from '../../convex/lib/flowGeometry';
-import { fitNodeText, NODE_LABEL_CHARACTER_WIDTH, NODE_SUB_CHARACTER_WIDTH } from '../../convex/lib/flowGeometry';
 import { routeFlowEdges } from '../../convex/lib/flowRouting';
 import { CALLOUT_LABELS } from '../../convex/lib/blockMarkdown';
 import { Inline } from './md';
@@ -357,6 +357,8 @@ export function Code({
   );
 }
 
+const EMPTY_STEP: FlowStep = { title: '', text: '' };
+
 export function Flow({
   title,
   nodes,
@@ -366,7 +368,8 @@ export function Flow({
   height = 420,
   caption,
   showsActions = true,
-  selectsStepOnNodeTap = false
+  selectsStepOnNodeTap = false,
+  joinsPlainArrows = false
 }: {
   title: string;
   nodes: FlowNode[];
@@ -377,12 +380,13 @@ export function Flow({
   caption?: string;
   showsActions?: boolean;
   selectsStepOnNodeTap?: boolean;
+  joinsPlainArrows?: boolean;
 }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const courseModule = useContext(ModuleContext);
   const learningHost = useLearningHost();
-  const step = steps[stepIndex];
+  const step = steps[stepIndex] ?? EMPTY_STEP;
   const isLastStep = stepIndex === steps.length - 1;
   const playLabel = playing ? 'Pause' : isLastStep ? 'Replay' : 'Play';
   const PlayIcon = playing ? Pause : isLastStep ? RotateCcw : Play;
@@ -412,7 +416,16 @@ export function Flow({
 
   const openEdgeCode = (edge: FlowEdge) =>
     openCode(edge.code ?? [], `${title}: ${edge.label ?? `${edge.from} → ${edge.to}`}`, learningHost);
-  const paths = useMemo(() => routeFlowEdges(nodes, edges, { width, height }), [nodes, edges, width, height]);
+  const paths = useMemo(
+    () => routeFlowEdges(nodes, edges, { width, height }, { joinsPlainArrows }),
+    [nodes, edges, width, height, joinsPlainArrows]
+  );
+  const drawnPaths = joinsPlainArrows
+    ? [...paths].sort(
+        (first, second) =>
+          Number(step.edges?.includes(first.edge.id) ?? false) - Number(step.edges?.includes(second.edge.id) ?? false)
+      )
+    : paths;
 
   const simp = useBlockSimplify(title, () => describe());
   const describe = () =>
@@ -424,7 +437,7 @@ export function Flow({
     <figure className="flow reveal">
       <figcaption className="flow-head">
         <div>
-          <div className="flow-kicker">Interactive diagram</div>
+          <div className="flow-kicker">{steps.length > 0 ? 'Interactive diagram' : 'Diagram'}</div>
           <div className="flow-title">{title}</div>
         </div>
         {showsActions && (
@@ -464,7 +477,7 @@ export function Flow({
               <path d="M0,0 L10,5 L0,10 z" className="arrow-head on" />
             </marker>
           </defs>
-          {paths.map(({ edge, path: pathData }) => {
+          {drawnPaths.map(({ edge, path: pathData }) => {
             const on = step.edges?.includes(edge.id);
             const hasCode = !!edge.code?.length;
             return (
@@ -540,26 +553,7 @@ export function Flow({
                     </text>
                   </g>
                 )}
-                <text
-                  x={nodeWidth / 2}
-                  y={node.sub ? nodeHeight / 2 - 4 : nodeHeight / 2 + 5}
-                  textAnchor="middle"
-                  className="node-label"
-                  {...fitNodeText(node.label, NODE_LABEL_CHARACTER_WIDTH, nodeWidth)}
-                >
-                  {node.label}
-                </text>
-                {node.sub && (
-                  <text
-                    x={nodeWidth / 2}
-                    y={nodeHeight / 2 + 15}
-                    textAnchor="middle"
-                    className="node-sub"
-                    {...fitNodeText(node.sub, NODE_SUB_CHARACTER_WIDTH, nodeWidth)}
-                  >
-                    {node.sub}
-                  </text>
-                )}
+                <FlowNodeText node={node} width={nodeWidth} height={nodeHeight} />
               </g>
             );
           })}
@@ -575,65 +569,71 @@ export function Flow({
           )}
         </svg>
       </div>
-      <div className="flow-steps">
-        <div className="flow-controls">
-          <button
-            onClick={() => {
-              setPlaying(false);
-              setStepIndex(Math.max(0, stepIndex - 1));
-            }}
-            disabled={stepIndex === 0}
-            aria-label="Previous step"
-            title="Previous step"
-          >
-            <ChevronLeft size={16} aria-hidden />
-          </button>
-          <button
-            className="play"
-            aria-label={playLabel}
-            title={playLabel}
-            onClick={() => {
-              if (stepIndex === steps.length - 1) setStepIndex(0);
-              setPlaying(!playing);
-            }}
-          >
-            <PlayIcon size={16} aria-hidden />
-          </button>
-          <button
-            onClick={() => {
-              setPlaying(false);
-              setStepIndex(Math.min(steps.length - 1, stepIndex + 1));
-            }}
-            disabled={stepIndex === steps.length - 1}
-            aria-label="Next step"
-            title="Next step"
-          >
-            <ChevronRight size={16} aria-hidden />
-          </button>
-          <div className="dots">
-            {steps.map((_, index) => (
+      {steps.length > 0 && (
+        <div className="flow-steps">
+          {steps.length > 1 && (
+            <div className="flow-controls">
               <button
-                key={index}
-                className={index === stepIndex ? 'on' : index < stepIndex ? 'past' : ''}
                 onClick={() => {
                   setPlaying(false);
-                  setStepIndex(index);
+                  setStepIndex(Math.max(0, stepIndex - 1));
                 }}
-                aria-label={`Step ${index + 1}`}
-              />
-            ))}
+                disabled={stepIndex === 0}
+                aria-label="Previous step"
+                title="Previous step"
+              >
+                <ChevronLeft size={16} aria-hidden />
+              </button>
+              <button
+                className="play"
+                aria-label={playLabel}
+                title={playLabel}
+                onClick={() => {
+                  if (stepIndex === steps.length - 1) setStepIndex(0);
+                  setPlaying(!playing);
+                }}
+              >
+                <PlayIcon size={16} aria-hidden />
+              </button>
+              <button
+                onClick={() => {
+                  setPlaying(false);
+                  setStepIndex(Math.min(steps.length - 1, stepIndex + 1));
+                }}
+                disabled={stepIndex === steps.length - 1}
+                aria-label="Next step"
+                title="Next step"
+              >
+                <ChevronRight size={16} aria-hidden />
+              </button>
+              <div className="dots">
+                {steps.map((_, index) => (
+                  <button
+                    key={index}
+                    className={index === stepIndex ? 'on' : index < stepIndex ? 'past' : ''}
+                    onClick={() => {
+                      setPlaying(false);
+                      setStepIndex(index);
+                    }}
+                    aria-label={`Step ${index + 1}`}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="flow-text" key={stepIndex}>
+            {steps.length > 1 && (
+              <div className="flow-step-n">
+                Step {stepIndex + 1} / {steps.length}
+              </div>
+            )}
+            <div className="flow-step-title">{step.title}</div>
+            <p>
+              <Inline text={step.text} />
+            </p>
           </div>
         </div>
-        <div className="flow-text" key={stepIndex}>
-          <div className="flow-step-n">
-            Step {stepIndex + 1} / {steps.length}
-          </div>
-          <div className="flow-step-title">{step.title}</div>
-          <p>
-            <Inline text={step.text} />
-          </p>
-        </div>
-      </div>
+      )}
       {(nodes.some((node) => node.code?.length) || edges.some((edge) => edge.code?.length)) && (
         <div className="flow-caption code-hint">
           <span className="code-mark">{'</>'}</span> Click a marked box or arrow to read the real {courseModule.subject}{' '}

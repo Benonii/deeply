@@ -1,6 +1,7 @@
 import { internal } from '../_generated/api';
 import { lintLessonV2 } from '../lib/lessonLint';
 import { addExample, rewriteSection } from './sectionEdits';
+import { splitSection } from './sectionSplit';
 import { fixCodeSample, fixQuizQuestion } from './blockEdits';
 import { addTerm } from './termEdits';
 import { listNewFixNotes } from './checkProblems';
@@ -12,6 +13,7 @@ import type { ConceptMap } from '../lib/conceptMapSchema';
 import type { GlossaryTerm, ModulePack } from '../lib/courseSchema';
 import type { CourseEditInput, CourseEditScope, EditCheckReport, EditTarget } from './types';
 import type { EditRunContext, EditRunResult, OpenModule } from './types';
+import type { BuiltEdit, EditChange, MovedSection } from './types';
 import type { PackEditBuild, StoredModule } from './types';
 
 const NO_OPEN_MODULE =
@@ -19,6 +21,7 @@ const NO_OPEN_MODULE =
 
 function buildModuleEdit(open: OpenModule, edit: Exclude<CourseEditInput, { tool: 'add_term' }>): PackEditBuild {
   if (edit.tool === 'rewrite_section') return rewriteSection(open, edit.input);
+  if (edit.tool === 'split_section') return splitSection(open, edit.input);
   if (edit.tool === 'add_example') return addExample(open, edit.input);
   if (edit.tool === 'fix_code_sample') return fixCodeSample(open, edit.input);
   return fixQuizQuestion(open, edit.input);
@@ -48,21 +51,26 @@ async function runModuleChecks(
   return { checkResults: run.data.results, lintProblems };
 }
 
-async function checkEditedModule(actionContext: ActionCtx, target: EditTarget, base: StoredModule, edited: ModulePack) {
+function readMovedSection(change: EditChange): MovedSection | null {
+  if (change.kind !== 'split') return null;
+  return { oldSectionId: change.oldSectionId, newSectionId: change.location.sectionId };
+}
+
+async function checkEditedModule(actionContext: ActionCtx, target: EditTarget, base: StoredModule, build: BuiltEdit) {
   const earlier = target.modules
     .filter((stored) => stored.moduleNumber < base.moduleNumber)
     .map((stored) => stored.pack);
   const termsTaughtEarlier = listTermsTaughtIn(earlier);
-  const editedReport = await runModuleChecks(actionContext, edited, target.map, termsTaughtEarlier);
+  const editedReport = await runModuleChecks(actionContext, build.pack, target.map, termsTaughtEarlier);
   if (listNewFixNotes(editedReport, null).length === 0) return [];
   const baseReport = await runModuleChecks(actionContext, base.pack, target.map, termsTaughtEarlier);
-  return listNewFixNotes(editedReport, baseReport);
+  return listNewFixNotes(editedReport, baseReport, readMovedSection(build.change));
 }
 
-async function checkEdit(actionContext: ActionCtx, target: EditTarget, base: StoredModule, edited: ModulePack) {
-  const moduleNotes = await checkEditedModule(actionContext, target, base, edited);
+async function checkEdit(actionContext: ActionCtx, target: EditTarget, base: StoredModule, build: BuiltEdit) {
+  const moduleNotes = await checkEditedModule(actionContext, target, base, build);
   const packs = target.modules.map((stored) => stored.pack);
-  return [...moduleNotes, ...(await listLaterModuleNotes(packs, edited, target.map))];
+  return [...moduleNotes, ...(await listLaterModuleNotes(packs, build.pack, target.map))];
 }
 
 export async function runCourseEdit(runContext: EditRunContext, edit: CourseEditInput): Promise<EditRunResult> {
@@ -77,7 +85,7 @@ export async function runCourseEdit(runContext: EditRunContext, edit: CourseEdit
   const base = target.modules.find((stored) => stored.pack.id === build.pack.id);
   if (!base) return { kind: 'refused', notes: [NO_OPEN_MODULE] };
   if (hashPack(build.pack) === base.packHash) return { kind: 'refused', notes: ['The edit changes nothing.'] };
-  const notes = await checkEdit(actionContext, target, base, build.pack);
+  const notes = await checkEdit(actionContext, target, base, build);
   if (notes.length > 0) return { kind: 'refused', notes };
   const saved = await actionContext.runMutation(internal.edits.rows.save, {
     ownerId,

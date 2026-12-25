@@ -38,6 +38,7 @@ export const ChatHeader = ({ isSidebarShown, onToggleSidebar, pageTitle }: ChatH
       {chatId && row && <ChatHeaderCourseActions row={row} />}
       {chatId && row && !pageTitle && (
         <ChatHeaderMenu
+          key={chatId}
           chatId={chatId}
           title={title}
           subCourseCount={subCoursesByParent.get(chatId)?.length ?? 0}

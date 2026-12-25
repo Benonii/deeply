@@ -114,52 +114,63 @@ export const searchMyCoursesInput = z.object({
   query: z.string().min(2).max(300).describe('the question, or the idea to look for, in plain words')
 });
 
-export const DIAGRAM_COLUMN_LIMIT = 3;
-
-export const DIAGRAM_ROW_LIMIT = 4;
-
-const diagramID = z.string().min(1).max(40);
+const diagramID = z.string().max(60);
 
 export const drawDiagramInput = z.object({
-  title: z.string().min(1).max(80).describe('what the diagram shows, in a few words'),
-  caption: z.string().max(240).optional().describe('one sentence under the diagram, when it helps'),
+  title: z.string().max(120).optional().describe('what the diagram shows, in a few words'),
+  caption: z.string().max(400).optional().describe('one sentence under the diagram, when it helps'),
   nodes: z
     .array(
       z.object({
-        id: diagramID,
-        label: z.string().min(1).max(32).describe('1 to 3 words'),
-        sub: z.string().max(28).optional().describe('a short value, formula or example, like "A ⊕ S"'),
-        column: z.number().int().min(0).max(DIAGRAM_COLUMN_LIMIT).optional().describe('grid column, left to right'),
-        row: z.number().int().min(0).max(DIAGRAM_ROW_LIMIT).optional().describe('grid row, top to bottom'),
+        id: diagramID.optional().describe('a short id that arrows and steps use to name this box'),
+        label: z.string().max(60).optional().describe('1 to 3 words'),
+        sub: z.string().max(60).optional().describe('a short value, formula or example, like "A ⊕ S"'),
+        column: z
+          .number()
+          .optional()
+          .describe(
+            'only when the arrangement itself carries meaning, like a map: the grid column, left to right. Leave column and row out otherwise and the boxes are arranged for you. Give both for every box or for none'
+          ),
+        row: z.number().optional().describe('the grid row, top to bottom; only together with column'),
         tone: z
           .enum(['yellow', 'red', 'purple', 'plain'])
           .optional()
-          .describe('colour group, so related boxes share a colour')
+          .describe('colour group. Leave it out for most boxes; use one colour for the boxes that matter most')
       })
     )
     .min(2)
-    .max(9),
+    .max(12)
+    .describe('the boxes, in reading order. 3 to 9 is best'),
   edges: z
     .array(
       z.object({
-        id: diagramID,
+        id: diagramID.optional().describe('a short id that steps use to name this arrow'),
         from: diagramID.describe('id of the box the arrow starts at'),
-        to: diagramID.describe('id of the box the arrow points to'),
-        label: z.string().max(24).optional().describe('1 to 3 words')
+        to: diagramID.describe('id of the box the arrow points to; the same box for something that repeats'),
+        label: z
+          .string()
+          .max(60)
+          .optional()
+          .describe('1 to 3 words, when the arrow needs them, like "yes" and "no" after a question')
       })
     )
-    .max(14),
+    .max(24)
+    .optional()
+    .describe('the arrows, only the ones the explanation needs. For a cycle, add the arrow back to the first box'),
   steps: z
     .array(
       z.object({
-        title: z.string().min(1).max(80),
-        text: z.string().min(1).max(420).describe('1 to 3 sentences on what happens at this step'),
-        nodes: z.array(diagramID).max(9).optional().describe('ids of the boxes this step highlights'),
-        edges: z.array(diagramID).max(14).optional().describe('ids of the arrows this step highlights')
+        title: z.string().max(120).optional().describe('what happens at this step, in a few words'),
+        text: z.string().max(800).optional().describe('1 to 3 sentences on what happens at this step'),
+        nodes: z.array(diagramID).max(12).optional().describe('ids of the boxes this step talks about'),
+        edges: z.array(diagramID).max(24).optional().describe('ids of the arrows this step talks about')
       })
     )
-    .min(2)
-    .max(8)
+    .max(12)
+    .optional()
+    .describe(
+      'the walkthrough, usually 3 to 6 steps in the order things happen. Leave it out for a plain structure with nothing to walk through'
+    )
 });
 
 export const CHART_SERIES_LIMIT = 4;
@@ -190,6 +201,21 @@ export const drawChartInput = z.object({
     )
     .min(1)
     .max(CHART_SERIES_LIMIT)
+});
+
+export const drawTableInput = z.object({
+  title: z.string().max(120).optional().describe('what the table shows, in a few words'),
+  caption: z.string().max(240).optional().describe('one sentence under the table: the source, or what to notice'),
+  columns: z
+    .array(z.string().max(60))
+    .describe(
+      'the column headers, in order, 2 to 6 of them, 1 to 3 words each. The first one names what the rows are, like "Option". For pros and cons use "Option", "Pros", "Cons", or "Point", "Pros", "Cons" when there is only one option'
+    ),
+  rows: z
+    .array(z.array(z.union([z.string().max(600), z.number(), z.null()])))
+    .describe(
+      'the rows, top to bottom, at most 12. Each row has one cell per column, in the same order, and its first cell is the row label. Keep a cell under 15 words. A cell can hold **bold**, `code` and [[term]] marks, but no lists or line breaks. Use null for a value you do not know, never a guess'
+    )
 });
 
 export const realtimeClientSecretSchema = z.object({ value: z.string().min(1), expires_at: z.number() });
