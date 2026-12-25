@@ -7,6 +7,8 @@ import { CoursesToolCard } from './CoursesToolCard';
 import { DiagramToolCard } from './DiagramToolCard';
 import { ExplainBackGradeCard } from './ExplainBackGradeCard';
 import { ExplainBackPromptCard } from './ExplainBackPromptCard';
+import { OfferCourseToolCard } from './OfferCourseToolCard';
+import { OfferNewChatToolCard } from './OfferNewChatToolCard';
 import { QuizReviewCard } from './QuizReviewCard';
 import { SubCourseLine } from './SubCourseLine';
 import { SubCourseToolCard } from './SubCourseToolCard';
@@ -38,7 +40,9 @@ export const ASSISTANT_PARTS = {
       fix_code_sample: guardedEditCard,
       fix_quiz_question: guardedEditCard,
       add_term: guardedEditCard,
-      start_sub_course: guardToolCard(SubCourseToolCard)
+      start_sub_course: guardToolCard(SubCourseToolCard),
+      offer_course: guardToolCard(OfferCourseToolCard),
+      offer_new_chat: guardToolCard(OfferNewChatToolCard)
     }
   },
   data: { by_name: { 'sub-course': SubCourseLine } }

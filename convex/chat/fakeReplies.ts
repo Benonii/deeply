@@ -224,3 +224,7 @@ export const FAKE_WEB_RESULTS = [
     snippet: 'Most people meet the thing when a write fails. The guide shows the three steps in order.'
   }
 ];
+
+export const FAKE_COURSE_OFFER_FOLLOW_UP = 'Want a course on this?';
+
+export const FAKE_NEW_SUBJECT_ANSWER = 'That is a different subject, so here is the short answer.';
