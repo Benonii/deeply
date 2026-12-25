@@ -10,6 +10,8 @@ const COMMON_WORDS = new Set(quizTransferThresholds.commonWords);
 
 const WORD = /[\p{L}\p{N}_]+/gu;
 
+const SENTENCE_BREAK = /(?<=[.!?።፧])\s+/u;
+
 const WORD_ENDING = /(?<=[a-z]{3})(ing|ed|es|s)$/;
 
 function listWords(text: string): Set<string> {
@@ -46,9 +48,30 @@ function containsText(first: ComparedQuestion, second: ComparedQuestion): boolea
   return firstText.includes(secondText) || secondText.includes(firstText);
 }
 
+function readAskedSentence({ question }: ComparedQuestion): string {
+  const sentences = collapseSpaces(stripMarks(question)).split(SENTENCE_BREAK);
+  const askedSentences = sentences.filter((sentence) => sentence.endsWith('?'));
+  return askedSentences.at(-1) ?? sentences[sentences.length - 1];
+}
+
+function sharesMostWords(first: string, second: string): boolean {
+  if (normalizeText(first) === normalizeText(second)) return true;
+  return measureSharedWords(listWords(first), listWords(second)) >= quizRepeatsThresholds.sharedWordsToRepeat;
+}
+
+function asksSameThing(first: ComparedQuestion, second: ComparedQuestion): boolean {
+  const readAnswer = (question: ComparedQuestion) => question.options[question.answer] ?? '';
+  return (
+    sharesMostWords(readAskedSentence(first), readAskedSentence(second)) ||
+    sharesMostWords(readAnswer(first), readAnswer(second))
+  );
+}
+
 function isRepeat(first: ComparedQuestion, second: ComparedQuestion, sharedWords: number): boolean {
-  if (Math.min(first.words.size, second.words.size) >= quizRepeatsThresholds.fewestWordsToCompare)
-    return sharedWords >= quizRepeatsThresholds.sharedWordsToRepeat || containsText(first, second);
+  if (Math.min(first.words.size, second.words.size) >= quizRepeatsThresholds.fewestWordsToCompare) {
+    if (containsText(first, second)) return true;
+    return sharedWords >= quizRepeatsThresholds.sharedWordsToRepeat && asksSameThing(first, second);
+  }
   if (normalizeText(first.question) !== normalizeText(second.question)) return false;
   return hasSameOptions(first, second) || hasSameAnswer(first, second);
 }

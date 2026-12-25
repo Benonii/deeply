@@ -5,7 +5,7 @@ import type { ModulePack } from '../../lib/courseSchema';
 import type { CheckInput, CheckModule, CheckOutcome, ComparedQuestion, QuestionRepeat } from '../types';
 
 const REPEAT_ADVICE =
-  'Ask about the same idea in a new situation, with a new question. Changing the words, names or numbers is not enough.';
+  'Ask a question with a different answer. The same situation is fine, but changing the words, names or numbers is not enough.';
 
 function describeRepeat({ original, sharedWords }: QuestionRepeat): string {
   const percent = Math.round(sharedWords * 100);
