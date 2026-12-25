@@ -43,6 +43,7 @@ const STORED_COURSE_FIELDS: Record<string, string[]> = {
   'convex/courseRemoval.test.ts': ['n'],
   'convex/edits/editRows.test.ts': ['q'],
   'convex/lib/courseSchema.test.ts': ['n', 'q'],
+  'convex/chat/diagramSizes.ts': ['w', 'h'],
   'convex/lib/types.ts': ['n', 'w', 'h', 'col'],
   'convex/mcp/researchTools.ts': ['n'],
   'convex/subCourses.test.ts': ['n'],
