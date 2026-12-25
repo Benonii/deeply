@@ -66,3 +66,14 @@ describe('a split of a section with problems it already had', () => {
     assert.deepEqual(listNewFixNotes(buildReport('quiz-placement', [readGrouping(4)]), baseline, moved), []);
   });
 });
+
+describe('a repeated quiz question the module already had', () => {
+  it('is not reported again when an edit renumbers the quick checks', () => {
+    const readRepeat = (checkNumber: number) => ({
+      where: 'keys/quiz leaked-table',
+      message: `repeats quick check ${checkNumber} in module "Keys" (71% of the words are the same)`
+    });
+    const baseline = buildReport('quiz-repeats', [readRepeat(3)]);
+    assert.deepEqual(listNewFixNotes(buildReport('quiz-repeats', [readRepeat(2)]), baseline), []);
+  });
+});

@@ -22,7 +22,7 @@ export function extractJson(text: string): unknown {
 export async function generateJson<S extends z.ZodTypeAny>(options: {
   prompt: string;
   schema: S;
-  lint?: (parsedJson: z.infer<S>) => string[] | Promise<string[]>;
+  lint?: (parsedJson: z.infer<S>, isLastAttempt: boolean) => string[] | Promise<string[]>;
   attempts?: number;
   maxTokens?: number;
   effort?: ModelEffort;
@@ -61,7 +61,7 @@ export async function generateJson<S extends z.ZodTypeAny>(options: {
       try {
         const parsed = options.schema.safeParse(extractJson(text));
         if (parsed.success) {
-          errors = options.lint ? await options.lint(parsed.data) : [];
+          errors = options.lint ? await options.lint(parsed.data, attempt === lastAttempt) : [];
           if (!errors.length) return { parsedJson: parsed.data, usage };
         } else {
           errors = listSchemaProblems(parsed.error);

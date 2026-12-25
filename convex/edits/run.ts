@@ -10,8 +10,8 @@ import { hashPack } from './history';
 
 import type { ActionCtx } from '../_generated/server';
 import type { ConceptMap } from '../lib/conceptMapSchema';
-import type { GlossaryTerm, ModulePack } from '../lib/courseSchema';
-import type { CourseEditInput, CourseEditScope, EditCheckReport, EditTarget } from './types';
+import type { ModulePack } from '../lib/courseSchema';
+import type { CourseContext, CourseEditInput, CourseEditScope, EditCheckReport, EditTarget } from './types';
 import type { EditRunContext, EditRunResult, OpenModule } from './types';
 import type { BuiltEdit, EditChange, MovedSection } from './types';
 import type { PackEditBuild, StoredModule } from './types';
@@ -39,13 +39,13 @@ async function runModuleChecks(
   actionContext: ActionCtx,
   pack: ModulePack,
   map: ConceptMap,
-  termsTaughtEarlier: GlossaryTerm[]
+  course: CourseContext
 ): Promise<EditCheckReport> {
   const lintProblems = lintLessonV2(pack, map, {
-    termIdsTaughtEarlier: new Set(termsTaughtEarlier.map((term) => term.id))
+    termIdsTaughtEarlier: new Set(course.termsTaughtEarlier.map((term) => term.id))
   });
   const run = await actionContext.runAction(internal.checks.actions.runModuleChecks, {
-    request: { pack, map, termsTaughtEarlier, stages: ['code'] }
+    request: { pack, map, ...course, stages: ['code'] }
   });
   if (run.data === null) return { checkResults: [], lintProblems: [...lintProblems, run.message] };
   return { checkResults: run.data.results, lintProblems };
@@ -60,10 +60,13 @@ async function checkEditedModule(actionContext: ActionCtx, target: EditTarget, b
   const earlier = target.modules
     .filter((stored) => stored.moduleNumber < base.moduleNumber)
     .map((stored) => stored.pack);
-  const termsTaughtEarlier = listTermsTaughtIn(earlier);
-  const editedReport = await runModuleChecks(actionContext, build.pack, target.map, termsTaughtEarlier);
+  const otherModules = target.modules
+    .filter((stored) => stored.moduleNumber !== base.moduleNumber)
+    .map((stored) => stored.pack);
+  const course = { termsTaughtEarlier: listTermsTaughtIn(earlier), otherModules };
+  const editedReport = await runModuleChecks(actionContext, build.pack, target.map, course);
   if (listNewFixNotes(editedReport, null).length === 0) return [];
-  const baseReport = await runModuleChecks(actionContext, base.pack, target.map, termsTaughtEarlier);
+  const baseReport = await runModuleChecks(actionContext, base.pack, target.map, course);
   return listNewFixNotes(editedReport, baseReport, readMovedSection(build.change));
 }
 

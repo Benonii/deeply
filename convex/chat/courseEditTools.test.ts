@@ -9,6 +9,8 @@ import { expectRefused, expectSaved, readStoredModule, reason } from './courseEd
 import { buildCourseEditTools, describeOutcomeForModel, readCourseEditScope } from './courseEditTools';
 import { buildChatTools } from './tools';
 
+import type { Id } from '../_generated/dataModel';
+import type { ModulePack, ModuleQuizQuestion } from '../lib/courseSchema';
 import type { ChatTurnData } from './types';
 
 const unrolledLoop = (numbers: string) =>
@@ -184,6 +186,33 @@ describe('a course edit that fails its checks', () => {
       })
     );
     assert.match(refused.notes.join('\n'), /term-order/);
+    assert.equal(seeded.listRows('courseEdits').length, 0);
+  });
+});
+
+describe('an edit that makes a quick check repeat a quiz question of another module', () => {
+  it('is refused with the note that names both questions', async () => {
+    const seeded = await seedEditableCourse();
+    const laterRow = seeded.listRows('courseModules').find((row) => row.n === 2);
+    const later = readStoredModule(seeded, 'writing-generators');
+    const prompt = 'A shop scanner has already read every barcode in the crate. What does the next call to next() do?';
+    const options = ['Raises StopIteration', 'Returns None', 'Starts the crate again'];
+    const quiz: ModuleQuizQuestion[] = [
+      { id: 'crate', sectionId: later.sections[0].id, q: prompt, options, answer: 0, explain: 'Empty.' }
+    ];
+    await seeded.context.db.patch(laterRow?._id as Id<'courseModules'>, { pack: { ...later, quiz } });
+    const refused = expectRefused(
+      await callTool(buildTools(seeded), 'fix_quiz_question', {
+        question: 1,
+        currentWording: 'You call list(walker) on a cursor',
+        prompt: prompt.replace('shop', 'store'),
+        options,
+        correctOption: 1,
+        explanation: 'The stream is empty.',
+        reason
+      })
+    );
+    assert.match(refused.notes.join(), /quiz-repeats: Quick check 1 repeats quiz question 1 in module "Writing/);
     assert.equal(seeded.listRows('courseEdits').length, 0);
   });
 });

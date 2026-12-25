@@ -2,14 +2,18 @@ import { z } from 'zod';
 
 import { internal } from '../_generated/api';
 import { CheckSubmission } from '../checks/submissionSchema';
+import { leaveOutRepeats } from '../checks/quizRepeats/leaveOut';
+import { isBlocking } from '../checks/registry';
 import { MAX_RETRIES } from '../checks/runner';
 import { lintBriefPack } from '../lib/briefRules';
 import { ModulePack } from '../lib/courseSchema';
 import { isLastModule, lintCodeSamples } from '../lib/codeSampleRules';
 import { lintLessonV2 } from '../lib/lessonLint';
+import { lintQuizLength } from '../lib/quizList';
 import { toKnownGlossaryTerms } from '../lib/subCourseParents';
-import { describeResults, describeVerdict, listProblems, toCheckRunRow } from './checkReport';
-import { listEarlierModules, readMappedState } from './engineState';
+import { describeLeftOut, describeResults, describeRewritesLeft } from './checkReport';
+import { describeVerdict, listProblems, toCheckRunRow } from './checkReport';
+import { listEarlierModules, listStoredModules, readMappedState } from './engineState';
 import { numberProblems } from './engineText';
 import { buildModuleBrief, listGlossaryTerms } from './moduleBrief';
 import { defineAgentTool } from './server';
@@ -24,12 +28,6 @@ function describeAttempt(attempt: number): string {
   return attempt <= allowed
     ? `attempt ${attempt} of ${allowed}`
     : `attempt ${attempt}, past the ${allowed} the policy allows`;
-}
-
-function describeRewritesLeft(rewritesLeft: number): string {
-  if (rewritesLeft <= 0)
-    return 'A runnable block still fails in the browser, so the module stays out of the course until it runs.';
-  return `${rewritesLeft} ${rewritesLeft === 1 ? 'rewrite' : 'rewrites'} left before it publishes unverified.`;
 }
 
 function findPlan(map: ConceptMap, moduleId: string): ModulePlan | undefined {
@@ -61,7 +59,7 @@ const getModuleBrief = defineAgentTool({
     if (loaded.kind === 'failed') return { status: 'failed', message: loaded.message };
     const plan = findPlan(loaded.map, moduleId);
     if (!plan) return { status: 'failed', message: describeUnknownModule(loaded.map, moduleId) };
-    const earlierModules = await listEarlierModules(context, requestId, loaded.map, plan.order);
+    const earlierModules = listEarlierModules(await listStoredModules(context, requestId, loaded.map), plan.order);
     const { parent, size } = loaded.state.request;
     return { status: 'ok', text: buildModuleBrief({ map: loaded.map, plan, earlierModules, parent, size }) };
   }
@@ -98,7 +96,9 @@ const submitModule = defineAgentTool({
         message: `The check submission does not match the CheckSubmission schema. Nothing was stored.\n\n${z.prettifyError(parsedSubmission.error)}`
       };
 
-    const earlierModules = await listEarlierModules(context, requestId, map, plan.order);
+    const storedModules = await listStoredModules(context, requestId, map);
+    const earlierModules = listEarlierModules(storedModules, plan.order);
+    const otherModules = storedModules.filter((stored) => stored.plan.id !== moduleId).map((stored) => stored.pack);
     const earlierTerms = listGlossaryTerms(earlierModules);
     const parent = loaded.state.request.parent;
     const termsTaughtEarlier = [...toKnownGlossaryTerms(parent), ...earlierTerms];
@@ -112,6 +112,7 @@ const submitModule = defineAgentTool({
         earlierPacks: earlierModules.map((earlier) => earlier.pack),
         isClosingModule: isLastModule(map, plan)
       }),
+      ...lintQuizLength(parsedPack.data, loaded.state.request.size),
       ...(loaded.state.request.size === 'brief' ? lintBriefPack(parsedPack.data) : [])
     ];
     if (lintProblems.length > 0)
@@ -139,12 +140,17 @@ const submitModule = defineAgentTool({
         pack: parsedPack.data,
         map,
         termsTaughtEarlier,
+        otherModules,
         submission: parsedSubmission.data,
         attempt: begun.attempt
       }
     });
     if (run.data === null) return { status: 'failed', message: run.message };
     const { results, verdict } = run.data;
+    const trimmed =
+      verdict.kind === 'publish-unverified' && isBlocking('quiz-repeats')
+        ? leaveOutRepeats(parsedPack.data, otherModules)
+        : null;
 
     const finished = await context.actionContext.runMutation(internal.courseModuleRuns.finishAttempt, {
       ownerId: context.userId,
@@ -152,7 +158,7 @@ const submitModule = defineAgentTool({
       moduleId,
       attempt: begun.attempt,
       fate: verdict.kind,
-      ...(verdict.kind === 'retry' ? {} : { pack: parsedPack.data }),
+      ...(verdict.kind === 'retry' ? {} : { pack: trimmed?.pack ?? parsedPack.data }),
       results: results.map(toCheckRunRow)
     });
     if (finished.status !== 'stored')
@@ -171,7 +177,8 @@ const submitModule = defineAgentTool({
         ...describeResults(results),
         '',
         ...describeVerdict(verdict, moduleId, begun.attempt),
-        ...(verdict.kind === 'retry' ? ['', describeRewritesLeft(rewritesLeft)] : []),
+        ...describeLeftOut(trimmed?.leftOut ?? []),
+        ...(verdict.kind === 'retry' ? ['', describeRewritesLeft(rewritesLeft, results)] : []),
         ...(problems.length > 0 ? ['', 'What the checks found:', ...problems.map((problem) => `- ${problem}`)] : []),
         ...attemptNote,
         '',

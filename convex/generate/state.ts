@@ -122,9 +122,10 @@ export const moduleResult = internalMutation({
     pack: v.optional(v.any()),
     codeRefs: v.optional(v.any()),
     error: v.optional(v.string()),
-    dropped: v.optional(v.number())
+    dropped: v.optional(v.number()),
+    leftOut: v.optional(v.array(v.string()))
   },
-  handler: async (context, { courseId, n: moduleNumber, pack, codeRefs, error, dropped }) => {
+  handler: async (context, { courseId, n: moduleNumber, pack, codeRefs, error, dropped, leftOut = [] }) => {
     const courseModule = await context.db
       .query('courseModules')
       .withIndex('by_course', (indexRange) => indexRange.eq('courseId', courseId).eq('n', moduleNumber))
@@ -132,7 +133,12 @@ export const moduleResult = internalMutation({
     const course = await context.db.get(courseId);
     if (!courseModule || !course || courseModule.status !== 'writing') return;
     if (pack) {
-      await context.db.patch(courseModule._id, { status: 'ready', pack, error: undefined });
+      await context.db.patch(courseModule._id, {
+        status: 'ready',
+        pack,
+        error: undefined,
+        ...(leftOut.length > 0 ? { unverified: true } : {})
+      });
       await saveCourseModuleProgress(context, courseId);
       if (codeRefs && Object.keys(codeRefs).length) {
         const meta = course.meta ?? {};
@@ -146,6 +152,8 @@ export const moduleResult = internalMutation({
         courseId,
         `Module ${moduleNumber} ready: ${pack.title} (${pack.sections.length} sections${refsNote})`
       );
+      for (const question of leftOut)
+        await logEvent(context, courseId, `Module ${moduleNumber} left out a repeated question: ${question}`, 'warn');
     } else if ((courseModule.attempts ?? 1) < MAX_ATTEMPTS) {
       await context.db.patch(courseModule._id, { status: 'pending', error });
       await logEvent(context, courseId, `Module ${moduleNumber} failed, retrying: ${error}`, 'warn');
