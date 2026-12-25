@@ -1,3 +1,4 @@
+import { listAttemptedQuestions } from '../../convex/lib/quiz';
 import { PaneQuizDone } from './PaneQuizDone';
 import { PaneQuizQuestion } from './PaneQuizQuestion';
 import { usePaneQuiz } from './paneQuizHooks';
@@ -42,7 +43,7 @@ export const PaneQuiz = ({
     return (
       <PaneQuizDone
         moduleNumber={pack.n}
-        questions={questions}
+        questions={listAttemptedQuestions(pack, doneScore.choices)}
         choices={doneScore.choices}
         correct={doneScore.correct}
         total={doneScore.total}

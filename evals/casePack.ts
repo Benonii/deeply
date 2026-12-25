@@ -69,6 +69,9 @@ export function stripAnswerKeys(pack: ModulePack): unknown {
           ? { type: block.type, q: block.q, options: block.options, conceptId: block.conceptId }
           : block
       )
-    }))
+    })),
+    ...(pack.quiz && {
+      quiz: pack.quiz.map(({ id, sectionId, q, options, conceptId }) => ({ id, sectionId, q, options, conceptId }))
+    })
   };
 }

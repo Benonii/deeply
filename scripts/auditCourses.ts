@@ -143,6 +143,7 @@ const auditModule = async (course: CourseToAudit, moduleIndex: number): Promise<
       pack,
       map,
       termsTaughtEarlier: course.map === null ? [] : listGlossaryTerms(earlierModules),
+      otherModules: course.modules.filter((other) => other.pack.id !== pack.id).map((other) => other.pack),
       codeRunsInBrowserRuntime
     },
     { registry, stages: ['code'] }

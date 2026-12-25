@@ -18,6 +18,11 @@ describe('stripCitationMarkers', () => {
     assert.equal(stripCitationMarkers(text), 'The answer is 443.');
   });
 
+  it('removes a source link the provider put in brackets after a sentence', () => {
+    const text = 'Canberra is the capital. ([dfat.gov.au](https://www.dfat.gov.au/about?utm_source=example))';
+    assert.equal(stripCitationMarkers(text), 'Canberra is the capital.');
+  });
+
   it('leaves ordinary text alone', () => {
     assert.equal(stripCitationMarkers('Port 443 (HTTPS).'), 'Port 443 (HTTPS).');
   });

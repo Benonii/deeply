@@ -6,13 +6,16 @@ import { CHAT_SYSTEM_PROMPT } from './prompt';
 import { fakeChatModel, isChatFake } from './fake';
 
 import type { LanguageModelUsage, ModelMessage, SystemModelMessage } from 'ai';
+import type { ModelEffort } from '../lib/types';
 import type { ChatContext, ChatPrompt, ChatTextRequest } from './types';
 
 const CACHED_PROVIDER_OPTIONS = { anthropic: { cacheControl: { type: 'ephemeral' } } };
 
-export function selectChatModel(promptCacheKey?: string) {
+const SHORT_TEXT_EFFORT: ModelEffort = 'low';
+
+export function selectChatModel(effort: ModelEffort, promptCacheKey?: string) {
   if (isChatFake()) return { model: fakeChatModel(), providerOptions: undefined };
-  const { model, providerOptions } = selectModel('low');
+  const { model, providerOptions } = selectModel(effort);
   return { model, providerOptions: { ...providerOptions, openai: { ...providerOptions.openai, promptCacheKey } } };
 }
 
@@ -40,7 +43,7 @@ export function buildChatPrompt(context: ChatContext, messages = context.message
 }
 
 export async function generateChatText(request: ChatTextRequest): Promise<string> {
-  const { model, providerOptions } = selectChatModel(request.promptCacheKey);
+  const { model, providerOptions } = selectChatModel(SHORT_TEXT_EFFORT, request.promptCacheKey);
   const { instructions, messages, maxOutputTokens } = request;
   const stream = streamText({ model, providerOptions, instructions, messages, maxOutputTokens, maxRetries: 2 });
   return (await stream.text).trim();

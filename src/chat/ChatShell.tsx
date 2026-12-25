@@ -14,6 +14,7 @@ import './pane.css';
 import './learning.css';
 import './learningCards.css';
 import './subCourses.css';
+import './tableCard.css';
 
 interface ChatShellProps {
   routeChatId: string | undefined;

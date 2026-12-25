@@ -2,8 +2,10 @@ import { MockLanguageModelV4, simulateReadableStream } from 'ai/test';
 
 import { buildFakeCourseAnswer, buildFakeReviewText, buildFakeSummaryText } from './fakeReplies';
 import { buildFakeToolFollowUp, hasCourseContext, readContextText } from './fakeReplies';
+import { FAKE_COURSE_OFFER_FOLLOW_UP, FAKE_NEW_SUBJECT_ANSWER } from './fakeReplies';
 import { FAKE_CHART, FAKE_DIAGRAM, FAKE_DIAGRAM_FOLLOW_UP } from './fakeReplies';
 import { buildFakeCaption, describeFakeImages } from './fakeReplies';
+import { FAKE_COMPARISON_TABLE, FAKE_TABLE, FAKE_TABLE_FOLLOW_UP } from './fakeTables';
 import { CAPTION_REQUEST } from './prompt';
 import {
   FAKE_CHAT_TITLE,
@@ -55,11 +57,21 @@ const MODULE_READ_PATTERN = /\bread module\s+([a-z0-9-]+)/i;
 
 const COURSE_SEARCH_PATTERN = /\bsearch (?:the course )?for\s+(.+)/i;
 
+const GO_DEEPER_PATTERN = /\bgo deeper on\s+(.+?)[.?!]*$/i;
+
 const FOLLOW_UP_TOOLS = new Set(['read_module', 'search_course']);
+
+const LEARN_PATTERN = /\b(?:i want to learn|teach me)\s+(.+?)[.?!]*$/i;
+
+const NEW_SUBJECT_PATTERN = /\bon another subject\b/i;
 
 const QUESTION_PATTERN = /\?\s*$/;
 
 const CHART_PATTERN = /\b(chart|graph|plot)/i;
+
+const COMPARISON_PATTERN = /\bcomparison\b/i;
+
+const TABLE_PATTERN = /\b(table|pros and cons)\b/i;
 
 const DIAGRAM_PATTERN = /\b(diagram|illustration|illustrate|draw|picture|visual)/i;
 
@@ -152,8 +164,11 @@ function planToolFollowUp(prompt: LanguageModelV4Prompt): LanguageModelV4StreamP
   const toolResult = last?.role === 'tool' ? last.content.find((part) => part.type === 'tool-result') : undefined;
   if (toolResult?.toolName === 'search_my_courses') return planCourseSearchFollowUp(prompt, toolResult.output);
   if (toolResult?.toolName === 'web_search') return planWebSearchFollowUp();
+  if (toolResult?.toolName === 'offer_course') return textParts(FAKE_COURSE_OFFER_FOLLOW_UP);
+  if (toolResult?.toolName === 'offer_new_chat') return [FINISH_AFTER_TEXT];
   if (toolResult?.toolName === 'draw_diagram' || toolResult?.toolName === 'draw_chart')
     return textParts(FAKE_DIAGRAM_FOLLOW_UP);
+  if (toolResult?.toolName === 'draw_table') return textParts(FAKE_TABLE_FOLLOW_UP);
   if (!toolResult || !FOLLOW_UP_TOOLS.has(toolResult.toolName)) return [FINISH_AFTER_TEXT];
   return textParts(buildFakeToolFollowUp(toolResult.output));
 }
@@ -165,6 +180,8 @@ function planLearningReply(text: string, contextText: string): LanguageModelV4St
   if (!hasCourseContext(contextText)) return null;
   const moduleReference = MODULE_READ_PATTERN.exec(text)?.[1];
   if (moduleReference) return toolCallParts('read_module', { module: moduleReference });
+  const topic = GO_DEEPER_PATTERN.exec(text)?.[1];
+  if (topic) return toolCallParts('start_sub_course', { topic });
   const query = COURSE_SEARCH_PATTERN.exec(text)?.[1];
   if (query) return toolCallParts('search_course', { query: query.replace(/[.?!]+$/, '') });
   return null;
@@ -180,15 +197,24 @@ function planFakeReply(prompt: LanguageModelV4Prompt): LanguageModelV4StreamPart
   if (prompt.at(-1)?.role === 'tool') return planToolFollowUp(prompt);
   const text = readLastUserText(prompt);
   const contextText = readContextText(prompt);
+  if (hasCourseContext(contextText) && NEW_SUBJECT_PATTERN.test(text))
+    return [
+      ...textParts(FAKE_NEW_SUBJECT_ANSWER).slice(0, -1),
+      ...toolCallParts('offer_new_chat', { question: text.trim() })
+    ];
   const learning = planLearningReply(text, contextText);
   if (learning) return learning;
   const images = listLastUserImages(prompt);
   if (images.length > 0) return planImageReply(text, contextText, images);
   const topic = readCourseTopic(text);
   if (topic) return toolCallParts('create_course_request', { topic });
+  const learnTopic = LEARN_PATTERN.exec(text)?.[1];
+  if (learnTopic) return toolCallParts('offer_course', { topic: learnTopic });
   const filter = readCoursesFilter(text);
   if (filter) return toolCallParts('show_courses', { filter });
   if (CHART_PATTERN.test(text)) return toolCallParts('draw_chart', FAKE_CHART);
+  if (COMPARISON_PATTERN.test(text)) return toolCallParts('draw_table', FAKE_COMPARISON_TABLE);
+  if (TABLE_PATTERN.test(text)) return toolCallParts('draw_table', FAKE_TABLE);
   if (DIAGRAM_PATTERN.test(text)) return toolCallParts('draw_diagram', FAKE_DIAGRAM);
   if (hasCourseContext(contextText)) return textParts(buildFakeCourseAnswer(contextText, text));
   if (QUESTION_PATTERN.test(text)) return toolCallParts('search_my_courses', { query: text.trim() });

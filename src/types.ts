@@ -11,7 +11,7 @@ import type { DrawableDiagram, ChatListRow, PanePosition } from '../convex/lib/t
 import type { QuizQuestion, QuizResult } from '../convex/lib/types';
 import type { SubCourseProposal } from '../convex/lib/types';
 import type { CoursePageHit } from '../convex/courseSearch/types';
-import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
+import type { ChatChart, ChatImageMediaType, ChatTable } from '../convex/lib/types';
 import type { CodeSegment } from '../convex/lib/types';
 import type { CodeDiagram, CodeDiagramMessage } from '../convex/lib/types';
 import type { RunnableLanguage } from '../convex/lib/types';
@@ -105,7 +105,8 @@ export type ProseBlock =
   | { kind: 'heading'; text: string }
   | { kind: 'paragraph'; text: string }
   | { kind: 'unordered'; entries: string[] }
-  | { kind: 'ordered'; entries: string[]; start: number };
+  | { kind: 'ordered'; entries: string[]; start: number }
+  | { kind: 'table'; header: string[] | null; rows: string[][] };
 
 export type CodeBlockData = Extract<Block, { type: 'code' }>;
 
@@ -659,6 +660,10 @@ export interface SubCourseConfirmRequest {
   proposal: SubCourseProposal;
 }
 
+export type CourseOfferDecision =
+  | { kind: 'started'; requestId: string; chatId: string; isInNewChat: boolean }
+  | { kind: 'declined' };
+
 export type SubCourseDecision = { kind: 'started'; chatId: string } | { kind: 'cancelled' };
 
 export type SubCourseStartState = { kind: 'idle' } | { kind: 'starting' } | { kind: 'problem'; message: string };
@@ -702,6 +707,20 @@ export interface ChartSelectionProps {
   visibleSeriesIndexes: number[];
   selectedIndex: number | null;
   onSelect: (categoryIndex: number) => void;
+}
+
+export interface DrawnTableProps {
+  table: ChatTable;
+}
+
+export interface TableCellTextProps {
+  text: string | null;
+}
+
+export interface TableArrowsProps {
+  hasMoreBefore: boolean;
+  hasMoreAfter: boolean;
+  onScroll: (direction: -1 | 1) => void;
 }
 
 export interface ImageSize {

@@ -43,6 +43,26 @@ export function describeVerdict(verdict: ModuleVerdict, moduleId: string, attemp
   ];
 }
 
+const BROKEN_CODE_NOTE =
+  'A runnable block still fails in the browser, so the module stays out of the course until it runs.';
+
+const REPEATED_QUESTION_NOTE =
+  'A question still repeats another one and the module cannot do without it, so the module stays out of the course until you replace that question.';
+
+export function describeRewritesLeft(rewritesLeft: number, checkResults: CheckResult[]): string {
+  if (rewritesLeft > 0)
+    return `${rewritesLeft} ${rewritesLeft === 1 ? 'rewrite' : 'rewrites'} left before it publishes unverified.`;
+  const blocking = checkResults.filter((checkResult) => checkResult.mode === 'on' && checkResult.shouldBlockPublishing);
+  const hasRepeat = blocking.some((checkResult) => checkResult.checkId === 'quiz-repeats');
+  const hasBrokenCode = blocking.some((checkResult) => checkResult.checkId !== 'quiz-repeats');
+  return [...(hasBrokenCode ? [BROKEN_CODE_NOTE] : []), ...(hasRepeat ? [REPEATED_QUESTION_NOTE] : [])].join('\n');
+}
+
+export function describeLeftOut(leftOut: string[]): string[] {
+  if (leftOut.length === 0) return [];
+  return ['', 'Left out of the stored module, because each one repeats another question:', numberProblems(leftOut)];
+}
+
 export function toCheckRunRow({ checkId, version, mode, pass, problems, fixNote }: CheckResult) {
   return {
     checkId,

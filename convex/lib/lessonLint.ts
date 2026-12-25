@@ -113,6 +113,8 @@ function lintBlocks(pack: ModulePack): string[] {
           `${pack.id}/${section.id}: video ${block.youtubeId} ends at ${block.endSec}s, starts at ${block.startSec}s`
         );
     }
+  for (const question of pack.quiz ?? [])
+    if (question.conceptId === undefined) errors.push(`${pack.id}/quiz ${question.id}: has no conceptId`);
   return errors;
 }
 

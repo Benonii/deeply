@@ -3,7 +3,7 @@ import type { EditCheckReport, MovedSection } from './types';
 
 const EMPTY_REPORT: EditCheckReport = { checkResults: [], lintProblems: [] };
 
-const BLOCK_POSITION = /\b(block|quiz) \d+/g;
+const BLOCK_POSITION = /\b(block|quiz|check|question) \d+/g;
 
 const BLOCK_COUNT = /\b\d+ (teaching )?blocks?\b/g;
 
