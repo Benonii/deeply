@@ -7,7 +7,7 @@ import { readCourseSource } from '../player/courseSource';
 import { canEmbed, embedTexts } from './embeddings';
 import { buildSearchRows, planIndexChanges } from './rows';
 
-import type { Id } from '../_generated/dataModel';
+import type { Doc, Id } from '../_generated/dataModel';
 import type { MutationCtx, QueryCtx } from '../_generated/server';
 import type { SearchRowDraft } from './types';
 
@@ -40,7 +40,25 @@ export function listCourseRows(context: QueryCtx, courseId: string) {
     .collect();
 }
 
+function readSearchSummary(context: QueryCtx, courseId: string) {
+  return context.db
+    .query('courseSearchSummaries')
+    .withIndex('by_course', (indexRange) => indexRange.eq('courseId', courseId))
+    .unique();
+}
+
+async function summarizeStoredRows(context: QueryCtx, courseId: string): Promise<Doc<'courseSearchSummaries'>['rows']> {
+  return (await listCourseRows(context, courseId)).map((row) => ({
+    rowID: row._id,
+    rowKey: row.rowKey,
+    textHash: row.textHash,
+    hasEmbedding: row.embedding !== undefined
+  }));
+}
+
 export async function deleteCourseSearchRows(context: MutationCtx, courseId: string): Promise<void> {
+  const summary = await readSearchSummary(context, courseId);
+  if (summary) await context.db.delete(summary._id);
   for (const row of await listCourseRows(context, courseId)) await context.db.delete(row._id);
 }
 
@@ -52,13 +70,10 @@ export const readIndexPlan = internalQuery({
     const courseId = readGeneratedLearnerCourseId(course.slug);
     const source = await readCourseSource(context, courseId, course.ownerId);
     if (!source) return null;
-    const stored = (await listCourseRows(context, courseId)).map((row) => ({
-      rowKey: row.rowKey,
-      textHash: row.textHash,
-      hasEmbedding: row.embedding !== undefined
-    }));
+    const summary = await readSearchSummary(context, courseId);
+    const stored = summary?.rows ?? (await summarizeStoredRows(context, courseId));
     const plan = planIndexChanges(buildSearchRows(source), stored, isEmbeddingAvailable);
-    return { ownerId: course.ownerId, courseId, ...plan };
+    return { ownerId: course.ownerId, courseId, hasSummary: summary !== null, ...plan };
   }
 });
 
@@ -70,17 +85,29 @@ export const applyIndexChanges = internalMutation({
     removedKeys: v.array(v.string())
   },
   handler: async (context, { ownerId, courseId, rows, removedKeys }) => {
-    const stored = new Map((await listCourseRows(context, courseId)).map((row) => [row.rowKey, row]));
+    const summary = await readSearchSummary(context, courseId);
+    const storedRows = summary?.rows ?? (await summarizeStoredRows(context, courseId));
+    const storedByKey = new Map(storedRows.map((row) => [row.rowKey, row]));
     for (const row of rows) {
-      const existing = stored.get(row.rowKey);
+      const existing = storedByKey.get(row.rowKey);
       const fields = { ...row, ownerId, courseId };
-      if (existing) await context.db.replace(existing._id, fields);
-      else await context.db.insert('courseSearchRows', fields);
+      if (existing) await context.db.replace(existing.rowID, fields);
+      const rowID = existing?.rowID ?? (await context.db.insert('courseSearchRows', fields));
+      storedByKey.set(row.rowKey, {
+        rowID,
+        rowKey: row.rowKey,
+        textHash: row.textHash,
+        hasEmbedding: row.embedding !== undefined
+      });
     }
     for (const rowKey of removedKeys) {
-      const existing = stored.get(rowKey);
-      if (existing) await context.db.delete(existing._id);
+      const existing = storedByKey.get(rowKey);
+      if (existing) await context.db.delete(existing.rowID);
+      storedByKey.delete(rowKey);
     }
+    const savedRows = [...storedByKey.values()];
+    if (summary) await context.db.patch(summary._id, { rows: savedRows });
+    else await context.db.insert('courseSearchSummaries', { courseId, rows: savedRows });
   }
 });
 
@@ -103,7 +130,7 @@ export const indexCourse = internalAction({
       canEmbed: canEmbed()
     });
     if (!plan) return;
-    const { ownerId, courseId, changed, removedKeys } = plan;
+    const { ownerId, courseId, hasSummary, changed, removedKeys } = plan;
     for (let start = 0; start < changed.length; start += APPLY_BATCH_SIZE) {
       const rows = await embedDrafts(changed.slice(start, start + APPLY_BATCH_SIZE));
       await actionContext.runMutation(internal.courseSearch.indexing.applyIndexChanges, {
@@ -113,7 +140,8 @@ export const indexCourse = internalAction({
         removedKeys: []
       });
     }
-    if (removedKeys.length === 0) return;
+    const isSummaryMissing = !hasSummary && changed.length === 0;
+    if (removedKeys.length === 0 && !isSummaryMissing) return;
     await actionContext.runMutation(internal.courseSearch.indexing.applyIndexChanges, {
       ownerId,
       courseId,

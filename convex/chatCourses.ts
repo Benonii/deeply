@@ -36,7 +36,7 @@ async function readRequestState(
   request: Doc<'courseRequests'>
 ): Promise<ChatCourseState> {
   const course = request.courseId ? await context.db.get(request.courseId) : null;
-  const modules = course ? await readCourseModuleProgress(context, course._id) : null;
+  const modules = course ? await readCourseModuleProgress(context, course) : null;
   return {
     kind: 'generated',
     status: toRequestCard(request, course, modules).status,
@@ -50,7 +50,7 @@ async function readCourseState(context: QueryCtx, ownerId: string, course: Doc<'
   return {
     kind: 'generated',
     status: readCourseStatus(course),
-    modules: await readCourseModuleProgress(context, course._id),
+    modules: await readCourseModuleProgress(context, course),
     conceptsPassed: await readConceptsPassed(context, ownerId, course),
     accent: readCourseAccent(course)
   };

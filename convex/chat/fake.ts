@@ -5,6 +5,7 @@ import { buildFakeToolFollowUp, hasCourseContext, readContextText } from './fake
 import { FAKE_COURSE_OFFER_FOLLOW_UP, FAKE_NEW_SUBJECT_ANSWER } from './fakeReplies';
 import { FAKE_CHART, FAKE_DIAGRAM, FAKE_DIAGRAM_FOLLOW_UP } from './fakeReplies';
 import { buildFakeCaption, describeFakeImages } from './fakeReplies';
+import { FAKE_COMPARISON_TABLE, FAKE_TABLE, FAKE_TABLE_FOLLOW_UP } from './fakeTables';
 import { CAPTION_REQUEST } from './prompt';
 import { FAKE_WEB_ANSWER, FAKE_WEB_RESULTS, buildFakeCourseHitAnswer, readFakeCourseHit } from './fakeReplies';
 
@@ -59,6 +60,10 @@ const NEW_SUBJECT_PATTERN = /\bon another subject\b/i;
 const QUESTION_PATTERN = /\?\s*$/;
 
 const CHART_PATTERN = /\b(chart|graph|plot)/i;
+
+const COMPARISON_PATTERN = /\bcomparison\b/i;
+
+const TABLE_PATTERN = /\b(table|pros and cons)\b/i;
 
 const DIAGRAM_PATTERN = /\b(diagram|illustration|illustrate|draw|picture|visual)/i;
 
@@ -155,6 +160,7 @@ function planToolFollowUp(prompt: LanguageModelV4Prompt): LanguageModelV4StreamP
   if (toolResult?.toolName === 'offer_new_chat') return [FINISH_AFTER_TEXT];
   if (toolResult?.toolName === 'draw_diagram' || toolResult?.toolName === 'draw_chart')
     return textParts(FAKE_DIAGRAM_FOLLOW_UP);
+  if (toolResult?.toolName === 'draw_table') return textParts(FAKE_TABLE_FOLLOW_UP);
   if (!toolResult || !FOLLOW_UP_TOOLS.has(toolResult.toolName)) return [FINISH_AFTER_TEXT];
   return textParts(buildFakeToolFollowUp(toolResult.output));
 }
@@ -196,6 +202,8 @@ function planFakeReply(prompt: LanguageModelV4Prompt): LanguageModelV4StreamPart
   const filter = readCoursesFilter(text);
   if (filter) return toolCallParts('show_courses', { filter });
   if (CHART_PATTERN.test(text)) return toolCallParts('draw_chart', FAKE_CHART);
+  if (COMPARISON_PATTERN.test(text)) return toolCallParts('draw_table', FAKE_COMPARISON_TABLE);
+  if (TABLE_PATTERN.test(text)) return toolCallParts('draw_table', FAKE_TABLE);
   if (DIAGRAM_PATTERN.test(text)) return toolCallParts('draw_diagram', FAKE_DIAGRAM);
   if (hasCourseContext(contextText)) return textParts(buildFakeCourseAnswer(contextText, text));
   if (QUESTION_PATTERN.test(text)) return toolCallParts('search_my_courses', { query: text.trim() });

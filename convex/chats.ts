@@ -14,7 +14,7 @@ import { readOwnedChat } from './lib/chats';
 import { toUIMessage } from './lib/chats';
 import { buildQuotePart } from './lib/chatHistory';
 import { readWithdrawnTail } from './lib/chatTurns';
-import { readCourseText } from './lib/courseCards';
+import { readCourseText, saveCourseModuleProgress } from './lib/courseCards';
 import { UNAVAILABLE_IMAGE_MESSAGE } from './lib/chatImages';
 import { subCourseChoice } from './lib/courseRequests';
 import { chatQuote, courseChatOpening } from './lib/validators';
@@ -188,6 +188,7 @@ export async function adoptOwnerCourses(context: MutationCtx, ownerId: string): 
     .collect();
   let adopted = 0;
   for (const course of courses) {
+    if (!course.moduleProgress) await saveCourseModuleProgress(context, course._id);
     if (await adoptCourse(context, ownerId, course)) adopted += 1;
   }
   return adopted;
@@ -291,10 +292,12 @@ export const create = mutation({
 
 export const rename = mutation({
   args: { chatId: v.string(), title: v.string() },
-  handler: async (context, { chatId, title }): Promise<void> => {
+  handler: async (context, { chatId, title }): Promise<boolean> => {
     const ownerId = await readOwnerId(context);
     const chat = ownerId ? await loadChatForOwner(context, ownerId, chatId) : null;
-    if (chat) await context.db.patch(chat._id, { title: readChatTitle(title) });
+    if (!chat) return false;
+    await context.db.patch(chat._id, { title: readChatTitle(title) });
+    return true;
   }
 });
 

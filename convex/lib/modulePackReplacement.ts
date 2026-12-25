@@ -1,4 +1,5 @@
 import { ModulePack } from './courseSchema';
+import { listSchemaProblems } from './schemaProblems';
 
 import type { PackReplacement, StoredModulePack } from './types';
 
@@ -12,7 +13,7 @@ export function decidePackReplacement(stored: StoredModulePack | null, pack: unk
   if (!parsed.success)
     return {
       status: 'invalidPack',
-      problems: parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+      problems: listSchemaProblems(parsed.error)
     };
   const storedId = readPackId(stored.pack);
   if (storedId !== parsed.data.id)

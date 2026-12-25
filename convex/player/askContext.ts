@@ -55,8 +55,16 @@ export function renderBlock(block: Block): string {
   }
 }
 
-export function renderSection(section: Section, limit: number, marker = '') {
-  const body = section.blocks.map(renderBlock).join('\n\n');
+function renderNumberedBlock(block: Block, index: number): string {
+  return `${nameBlockPosition(block, index)}:\n${renderBlock(block)}`;
+}
+
+export function nameBlockPosition(block: Block, index: number): string {
+  return `block ${index + 1} (${block.type})`;
+}
+
+export function renderSection(section: Section, limit: number, marker = '', hasBlockNumbers = false) {
+  const body = section.blocks.map(hasBlockNumbers ? renderNumberedBlock : renderBlock).join('\n\n');
   const head = `## ${section.title}${marker}`;
   if (body.length <= limit) return { text: `${head}\n${body}`, isTrimmed: false };
   return { text: `${head}\n${body.slice(0, limit)}\n[trimmed]`, isTrimmed: true };
@@ -111,7 +119,8 @@ const ASK_MODULE_LIMITS: ModuleTextLimits = {
   budget: MAXIMUM_CONTEXT_CHARACTERS,
   selectedCharacters: SELECTED_SECTION_CHARACTERS,
   nearbyCharacters: NEARBY_SECTION_CHARACTERS,
-  selectedMarker: ''
+  selectedMarker: '',
+  hasBlockNumbers: false
 };
 
 export function buildModuleText(pack: ModulePack, sectionId: string, limits: ModuleTextLimits) {
@@ -123,7 +132,7 @@ export function buildModuleText(pack: ModulePack, sectionId: string, limits: Mod
   for (const section of ordered) {
     const isSelected = section.id === sectionId;
     const limit = isSelected ? limits.selectedCharacters : limits.nearbyCharacters;
-    const rendered = renderSection(section, limit, isSelected ? limits.selectedMarker : '');
+    const rendered = renderSection(section, limit, isSelected ? limits.selectedMarker : '', limits.hasBlockNumbers);
     if (used + rendered.text.length > budget) {
       isTrimmed = true;
       continue;

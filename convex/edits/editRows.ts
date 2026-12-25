@@ -1,10 +1,10 @@
 import { readCourseBySlug } from '../chatCourses';
 import { scheduleCourseIndex } from '../courseSearch/indexing';
-import { readGeneratedLearnerCourseId } from '../lib/courseCards';
+import { readGeneratedLearnerCourseId, saveCourseModuleProgress } from '../lib/courseCards';
 import { ModulePack } from '../lib/courseSchema';
 import { decidePackReplacement } from '../lib/modulePackReplacement';
 import { readGeneratedCourseSlug, readStoredMap } from '../player/courseSource';
-import { dropChangedAnswers } from './answerRows';
+import { matchSavedAnswers } from './answerRows';
 import { decideUndo, hashPack, pushPreviousPack } from './history';
 
 import type { Doc } from '../_generated/dataModel';
@@ -62,6 +62,7 @@ export async function saveCourseEdit(context: MutationCtx, edit: SaveEditInput):
   if (hashPack(stored.pack) !== edit.basePackHash) return { kind: 'refused', problem: CHANGED_WHILE_CHECKING };
   const previousPacks = pushPreviousPack(stored.previousPacks ?? [], stored.pack);
   await context.db.patch(stored._id, { pack: edit.pack, previousPacks });
+  await saveCourseModuleProgress(context, course._id);
   const editId = await context.db.insert('courseEdits', {
     courseId: edit.courseId,
     moduleId: edit.pack.id,
@@ -72,7 +73,7 @@ export async function saveCourseEdit(context: MutationCtx, edit: SaveEditInput):
     packHash: hashPack(edit.pack)
   });
   const learnerCourseId = readGeneratedLearnerCourseId(course.slug);
-  await dropChangedAnswers(context, { ownerId: edit.ownerId, learnerCourseId, before: stored.pack, after: edit.pack });
+  await matchSavedAnswers(context, { ownerId: edit.ownerId, learnerCourseId, before: stored.pack, after: edit.pack });
   await scheduleCourseIndex(context, course._id);
   return { kind: 'saved', editId };
 }
@@ -141,9 +142,10 @@ export async function undoCourseEdit(context: MutationCtx, ownerId: string, edit
   if (decision.kind === 'done') return { kind: 'undone' };
   if (decision.kind === 'blocked') return { kind: 'refused', note: decision.note };
   const restored = await restorePreviousPack(context, row);
+  await saveCourseModuleProgress(context, course._id);
   await context.db.patch(edit._id, { status: 'undone' });
   const learnerCourseId = readGeneratedLearnerCourseId(course.slug);
-  await dropChangedAnswers(context, { ownerId, learnerCourseId, before: row.pack, after: restored });
+  await matchSavedAnswers(context, { ownerId, learnerCourseId, before: row.pack, after: restored });
   await scheduleCourseIndex(context, course._id);
   return { kind: 'undone' };
 }

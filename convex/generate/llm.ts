@@ -1,6 +1,7 @@
 import { type ModelMessage, streamText } from 'ai';
 import type { z } from 'zod';
 import { findMissingAPIKey, selectModel } from '../lib/model';
+import { listSchemaProblems } from '../lib/schemaProblems';
 import { SYSTEM, repairPrompt } from './prompts';
 
 import type { ModelEffort } from '../lib/types';
@@ -63,7 +64,7 @@ export async function generateJson<S extends z.ZodTypeAny>(options: {
           errors = options.lint ? await options.lint(parsed.data) : [];
           if (!errors.length) return { parsedJson: parsed.data, usage };
         } else {
-          errors = parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
+          errors = listSchemaProblems(parsed.error);
         }
       } catch (error) {
         errors = [`Invalid JSON: ${error instanceof Error ? error.message : String(error)}`];

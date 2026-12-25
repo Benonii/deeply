@@ -3,11 +3,12 @@ import { measureNode, measureSegment, pickCheapest } from './flowGeometry';
 import { pullBackEnd, segmentCrossesBox } from './flowGeometry';
 import { placeLabels } from './flowLabels';
 import { PORT_CORNER_MARGIN, buildRoutePoints, listRouteCandidates, MINIMUM_STUB } from './flowRouteCandidates';
+import { LOOP_CLEARANCES, WIDE_LOOP_CLEARANCES } from './flowRouteCandidates';
 import { spreadPorts } from './flowPorts';
 
 import type { FlowBounds, FlowEdge, FlowNode, FlowNodeBox } from './types';
 import type { FlowPoint, FlowRouteCandidate, FlowSegment } from './types';
-import type { RoutedFlowEdge } from './types';
+import type { FlowRouteOptions, RoutedFlowEdge } from './types';
 
 const OBSTACLE_PADDING = 8;
 const BEND_COST = 36;
@@ -24,7 +25,7 @@ function readRange(segment: FlowSegment, isHorizontal: boolean): [number, number
   return [Math.min(...ends), Math.max(...ends)];
 }
 
-function segmentsShareLine(first: FlowSegment, second: FlowSegment): boolean {
+export function segmentsShareLine(first: FlowSegment, second: FlowSegment): boolean {
   const isHorizontal = isHorizontalSegment(first);
   if (isHorizontal !== isHorizontalSegment(second)) return false;
   const lineDistance = isHorizontal
@@ -98,28 +99,46 @@ function listObstacles(edge: FlowEdge, boxes: Map<string, FlowNodeBox>): FlowNod
   );
 }
 
-function chooseRoutes(edges: FlowEdge[], boxes: Map<string, FlowNodeBox>, bounds: FlowBounds) {
-  const routedSegments: FlowSegment[] = [];
+export function areJoined(first: FlowEdge, second: FlowEdge): boolean {
+  return !first.label && !second.label && (first.from === second.from || first.to === second.to);
+}
+
+function chooseRoutes(
+  edges: FlowEdge[],
+  boxes: Map<string, FlowNodeBox>,
+  bounds: FlowBounds,
+  joinsPlainArrows: boolean
+) {
+  const routed: { edge: FlowEdge; segments: FlowSegment[] }[] = [];
   const choices = new Map<string, FlowRouteCandidate>();
+  const loopClearances = joinsPlainArrows ? WIDE_LOOP_CLEARANCES : LOOP_CLEARANCES;
   for (const edge of sortByRoutingPriority(edges, boxes)) {
     const source = boxes.get(edge.from)!;
     const target = boxes.get(edge.to)!;
     const obstacles = listObstacles(edge, boxes);
     const buildPoints = (candidate: FlowRouteCandidate) =>
       buildRoutePoints(candidate, source, target, [candidate.startOffset, candidate.endOffset]);
-    const best = pickCheapest(listRouteCandidates(source, target), (candidate) =>
+    const routedSegments = routed
+      .filter((other) => !joinsPlainArrows || !areJoined(edge, other.edge))
+      .flatMap(({ segments }) => segments);
+    const best = pickCheapest(listRouteCandidates(source, target, loopClearances), (candidate) =>
       scoreRoute(buildPoints(candidate), obstacles, routedSegments, bounds)
     );
     choices.set(edge.id, best);
-    routedSegments.push(...listSegments(buildPoints(best)));
+    routed.push({ edge, segments: listSegments(buildPoints(best)) });
   }
   return choices;
 }
 
-export function routeFlowEdges(nodes: FlowNode[], edges: FlowEdge[], bounds: FlowBounds): RoutedFlowEdge[] {
+export function routeFlowEdges(
+  nodes: FlowNode[],
+  edges: FlowEdge[],
+  bounds: FlowBounds,
+  { joinsPlainArrows }: FlowRouteOptions = { joinsPlainArrows: false }
+): RoutedFlowEdge[] {
   const boxes = new Map(nodes.map((node) => [node.id, measureNode(node)]));
-  const choices = chooseRoutes(edges, boxes, bounds);
-  const offsets = spreadPorts(edges, choices, boxes, PORT_CORNER_MARGIN);
+  const choices = chooseRoutes(edges, boxes, bounds, joinsPlainArrows);
+  const offsets = spreadPorts(edges, choices, boxes, PORT_CORNER_MARGIN, joinsPlainArrows);
   const routes = edges.map((edge) =>
     buildRoutePoints(choices.get(edge.id)!, boxes.get(edge.from)!, boxes.get(edge.to)!, [
       offsets.get(`${edge.id}:start`) ?? 0,

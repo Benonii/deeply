@@ -2,7 +2,7 @@ import { v } from 'convex/values';
 
 import { internalQuery } from './_generated/server';
 import { listCourseModules } from './courseBuilds';
-import { readCourseText } from './lib/courseCards';
+import { readCourseModuleProgress, readCourseText } from './lib/courseCards';
 import { ModulePack } from './lib/courseSchema';
 
 import type { Doc } from './_generated/dataModel';
@@ -48,13 +48,13 @@ export const listForOwner = internalQuery({
       .take(LIST_LIMIT);
     const summaries: OwnedCourseSummary[] = [];
     for (const course of courses) {
-      const courseModules = await listCourseModules(context, course._id);
+      const progress = await readCourseModuleProgress(context, course);
       summaries.push({
         slug: course.slug,
         title: readCourseText(course).title,
         status: course.status,
-        readyModuleCount: courseModules.filter((courseModule) => courseModule.status === 'ready').length,
-        moduleCount: courseModules.length
+        readyModuleCount: progress.ready,
+        moduleCount: progress.total
       });
     }
     return summaries;

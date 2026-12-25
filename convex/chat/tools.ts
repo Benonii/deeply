@@ -4,12 +4,12 @@ import { internal } from '../_generated/api';
 import { normalizeTopic, readGoalProblem, readTopicProblem } from '../lib/courseRequests';
 import { buildCourseEditTools } from './courseEditTools';
 import { readModuleForTool, searchCourse } from './courseTools';
-import { checkChart } from './diagram';
-import { checkDiagram, countDiagramRejections } from './diagramCheck';
+import { checkChart, checkTable } from './diagram';
+import { checkDiagram } from './diagramCheck';
 import { proposeSubCourse } from './subCourseProposal';
 import { buildWebSearchTool } from './webSearch';
 import { createCourseRequestInput, readModuleInput, searchCourseInput } from './validators';
-import { drawChartInput, drawDiagramInput, showCoursesInput } from './validators';
+import { drawChartInput, drawDiagramInput, drawTableInput, showCoursesInput } from './validators';
 import { makeBriefInput, searchMyCoursesInput, startSubCourseInput } from './validators';
 import { offerCourseInput, offerNewChatInput } from './validators';
 import { readCourseHitLink, searchCourseRows } from '../courseSearch/search';
@@ -29,7 +29,7 @@ function buildSearchCourseTool(toolContext: ChatToolContext, course: CourseSourc
   const { actionContext, userId, learnerCourseId } = toolContext;
   return tool({
     description:
-      "Search this chat's course and its research claims, by meaning and by exact words. Returns the best matching sections, glossary terms and quoted claims, with their module numbers.",
+      "Search this chat's course and its research claims, by meaning and by exact words. Use it to find where something is taught. Returns the best matching sections, glossary terms and quoted claims, with their module numbers.",
     inputSchema: searchCourseInput,
     execute: async ({ query }) => {
       if (!learnerCourseId) return { hits: searchCourse(course, query) };
@@ -104,7 +104,7 @@ export function buildChatTools(toolContext: ChatToolContext) {
     ...(course ? { search_course: buildSearchCourseTool(toolContext, course) } : {}),
     search_my_courses: tool({
       description:
-        'Search every course this person owns, by meaning and by exact words. Returns up to 5 matching sections, glossary terms and quoted claims, each with its course title, courseId, module number and the chat that course lives in.',
+        "Search every course this person owns, by meaning and by exact words. Use it when a question goes beyond this chat's course, and always before you offer a course or a sub-course. Returns up to 5 matching sections, glossary terms and quoted claims, each with its course title, courseId, module number and link. Hits from this chat's own course can be among them. When a snippet is too short to be sure, read the module with read_module and the hit's courseId. When another course answers or covers the question, always link it in your reply with the hit's own link, like [Module 3 of Course title](/chat/...), also after read_module. A hit with no link gets its title only.",
       inputSchema: searchMyCoursesInput,
       execute: async ({ query }) => {
         const search = await searchCourseRows(actionContext, { ownerId: userId, query });
@@ -114,10 +114,9 @@ export function buildChatTools(toolContext: ChatToolContext) {
     ...(editScope ? buildCourseEditTools({ actionContext, ownerId: userId, scope: editScope }) : {}),
     draw_diagram: tool({
       description:
-        'Draw an interactive diagram in the chat: boxes on a grid joined by arrows, plus steps the person clicks through. Each step highlights the boxes and arrows it talks about. Returns drawn, or the problems to fix.',
+        'Draw a diagram in the chat: boxes joined by arrows, plus optional steps the person clicks through. Good for a process, a decision with branches, a cycle, one thing reaching many, a hierarchy or a structure. Give the boxes and arrows; the app arranges them to fit the screen, so do not work out positions. Each step lights up the boxes and arrows it names, so name the ones its text talks about. Boxes and arrows that no step names are still drawn. Returns drawn, or rejected with the ids to fix; then fix those and call it again.',
       inputSchema: drawDiagramInput,
-      execute: async (diagram, { messages }): Promise<DrawDiagramOutcome> =>
-        checkDiagram(diagram, countDiagramRejections(messages))
+      execute: async (diagram): Promise<DrawDiagramOutcome> => checkDiagram(diagram)
     }),
     draw_chart: tool({
       description:
@@ -125,16 +124,22 @@ export function buildChatTools(toolContext: ChatToolContext) {
       inputSchema: drawChartInput,
       execute: async (chart): Promise<DrawDiagramOutcome> => checkChart(chart)
     }),
+    draw_table: tool({
+      description:
+        'Draw a table card in the chat, with one labelled row per thing and one column per point. Use it when the person asks for a table, a comparison or pros and cons. The exception is a chat with no course where they want help choosing between options: make_brief answers that. Also use it without being asked when your answer in the chat compares two or more things on the same points. Never write a markdown table or line up text with pipes. The table carries the comparison, so write at most two short sentences around it and do not repeat its cells. Returns drawn, or the problems to fix.',
+      inputSchema: drawTableInput,
+      execute: async (table): Promise<DrawDiagramOutcome> => checkTable(table)
+    }),
     create_course_request: tool({
       description:
-        'Record a request for a new course on a topic. The card it returns shows the person how their own Claude picks the request up. Each chat holds one course, so when this chat already has one the request starts in a new chat and isInNewChat is true.',
+        "Record a request for a new course on a topic. Call it once, when the person asks for a course, or when this chat has no course and they want a skill or a goal that takes hours. To turn the brief in this chat into a course, use the brief's subject as the topic. The card it returns shows the person how their own Claude picks the request up, so add at most one short sentence. Each chat holds one course, so when this chat already has one the request starts in a new chat and isInNewChat is true: say that it has its own chat now.",
       inputSchema: createCourseRequestInput,
       execute: async ({ topic, goal }): Promise<CreateCourseRequestOutcome> =>
         await placeCourseRequest(toolContext, { topic, goal })
     }),
     make_brief: tool({
       description:
-        'Start a brief: a single-page course that answers one question, researched and written by the course engine and checked like a course. It opens beside the chat when ready, in a few minutes. The card it returns shows the progress. Each chat holds one course or brief, so when this chat already has one the brief starts in a new chat and isInNewChat is true.',
+        'Start a brief: a single-page course that answers one question, researched and written by the course engine and checked like a course. It opens beside the chat when ready, in a few minutes. When this chat already holds a course or a brief, call it only when the person asks for a brief, and answer their question here instead. Also use it when the person asks to organize, summarize or write up material they sent, such as photos of notes, pasted text or files, as a document. If they say more material is coming, acknowledge each part in one short sentence and call this once it is all there. The card it returns shows the progress, so after it say only, in one short sentence, that the brief is being written. Each chat holds one course or brief, so when this chat already has one the brief starts in a new chat and isInNewChat is true: say that it has its own chat now.',
       inputSchema: makeBriefInput,
       execute: async ({ question, goal, material }): Promise<CreateCourseRequestOutcome> =>
         await placeCourseRequest(toolContext, { topic: question, goal, size: 'brief', material })
@@ -155,7 +160,7 @@ export function buildChatTools(toolContext: ChatToolContext) {
     }),
     offer_new_chat: tool({
       description:
-        'Offer to ask a question in a new chat of its own, because it is about a different subject than this chat. The person sees a button that starts the new chat with the question. Call it after answering the question briefly.',
+        'Offer to ask a question in a new chat of its own, because it is about a different subject than this chat. The person sees a button that starts the new chat with the question. Call it after you have answered the question in full here, never in place of the answer.',
       inputSchema: offerNewChatInput,
       execute: async ({ question }): Promise<OfferNewChatOutcome> => {
         const trimmedQuestion = question.trim();
@@ -165,13 +170,13 @@ export function buildChatTools(toolContext: ChatToolContext) {
     }),
     start_sub_course: tool({
       description:
-        "Offer the person a sub-course that goes deeper on one side topic of this chat's course. It does not start anything: the person sees a card with the topic and confirms or cancels it. Returns proposed, or the problem. After proposed, the sub-course does not exist yet, so ask them in one short sentence to confirm it on the card.",
+        "Offer the person a sub-course that goes deeper on one side topic of this chat's course. Use it when they ask to go deeper, or keep asking about a side topic the course only touches. Before you offer it, answer their question in the chat and call search_my_courses: when another course of theirs covers the topic, link that course instead of offering this. Offer each topic once. It does not start anything: the person sees a card with the topic and confirms or cancels it. Returns proposed, or the problem. After proposed, the sub-course does not exist yet, so ask them in one short sentence to confirm it on the card, and never say it is started, ready or being built.",
       inputSchema: startSubCourseInput,
       execute: async (request): Promise<ProposeSubCourseOutcome> => proposeSubCourse(toolContext, request)
     }),
     show_courses: tool({
       description:
-        'Show the person their courses and live builds as cards. The cards stay up to date on their own, so do not describe them.',
+        'Show the person their courses and live builds as cards. Use it when they ask what courses they have, how a build is going, or to see one. The cards stay up to date on their own, so do not describe them.',
       inputSchema: showCoursesInput,
       execute: async ({ filter }): Promise<ShowCoursesOutcome> => {
         const count = await actionContext.runQuery(internal.courseCards.countForOwner, { ownerId: userId, filter });

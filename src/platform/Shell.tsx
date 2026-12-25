@@ -1,6 +1,6 @@
 import { BookOpen, CircleUser, Menu, MessageSquare, Plus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type React from 'react';
 import { useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
@@ -10,9 +10,9 @@ import type { Brand } from '../../convex/lib/courseSchema';
 import { AccountButton } from '../account';
 import { CodeDrawer } from '../engine/CodeDrawer';
 import { Toaster } from '../engine/kit';
-import { useColorScheme } from '../engine/colorScheme';
-import { DEEPLY_BRAND, isLight, readSchemeBrand, readThemedStyle, useBrandFonts } from '../engine/theme';
+import { DEEPLY_BRAND } from '../engine/theme';
 import { useConvexClient } from './convexClient';
+import { Themed } from './Themed';
 
 import type { OwnedCourseSummary } from '../types';
 
@@ -25,23 +25,6 @@ export function Wordmark() {
       </svg>
       <span>Deeply</span>
     </Link>
-  );
-}
-
-export function Themed({ brand, children }: { brand: Brand; children: React.ReactNode }) {
-  useBrandFonts(brand);
-  const style = useMemo(() => readThemedStyle(brand), [brand]);
-  const scheme = useColorScheme();
-  useEffect(() => {
-    const background = readSchemeBrand(brand, scheme).colors.bg;
-    document.body.style.background = background;
-    document.documentElement.style.colorScheme = isLight(background) ? 'light' : 'dark';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
-  }, [brand, scheme]);
-  return (
-    <div className="themed" style={style}>
-      {children}
-    </div>
   );
 }
 
