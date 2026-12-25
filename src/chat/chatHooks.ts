@@ -10,8 +10,10 @@ import { readFirstDeleteStep } from './chatDelete';
 import { setChatExpanded } from './chatFolds';
 import { groupSubCourses, readListedParent } from './chatTree';
 import { isImeKeyPress, isSecondEnterOnBlankLine } from './composerEnter';
+import { readCourseIcon } from './courseIcons';
 
 import type { KeyboardEvent } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import type { ChatListRow, ConvertedCourse, RemoveChatOutcome, SubCourseChoice } from '../../convex/lib/types';
 import type { ChatDeleteStep } from '../types';
 
@@ -24,6 +26,11 @@ export function useChatRows() {
   const rowsByID = useMemo(() => new Map((rows ?? []).map((row) => [String(row.id), row])), [rows]);
   const subCoursesByParent = useMemo(() => groupSubCourses(rows ?? []), [rows]);
   return { rows, rowsByID, subCoursesByParent };
+}
+
+export function useCourseIcon(row: ChatListRow | undefined, title: string): LucideIcon | null {
+  const { rowsByID } = useChatRows();
+  return readCourseIcon(title, readListedParent(row, rowsByID)?.title);
 }
 
 export function useActiveChatId(): string | undefined {
