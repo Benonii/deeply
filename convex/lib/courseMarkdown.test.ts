@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { quizRepeatsExamples } from '../checks/quizRepeats/examples';
 import { writeBlockMarkdown } from './blockMarkdown';
 import { writeCourseMarkdown, writeModuleMarkdown } from './courseMarkdown';
 import { pythonGeneratorsPack } from './fixtures/pythonGenerators';
@@ -212,6 +213,16 @@ describe('course markdown export', () => {
     const markdown = writeModuleMarkdown(firstModule);
     assert.ok(markdown.startsWith(`## Module 1: ${firstModule.title}\n\n`));
     assert.ok(writeCourseMarkdown(readCourseSource(pythonGeneratorsPack)).includes(markdown));
+  });
+
+  it('writes the quiz list of a module after its sections and before the glossary', () => {
+    const { noQuizList, passing } = quizRepeatsExamples;
+    const write = (pack: typeof passing) => writeModuleMarkdown({ ...pack, status: 'ready', pack });
+    const [lesson, glossary] = write(noQuizList).split('### Glossary');
+    const markdown = write(passing);
+    assert.ok(markdown.startsWith(`${lesson}### Module quiz\n\n**Quiz.** `));
+    assert.ok(markdown.endsWith(`### Glossary${glossary}`));
+    assert.equal(markdown.split('Answer: option').length - write(noQuizList).split('Answer: option').length, 2);
   });
 
   it('writes a bare term mark as its glossary name, also when an earlier module taught it', () => {

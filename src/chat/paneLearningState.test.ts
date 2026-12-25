@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { ConvexProvider } from 'convex/react';
 
 import { quizPlacementExamples } from '../../convex/checks/quizPlacement/examples';
+import { quizRepeatsExamples } from '../../convex/checks/quizRepeats/examples';
 import { derivedKeysCheck, passwordsToKeysModule } from '../../convex/lib/fixtures/secretStorageModules';
 import { listModuleQuestions, readQuizDraftId, readQuizSubjectId } from '../../convex/lib/quiz';
 import { LearningHostContext } from '../engine/learningHost';
@@ -98,11 +99,15 @@ function renderModule(pack: ModulePack, lesson = buildLesson(), host = buildHost
   return renderInPane(createElement(PackModule, { pack }), lesson, host);
 }
 
-function renderQuiz(lesson: LessonState, latestResult: QuizResult | null): string {
+function renderQuiz(
+  lesson: LessonState,
+  latestResult: QuizResult | null,
+  pack: ModulePack = passwordsToKeysModule
+): string {
   const quiz = createElement(PaneQuiz, {
     chatId: 'chat-split-custody',
     courseId,
-    pack: passwordsToKeysModule,
+    pack,
     latestResult,
     nextModule: { id: 'next-module', number: 3, title: 'Storing derived keys' },
     onOpenModule: () => {},
@@ -172,6 +177,14 @@ describe('the module quiz in the course pane', () => {
     assert.match(html, /Your answer:/);
     assert.match(html, /Take it again/);
     assert.doesNotMatch(html, /Storing derived keys/);
+  });
+
+  it('asks the questions of the quiz list, and still shows an attempt made before the list', () => {
+    const { passing } = quizRepeatsExamples;
+    const newQuiz = renderQuiz(buildLesson(), null, passing);
+    assert.match(newQuiz, new RegExp(`Question 1 of ${passing.quiz?.length}`));
+    assert.ok(newQuiz.includes((passing.quiz?.[0].q ?? 'no quiz list').slice(0, 30)));
+    assert.equal(renderQuiz(buildLesson(), halfResult, passing), renderQuiz(buildLesson(), halfResult));
   });
 
   it('offers the next module after a perfect score', () => {

@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { iteratorProtocolModule, writingGeneratorsModule } from './fixtures/pythonGeneratorsModules';
+import { quizRepeatsExamples } from '../checks/quizRepeats/examples';
 import { listModuleQuestions, readOptionLetter, readQuizSubjectId, scoreQuizAnswers } from './quiz';
-import { readLatestQuizResults } from './quiz';
+import { listAttemptedQuestions, listEveryQuestion, readLatestQuizResults } from './quiz';
 
 const questions = listModuleQuestions(writingGeneratorsModule);
+
+const { noQuizList, passing: withQuizList } = quizRepeatsExamples;
 
 describe('readLatestQuizResults', () => {
   const answer = (isCorrect: boolean) => ({ questionId: 'q', conceptId: 'c', choice: 0, isCorrect });
@@ -78,6 +81,43 @@ describe('listModuleQuestions', () => {
       }))
     };
     assert.deepEqual(listModuleQuestions(noChecks), []);
+  });
+});
+
+describe('the questions of a module with a quiz list', () => {
+  const oldQuestions = listModuleQuestions(noQuizList);
+  const newQuestions = listModuleQuestions(withQuizList);
+  const firstChoice = (questionId: string) => ({ [questionId]: 0 });
+
+  it('come from the list, with an id of two parts and the section that teaches the answer', () => {
+    assert.deepEqual(
+      newQuestions.map((question) => question.id),
+      withQuizList.quiz?.map((question) => `passwords-to-keys/${question.id}`)
+    );
+    for (const question of newQuestions)
+      assert.equal(
+        question.sectionTitle,
+        withQuizList.sections.find((section) => section.id === question.sectionId)?.title
+      );
+  });
+
+  it('are looked up in the quick checks and the list, so an older answer is still found', () => {
+    assert.deepEqual(listEveryQuestion(withQuizList), [...oldQuestions, ...newQuestions]);
+    assert.deepEqual(listEveryQuestion(noQuizList), oldQuestions);
+  });
+
+  it('are the ones the person answered when an attempt is shown again', () => {
+    assert.deepEqual(listAttemptedQuestions(withQuizList, firstChoice(oldQuestions[0].id)), oldQuestions);
+    assert.deepEqual(listAttemptedQuestions(withQuizList, firstChoice(newQuestions[1].id)), newQuestions);
+    assert.deepEqual(listAttemptedQuestions(noQuizList, firstChoice(oldQuestions[0].id)), oldQuestions);
+  });
+
+  it('refuse answers from a tab that still shows the older quiz', () => {
+    const olderAnswers = oldQuestions.map((question) => ({ questionId: question.id, choice: 0 }));
+    assert.deepEqual(scoreQuizAnswers(newQuestions, olderAnswers), {
+      kind: 'rejected',
+      problem: 'That quiz has changed. Reopen it and try again.'
+    });
   });
 });
 
