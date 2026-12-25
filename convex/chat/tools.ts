@@ -27,7 +27,7 @@ function buildSearchCourseTool(toolContext: ChatToolContext, course: CourseSourc
   const { actionContext, userId, learnerCourseId } = toolContext;
   return tool({
     description:
-      "Search this chat's course and its research claims, by meaning and by exact words. Returns the best matching sections, glossary terms and quoted claims, with their module numbers.",
+      "Search this chat's course and its research claims, by meaning and by exact words. Use it to find where something is taught. Returns the best matching sections, glossary terms and quoted claims, with their module numbers.",
     inputSchema: searchCourseInput,
     execute: async ({ query }) => {
       if (!learnerCourseId) return { hits: searchCourse(course, query) };
@@ -99,7 +99,7 @@ export function buildChatTools(toolContext: ChatToolContext) {
     ...(course ? { search_course: buildSearchCourseTool(toolContext, course) } : {}),
     search_my_courses: tool({
       description:
-        'Search every course this person owns, by meaning and by exact words. Returns up to 5 matching sections, glossary terms and quoted claims, each with its course title, courseId, module number and the chat that course lives in.',
+        "Search every course this person owns, by meaning and by exact words. Use it when a question goes beyond this chat's course, and always before you offer a course or a sub-course. Returns up to 5 matching sections, glossary terms and quoted claims, each with its course title, courseId, module number and link. Hits from this chat's own course can be among them. When a snippet is too short to be sure, read the module with read_module and the hit's courseId. When another course answers or covers the question, always link it in your reply with the hit's own link, like [Module 3 of Course title](/chat/...), also after read_module. A hit with no link gets its title only.",
       inputSchema: searchMyCoursesInput,
       execute: async ({ query }) => {
         const search = await searchCourseRows(actionContext, { ownerId: userId, query });
@@ -127,27 +127,27 @@ export function buildChatTools(toolContext: ChatToolContext) {
     }),
     create_course_request: tool({
       description:
-        'Record a request for a new course on a topic. The card it returns shows the person how their own Claude picks the request up. Each chat holds one course, so when this chat already has one the request starts in a new chat and isInNewChat is true.',
+        "Record a request for a new course on a topic. Call it once, when the person asks for a course, or when this chat has no course and they want a skill or a goal that takes hours. To turn the brief in this chat into a course, use the brief's subject as the topic. The card it returns shows the person how their own Claude picks the request up, so add at most one short sentence. Each chat holds one course, so when this chat already has one the request starts in a new chat and isInNewChat is true: say that it has its own chat now.",
       inputSchema: createCourseRequestInput,
       execute: async ({ topic, goal }): Promise<CreateCourseRequestOutcome> =>
         await placeCourseRequest(toolContext, { topic, goal })
     }),
     make_brief: tool({
       description:
-        'Start a brief: a single-page course that answers one question, researched and written by the course engine and checked like a course. It opens beside the chat when ready, in a few minutes. The card it returns shows the progress. Each chat holds one course or brief, so when this chat already has one the brief starts in a new chat and isInNewChat is true.',
+        'Start a brief: a single-page course that answers one question, researched and written by the course engine and checked like a course. It opens beside the chat when ready, in a few minutes. Also use it when the person asks to organize, summarize or write up material they sent, such as photos of notes, pasted text or files, as a document. If they say more material is coming, acknowledge each part in one short sentence and call this once it is all there. The card it returns shows the progress, so after it say only, in one short sentence, that the brief is being written. Each chat holds one course or brief, so when this chat already has one the brief starts in a new chat and isInNewChat is true: say that it has its own chat now.',
       inputSchema: makeBriefInput,
       execute: async ({ question, goal, material }): Promise<CreateCourseRequestOutcome> =>
         await placeCourseRequest(toolContext, { topic: question, goal, size: 'brief', material })
     }),
     start_sub_course: tool({
       description:
-        "Offer the person a sub-course that goes deeper on one side topic of this chat's course. It does not start anything: the person sees a card with the topic and confirms or cancels it. Returns proposed, or the problem. After proposed, the sub-course does not exist yet, so ask them in one short sentence to confirm it on the card.",
+        "Offer the person a sub-course that goes deeper on one side topic of this chat's course. Use it when they ask to go deeper, or keep asking about a side topic the course only touches. Before you offer it, answer their question in the chat and call search_my_courses: when another course of theirs covers the topic, link that course instead of offering this. Offer each topic once. It does not start anything: the person sees a card with the topic and confirms or cancels it. Returns proposed, or the problem. After proposed, the sub-course does not exist yet, so ask them in one short sentence to confirm it on the card, and never say it is started, ready or being built.",
       inputSchema: startSubCourseInput,
       execute: async (request): Promise<ProposeSubCourseOutcome> => proposeSubCourse(toolContext, request)
     }),
     show_courses: tool({
       description:
-        'Show the person their courses and live builds as cards. The cards stay up to date on their own, so do not describe them.',
+        'Show the person their courses and live builds as cards. Use it when they ask what courses they have, how a build is going, or to see one. The cards stay up to date on their own, so do not describe them.',
       inputSchema: showCoursesInput,
       execute: async ({ filter }): Promise<ShowCoursesOutcome> => {
         const count = await actionContext.runQuery(internal.courseCards.countForOwner, { ownerId: userId, filter });
