@@ -46,7 +46,7 @@ describe('check quiz-repeats', () => {
     assert.match(headline, /^Quiz question 3 repeats quick check 1 in module "From passwords to keys" \(93%/);
     assert.match(quizLine, /^Quiz: "A sign-up service stores sha256\(email \+ password\) for every customer/);
     assert.match(checkLine, /^Quick check: "A sign-up service stores sha256\(email \+ password\) for each customer/);
-    assert.match(advice, /in a new situation, with a new question/);
+    assert.match(advice, /a question with a different answer\. The same situation is fine/);
   });
 
   it('compares with the other modules of the course, in both directions', () => {
@@ -77,6 +77,24 @@ describe('check quiz-repeats', () => {
     const options = ['Raises StopIteration', 'Returns None'];
     assert.equal(isSameQuestion([question, options], [`${story} ${question}`, options]), true);
     assert.equal(isSameQuestion([question, options], [`${story} When should the script stop?`, options]), false);
+  });
+
+  it('allows a new question about the same situation', () => {
+    const situation = 'A mutation creates an invoice, schedules a payment reminder for tomorrow, and then throws.';
+    const reminder = `${situation} What happens to the reminder?`;
+    const reminderOptions = ['It never exists, the mutation undoes it', 'It runs tomorrow'];
+    const fix = `${situation} Which change lets the invoice survive?`;
+    assert.equal(isSameQuestion([reminder, reminderOptions], [fix, ['Catching the error', 'Waiting a day']]), false);
+    assert.equal(isSameQuestion([reminder, reminderOptions], [fix, reminderOptions]), true);
+    const nextWeek = reminder.replace('tomorrow', 'next week');
+    assert.equal(isSameQuestion([reminder, reminderOptions], [nextWeek, ['It is gone', 'It is sent']]), true);
+  });
+
+  it('refuses a reworded question that keeps its answer', () => {
+    const service = 'A sign-up service stores sha256(email + password) for each customer, and a table of rows leaks.';
+    const answers = ['Each guess costs almost nothing', 'The table is small'];
+    const quickCheck: [string, string[]] = [`${service} What makes those passwords quick to recover?`, answers];
+    assert.equal(isSameQuestion(quickCheck, [`${service} Why can a thief crack them so easily?`, answers]), true);
   });
 
   it('compares questions written in another script', () => {

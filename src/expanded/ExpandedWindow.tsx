@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { usePathname } from '@farm.js/core/navigation';
 
 import { PHONE_MEDIA_QUERY, TABLET_MEDIA_QUERY } from '../chat/layout';
@@ -11,7 +11,7 @@ import { LessonContext, useLessonState } from '../engine/lesson';
 import { setProgressNamespace } from '../engine/progress';
 import { DEEPLY_BRAND } from '../engine/theme';
 import { useMediaQuery } from '../lib/hooks';
-import { deviceId } from '../platform/convexClient';
+import { deviceId } from '../platform/browserLearner';
 import { Themed } from '../platform/Themed';
 import { ChatDrawer } from './ChatDrawer';
 import { ChatDrawerTab } from './ChatDrawerTab';
@@ -37,7 +37,7 @@ interface ExpandedWindowProps {
 }
 
 function useExpandedLesson(course: ShellCourse, section: CourseSection | undefined) {
-  const learnerDeviceID = useMemo(deviceId, []);
+  const learnerDeviceID = deviceId();
   setProgressNamespace(course.id);
   const parentCourse = useParentCourseLinks(course.parentCourseId);
   return useLessonState({
