@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import type { Infer, ObjectType } from 'convex/values';
 
 import type { Doc, Id } from '../_generated/dataModel';
-import type { drawChartInput, drawDiagramInput } from '../chat/validators';
+import type { drawChartInput, drawDiagramInput, drawTableInput } from '../chat/validators';
 import type { CoursePageHit } from '../courseSearch/types';
 import type { courseCardFilter } from './courseCards';
 import type { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './courseRequests';
@@ -279,6 +279,16 @@ export type CreateCourseRequestOutcome =
   | { kind: 'created'; requestId: string; topic: string; chatId: string; isInNewChat: boolean }
   | { kind: 'rejected'; problem: string };
 
+export type OfferCourseOutcome =
+  | { kind: 'offered'; topic: string; goal?: string }
+  | { kind: 'rejected'; problem: string };
+
+export type OfferNewChatOutcome = { kind: 'offered'; question: string } | { kind: 'rejected'; problem: string };
+
+export type StartOfferedCourseOutcome =
+  | { kind: 'started'; requestId: string; chatId: string; isInNewChat: boolean }
+  | { kind: 'rejected'; problem: string };
+
 export type CourseRequestFields = ObjectType<typeof courseRequestFields>;
 
 export interface CourseRequestPlacement {
@@ -511,7 +521,56 @@ export type DrawDiagramOutcome = { kind: 'drawn' } | { kind: 'rejected'; problem
 
 export type ChatChart = z.infer<typeof drawChartInput>;
 
-export type PlacedDiagramNode = ChatDiagram['nodes'][number] & { column: number; row: number };
+export type ChatTable = z.infer<typeof drawTableInput>;
+
+export type ChatTableCell = ChatTable['rows'][number][number];
+
+export interface DrawableDiagramNode {
+  id: string;
+  label: string;
+  sub?: string;
+  tone?: FlowNode['tone'];
+  column?: number;
+  row?: number;
+}
+
+export interface DrawableDiagram {
+  title: string;
+  caption?: string;
+  nodes: DrawableDiagramNode[];
+  edges: FlowEdge[];
+  steps: FlowStep[];
+}
+
+export interface DiagramCell {
+  column: number;
+  row: number;
+}
+
+export type DiagramPlacement = Map<string, DiagramCell>;
+
+export interface DiagramColumns {
+  nodeWidth: number;
+  gap: number;
+}
+
+export interface DiagramFrame {
+  width: number;
+  sideMargin: number;
+  topMargin: number;
+}
+
+export interface DiagramArrangement {
+  placement: DiagramPlacement;
+  splitCount: number;
+  isRearranged: boolean;
+}
+
+export interface ChatDiagramLayout {
+  nodes: FlowNode[];
+  width: number;
+  height: number;
+}
 
 export interface ShowCoursesOutcome {
   kind: 'listed';
@@ -1012,6 +1071,8 @@ export interface FlowNode {
   y: number;
   w?: number;
   h?: number;
+  labelLines?: string[];
+  subLines?: string[];
   tone?: 'yellow' | 'red' | 'purple' | 'plain';
   code?: string[];
 }
@@ -1079,6 +1140,7 @@ export interface FlowPortRequest {
   farBox: FlowNodeBox;
   baseOffset: number;
   order: number;
+  slot: string;
 }
 
 export interface FlowLabelPlacement {
@@ -1092,6 +1154,10 @@ export interface FlowLabelCandidate {
   placement: FlowLabelPlacement;
   box: FlowBox;
   baseCost: number;
+}
+
+export interface FlowRouteOptions {
+  joinsPlainArrows: boolean;
 }
 
 export interface RoutedFlowEdge {

@@ -12,7 +12,9 @@ const FACING_SIDES: [FlowSide, FlowSide][] = [
   ['top', 'bottom']
 ];
 const CHANNEL_SHIFTS = [0, -14, 14, -28, 28];
-const LOOP_CLEARANCES = [30, 46];
+export const LOOP_CLEARANCES = [30, 46];
+export const WIDE_LOOP_CLEARANCES = [18, 30, 42, 54, 66, 78];
+const SELF_LOOP_PORT_SHIFT = 8;
 
 function measureGap(source: FlowNodeBox, target: FlowNodeBox, startSide: FlowSide): number {
   if (startSide === 'right') return target.left - source.right;
@@ -86,24 +88,29 @@ function findLoopChannel(source: FlowNodeBox, target: FlowNodeBox, side: FlowSid
   return Math.min(source.top, target.top) - clearance;
 }
 
-function listLoopCandidates(source: FlowNodeBox, target: FlowNodeBox): FlowRouteCandidate[] {
+function listLoopCandidates(source: FlowNodeBox, target: FlowNodeBox, clearances: number[]): FlowRouteCandidate[] {
+  const portShift = source === target ? SELF_LOOP_PORT_SHIFT : 0;
   return SIDES.flatMap((side) =>
-    LOOP_CLEARANCES.map((clearance) => ({
+    clearances.map((clearance) => ({
       startSide: side,
       endSide: side,
       shape: 'channel' as const,
       channel: findLoopChannel(source, target, side, clearance),
-      startOffset: 0,
-      endOffset: 0
+      startOffset: -portShift,
+      endOffset: portShift
     }))
   );
 }
 
-export function listRouteCandidates(source: FlowNodeBox, target: FlowNodeBox): FlowRouteCandidate[] {
+export function listRouteCandidates(
+  source: FlowNodeBox,
+  target: FlowNodeBox,
+  loopClearances = LOOP_CLEARANCES
+): FlowRouteCandidate[] {
   return [
     ...listFacingCandidates(source, target),
     ...listElbowCandidates(source, target),
-    ...listLoopCandidates(source, target)
+    ...listLoopCandidates(source, target, loopClearances)
   ];
 }
 

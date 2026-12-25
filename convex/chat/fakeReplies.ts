@@ -8,7 +8,7 @@ const PREVIEW_LENGTH = 220;
 
 const SUMMARY_LINE_LIMIT = 6;
 
-const FIXTURE_NOTE = 'This reply came from the offline fixture model.';
+export const FIXTURE_NOTE = 'This reply came from the offline fixture model.';
 
 export function readTag(text: string, tag: string): string {
   const match = new RegExp(`<${tag}[^>]*>\\n?([\\s\\S]*?)</${tag}>`).exec(text);
@@ -224,3 +224,7 @@ export const FAKE_WEB_RESULTS = [
     snippet: 'Most people meet the thing when a write fails. The guide shows the three steps in order.'
   }
 ];
+
+export const FAKE_COURSE_OFFER_FOLLOW_UP = 'Want a course on this?';
+
+export const FAKE_NEW_SUBJECT_ANSWER = 'That is a different subject, so here is the short answer.';

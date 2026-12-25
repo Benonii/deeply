@@ -1014,9 +1014,16 @@
   margin: 0;
 }
 .chat-diagram .flow-canvas svg {
-  min-width: var(--diagram-smallest-width);
-  max-width: var(--diagram-canvas-width);
-  margin: 0 auto;
+  min-width: 0;
+}
+.chat-diagram .flow-text:only-child {
+  grid-column: 1 / -1;
+}
+.chat-diagram .packet {
+  r: 4px;
+}
+.chat-diagram .edge.on path {
+  stroke-width: 1.8;
 }
 .chat-diagram .node.has-step {
   cursor: pointer;
@@ -1042,8 +1049,9 @@
   font-size: var(--font-size-md);
 }
 
-/* charts drawn by the draw_chart tool */
-.chat-chart {
+/* charts and tables drawn by the draw_chart and draw_table tools */
+.chat-chart,
+.chat-table {
   margin: 0;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -1508,4 +1516,25 @@
     min-width: 0;
     max-width: none;
   }
+}
+.chat-text .md-table-wrap {
+  margin: 0 0 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.chat-text .md-table {
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-md);
+}
+.chat-text .md-table th,
+.chat-text .md-table td {
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.chat-text .md-table th {
+  color: var(--text-strong);
+  font-weight: var(--font-weight-semibold);
 }
