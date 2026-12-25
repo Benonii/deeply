@@ -1049,8 +1049,9 @@
   font-size: var(--font-size-md);
 }
 
-/* charts drawn by the draw_chart tool */
-.chat-chart {
+/* charts and tables drawn by the draw_chart and draw_table tools */
+.chat-chart,
+.chat-table {
   margin: 0;
   border: 1px solid var(--line);
   border-radius: 14px;

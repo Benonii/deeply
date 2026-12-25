@@ -203,4 +203,19 @@ export const drawChartInput = z.object({
     .max(CHART_SERIES_LIMIT)
 });
 
+export const drawTableInput = z.object({
+  title: z.string().max(120).optional().describe('what the table shows, in a few words'),
+  caption: z.string().max(240).optional().describe('one sentence under the table: the source, or what to notice'),
+  columns: z
+    .array(z.string().max(60))
+    .describe(
+      'the column headers, in order, 2 to 6 of them, 1 to 3 words each. The first one names what the rows are, like "Option". For pros and cons use "Option", "Pros", "Cons", or "Point", "Pros", "Cons" when there is only one option'
+    ),
+  rows: z
+    .array(z.array(z.union([z.string().max(600), z.number(), z.null()])))
+    .describe(
+      'the rows, top to bottom, at most 12. Each row has one cell per column, in the same order, and its first cell is the row label. Keep a cell under 15 words. A cell can hold **bold**, `code` and [[term]] marks, but no lists or line breaks. Use null for a value you do not know, never a guess'
+    )
+});
+
 export const realtimeClientSecretSchema = z.object({ value: z.string().min(1), expires_at: z.number() });

@@ -8,7 +8,7 @@ const PREVIEW_LENGTH = 220;
 
 const SUMMARY_LINE_LIMIT = 6;
 
-const FIXTURE_NOTE = 'This reply came from the offline fixture model.';
+export const FIXTURE_NOTE = 'This reply came from the offline fixture model.';
 
 export function readTag(text: string, tag: string): string {
   const match = new RegExp(`<${tag}[^>]*>\\n?([\\s\\S]*?)</${tag}>`).exec(text);
