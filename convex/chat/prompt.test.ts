@@ -99,9 +99,9 @@ describe('the chat tool descriptions', () => {
     assert.ok(links.some((link) => link.href.startsWith('/chat/')));
   });
 
-  it('sends the agent to their other courses, then to the confirm card, before a sub-course exists', () => {
+  it('names the match in their other courses, then the confirm card, before a sub-course exists', () => {
     const description = readDescription('start_sub_course');
-    assert.match(description, /search_my_courses/);
+    assert.match(description, /returns covered/);
     assert.match(description, /confirm/);
   });
 });

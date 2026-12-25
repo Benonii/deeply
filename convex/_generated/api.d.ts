@@ -39,6 +39,7 @@ import type * as chat_prompt from "../chat/prompt.js";
 import type * as chat_realtimeSecret from "../chat/realtimeSecret.js";
 import type * as chat_review from "../chat/review.js";
 import type * as chat_subCourseLayers from "../chat/subCourseLayers.js";
+import type * as chat_subCourseOffer from "../chat/subCourseOffer.js";
 import type * as chat_subCourseProposal from "../chat/subCourseProposal.js";
 import type * as chat_tools from "../chat/tools.js";
 import type * as chat_transcribe from "../chat/transcribe.js";
@@ -159,6 +160,7 @@ import type * as courseSearch_pageSearch from "../courseSearch/pageSearch.js";
 import type * as courseSearch_rank from "../courseSearch/rank.js";
 import type * as courseSearch_rows from "../courseSearch/rows.js";
 import type * as courseSearch_search from "../courseSearch/search.js";
+import type * as courseSearch_topicWords from "../courseSearch/topicWords.js";
 import type * as courseSearch_types from "../courseSearch/types.js";
 import type * as courses from "../courses.js";
 import type * as crons from "../crons.js";
@@ -247,6 +249,7 @@ import type * as lib_fixtures_envelopeSamples from "../lib/fixtures/envelopeSamp
 import type * as lib_fixtures_pythonGenerators from "../lib/fixtures/pythonGenerators.js";
 import type * as lib_fixtures_pythonGeneratorsMap from "../lib/fixtures/pythonGeneratorsMap.js";
 import type * as lib_fixtures_pythonGeneratorsModules from "../lib/fixtures/pythonGeneratorsModules.js";
+import type * as lib_fixtures_secretStorage from "../lib/fixtures/secretStorage.js";
 import type * as lib_fixtures_secretStorageMap from "../lib/fixtures/secretStorageMap.js";
 import type * as lib_fixtures_secretStorageModules from "../lib/fixtures/secretStorageModules.js";
 import type * as lib_flowGeometry from "../lib/flowGeometry.js";
@@ -404,6 +407,7 @@ declare const fullApi: ApiFromModules<{
   "chat/realtimeSecret": typeof chat_realtimeSecret;
   "chat/review": typeof chat_review;
   "chat/subCourseLayers": typeof chat_subCourseLayers;
+  "chat/subCourseOffer": typeof chat_subCourseOffer;
   "chat/subCourseProposal": typeof chat_subCourseProposal;
   "chat/tools": typeof chat_tools;
   "chat/transcribe": typeof chat_transcribe;
@@ -524,6 +528,7 @@ declare const fullApi: ApiFromModules<{
   "courseSearch/rank": typeof courseSearch_rank;
   "courseSearch/rows": typeof courseSearch_rows;
   "courseSearch/search": typeof courseSearch_search;
+  "courseSearch/topicWords": typeof courseSearch_topicWords;
   "courseSearch/types": typeof courseSearch_types;
   courses: typeof courses;
   crons: typeof crons;
@@ -612,6 +617,7 @@ declare const fullApi: ApiFromModules<{
   "lib/fixtures/pythonGenerators": typeof lib_fixtures_pythonGenerators;
   "lib/fixtures/pythonGeneratorsMap": typeof lib_fixtures_pythonGeneratorsMap;
   "lib/fixtures/pythonGeneratorsModules": typeof lib_fixtures_pythonGeneratorsModules;
+  "lib/fixtures/secretStorage": typeof lib_fixtures_secretStorage;
   "lib/fixtures/secretStorageMap": typeof lib_fixtures_secretStorageMap;
   "lib/fixtures/secretStorageModules": typeof lib_fixtures_secretStorageModules;
   "lib/flowGeometry": typeof lib_flowGeometry;

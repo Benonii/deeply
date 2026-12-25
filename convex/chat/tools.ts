@@ -6,7 +6,7 @@ import { buildCourseEditTools } from './courseEditTools';
 import { readModuleForTool, searchCourse } from './courseTools';
 import { checkChart, checkTable } from './diagram';
 import { checkDiagram } from './diagramCheck';
-import { proposeSubCourse } from './subCourseProposal';
+import { offerSubCourse } from './subCourseOffer';
 import { buildWebSearchTool } from './webSearch';
 import { createCourseRequestInput, readModuleInput, searchCourseInput } from './validators';
 import { drawChartInput, drawDiagramInput, drawTableInput, showCoursesInput } from './validators';
@@ -170,9 +170,9 @@ export function buildChatTools(toolContext: ChatToolContext) {
     }),
     start_sub_course: tool({
       description:
-        "Offer the person a sub-course that goes deeper on one side topic of this chat's course. Use it when they ask to go deeper, or keep asking about a side topic the course only touches. Before you offer it, answer their question in the chat and call search_my_courses: when another course of theirs covers the topic, link that course instead of offering this. Offer each topic once. It does not start anything: the person sees a card with the topic and confirms or cancels it. Returns proposed, or the problem. After proposed, the sub-course does not exist yet, so ask them in one short sentence to confirm it on the card, and never say it is started, ready or being built.",
+        "Offer the person a sub-course that goes deeper on one side topic of this chat's course. Use it when they ask to go deeper, or keep asking about a side topic the course only touches. Answer their question in the chat first. Offer each topic once. It first looks for the topic in their other courses, and returns covered with the match and its link when one mentions it: then name that course and its module in one sentence, and the card can still start a sub-course. Otherwise the person sees a card with the topic and confirms or cancels it. Returns proposed, covered, or the problem. otherCourses noMatch means none of their other courses mentions every word of the topic. After proposed, the sub-course does not exist yet, so ask them in one short sentence to confirm it on the card, and never say it is started, ready or being built.",
       inputSchema: startSubCourseInput,
-      execute: async (request): Promise<ProposeSubCourseOutcome> => proposeSubCourse(toolContext, request)
+      execute: async (request): Promise<ProposeSubCourseOutcome> => offerSubCourse(toolContext, request)
     }),
     show_courses: tool({
       description:

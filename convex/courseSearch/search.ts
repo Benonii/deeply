@@ -7,14 +7,17 @@ import { rateLimiter } from '../rateLimits';
 import { listQueryWords, readSnippet } from '../chat/courseTools';
 import { readCourseSource, readGeneratedCourseSlug } from '../player/courseSource';
 import { embedQuery } from './embeddings';
-import { listPageHits, PAGE_SEARCH_MAX_LENGTH, PAGE_SEARCH_MIN_LENGTH } from './pageSearch';
+import { isLinkedHit, listPageHits, PAGE_SEARCH_MAX_LENGTH, PAGE_SEARCH_MIN_LENGTH } from './pageSearch';
 import { fuseRankings } from './rank';
+import { listSearchTerms, mentionsEveryWord } from './topicWords';
 
 import type { Doc, Id } from '../_generated/dataModel';
 import type { ActionCtx, QueryCtx } from '../_generated/server';
-import type { CourseRowHit, CourseRowSearch, CoursePageSearch } from './types';
+import type { CoursePageHit, CoursePageSearch, CourseRowHit, CourseRowSearch } from './types';
 
 const CANDIDATE_LIMIT = 8;
+
+const TOPIC_CANDIDATE_LIMIT = 256;
 
 export const HIT_LIMIT = 5;
 
@@ -89,31 +92,57 @@ function toHit(row: Doc<'courseSearchRows'>, courseTitle: string, courseChatId: 
   return hit;
 }
 
+async function readRowHits(
+  context: QueryCtx,
+  ownerId: string,
+  rows: Doc<'courseSearchRows'>[],
+  words: string[]
+): Promise<CourseRowHit[]> {
+  const courseIds = [...new Set(rows.map((row) => row.courseId))];
+  const courses = new Map(
+    await Promise.all(
+      courseIds.map(
+        async (courseId) =>
+          [
+            courseId,
+            {
+              title: await readCourseTitle(context, ownerId, courseId),
+              chatId: await readCourseChatId(context, ownerId, courseId)
+            }
+          ] as const
+      )
+    )
+  );
+  return rows.map((row) => {
+    const course = courses.get(row.courseId);
+    return toHit(row, course?.title ?? '', course?.chatId ?? null, words);
+  });
+}
+
 export const readHits = internalQuery({
   args: { ownerId: v.string(), rowIds: v.array(v.id('courseSearchRows')), words: v.array(v.string()) },
   handler: async (context, { ownerId, rowIds, words }): Promise<CourseRowHit[]> => {
     const rows = (await Promise.all(rowIds.map((rowId) => context.db.get(rowId)))).flatMap((row) =>
       row && row.ownerId === ownerId ? [row] : []
     );
-    const courseIds = [...new Set(rows.map((row) => row.courseId))];
-    const courses = new Map(
-      await Promise.all(
-        courseIds.map(
-          async (courseId) =>
-            [
-              courseId,
-              {
-                title: await readCourseTitle(context, ownerId, courseId),
-                chatId: await readCourseChatId(context, ownerId, courseId)
-              }
-            ] as const
-        )
+    return readRowHits(context, ownerId, rows, words);
+  }
+});
+
+export const findOtherCourseMatch = internalQuery({
+  args: { ownerId: v.string(), topicWords: v.array(v.string()), openCourseId: v.union(v.string(), v.null()) },
+  handler: async (context, { ownerId, topicWords, openCourseId }): Promise<CoursePageHit | null> => {
+    const rows = await context.db
+      .query('courseSearchRows')
+      .withSearchIndex('search_text', (search) =>
+        search.search('text', listSearchTerms(topicWords).join(' ')).eq('ownerId', ownerId)
       )
-    );
-    return rows.map((row) => {
-      const course = courses.get(row.courseId);
-      return toHit(row, course?.title ?? '', course?.chatId ?? null, words);
-    });
+      .take(TOPIC_CANDIDATE_LIMIT);
+    const matching = rows
+      .filter((row) => row.courseId !== openCourseId && (row.kind === 'section' || row.kind === 'course'))
+      .filter((row) => mentionsEveryWord(`${row.moduleTitle ?? ''} ${row.text}`, topicWords));
+    const hits = (await readRowHits(context, ownerId, matching, topicWords)).filter(isLinkedHit);
+    return hits.find((hit) => hit.kind === 'section') ?? hits[0] ?? null;
   }
 });
 
