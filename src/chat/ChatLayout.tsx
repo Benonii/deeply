@@ -104,9 +104,9 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
     () => ({
       activeRow,
       openPane,
-      openSection: ({ moduleNumber, moduleId, sectionId, blockIndex = null }: PaneSectionRequest) => {
+      openSection: ({ moduleNumber, moduleId, sectionId, blockIndex = null, isInQuiz = false }: PaneSectionRequest) => {
         openPane(formatPaneModuleParameter(moduleNumber - 1));
-        setSectionTarget({ moduleId, sectionId, blockIndex, requestedAt: Date.now() });
+        setSectionTarget({ moduleId, sectionId, blockIndex, isInQuiz, requestedAt: Date.now() });
       },
       isPaneOpen,
       isPaneSplit: isSplit,

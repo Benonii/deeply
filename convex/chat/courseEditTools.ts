@@ -111,7 +111,7 @@ export function buildCourseEditTools(runContext: EditRunContext) {
       (input) => ({ tool: 'fix_code_sample', input })
     ),
     fix_quiz_question: buildEditTool(
-      'Fix one quiz question of the module open in the pane: its wording, options, right answer and explanation.',
+      'Fix one quick check or module quiz question of the module open in the pane: its wording, options, right answer and explanation.',
       fixQuizQuestionInput,
       (input) => ({ tool: 'fix_quiz_question', input })
     ),

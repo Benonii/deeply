@@ -5,7 +5,7 @@ import type { Id } from '../_generated/dataModel';
 import type { ActionCtx } from '../_generated/server';
 import type { CheckResult } from '../checks/types';
 import type { ConceptMap } from '../lib/conceptMapSchema';
-import type { Block, GlossaryTerm, ModulePack, Section } from '../lib/courseSchema';
+import type { Block, GlossaryTerm, ModulePack, ModuleQuizQuestion, Section } from '../lib/courseSchema';
 import type { addExampleInput, addTermInput, fixCodeSampleInput } from './validators';
 import type { courseEditStatus, courseEditTool, fixQuizQuestionInput, rewriteSectionInput } from './validators';
 import type { sectionBlock, splitSectionInput } from './validators';
@@ -25,6 +25,7 @@ export interface EditLocation {
   moduleId: string;
   sectionId: string;
   blockIndex: number | null;
+  isInQuiz?: boolean;
 }
 
 interface EditChangeBase {
@@ -145,6 +146,18 @@ export type AddExampleInput = z.infer<typeof addExampleInput>;
 export type FixCodeSampleInput = z.infer<typeof fixCodeSampleInput>;
 
 export type FixQuizQuestionInput = z.infer<typeof fixQuizQuestionInput>;
+
+export type QuestionPlace = NonNullable<FixQuizQuestionInput['place']>;
+
+export type QuestionFields = Pick<ModuleQuizQuestion, 'q' | 'options' | 'answer' | 'explain'>;
+
+export interface EditableQuestion {
+  place: QuestionPlace;
+  position: number;
+  fields: QuestionFields;
+  location: EditLocation;
+  replace: (fields: QuestionFields) => ModulePack;
+}
 
 export type AddTermInput = z.infer<typeof addTermInput>;
 

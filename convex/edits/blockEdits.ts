@@ -1,21 +1,18 @@
-import { shorten, stripMarks } from '../checks/moduleText';
+import { shorten } from '../checks/moduleText';
 import { replaceSection } from './editText';
 
 import { listCodeVersions, normalizeLanguage } from '../lib/codeVersions';
 
 import type { Block, CodeBlock, CodeVariant, ModulePack } from '../lib/courseSchema';
-import type { CodeSampleFields, EditLocation, FixCodeSampleInput, FixQuizQuestionInput } from './types';
-import type { OpenModule, PackEditBuild, QuizQuestionFields } from './types';
+import type { CodeSampleFields, EditLocation, FixCodeSampleInput, OpenModule, PackEditBuild } from './types';
 
-type QuestionBlock = Extract<Block, { type: 'check' }>;
-
-interface PlacedBlock<Placed extends Block> {
+export interface PlacedBlock<Placed extends Block> {
   sectionId: string;
   index: number;
   block: Placed;
 }
 
-function listBlocksOfType<Placed extends Block>(pack: ModulePack, type: Placed['type']): PlacedBlock<Placed>[] {
+export function listBlocksOfType<Placed extends Block>(pack: ModulePack, type: Placed['type']): PlacedBlock<Placed>[] {
   return pack.sections.flatMap((section) =>
     section.blocks.flatMap((block, index) =>
       block.type === type ? [{ sectionId: section.id, index, block: block as Placed }] : []
@@ -23,14 +20,14 @@ function listBlocksOfType<Placed extends Block>(pack: ModulePack, type: Placed['
   );
 }
 
-function replaceBlock(pack: ModulePack, placed: PlacedBlock<Block>, block: Block): ModulePack {
+export function replaceBlock(pack: ModulePack, placed: PlacedBlock<Block>, block: Block): ModulePack {
   const section = pack.sections.find((candidate) => candidate.id === placed.sectionId);
   if (!section) return pack;
   const blocks = section.blocks.map((candidate, index) => (index === placed.index ? block : candidate));
   return replaceSection(pack, { ...section, blocks });
 }
 
-function locateBlock(pack: ModulePack, placed: PlacedBlock<Block>): EditLocation {
+export function locateBlock(pack: ModulePack, placed: PlacedBlock<Block>): EditLocation {
   return { moduleId: pack.id, sectionId: placed.sectionId, blockIndex: placed.index };
 }
 
@@ -72,15 +69,6 @@ function listLanguages(block: CodeBlock): string {
     .join(', ');
 }
 
-function readQuizQuestionFields(block: QuestionBlock): QuizQuestionFields {
-  return {
-    question: stripMarks(block.q),
-    options: block.options.map(stripMarks),
-    answer: block.answer,
-    explanation: stripMarks(block.explain)
-  };
-}
-
 function describeCodeSamples(samples: PlacedBlock<CodeBlock>[]): string {
   if (samples.length === 0) return 'The open module has no code samples.';
   const lines = samples.map(
@@ -116,54 +104,6 @@ export function fixCodeSample(open: OpenModule, input: FixCodeSampleInput): Pack
       location: locateBlock(open.pack, placed),
       before: readCodeSampleFields(placed.block, versionIndex),
       after: readCodeSampleFields(fixed, versionIndex)
-    }
-  };
-}
-
-function normalizeWording(text: string): string {
-  return stripMarks(text)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
-
-function describeQuestions(questions: PlacedBlock<QuestionBlock>[]): string {
-  if (questions.length === 0) return 'The open module has no quiz questions.';
-  const lines = questions.map((question, index) => `${index + 1}. ${shorten(stripMarks(question.block.q), 80)}`);
-  return `The open module's quiz:\n${lines.join('\n')}`;
-}
-
-export function fixQuizQuestion(open: OpenModule, input: FixQuizQuestionInput): PackEditBuild {
-  const questions = listBlocksOfType<QuestionBlock>(open.pack, 'check');
-  const placed = questions[input.question - 1];
-  if (!placed)
-    return { kind: 'refused', problem: `There is no question ${input.question}. ${describeQuestions(questions)}` };
-  if (!normalizeWording(placed.block.q).includes(normalizeWording(input.currentWording)))
-    return {
-      kind: 'refused',
-      problem: `Question ${input.question} does not start with "${input.currentWording}". ${describeQuestions(questions)}`
-    };
-  if (input.correctOption > input.options.length)
-    return {
-      kind: 'refused',
-      problem: `correctOption is ${input.correctOption}, but there are ${input.options.length} options.`
-    };
-  const fixed: QuestionBlock = {
-    ...placed.block,
-    q: input.prompt,
-    options: input.options,
-    answer: input.correctOption - 1,
-    explain: input.explanation
-  };
-  return {
-    kind: 'built',
-    pack: replaceBlock(open.pack, placed, fixed),
-    change: {
-      kind: 'quiz',
-      where: `${open.pack.title} · quiz question ${input.question}`,
-      location: locateBlock(open.pack, placed),
-      before: readQuizQuestionFields(placed.block),
-      after: readQuizQuestionFields(fixed)
     }
   };
 }

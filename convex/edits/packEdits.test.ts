@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { listQuickChecks } from '../checks/moduleText';
 import { quizRepeatsExamples } from '../checks/quizRepeats/examples';
 import { iteratorProtocolModule, writingGeneratorsModule } from '../lib/fixtures/pythonGeneratorsModules';
 import { listChangedQuestionIds } from './answers';
-import { fixCodeSample, fixQuizQuestion } from './blockEdits';
+import { fixCodeSample } from './blockEdits';
 import { listNewFixNotes } from './checkProblems';
+import { describeEditedSections } from './editText';
 import { decideUndo, hashPack, pushPreviousPack } from './history';
+import { fixQuizQuestion } from './questionEdits';
 import { addExample, rewriteSection } from './sectionEdits';
 import { addTerm } from './termEdits';
 
@@ -301,6 +304,70 @@ describe('fix_quiz_question', () => {
       })
     );
     assert.match(problem, /does not start with "What is the dot product"[\s\S]*1\. You call list\(walker\)/);
+  });
+});
+
+describe('fix_quiz_question in a module with its own quiz list', () => {
+  const { noQuizList, passing } = quizRepeatsExamples;
+  const open = { pack: passing, sectionId: null };
+  const [firstQuestion, secondQuestion] = passing.quiz ?? [];
+  const fix = {
+    question: 1,
+    currentWording: firstQuestion.q.slice(0, 40),
+    prompt: 'Which change makes every guess slower?',
+    options: ['Repeating the hash', 'Sorting the rows'],
+    correctOption: 1,
+    explanation: 'Each repeat adds to the price of one guess.',
+    reason
+  };
+
+  it('changes the quiz question and leaves the lesson and the other questions alone', () => {
+    const build = expectBuilt(fixQuizQuestion(open, { ...fix, place: 'quiz' }));
+    assert.deepEqual(build.pack.sections, passing.sections);
+    assert.deepEqual(build.pack.quiz, [
+      { ...firstQuestion, q: fix.prompt, options: fix.options, answer: 0, explain: fix.explanation },
+      secondQuestion
+    ]);
+    assert.equal(build.change.where, `${passing.title} · quiz question 1`);
+    assert.deepEqual(build.change.location, {
+      moduleId: passing.id,
+      sectionId: firstQuestion.sectionId,
+      blockIndex: null,
+      isInQuiz: true
+    });
+    assert.equal(describeEditedSections(build.pack, build.change), '');
+    assert.deepEqual(listChangedQuestionIds(passing, build.pack), [`${passing.id}/${firstQuestion.id}`]);
+  });
+
+  it('finds the question by its wording when the place is left out', () => {
+    assert.equal(expectBuilt(fixQuizQuestion(open, fix)).change.location.isInQuiz, true);
+    const [quickCheck] = listQuickChecks(passing);
+    const build = expectBuilt(fixQuizQuestion(open, { ...fix, currentWording: quickCheck.question.slice(0, 40) }));
+    assert.equal(build.change.where, `${passing.title} · quick check 1`);
+    assert.deepEqual(build.pack.quiz, passing.quiz);
+  });
+
+  it('refuses the wrong place and lists both kinds of question', () => {
+    const problem = expectRefused(fixQuizQuestion(open, { ...fix, place: 'lesson' }));
+    assert.match(problem, /place "lesson"\):\n1\. [\s\S]*place "quiz"\):\n1\. A cracking rig/);
+  });
+
+  it('asks for the place when both questions carry the quoted words', () => {
+    const [quickCheck] = listQuickChecks(passing);
+    const copied = fixQuizQuestion(open, { ...fix, place: 'quiz', prompt: quickCheck.question });
+    const wording = { ...fix, currentWording: quickCheck.question.slice(0, 40) };
+    assert.match(
+      expectRefused(fixQuizQuestion({ pack: expectBuilt(copied).pack, sectionId: null }, wording)),
+      /Set place to "lesson" or/
+    );
+  });
+
+  it('ignores the place in a module whose quiz is its quick checks', () => {
+    const [quickCheck] = listQuickChecks(noQuizList);
+    const wording = { ...fix, place: 'quiz' as const, currentWording: quickCheck.question.slice(0, 40) };
+    const build = expectBuilt(fixQuizQuestion({ pack: noQuizList, sectionId: null }, wording));
+    assert.equal(build.change.where, `${noQuizList.title} · quiz question 1`);
+    assert.equal(build.pack.quiz, undefined);
   });
 });
 

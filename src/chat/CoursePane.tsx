@@ -26,6 +26,10 @@ interface CoursePaneProps {
   onClose: () => void;
 }
 
+function readTargetQuiz(target: PaneSectionTarget | null): string | null {
+  return target?.isInQuiz ? target.moduleId : null;
+}
+
 export const CoursePane = ({
   row,
   moduleParameter,
@@ -37,11 +41,11 @@ export const CoursePane = ({
   onClose
 }: CoursePaneProps) => {
   const course = usePaneCourse(row);
-  const [quizModuleId, setQuizModuleId] = useState<string | null>(null);
+  const [quizModuleId, setQuizModuleId] = useState(readTargetQuiz(sectionTarget));
   const [shownTarget, setShownTarget] = useState(sectionTarget);
   if (shownTarget !== sectionTarget) {
     setShownTarget(sectionTarget);
-    if (sectionTarget) setQuizModuleId(null);
+    if (sectionTarget) setQuizModuleId(readTargetQuiz(sectionTarget));
   }
   const paneReference = useRef<HTMLElement>(null);
   const isPhone = useMediaQuery(PHONE_MEDIA_QUERY);

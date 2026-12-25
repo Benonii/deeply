@@ -3,6 +3,8 @@ import { describe, it } from 'node:test';
 
 import { COURSE_OWNER, LEARNER_COURSE_ID } from '../edits/courseEdits.fixture';
 import { createEditActionContext, seedEditableCourse } from '../edits/courseEdits.fixture';
+import { listQuickChecks } from '../checks/moduleText';
+import { iteratorProtocolModule, writingGeneratorsModule } from '../lib/fixtures/pythonGeneratorsModules';
 import { pythonGeneratorsCourse } from '../lib/fixtures/pythonGenerators';
 import { buildTools, callTool, openRunningOut } from './courseEditTools.fixture';
 import { expectRefused, expectSaved, readStoredModule, reason } from './courseEditTools.fixture';
@@ -213,6 +215,52 @@ describe('an edit that makes a quick check repeat a quiz question of another mod
       })
     );
     assert.match(refused.notes.join(), /quiz-repeats: Quick check 1 repeats quiz question 1 in module "Writing/);
+    assert.equal(seeded.listRows('courseEdits').length, 0);
+  });
+});
+
+describe('fixing the module quiz from chat', () => {
+  const quizQuestion: ModuleQuizQuestion = {
+    id: 'crate',
+    sectionId: 'running-out',
+    q: 'A shop scanner has read every barcode in the crate. What does the next call to next() do?',
+    options: ['Returns None', 'Raises StopIteration', 'Starts the crate again'],
+    answer: 0,
+    explain: 'The crate is empty.',
+    conceptId: 'iterator'
+  };
+  const fix = {
+    place: 'quiz' as const,
+    question: 1,
+    currentWording: 'A shop scanner has read every barcode',
+    prompt: quizQuestion.q,
+    options: quizQuestion.options,
+    correctOption: 2,
+    explanation: 'An empty stream answers next() with StopIteration.',
+    reason
+  };
+
+  it('saves a new right answer for a question of the quiz list', async () => {
+    const seeded = await seedEditableCourse([
+      { ...iteratorProtocolModule, quiz: [quizQuestion] },
+      writingGeneratorsModule
+    ]);
+    const saved = expectSaved(await callTool(buildTools(seeded), 'fix_quiz_question', fix));
+    assert.equal(saved.summary, 'Changed the right answer and the explanation');
+    const stored = readStoredModule(seeded, 'iterator-protocol');
+    assert.deepEqual(stored.quiz, [{ ...quizQuestion, answer: 1, explain: fix.explanation }]);
+    assert.deepEqual(stored.sections, iteratorProtocolModule.sections);
+  });
+
+  it('refuses a new wording that repeats a quick check of the lesson', async () => {
+    const seeded = await seedEditableCourse([
+      { ...iteratorProtocolModule, quiz: [quizQuestion] },
+      writingGeneratorsModule
+    ]);
+    const [quickCheck] = listQuickChecks(iteratorProtocolModule);
+    const copy = { ...fix, prompt: quickCheck.question, options: quickCheck.options };
+    const refused = expectRefused(await callTool(buildTools(seeded), 'fix_quiz_question', copy));
+    assert.match(refused.notes.join(), /quiz-repeats: Quiz question 1 repeats quick check 1/);
     assert.equal(seeded.listRows('courseEdits').length, 0);
   });
 });
