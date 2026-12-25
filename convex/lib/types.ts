@@ -4,6 +4,7 @@ import type { Infer, ObjectType } from 'convex/values';
 
 import type { Doc, Id } from '../_generated/dataModel';
 import type { drawChartInput, drawDiagramInput } from '../chat/validators';
+import type { CoursePageHit } from '../courseSearch/types';
 import type { courseCardFilter } from './courseCards';
 import type { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './courseRequests';
 import type { courseRequestFields } from './courseRequests';
@@ -360,17 +361,9 @@ export interface SubCourseProposal {
   sectionTitle?: string;
 }
 
-export interface SubCourseCoverage {
-  courseId: string;
-  courseTitle: string;
-  moduleNumber: number;
-  moduleTitle: string;
-  link: string;
-}
-
 export type ProposeSubCourseOutcome =
-  | ({ kind: 'proposed' } & SubCourseProposal)
-  | ({ kind: 'covered' } & SubCourseCoverage)
+  | ({ kind: 'proposed'; otherCourses?: 'noMatch' } & SubCourseProposal)
+  | { kind: 'covered'; section: CoursePageHit }
   | { kind: 'rejected'; problem: string };
 
 export interface SubCourseLineData {

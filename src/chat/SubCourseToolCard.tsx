@@ -31,10 +31,10 @@ export const SubCourseToolCard = ({
   if (!result || !chatId || (subCourses === undefined && !decision)) return <CourseCardSkeleton />;
   if (result.kind === 'rejected') return <p className="chat-note">{result.problem}</p>;
   if (result.kind === 'covered') {
+    const { courseTitle, link, moduleNumber, moduleTitle } = result.section;
     return (
       <p className="chat-note">
-        Already in <Link href={result.link}>{result.courseTitle}</Link>, module {result.moduleNumber}:{' '}
-        {result.moduleTitle}
+        Already in <Link href={link}>{courseTitle}</Link>, module {moduleNumber}: {moduleTitle}
       </p>
     );
   }
@@ -52,11 +52,14 @@ export const SubCourseToolCard = ({
     );
   }
   return (
-    <SubCourseConfirm
-      parentChatId={chatId}
-      proposal={result}
-      onCancel={() => decide({ kind: 'cancelled' })}
-      onStarted={(newChatId) => decide({ kind: 'started', chatId: newChatId })}
-    />
+    <>
+      {result.otherCourses === 'noMatch' && <p className="chat-note">No match in your other courses.</p>}
+      <SubCourseConfirm
+        parentChatId={chatId}
+        proposal={result}
+        onCancel={() => decide({ kind: 'cancelled' })}
+        onStarted={(newChatId) => decide({ kind: 'started', chatId: newChatId })}
+      />
+    </>
   );
 };

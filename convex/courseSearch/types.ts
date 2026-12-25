@@ -30,25 +30,6 @@ export interface CourseRowHit {
 
 export type CourseRowSearch = { kind: 'searched'; hits: CourseRowHit[] } | { kind: 'notIndexed' };
 
-export interface CourseRowQuery {
-  ownerId: string;
-  query: string;
-  courseId?: string;
-  excludeCourseId?: string;
-}
-
-export interface OneCourseRowQuery {
-  ownerId: string;
-  query: string;
-  courseId: string;
-}
-
-export interface OtherCoursesRowQuery {
-  ownerId: string;
-  query: string;
-  excludeCourseId: string | null;
-}
-
 export interface CoursePageHit extends CourseRowHit {
   link: string;
 }

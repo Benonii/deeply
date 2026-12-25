@@ -20,7 +20,7 @@ export interface ChatToolContext {
 
 export type SubCourseSource = Pick<ChatToolContext, 'course' | 'pane' | 'learnerCourseId'>;
 
-export type SubCourseCoverageSource = Pick<ChatToolContext, 'actionContext' | 'userId' | 'learnerCourseId'>;
+export type SubCourseOfferSource = SubCourseSource & Pick<ChatToolContext, 'actionContext' | 'userId'>;
 
 export type SubCourseRequest = z.infer<typeof startSubCourseInput>;
 

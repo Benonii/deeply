@@ -49,7 +49,11 @@ export const startSubCourseInput = z.object({
     .string()
     .max(200)
     .optional()
-    .describe('the module number or id the topic comes from; leave it out for the module open in the pane')
+    .describe('the module number or id the topic comes from; leave it out for the module open in the pane'),
+  isWantedAnyway: z
+    .boolean()
+    .optional()
+    .describe('true only when this tool returned covered for the topic and the person still wants a new sub-course')
 });
 
 export const showCoursesInput = z.object({
