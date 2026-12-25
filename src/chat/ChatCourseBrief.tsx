@@ -1,6 +1,7 @@
 import { ArrowRight, Check, GraduationCap, MessageSquareQuote, Sparkles } from 'lucide-react';
 
 import { useProgress } from '../engine/progress';
+import { useCourseIcon } from './chatHooks';
 import { usePaneControl } from './paneControl';
 import { usePaneCourse } from './paneHooks';
 import { formatPaneModuleParameter } from './paneParams';
@@ -24,6 +25,7 @@ export const ChatCourseBrief = ({ row }: ChatCourseBriefProps) => {
   const course = usePaneCourse(row);
   const { progress } = useProgress(course?.id);
   const { openPane } = usePaneControl();
+  const CourseIcon = useCourseIcon(row, course?.title ?? '') ?? GraduationCap;
   if (!course) return null;
   const readyModules = course.modules.filter((courseModule) => courseModule.status === 'ready');
   const totalMinutes = course.modules.reduce((sum, courseModule) => sum + courseModule.minutes, 0);
@@ -50,7 +52,7 @@ export const ChatCourseBrief = ({ row }: ChatCourseBriefProps) => {
       )}
       <ul className="cbrief-howto">
         <li>
-          <GraduationCap size={16} aria-hidden />
+          <CourseIcon size={16} aria-hidden />
           <span>
             {course.isBrief
               ? 'The brief opens beside this chat. Use the cap in the header to open it again.'
