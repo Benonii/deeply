@@ -19,7 +19,7 @@ import { PaneControlContext, useCoursePane } from './paneControl';
 import { usePanePresence, useSheetDrag } from './paneHooks';
 
 import type { CSSProperties, TransitionEvent } from 'react';
-import type { ChatDiagram, ChatListRow } from '../../convex/lib/types';
+import type { DrawableDiagram, ChatListRow } from '../../convex/lib/types';
 import type { ChatPage, PaneSectionRequest, PaneSectionTarget, ShownPane } from '../types';
 
 interface ChatLayoutProps {
@@ -47,13 +47,13 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
   const activeRow = routeChatId ? rowsByID.get(routeChatId) : undefined;
   const isRowLoading = isAuthLoading || (isAuthenticated && rows === undefined);
   const pane = useCoursePane(routeChatId, activeRow, isRowLoading);
-  const [openedDiagram, setOpenedDiagram] = useState<ChatDiagram | null>(null);
+  const [openedDiagram, setOpenedDiagram] = useState<DrawableDiagram | null>(null);
   const [diagramChatId, setDiagramChatId] = useState(routeChatId);
   if (diagramChatId !== routeChatId) {
     setDiagramChatId(routeChatId);
     setOpenedDiagram(null);
   }
-  const [shownDiagram, setShownDiagram] = useState<ChatDiagram | null>(null);
+  const [shownDiagram, setShownDiagram] = useState<DrawableDiagram | null>(null);
   if (openedDiagram && openedDiagram !== shownDiagram) setShownDiagram(openedDiagram);
   const openKind = openedDiagram ? 'diagram' : pane.moduleParameter !== null ? 'course' : null;
   const [lastOpenKind, setLastOpenKind] = useState(openKind);
@@ -114,7 +114,7 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
       isChatDocked: isSheet ? isChatOverlayOpen : isChatDocked,
       toggleChatDock: () =>
         isSheet ? setIsChatOverlayOpen((wasOpen) => !wasOpen) : setIsChatDocked((wasDocked) => !wasDocked),
-      openDiagram: (diagram: ChatDiagram) => {
+      openDiagram: (diagram: DrawableDiagram) => {
         setIsChatDocked(true);
         setIsChatOverlayOpen(false);
         setOpenedDiagram(diagram);
