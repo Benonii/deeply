@@ -1,6 +1,8 @@
 import { v } from 'convex/values';
 import { internalMutation, internalQuery, type MutationCtx } from '../_generated/server';
 import { internal } from '../_generated/api';
+import { findCourseChat } from '../chats';
+import { nameCourseChat } from '../chatTitleRows';
 import { scheduleCourseIndex } from '../courseSearch/indexing';
 import { saveCourseModuleProgress } from '../lib/courseCards';
 import { settleServerBuiltRequest } from '../lib/serverBuilds';
@@ -79,6 +81,8 @@ export const savePlan = internalMutation({
       await saveCourseModuleProgress(mutationContext, courseId);
     }
     await mutationContext.db.patch(courseId, { meta, status: 'writing', challengesStatus: 'pending', context, repo });
+    const chat = course.ownerId ? await findCourseChat(mutationContext, course.ownerId, course.slug) : null;
+    await nameCourseChat(mutationContext, chat, { ...course, meta });
     await logEvent(
       mutationContext,
       courseId,
