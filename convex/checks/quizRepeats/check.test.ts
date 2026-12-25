@@ -70,6 +70,15 @@ describe('check quiz-repeats', () => {
     assert.equal(isSameQuestion([prints, ['3 3 3', '0 1 2']], [prints, ['3 3 3', 'nothing']]), true);
   });
 
+  it('refuses a quick check that is copied behind a new story', () => {
+    const question = 'What does calling next() on an exhausted iterator do?';
+    const story =
+      'Priya maintains a nightly billing script that reads invoices from a supplier feed, one row at a time, and logs every total.';
+    const options = ['Raises StopIteration', 'Returns None'];
+    assert.equal(isSameQuestion([question, options], [`${story} ${question}`, options]), true);
+    assert.equal(isSameQuestion([question, options], [`${story} When should the script stop?`, options]), false);
+  });
+
   it('compares questions written in another script', () => {
     const daily: [string, string[]] = ['ይህ ፕሮግራም በቀን ስንት ጊዜ ይሠራል?', ['አንድ', 'ሁለት']];
     assert.equal(isSameQuestion(daily, [daily[0], ['ሁለት', 'አንድ']]), true);

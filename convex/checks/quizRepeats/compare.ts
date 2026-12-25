@@ -41,9 +41,14 @@ function hasSameAnswer(first: ComparedQuestion, second: ComparedQuestion): boole
   return readAnswer(first) === readAnswer(second);
 }
 
+function containsText(first: ComparedQuestion, second: ComparedQuestion): boolean {
+  const [firstText, secondText] = [normalizeText(first.question), normalizeText(second.question)];
+  return firstText.includes(secondText) || secondText.includes(firstText);
+}
+
 function isRepeat(first: ComparedQuestion, second: ComparedQuestion, sharedWords: number): boolean {
   if (Math.min(first.words.size, second.words.size) >= quizRepeatsThresholds.fewestWordsToCompare)
-    return sharedWords >= quizRepeatsThresholds.sharedWordsToRepeat;
+    return sharedWords >= quizRepeatsThresholds.sharedWordsToRepeat || containsText(first, second);
   if (normalizeText(first.question) !== normalizeText(second.question)) return false;
   return hasSameOptions(first, second) || hasSameAnswer(first, second);
 }
