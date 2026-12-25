@@ -10,7 +10,7 @@ import { diagramLayoutThresholds } from './thresholds';
 import type { FlowBlock, FlowBounds, FlowBox } from '../../lib/types';
 import type { FlowEdge, FlowNode, RoutedFlowEdge } from '../../lib/types';
 
-const listPairs = <Part>(parts: Part[]): [Part, Part][] =>
+export const listPairs = <Part>(parts: Part[]): [Part, Part][] =>
   parts.flatMap((first, index) => parts.slice(index + 1).map((second): [Part, Part] => [first, second]));
 
 const isOutside = (box: FlowBox, bounds: FlowBounds) =>
@@ -35,7 +35,7 @@ const listBoxProblems = (nodes: FlowNode[], bounds: FlowBounds): string[] => [
 const listLabelBoxes = (routes: RoutedFlowEdge[]) =>
   routes.flatMap(({ edge, label }) => (label === null ? [] : [{ edge, box: boxAroundLabel(label) }]));
 
-const listLabelProblems = (nodes: FlowNode[], routes: RoutedFlowEdge[], bounds: FlowBounds): string[] => {
+export const listLabelProblems = (nodes: FlowNode[], routes: RoutedFlowEdge[], bounds: FlowBounds): string[] => {
   const labels = listLabelBoxes(routes);
   return [
     ...labels.filter(({ box }) => isOutside(box, bounds)).map(({ edge }) => `arrow ${edge.id} label is cut off`),
@@ -50,7 +50,7 @@ const listLabelProblems = (nodes: FlowNode[], routes: RoutedFlowEdge[], bounds: 
   ];
 };
 
-const countCrossings = (routes: RoutedFlowEdge[]): number =>
+export const countCrossings = (routes: RoutedFlowEdge[]): number =>
   listPairs(routes).reduce(
     (total, [first, second]) =>
       total +

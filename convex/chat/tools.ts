@@ -4,12 +4,12 @@ import { internal } from '../_generated/api';
 import { normalizeTopic, readGoalProblem, readTopicProblem } from '../lib/courseRequests';
 import { buildCourseEditTools } from './courseEditTools';
 import { readModuleForTool, searchCourse } from './courseTools';
-import { checkChart } from './diagram';
-import { checkDiagram, countDiagramRejections } from './diagramCheck';
+import { checkChart, checkTable } from './diagram';
+import { checkDiagram } from './diagramCheck';
 import { proposeSubCourse } from './subCourseProposal';
 import { buildWebSearchTool } from './webSearch';
 import { createCourseRequestInput, readModuleInput, searchCourseInput } from './validators';
-import { drawChartInput, drawDiagramInput, showCoursesInput } from './validators';
+import { drawChartInput, drawDiagramInput, drawTableInput, showCoursesInput } from './validators';
 import { makeBriefInput, searchMyCoursesInput, startSubCourseInput } from './validators';
 import { searchCourseRows } from '../courseSearch/search';
 
@@ -109,16 +109,21 @@ export function buildChatTools(toolContext: ChatToolContext) {
     ...(editScope ? buildCourseEditTools({ actionContext, ownerId: userId, scope: editScope }) : {}),
     draw_diagram: tool({
       description:
-        'Draw an interactive diagram in the chat: boxes on a grid joined by arrows, plus steps the person clicks through. Each step highlights the boxes and arrows it talks about. Returns drawn, or the problems to fix.',
+        'Draw a diagram in the chat: boxes joined by arrows, plus optional steps the person clicks through. Good for a process, a decision with branches, a cycle, one thing reaching many, a hierarchy or a structure. Give the boxes and arrows; the app arranges them to fit the screen, so do not work out positions. Each step lights up the boxes and arrows it names, so name the ones its text talks about. Boxes and arrows that no step names are still drawn. Returns drawn, or rejected with the ids to fix; then fix those and call it again.',
       inputSchema: drawDiagramInput,
-      execute: async (diagram, { messages }): Promise<DrawDiagramOutcome> =>
-        checkDiagram(diagram, countDiagramRejections(messages))
+      execute: async (diagram): Promise<DrawDiagramOutcome> => checkDiagram(diagram)
     }),
     draw_chart: tool({
       description:
         'Draw an interactive line or bar chart of numbers in the chat. The person can tap a point to read its values and turn series on and off. Returns drawn, or the problems to fix.',
       inputSchema: drawChartInput,
       execute: async (chart): Promise<DrawDiagramOutcome> => checkChart(chart)
+    }),
+    draw_table: tool({
+      description:
+        'Draw a table card in the chat, with one labelled row per thing and one column per point. Use it when the person asks for a table, a comparison or pros and cons. The exception is a chat with no course where they want help choosing between options: make_brief answers that. Also use it without being asked when your answer in the chat compares two or more things on the same points. Never write a markdown table or line up text with pipes. The table carries the comparison, so write at most two short sentences around it and do not repeat its cells. Returns drawn, or the problems to fix.',
+      inputSchema: drawTableInput,
+      execute: async (table): Promise<DrawDiagramOutcome> => checkTable(table)
     }),
     create_course_request: tool({
       description:

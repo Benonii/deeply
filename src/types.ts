@@ -7,11 +7,11 @@ import type { Block, Challenge, ModulePack } from '../convex/lib/courseSchema';
 import type { CodeLogic } from '../convex/lib/courseSchema';
 import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/types';
 import type { ConceptActivityRow, MasteryRow, QuickCheckAnswerRow } from '../convex/lib/types';
-import type { ChatDiagram, ChatListRow, PanePosition } from '../convex/lib/types';
+import type { DrawableDiagram, ChatListRow, PanePosition } from '../convex/lib/types';
 import type { QuizQuestion, QuizResult } from '../convex/lib/types';
 import type { SubCourseProposal } from '../convex/lib/types';
 import type { CoursePageHit } from '../convex/courseSearch/types';
-import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
+import type { ChatChart, ChatImageMediaType, ChatTable } from '../convex/lib/types';
 import type { CodeSegment } from '../convex/lib/types';
 import type { CodeDiagram, CodeDiagramMessage } from '../convex/lib/types';
 import type { RunnableLanguage } from '../convex/lib/types';
@@ -423,7 +423,7 @@ export interface PaneControl {
   closePane: () => void;
   isChatDocked: boolean;
   toggleChatDock: () => void;
-  openDiagram: ((diagram: ChatDiagram) => void) | null;
+  openDiagram: ((diagram: DrawableDiagram) => void) | null;
 }
 
 export interface PaneSectionRequest {
@@ -702,6 +702,20 @@ export interface ChartSelectionProps {
   visibleSeriesIndexes: number[];
   selectedIndex: number | null;
   onSelect: (categoryIndex: number) => void;
+}
+
+export interface DrawnTableProps {
+  table: ChatTable;
+}
+
+export interface TableCellTextProps {
+  text: string | null;
+}
+
+export interface TableArrowsProps {
+  hasMoreBefore: boolean;
+  hasMoreAfter: boolean;
+  onScroll: (direction: -1 | 1) => void;
 }
 
 export interface ImageSize {
