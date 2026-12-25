@@ -154,6 +154,7 @@ function summarizeQuizQuestion({ before, after }: QuizQuestionChange): string {
 
 export function summarizeChange(change: EditChange): string {
   if (change.kind === 'section') return summarizeSectionChange(change);
+  if (change.kind === 'split') return `${capitalize(describeBlockCounts('moved', change.blocks))} into a new section`;
   if (change.kind === 'example') return summarizeExample(change);
   if (change.kind === 'code') return summarizeCodeSample(change);
   if (change.kind === 'quiz') return summarizeQuizQuestion(change);

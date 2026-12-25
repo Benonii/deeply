@@ -4,7 +4,7 @@ import { readGeneratedLearnerCourseId, saveCourseModuleProgress } from '../lib/c
 import { ModulePack } from '../lib/courseSchema';
 import { decidePackReplacement } from '../lib/modulePackReplacement';
 import { readGeneratedCourseSlug, readStoredMap } from '../player/courseSource';
-import { dropChangedAnswers } from './answerRows';
+import { matchSavedAnswers } from './answerRows';
 import { decideUndo, hashPack, pushPreviousPack } from './history';
 
 import type { Doc } from '../_generated/dataModel';
@@ -73,7 +73,7 @@ export async function saveCourseEdit(context: MutationCtx, edit: SaveEditInput):
     packHash: hashPack(edit.pack)
   });
   const learnerCourseId = readGeneratedLearnerCourseId(course.slug);
-  await dropChangedAnswers(context, { ownerId: edit.ownerId, learnerCourseId, before: stored.pack, after: edit.pack });
+  await matchSavedAnswers(context, { ownerId: edit.ownerId, learnerCourseId, before: stored.pack, after: edit.pack });
   await scheduleCourseIndex(context, course._id);
   return { kind: 'saved', editId };
 }
@@ -145,7 +145,7 @@ export async function undoCourseEdit(context: MutationCtx, ownerId: string, edit
   await saveCourseModuleProgress(context, course._id);
   await context.db.patch(edit._id, { status: 'undone' });
   const learnerCourseId = readGeneratedLearnerCourseId(course.slug);
-  await dropChangedAnswers(context, { ownerId, learnerCourseId, before: row.pack, after: restored });
+  await matchSavedAnswers(context, { ownerId, learnerCourseId, before: row.pack, after: restored });
   await scheduleCourseIndex(context, course._id);
   return { kind: 'undone' };
 }
