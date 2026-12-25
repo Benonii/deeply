@@ -54,6 +54,13 @@ describe('the writing brief', () => {
   });
 });
 
+describe('the quiz list', () => {
+  it('stays out of the brief until writers are asked for it', () => {
+    const brief = buildModuleBrief({ map: pythonGeneratorsMap, plan: secondPlan, earlierModules });
+    assert.doesNotMatch(brief, /quiz-repeats|"quiz":|final quiz/);
+  });
+});
+
 describe('the runnable code rules', () => {
   it('tell the writer which runtime runs the samples and that a failing sample never publishes', () => {
     const brief = buildModuleBrief({ map: pythonGeneratorsMap, plan: firstPlan, earlierModules: [] });

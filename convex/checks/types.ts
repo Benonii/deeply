@@ -18,6 +18,7 @@ export type CheckID =
   | 'teaching-quality'
   | 'quiz-placement'
   | 'quiz-transfer'
+  | 'quiz-repeats'
   | 'term-order'
   | 'short-names'
   | 'code-logic'
@@ -51,6 +52,7 @@ export interface CheckInput {
   map: ConceptMap;
   challenges?: Challenge[];
   termsTaughtEarlier?: GlossaryTerm[];
+  otherModules?: ModulePack[];
   submission?: CheckSubmission;
   codeRunsInBrowserRuntime?: CodeRunReport[];
   codeLogicTraces?: CodeLogicTrace[];
@@ -62,6 +64,7 @@ export interface CheckModule {
   version: string;
   stage: CheckStage;
   prompt?: string;
+  appliesTo?: (input: CheckInput) => boolean;
   run: (input: CheckInput) => CheckOutcome | Promise<CheckOutcome>;
 }
 
@@ -112,6 +115,25 @@ export interface QuizQuestion {
   options: string[];
   answer: number;
   conceptId?: string;
+}
+
+export type QuestionKind = 'quiz question' | 'quick check';
+
+export interface ComparedQuestion extends QuizQuestion {
+  kind: QuestionKind;
+  moduleTitle: string;
+  words: Set<string>;
+}
+
+export interface QuestionRepeat {
+  repeated: ComparedQuestion;
+  original: ComparedQuestion;
+  sharedWords: number;
+}
+
+export interface TrimmedModule {
+  pack: ModulePack;
+  leftOut: string[];
 }
 
 export interface LinkTarget {

@@ -5,7 +5,7 @@ import type { Id } from '../_generated/dataModel';
 import type { ActionCtx } from '../_generated/server';
 import type { CheckResult } from '../checks/types';
 import type { ConceptMap } from '../lib/conceptMapSchema';
-import type { Block, ModulePack, Section } from '../lib/courseSchema';
+import type { Block, GlossaryTerm, ModulePack, Section } from '../lib/courseSchema';
 import type { addExampleInput, addTermInput, fixCodeSampleInput } from './validators';
 import type { courseEditStatus, courseEditTool, fixQuizQuestionInput, rewriteSectionInput } from './validators';
 import type { sectionBlock } from './validators';
@@ -153,6 +153,11 @@ export type PackEditBuild =
 export interface EditCheckReport {
   checkResults: CheckResult[];
   lintProblems: string[];
+}
+
+export interface CourseContext {
+  termsTaughtEarlier: GlossaryTerm[];
+  otherModules: ModulePack[];
 }
 
 export interface StoredModule {

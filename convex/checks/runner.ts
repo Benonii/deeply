@@ -29,7 +29,9 @@ export async function runChecks(input: CheckInput, options: RunChecksOptions = {
   const registry = options.registry ?? CHECK_REGISTRY;
   const stages = options.stages ?? STAGE_ORDER;
   const shouldRun = (registration: CheckRegistration) =>
-    registration.mode !== 'off' && stages.includes(registration.check.stage);
+    registration.mode !== 'off' &&
+    stages.includes(registration.check.stage) &&
+    registration.check.appliesTo?.(input) !== false;
   const ordered = STAGE_ORDER.filter((stage) => stages.includes(stage)).flatMap((stage) =>
     registry.filter((registration) => shouldRun(registration) && registration.check.stage === stage)
   );

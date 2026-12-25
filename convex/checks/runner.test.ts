@@ -26,7 +26,7 @@ const checkResult = (checkId: CheckID, mode: CheckResult['mode'], pass: boolean)
 });
 
 describe('the registry', () => {
-  it('holds all seventeen checks once, in the documented order', () => {
+  it('holds all eighteen checks once, in the documented order', () => {
     assert.deepEqual(
       CHECK_REGISTRY.map((registration) => registration.check.checkId),
       [
@@ -44,6 +44,7 @@ describe('the registry', () => {
         'quiz-quality',
         'quiz-placement',
         'quiz-transfer',
+        'quiz-repeats',
         'links-and-videos',
         'diagram-helps',
         'teaching-quality'

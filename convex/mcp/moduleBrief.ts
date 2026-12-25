@@ -19,24 +19,22 @@ import { describeAnchorPlace } from '../lib/subCourseParents';
 import { listParentTermLines, PARENT_TERMS_RULE } from './parentText';
 
 import type { Concept, ConceptMap, ModulePlan, Source } from '../lib/conceptMapSchema';
-import type { GlossaryTerm, ModulePack as ModulePackType } from '../lib/courseSchema';
+import type { GlossaryTerm } from '../lib/courseSchema';
 import type { ParentCourseView } from '../lib/types';
+import type { PlannedModule } from './types';
 
-const PACK_SCHEMA = JSON.stringify(z.toJSONSchema(ModulePack, { io: 'input', unrepresentable: 'any' }));
+const PACK_SCHEMA = JSON.stringify(
+  z.toJSONSchema(ModulePack.omit({ quiz: true }), { io: 'input', unrepresentable: 'any' })
+);
 
 export const SUBMISSION_SCHEMA = JSON.stringify(
   z.toJSONSchema(CheckSubmission, { io: 'input', unrepresentable: 'any' })
 );
 
-export interface EarlierModule {
-  plan: ModulePlan;
-  pack: ModulePackType;
-}
-
 interface BriefInput {
   map: ConceptMap;
   plan: ModulePlan;
-  earlierModules: EarlierModule[];
+  earlierModules: PlannedModule[];
   parent?: ParentCourseView | null;
   size?: 'brief' | null;
 }
@@ -60,7 +58,7 @@ function describeConcept(concept: Concept, map: ConceptMap): string[] {
   ];
 }
 
-function listEarlierTerms(earlierModules: EarlierModule[]): string[] {
+function listEarlierTerms(earlierModules: PlannedModule[]): string[] {
   const lines: string[] = [];
   for (const earlier of earlierModules)
     for (const term of earlier.pack.glossary ?? [])
@@ -76,7 +74,7 @@ function listConceptNames(map: ConceptMap, conceptIds: string[]): string {
 }
 
 function listServerCheckIds(): string {
-  return CHECK_REGISTRY.filter((registration) => registration.check.stage !== 'agent')
+  return CHECK_REGISTRY.filter(({ check }) => check.stage !== 'agent' && check.appliesTo === undefined)
     .map((registration) => registration.check.checkId)
     .join(', ');
 }
@@ -101,7 +99,7 @@ function listParentSection(parent: ParentCourseView | null | undefined): string[
   ];
 }
 
-function listCodeSampleRules(earlierModules: EarlierModule[], isClosingModule: boolean): string[] {
+function listCodeSampleRules(earlierModules: PlannedModule[], isClosingModule: boolean): string[] {
   const hasEarlierSamples = earlierModules.some((earlier) => hasCodeSamples(earlier.pack));
   return [
     '## Code samples',
@@ -207,7 +205,7 @@ export function buildModuleBrief({ map, plan, earlierModules, parent, size }: Br
   ].join('\n');
 }
 
-export function listGlossaryTerms(earlierModules: EarlierModule[]): GlossaryTerm[] {
+export function listGlossaryTerms(earlierModules: PlannedModule[]): GlossaryTerm[] {
   return earlierModules.flatMap((earlier) =>
     (earlier.pack.glossary ?? []).map((term) =>
       term.taughtInParent ? term : { ...term, taughtIn: term.taughtIn ?? earlier.plan.id }

@@ -14,6 +14,7 @@ export const CheckRequest = z.object({
   map: ConceptMap,
   challenges: z.array(Challenge).optional(),
   termsTaughtEarlier: z.array(GlossaryTerm).optional(),
+  otherModules: z.array(ModulePack),
   submission: CheckSubmission.optional(),
   stages: z.array(CheckStageName).optional(),
   attempt: z.number().int().min(1).default(1)
