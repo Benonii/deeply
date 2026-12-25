@@ -8,6 +8,8 @@ const PREVIEW_LENGTH = 220;
 
 const SUMMARY_LINE_LIMIT = 6;
 
+export const FAKE_CHAT_TITLE = 'Named by the fixture model';
+
 const FIXTURE_NOTE = 'This reply came from the offline fixture model.';
 
 export function readTag(text: string, tag: string): string {
