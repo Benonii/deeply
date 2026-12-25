@@ -1,8 +1,8 @@
 import { shorten, stripMarks } from '../checks/moduleText';
-import { renderBlock } from '../player/askContext';
+import { nameBlockPosition, renderBlock } from '../player/askContext';
 
 import type { Block, ModulePack, Section } from '../lib/courseSchema';
-import type { CardBlock } from './types';
+import type { CardBlock, EditChange, PackEditBuild } from './types';
 
 const CARD_TEXT_LIMIT = 4000;
 
@@ -27,17 +27,29 @@ export function describePreviousBlock(blocks: Block[], insertIndex: number): str
   return previous ? shorten(renderBlockText(previous), PREVIOUS_TEXT_LIMIT) : null;
 }
 
-export function describeBlock(block: Block, index: number): string {
+function describeBlock(block: Block, index: number): string {
   const text = shorten(stripMarks(renderBlock(block)), OUTLINE_TEXT_LIMIT);
-  return `block ${index + 1} (${block.type}): ${text}`;
+  return `${nameBlockPosition(block, index)}: ${text}`;
 }
 
 export function describeSections(pack: ModulePack): string {
   return pack.sections.map((section) => `"${section.id}" (${section.title})`).join(', ');
 }
 
-export function describeSectionOutline(section: Section): string {
-  return section.blocks.map(describeBlock).join('\n');
+function describeSectionBlocks(section: Section): string {
+  return `The blocks of "${section.title}" now:\n${section.blocks.map(describeBlock).join('\n')}`;
+}
+
+export function refuseWithOutline(problem: string, section: Section): PackEditBuild {
+  return { kind: 'refused', problem: `${problem}\n${describeSectionBlocks(section)}` };
+}
+
+export function describeEditedSections(pack: ModulePack, change: EditChange): string {
+  const editedIds = [change.location.sectionId, change.kind === 'split' ? change.oldSectionId : ''];
+  return pack.sections
+    .filter((section) => editedIds.includes(section.id))
+    .map(describeSectionBlocks)
+    .join('\n');
 }
 
 export function findSection(pack: ModulePack, reference: string | undefined, openSectionId: string | null) {

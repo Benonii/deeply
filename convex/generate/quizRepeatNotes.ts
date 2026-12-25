@@ -17,7 +17,7 @@ export async function readFinishedModules(
   const courseModules = await context.runQuery(internal.generate.state.getModules, { courseId });
   return courseModules
     .filter((courseModule) => courseModule.status === 'ready' && courseModule.n !== moduleNumber)
-    .map((courseModule) => ModulePack.parse(courseModule.pack));
+    .flatMap((courseModule) => ModulePack.safeParse(courseModule.pack).data ?? []);
 }
 
 export function listModuleRepeatNotes(pack: ModulePack, otherModules: ModulePack[], isLastAttempt: boolean): string[] {

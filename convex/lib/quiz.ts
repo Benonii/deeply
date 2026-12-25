@@ -82,6 +82,7 @@ export function listSectionsWithQuiz(pack: ModulePack): Section[] {
 export function readLatestQuizResults(attempts: CompletedQuizAttempt[]): QuizResult[] {
   const latestByModule = new Map<string, QuizResult>();
   for (const attempt of attempts) {
+    if (attempt.answers.length === 0) continue;
     const latest = latestByModule.get(attempt.moduleId);
     if (latest && latest.completedAt >= attempt.completedAt) continue;
     const correct = attempt.answers.filter((answer) => answer.isCorrect).length;

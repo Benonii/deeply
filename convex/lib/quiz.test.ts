@@ -26,6 +26,17 @@ describe('readLatestQuizResults', () => {
     ]);
   });
 
+  it('leaves out an attempt whose questions were all edited since, so it is not shown as 0 of 0', () => {
+    const latestResults = readLatestQuizResults([
+      { moduleId: 'encryption-primitives', answers: [], completedAt: 30 },
+      { moduleId: 'encryption-primitives', answers: [answer(false)], completedAt: 10 },
+      { moduleId: 'passwords-to-keys', answers: [], completedAt: 20 }
+    ]);
+    assert.deepEqual(latestResults, [
+      { moduleId: 'encryption-primitives', correct: 0, total: 1, completedAt: 10, answers: [answer(false)] }
+    ]);
+  });
+
   it('returns nothing before any quiz is submitted', () => {
     assert.deepEqual(readLatestQuizResults([]), []);
   });
