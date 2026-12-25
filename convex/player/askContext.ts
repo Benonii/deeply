@@ -1,4 +1,5 @@
 import { collapseSpaces, shorten } from '../checks/moduleText';
+import { listSectionsWithQuiz } from '../lib/quiz';
 import { findModule, listCourseGlossary } from './courseSource';
 
 import type { Block, GlossaryTerm, ModulePack, Section } from '../lib/courseSchema';
@@ -115,7 +116,8 @@ const ASK_MODULE_LIMITS: ModuleTextLimits = {
 };
 
 export function buildModuleText(pack: ModulePack, sectionId: string, limits: ModuleTextLimits) {
-  const ordered = orderSectionsByDistance(pack, sectionId);
+  const sections = listSectionsWithQuiz(pack);
+  const ordered = [...orderSectionsByDistance(pack, sectionId), ...sections.slice(pack.sections.length)];
   const kept = new Map<string, string>();
   const budget = limits.budget;
   let used = 0;
@@ -132,7 +134,7 @@ export function buildModuleText(pack: ModulePack, sectionId: string, limits: Mod
     kept.set(section.id, rendered.text);
     used += rendered.text.length;
   }
-  const inOrder = pack.sections
+  const inOrder = sections
     .filter((section) => kept.has(section.id))
     .map((section) => kept.get(section.id) ?? '')
     .join('\n\n');

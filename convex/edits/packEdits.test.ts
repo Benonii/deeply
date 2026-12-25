@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { quizRepeatsExamples } from '../checks/quizRepeats/examples';
 import { iteratorProtocolModule, writingGeneratorsModule } from '../lib/fixtures/pythonGeneratorsModules';
 import { listChangedQuestionIds } from './answers';
 import { fixCodeSample, fixQuizQuestion } from './blockEdits';
@@ -360,6 +361,14 @@ describe('which saved answers an edit keeps', () => {
   it('drops answers to a question whose id moved because a block was added above it', () => {
     const added = expectBuilt(addExample(openRunningOut, { blocks: [{ type: 'p', text: 'Example.' }], reason }));
     assert.deepEqual(listChangedQuestionIds(iteratorProtocolModule, added.pack), ['iterator-protocol/running-out/1']);
+  });
+
+  it('keeps answers to the quick checks when a module gets a quiz list, and drops those of a reworded quiz question', () => {
+    const { noQuizList, passing } = quizRepeatsExamples;
+    assert.deepEqual(listChangedQuestionIds(noQuizList, passing), []);
+    const [firstQuestion, ...otherQuestions] = passing.quiz ?? [];
+    const reworded = { ...passing, quiz: [{ ...firstQuestion, options: ['One', 'Two'] }, ...otherQuestions] };
+    assert.deepEqual(listChangedQuestionIds(passing, reworded), [`${passing.id}/${firstQuestion.id}`]);
   });
 });
 

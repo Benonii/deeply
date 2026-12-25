@@ -5,6 +5,8 @@ import type { CompletedQuizAttempt } from './types';
 
 const OPTION_LETTERS = 'ABCDE';
 
+const QUIZ_SECTION = { id: 'module quiz', title: 'Module quiz' };
+
 const BLOCKS_AFTER_TEACHING = new Set<Block['type']>(['check', 'explainback']);
 
 export function isTeachingBlock(block: Block): boolean {
@@ -16,7 +18,7 @@ function findTeachingSection(pack: ModulePack, holder: Section, conceptId: strin
   return pack.sections.find((section) => section.conceptIds?.includes(conceptId)) ?? holder;
 }
 
-export function listModuleQuestions(pack: ModulePack): QuizQuestion[] {
+function listCheckQuestions(pack: ModulePack): QuizQuestion[] {
   return pack.sections.flatMap((section) =>
     section.blocks.flatMap((block, index) => {
       if (block.type !== 'check') return [];
@@ -35,6 +37,46 @@ export function listModuleQuestions(pack: ModulePack): QuizQuestion[] {
       ];
     })
   );
+}
+
+function listQuizListQuestions(pack: ModulePack): QuizQuestion[] {
+  return (pack.quiz ?? []).map((question) => ({
+    id: `${pack.id}/${question.id}`,
+    sectionId: question.sectionId,
+    sectionTitle: pack.sections.find((section) => section.id === question.sectionId)?.title ?? '',
+    conceptId: question.conceptId ?? '',
+    question: question.q,
+    options: question.options,
+    answer: question.answer,
+    explain: question.explain
+  }));
+}
+
+export function listModuleQuestions(pack: ModulePack): QuizQuestion[] {
+  return pack.quiz ? listQuizListQuestions(pack) : listCheckQuestions(pack);
+}
+
+export function listEveryQuestion(pack: ModulePack): QuizQuestion[] {
+  return [...listCheckQuestions(pack), ...listQuizListQuestions(pack)];
+}
+
+export function listAttemptedQuestions(pack: ModulePack, choices: Record<string, number>): QuizQuestion[] {
+  const questions = listModuleQuestions(pack);
+  const isCurrentQuiz = questions.some((question) => choices[question.id] !== undefined);
+  return isCurrentQuiz ? questions : listCheckQuestions(pack);
+}
+
+export function listSectionsWithQuiz(pack: ModulePack): Section[] {
+  if (!pack.quiz) return pack.sections;
+  const blocks = pack.quiz.map(({ q, options, answer, explain, conceptId }) => ({
+    type: 'check' as const,
+    q,
+    options,
+    answer,
+    explain,
+    conceptId
+  }));
+  return [...pack.sections, { ...QUIZ_SECTION, blocks }];
 }
 
 export function readLatestQuizResults(attempts: CompletedQuizAttempt[]): QuizResult[] {
@@ -69,14 +111,14 @@ export function readOptionLetter(index: number): string {
 
 function findChoiceProblem(questions: QuizQuestion[], choices: QuizChoice[]): string | null {
   if (questions.length === 0) return 'This module has no quiz questions.';
+  const byId = new Map(questions.map((question) => [question.id, question]));
+  if (choices.some((choice) => !byId.has(choice.questionId))) return 'That quiz has changed. Reopen it and try again.';
   if (choices.length !== questions.length) return 'Answer every question before you submit.';
   const answered = new Set(choices.map((choice) => choice.questionId));
   if (answered.size !== choices.length) return 'Each question takes one answer.';
-  const byId = new Map(questions.map((question) => [question.id, question]));
   for (const choice of choices) {
-    const question = byId.get(choice.questionId);
-    if (!question) return 'That quiz has changed. Reopen it and try again.';
-    if (!Number.isInteger(choice.choice) || choice.choice < 0 || choice.choice >= question.options.length)
+    const optionCount = byId.get(choice.questionId)?.options.length ?? 0;
+    if (!Number.isInteger(choice.choice) || choice.choice < 0 || choice.choice >= optionCount)
       return 'One of those answers is not an option.';
   }
   return null;

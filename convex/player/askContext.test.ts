@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { quizRepeatsExamples } from '../checks/quizRepeats/examples';
 import { pythonGeneratorsCourse } from '../lib/fixtures/pythonGenerators';
-import { buildAskContext } from './askContext';
+import { buildAskContext, buildModuleText } from './askContext';
 import { resolveExplainBack } from './courseSource';
 import { countPointsNeededToPass, readRubricResult } from './rubric';
 
@@ -59,6 +60,24 @@ describe('buildAskContext', () => {
       context.parts.filter((part) => part.isTrimmed),
       []
     );
+  });
+
+  it('tells the chat about the quiz list after the lesson, and drops the quiz before the lesson', () => {
+    const { passing } = quizRepeatsExamples;
+    const read = (budget: number) =>
+      buildModuleText(passing, '', {
+        budget,
+        selectedCharacters: budget,
+        nearbyCharacters: budget,
+        selectedMarker: ''
+      });
+    const whole = read(100000);
+    const [lesson, quiz] = whole.text.split('## Module quiz\n');
+    for (const question of passing.quiz ?? []) {
+      assert.ok(quiz.includes(`Quiz: ${question.q}`));
+      assert.ok(quiz.includes(`✓ ${question.options[question.answer]}`));
+    }
+    assert.deepEqual(read(lesson.length), { text: lesson.trimEnd(), isTrimmed: true });
   });
 
   it('drops the sections furthest from the selection when the module is too long', () => {

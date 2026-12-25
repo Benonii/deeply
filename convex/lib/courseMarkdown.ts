@@ -1,4 +1,5 @@
 import { writeBlockMarkdown, writeInlineMarkdown, writeKeyTermsMarkdown } from './blockMarkdown';
+import { listSectionsWithQuiz } from './quiz';
 
 import type { ModulePack } from './courseSchema';
 import type { CourseMarkdownSource, CourseModuleStatus, ModuleMarkdownSource, TermNames } from './types';
@@ -13,7 +14,7 @@ const SKIP_REASONS: Record<CourseModuleStatus, string> = {
 const UNVERIFIED_NOTE = '> **Unverified.** Some checks on this module did not pass before it was published.';
 
 function writePackMarkdown(pack: ModulePack, termNames: TermNames): string[] {
-  const sections = pack.sections.flatMap((section) => [
+  const sections = listSectionsWithQuiz(pack).flatMap((section) => [
     `### ${writeInlineMarkdown(section.title, termNames)}`,
     ...section.blocks.map((block) => writeBlockMarkdown(block, termNames))
   ]);
