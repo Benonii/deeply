@@ -65,7 +65,9 @@ describe('check quiz-repeats', () => {
   it('compares very short questions by their text and their answers', () => {
     const prints = 'What does this print?';
     assert.equal(isSameQuestion([prints, ['3 3 3', '0 1 2']], [prints, ['a c b', 'a b c']]), false);
+    assert.equal(isSameQuestion([prints, ['0 1 2', '1 1 1']], [prints, ['2 1 0', '0 0 0']]), false);
     assert.equal(isSameQuestion([prints, ['3 3 3', '0 1 2']], [prints, ['0 1 2', '3 3 3']]), true);
+    assert.equal(isSameQuestion([prints, ['3 3 3', '0 1 2']], [prints, ['3 3 3', 'nothing']]), true);
   });
 
   it('compares questions written in another script', () => {

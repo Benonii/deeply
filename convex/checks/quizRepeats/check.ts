@@ -1,7 +1,5 @@
-import { shorten, stripMarks } from '../moduleText';
-import { findQuizRepeats } from './compare';
+import { findQuizRepeats, quoteQuestion } from './compare';
 import { leaveOutRepeats } from './leaveOut';
-import { quizRepeatsThresholds } from './thresholds';
 
 import type { ModulePack } from '../../lib/courseSchema';
 import type { CheckInput, CheckModule, CheckOutcome, ComparedQuestion, QuestionRepeat } from '../types';
@@ -14,9 +12,8 @@ function describeRepeat({ original, sharedWords }: QuestionRepeat): string {
   return `repeats ${original.kind} ${original.position} in module "${original.moduleTitle}" (${percent}% of the words are the same)`;
 }
 
-function quoteQuestion({ kind, question }: ComparedQuestion): string {
-  const label = kind === 'quiz question' ? 'Quiz' : 'Quick check';
-  return `${label}: "${shorten(stripMarks(question), quizRepeatsThresholds.questionCharsInFixNote)}"`;
+function writeQuestionLine(question: ComparedQuestion): string {
+  return `${question.kind === 'quiz question' ? 'Quiz' : 'Quick check'}: ${quoteQuestion(question)}`;
 }
 
 function writeRepeatNote(repeat: QuestionRepeat): string {
@@ -24,8 +21,8 @@ function writeRepeatNote(repeat: QuestionRepeat): string {
   const name = repeated.kind === 'quiz question' ? 'Quiz question' : 'Quick check';
   return [
     `${name} ${repeated.position} ${describeRepeat(repeat)}.`,
-    quoteQuestion(repeated),
-    quoteQuestion(original),
+    writeQuestionLine(repeated),
+    writeQuestionLine(original),
     REPEAT_ADVICE
   ].join('\n');
 }

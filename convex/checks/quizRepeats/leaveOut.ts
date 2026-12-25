@@ -1,14 +1,9 @@
 import { FEWEST_QUIZ_QUESTIONS } from '../../lib/quizList';
-import { listQuickChecks, shorten, stripMarks } from '../moduleText';
-import { findQuizRepeats } from './compare';
-import { quizRepeatsThresholds } from './thresholds';
+import { listQuickChecks } from '../moduleText';
+import { findQuizRepeats, quoteQuestion } from './compare';
 
 import type { ModulePack } from '../../lib/courseSchema';
-import type { ComparedQuestion, QuestionKind, QuestionRepeat, TrimmedModule } from '../types';
-
-function describeLeftOut({ kind, position, question }: ComparedQuestion): string {
-  return `${kind} ${position} "${shorten(stripMarks(question), quizRepeatsThresholds.questionCharsInFixNote)}"`;
-}
+import type { QuestionKind, QuestionRepeat, TrimmedModule } from '../types';
 
 function listPositions(repeats: QuestionRepeat[], kind: QuestionKind): Set<number> {
   return new Set(repeats.filter(({ repeated }) => repeated.kind === kind).map(({ repeated }) => repeated.position));
@@ -39,5 +34,8 @@ export function leaveOutRepeats(pack: ModulePack, otherModules: ModulePack[]): T
   const trimmed = { ...pack, sections, ...(quiz ? { quiz } : {}) };
   const hasEmptySection = sections.some((section) => section.blocks.length === 0);
   if (hasEmptySection || countQuizQuestions(trimmed) < FEWEST_QUIZ_QUESTIONS) return null;
-  return { pack: trimmed, leftOut: repeats.map(({ repeated }) => describeLeftOut(repeated)) };
+  return {
+    pack: trimmed,
+    leftOut: repeats.map(({ repeated }) => `${repeated.kind} ${repeated.position} ${quoteQuestion(repeated)}`)
+  };
 }

@@ -1,4 +1,5 @@
-import { collapseSpaces, listFinalQuiz, listQuickChecks, stripMarks } from '../moduleText';
+import { collapseSpaces, listFinalQuiz, listQuickChecks } from '../moduleText';
+import { shorten, stripMarks } from '../moduleText';
 import { quizTransferThresholds } from '../quizTransfer/thresholds';
 import { quizRepeatsThresholds } from './thresholds';
 
@@ -26,15 +27,18 @@ function normalizeText(text: string): string {
   return collapseSpaces(stripMarks(text)).toLowerCase();
 }
 
+export function quoteQuestion({ question }: ComparedQuestion): string {
+  return `"${shorten(stripMarks(question), quizRepeatsThresholds.questionCharsInFixNote)}"`;
+}
+
 function hasSameOptions(first: ComparedQuestion, second: ComparedQuestion): boolean {
   const sortOptions = (question: ComparedQuestion) => JSON.stringify(question.options.map(normalizeText).sort());
   return sortOptions(first) === sortOptions(second);
 }
 
 function hasSameAnswer(first: ComparedQuestion, second: ComparedQuestion): boolean {
-  const listAnswerWords = (question: ComparedQuestion) => listWords(question.options[question.answer] ?? '');
-  const sharedWords = measureSharedWords(listAnswerWords(first), listAnswerWords(second));
-  return sharedWords >= quizRepeatsThresholds.sharedAnswerWordsToRepeat;
+  const readAnswer = (question: ComparedQuestion) => normalizeText(question.options[question.answer] ?? '');
+  return readAnswer(first) === readAnswer(second);
 }
 
 function isRepeat(first: ComparedQuestion, second: ComparedQuestion, sharedWords: number): boolean {
