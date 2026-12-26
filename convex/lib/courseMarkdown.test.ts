@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { codeLogicExamples } from '../checks/codeLogic/examples';
 import { quizRepeatsExamples } from '../checks/quizRepeats/examples';
 import { writeBlockMarkdown } from './blockMarkdown';
 import { writeCourseMarkdown, writeModuleMarkdown } from './courseMarkdown';
@@ -147,6 +148,70 @@ describe('course markdown export', () => {
       steps: [{ title: 'Call `next()`', text: 'About ~5 ms.' }]
     };
     assert.match(writeBlockMarkdown(flow), /^1\. \*\*Call `next\(\)`\.\*\* About \\~5 ms\.$/m);
+  });
+
+  it('writes the boxes and arrows of a diagram by their names, before its steps', () => {
+    const flow = {
+      ...blocksByType.flow,
+      nodes: [
+        { id: 'client', label: 'Client', sub: 'web_app' },
+        { id: 'server', label: 'Server' }
+      ],
+      edges: [
+        { id: 'send', from: 'client', to: 'server', label: 'new row' },
+        { id: 'answer', from: 'server', to: 'client' }
+      ]
+    };
+    assert.ok(
+      writeBlockMarkdown(flow).includes(
+        [
+          'Boxes in the diagram:\n\n- **Client** (web\\_app)\n- **Server**',
+          'Arrows in the diagram:\n\n- **Client** -> **Server**: new row\n- **Server** -> **Client**',
+          '1. **Send.** The client sends.'
+        ].join('\n\n')
+      )
+    );
+  });
+
+  it('writes no arrow list for a diagram without arrows', () => {
+    assert.doesNotMatch(writeBlockMarkdown({ ...blocksByType.flow, edges: [] }), /Arrows in the diagram/);
+  });
+
+  it('writes the goal, names, facts and diagram a reader sees beside a code sample', () => {
+    const { logic } = codeLogicExamples;
+    const markdown = writeBlockMarkdown({ ...blocksByType.code, logic });
+    assert.match(markdown, /\*\*Goal:\*\* Each API key is locked with its own data key/);
+    assert.match(markdown, /- key service: `ToyKMS`/);
+    assert.match(markdown, /^3\. .+\n {3}- Now true: Three rows are stored$/m);
+    assert.match(markdown, /- \*\*Key service\*\* \(ToyKMS\)/);
+    assert.match(markdown, /- \*\*App server\*\* -> \*\*Key service\*\*: new data key\? \(step 3\)/);
+  });
+
+  it('writes the arrows of a code diagram in step order, and facts as the plain text a reader sees', () => {
+    const { logic } = codeLogicExamples;
+    assert.ok(logic.diagram);
+    const [firstStep, ...laterSteps] = logic.steps;
+    const markdown = writeBlockMarkdown({
+      ...blocksByType.code,
+      logic: {
+        ...logic,
+        steps: [{ ...firstStep, holds: [{ claim: 'The row is [[1, 2]]', check: {} }] }, ...laterSteps],
+        diagram: { ...logic.diagram, messages: [...logic.diagram.messages].reverse() }
+      }
+    });
+    const stepNumbers = [...markdown.matchAll(/\(step (\d)\)$/gm)].map((match) => Number(match[1]));
+    assert.deepEqual(
+      stepNumbers,
+      logic.diagram.messages.map((message) => message.step)
+    );
+    assert.match(markdown, /- Now true: The row is \\\[\\\[1, 2\\\]\\\]/);
+  });
+
+  it('writes the definition of a word defined in place after the word', () => {
+    assert.equal(
+      writeBlockMarkdown({ type: 'p', text: 'A [[nonce::a number used once]] is public.' }),
+      'A nonce (a number used once) is public.'
+    );
   });
 
   it('writes a comparison as a table and escapes pipes inside cells', () => {

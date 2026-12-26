@@ -1,10 +1,12 @@
+import { writeDiagramMarkdown } from './diagramMarkdown';
 import { writeCodeFence } from './fencedCode';
-import { readInlineTokens } from './inlineTokens';
+import { escapeMarkdownText, joinListMarkdown, NO_TERM_NAMES } from './inlineMarkdown';
+import { writeInlineMarkdown } from './inlineMarkdown';
 import { buildWatchUrl } from './youtube';
 
-import type { Block, CodeBlock } from './courseSchema';
+import type { Block, CodeBlock, CodeLogic } from './courseSchema';
 import type { CalloutBlock, CheckBlock, CompareBlock } from './types';
-import type { FlowBlock, InlineToken, KeyTerm } from './types';
+import type { CodeDiagram, FlowBlock, KeyTerm } from './types';
 import type { TermNames, TitledStep } from './types';
 
 export const CALLOUT_LABELS: Record<CalloutBlock['kind'], string> = {
@@ -16,44 +18,6 @@ export const CALLOUT_LABELS: Record<CalloutBlock['kind'], string> = {
 };
 
 const BLOCK_HEADING = '####';
-
-const NO_TERM_NAMES: TermNames = new Map();
-
-const MARKDOWN_SPECIAL_CHARACTERS = /[\\`*_<[\]~&]/g;
-
-function escapeMarkdownText(text: string): string {
-  return text.replace(MARKDOWN_SPECIAL_CHARACTERS, (character) => `\\${character}`);
-}
-
-function writeInlineToken(token: InlineToken, termNames: TermNames): string {
-  switch (token.kind) {
-    case 'term':
-      return escapeMarkdownText(token.text === token.termId ? (termNames.get(token.termId) ?? token.text) : token.text);
-    case 'code':
-      return `\`${token.text}\``;
-    case 'bold':
-      return `**${escapeMarkdownText(token.text)}**`;
-    case 'emphasis':
-      return `*${escapeMarkdownText(token.text)}*`;
-    case 'link':
-      return `[${escapeMarkdownText(token.text)}](${token.href})`;
-    case 'citation':
-      return '';
-    default:
-      return escapeMarkdownText(token.text);
-  }
-}
-
-export function writeInlineMarkdown(text: string, termNames: TermNames = NO_TERM_NAMES): string {
-  return readInlineTokens(text)
-    .map((token) => writeInlineToken(token, termNames))
-    .join('')
-    .trim();
-}
-
-function joinListMarkdown(writtenEntries: string[], isOrdered: boolean): string {
-  return writtenEntries.map((entry, index) => `${isOrdered ? `${index + 1}.` : '-'} ${entry}`).join('\n');
-}
 
 function writeListMarkdown(listEntries: string[], isOrdered: boolean | undefined, termNames: TermNames): string {
   return joinListMarkdown(
@@ -95,11 +59,16 @@ function writeCompareMarkdown(block: CompareBlock, termNames: TermNames): string
   return block.caption ? `*${writeInlineMarkdown(block.caption, termNames)}*\n\n${table}` : table;
 }
 
+function writeStepMarkdown({ title, text, holds = [] }: TitledStep, termNames: TermNames): string {
+  const claims = holds.map((hold) => `   - Now true: ${escapeMarkdownText(hold.claim)}`);
+  return [`**${writeInlineMarkdown(title, termNames)}.** ${writeInlineMarkdown(text, termNames)}`, ...claims].join(
+    '\n'
+  );
+}
+
 function writeStepsMarkdown(steps: TitledStep[], termNames: TermNames): string {
   return joinListMarkdown(
-    steps.map(
-      (step) => `**${writeInlineMarkdown(step.title, termNames)}.** ${writeInlineMarkdown(step.text, termNames)}`
-    ),
+    steps.map((step) => writeStepMarkdown(step, termNames)),
     true
   );
 }
@@ -108,6 +77,23 @@ function writeLongEnoughFence(language: string, code: string): string {
   const longestBacktickRun = Math.max(0, ...(code.match(/`+/g) ?? []).map((backtickRun) => backtickRun.length));
   const fence = '`'.repeat(Math.max(3, longestBacktickRun + 1));
   return writeCodeFence(language, code).replace(/^```/, fence).replace(/```$/, fence);
+}
+
+function writeCodeDiagram({ parties, messages }: CodeDiagram): string[] {
+  const arrows = [...messages]
+    .sort((first, second) => first.step - second.step)
+    .map((message) => ({ ...message, label: `${message.label} (step ${message.step})` }));
+  return writeDiagramMarkdown(parties, arrows);
+}
+
+function writeLogicMarkdown(logic: CodeLogic, termNames: TermNames): string[] {
+  const names = logic.names.map((name) => `${escapeMarkdownText(name.plain)}: \`${name.identifier}\``);
+  return [
+    `**Goal:** ${writeInlineMarkdown(logic.goal, termNames)}`,
+    ...(names.length > 0 ? [`Names in this code:\n\n${joinListMarkdown(names, false)}`] : []),
+    writeStepsMarkdown(logic.steps, termNames),
+    ...(logic.diagram ? writeCodeDiagram(logic.diagram) : [])
+  ];
 }
 
 function writeCodeMarkdown(block: CodeBlock, termNames: TermNames): string {
@@ -119,7 +105,7 @@ function writeCodeMarkdown(block: CodeBlock, termNames: TermNames): string {
     ),
     ...(block.expectedOutput ? [`Output:\n\n${writeLongEnoughFence('text', block.expectedOutput)}`] : []),
     ...(block.note ? [writeInlineMarkdown(block.note, termNames)] : []),
-    ...(block.logic ? [writeStepsMarkdown(block.logic.steps, termNames)] : [])
+    ...(block.logic ? writeLogicMarkdown(block.logic, termNames) : [])
   ].join('\n\n');
 }
 
@@ -127,6 +113,7 @@ function writeFlowMarkdown(block: FlowBlock, termNames: TermNames): string {
   return [
     `${BLOCK_HEADING} ${writeInlineMarkdown(block.title, termNames)}`,
     ...(block.caption ? [writeInlineMarkdown(block.caption, termNames)] : []),
+    ...writeDiagramMarkdown(block.nodes, block.edges),
     writeStepsMarkdown(block.steps, termNames)
   ].join('\n\n');
 }

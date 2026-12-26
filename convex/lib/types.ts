@@ -1178,6 +1178,10 @@ export interface LabelledDiagramShape extends DiagramShape {
   edges: { id: string; from: string; to: string; label?: string }[];
 }
 
+export type DiagramBox = Pick<FlowNode, 'id' | 'label' | 'sub'>;
+
+export type DiagramArrow = Pick<FlowEdge, 'from' | 'to' | 'label'>;
+
 export type FlowBlock = Extract<Block, { type: 'flow' }>;
 
 export type CalloutBlock = Extract<Block, { type: 'callout' }>;
@@ -1193,6 +1197,7 @@ export type TermNames = ReadonlyMap<string, string>;
 export interface TitledStep {
   title: string;
   text: string;
+  holds?: { claim: string }[];
 }
 
 export type CodeDiagram = NonNullable<CodeLogic['diagram']>;
