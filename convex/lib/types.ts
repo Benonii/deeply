@@ -17,7 +17,7 @@ import type { chatImageMediaType, chatMemory, conceptScore } from './validators'
 import type { quizAttemptAnswer } from './validators';
 import type { quickCheckAnswerRow, quizChoice } from './validators';
 import type { ConceptMap } from './conceptMapSchema';
-import type { Block, CodeLogic, CoursePack } from './courseSchema';
+import type { Block, CodeLogic, CourseKind, CoursePack } from './courseSchema';
 import type { ModulePack } from './courseSchema';
 
 export type ModelProvider = 'openai' | 'anthropic';
@@ -1204,3 +1204,13 @@ export type CodeDiagramMessage = CodeDiagram['messages'][number];
 export type CodeDiagramPartyCode = NonNullable<CodeDiagramParty['code']>[number];
 
 export type ReaderQuestion = NonNullable<FlowBlock['readerQuestions']>[number];
+
+export interface NewCourse {
+  topic: string;
+  kind: CourseKind;
+  repo?: { owner: string; name: string } | null;
+}
+
+export type CourseRefusal = { status: 'credits'; needed: number } | { status: 'rate'; retryAfterMs: number };
+
+export type CoursePlacement = { status: 'ok'; courseId: Id<'courses'>; slug: string } | CourseRefusal;

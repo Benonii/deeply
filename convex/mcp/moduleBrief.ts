@@ -25,7 +25,10 @@ import type { ParentCourseView } from '../lib/types';
 import type { PlannedModule } from './types';
 
 const PACK_SCHEMA = JSON.stringify(
-  z.toJSONSchema(ModulePack.required({ quiz: true }), { io: 'input', unrepresentable: 'any' })
+  z.toJSONSchema(ModulePack.omit({ pageQuotes: true }).required({ quiz: true }), {
+    io: 'input',
+    unrepresentable: 'any'
+  })
 );
 
 export const SUBMISSION_SCHEMA = JSON.stringify(

@@ -1,9 +1,10 @@
 import { v } from 'convex/values';
 import { internalAction, type ActionCtx } from '../_generated/server';
 import { internal } from '../_generated/api';
-import type { Id } from '../_generated/dataModel';
+import type { Doc, Id } from '../_generated/dataModel';
 import { lintModule, type CodeReferencePack, type ModulePack } from '../lib/courseSchema';
 import { makeBrandMonochrome } from '../lib/brandContrast';
+import { CITATION_MARK } from '../lib/lessonMarks';
 import { fetchRepoContext, MONOCHROME_HINT, numbered, RepoError } from './github';
 import { resolveCodeReference, type RepoContext, type RepoFile } from './github';
 import { MAX_RETRIES } from '../checks/runner';
@@ -13,14 +14,19 @@ import { leaveOutModuleRepeats, listModuleRepeatNotes, readFinishedModules } fro
 import { GenerationError, generateJson } from './llm';
 import { fakeChallenges, fakeModule, fakePlan, isFake } from './fake';
 import { challengesPrompt, modulePrompt, planPrompt } from './prompts';
+import { describePDFForModule, describePDFForPlan } from '../pdf/coursePrompts';
+import { attachPageQuotes, gatherPDFContext, lintPDFModule } from '../pdf/courseMaterial';
+import { lintPDFPlan, listUnusedPages, loadPDFContext, selectPages } from '../pdf/courseMaterial';
+import { buildFakePageQuotes } from '../pdf/fakeQuotes';
+import { storeJSON } from '../pdf/files';
 import { ChallengesOutput, lintPlan, ModuleOutput, PlanOutput, type ModuleOutline } from './shapes';
 
 const log = (context: ActionCtx, courseId: Id<'courses'>, message: string, level: 'info' | 'warn' | 'error' = 'info') =>
   context.runMutation(internal.generate.state.log, { courseId, message, level });
 
-async function loadContext(context: ActionCtx, id: Id<'_storage'> | undefined): Promise<RepoContext | null> {
-  if (!id) return null;
-  const blob = await context.storage.get(id);
+async function loadRepoContext(context: ActionCtx, course: Doc<'courses'>): Promise<RepoContext | null> {
+  if (course.kind !== 'repo' || !course.context) return null;
+  const blob = await context.storage.get(course.context);
   return blob ? (JSON.parse(await blob.text()) as RepoContext) : null;
 }
 
@@ -52,26 +58,30 @@ export const plan = internalAction({
         repo = await fetchRepoContext(course.repo.owner, course.repo.name, (message) =>
           log(actionContext, courseId, message)
         );
-        context = await actionContext.storage.store(new Blob([JSON.stringify(repo)], { type: 'application/json' }));
+        context = await storeJSON(actionContext, repo);
       }
+      const pdf = course.kind === 'pdf' ? await gatherPDFContext(actionContext, courseId) : null;
+      if (pdf) context = await storeJSON(actionContext, pdf);
 
-      await log(
-        actionContext,
-        courseId,
-        isFake() ? 'Planning (fake mode)' : 'Planning modules and visual identity with Claude'
-      );
+      await log(actionContext, courseId, isFake() ? 'Planning (fake mode)' : 'Planning modules and visual identity');
       const planOutput: PlanOutput = isFake()
-        ? fakePlan(course.topic, course.kind, repo?.files.map((file) => file.path) ?? [])
+        ? fakePlan(
+            course.topic,
+            course.kind,
+            repo?.files.map((file) => file.path) ?? [],
+            pdf?.pages.map(({ pageNumber }) => pageNumber) ?? []
+          )
         : (
             await generateJson({
               prompt: planPrompt({
                 topic: course.topic,
                 kind: course.kind,
                 repoSummary: repo ? repoSummary(repo) : undefined,
-                brandDigest: repo?.brandDigest || undefined
+                brandDigest: repo?.brandDigest || undefined,
+                pdf: pdf ? describePDFForPlan(pdf) : undefined
               }),
               schema: PlanOutput,
-              lint: lintPlan,
+              lint: (planned) => [...lintPlan(planned), ...(pdf ? lintPDFPlan(planned, pdf) : [])],
               maxTokens: 32000
             })
           ).parsedJson;
@@ -120,7 +130,9 @@ export const writeModule = internalAction({
     const outline = courseModule.outline as ModuleOutline;
     try {
       await log(actionContext, courseId, `Writing module ${moduleNumber}: ${outline.title}`);
-      const repo = await loadContext(actionContext, course.context);
+      const repo = await loadRepoContext(actionContext, course);
+      const pdf = await loadPDFContext(actionContext, course);
+      const pages = pdf ? selectPages(pdf, outline.pages ?? []) : [];
       const files: RepoFile[] = repo
         ? outline.files
             .map((filePath) => repo.files.find((file) => file.path === filePath))
@@ -129,7 +141,7 @@ export const writeModule = internalAction({
 
       let moduleOutput: ModuleOutput;
       if (isFake()) {
-        moduleOutput = fakeModule(outline, moduleNumber, files[0]);
+        moduleOutput = fakeModule(outline, moduleNumber, files[0], buildFakePageQuotes(pages));
       } else {
         const fileText = files.length
           ? files.map((file) => `=== ${file.path} ===\n${numbered(file)}`).join('\n\n')
@@ -147,13 +159,15 @@ export const writeModule = internalAction({
                 title: courseModule.outline.title,
                 summary: courseModule.outline.summary
               })),
-              files: fileText
+              files: fileText,
+              pdf: pdf ? describePDFForModule(pdf, pages) : undefined
             }),
             schema: ModuleOutput,
             lint: async (pack, isLastAttempt) => [
               ...lintModule(pack, new Set(pack.codeRefs.map((codeReference) => codeReference.id))),
               ...(await checkModuleCodeLogic(actionContext, pack)),
               ...lintQuizLength(pack),
+              ...(pdf ? lintPDFModule(pack, pages, isLastAttempt) : []),
               ...listModuleRepeatNotes(
                 pack,
                 await readFinishedModules(actionContext, courseId, moduleNumber),
@@ -174,11 +188,12 @@ export const writeModule = internalAction({
           else dropped++;
         }
       }
-      const { codeRefs: _ignored, ...rest } = moduleOutput;
-      const pack: ModulePack = stripMissingRefs(
-        { ...rest, n: moduleNumber, id: outline.id },
-        new Set(Object.keys(refs))
-      );
+      const { codeRefs: _codeRefs, quotes: _quotes, leftOutPages: _leftOutPages, ...rest } = moduleOutput;
+      const written: ModulePack = { ...rest, n: moduleNumber, id: outline.id };
+      const cited = pdf
+        ? attachPageQuotes(written, moduleOutput.quotes ?? [], pages)
+        : { pack: written, lostQuotes: [] };
+      const pack: ModulePack = stripMissingRefs(cited.pack, new Set(Object.keys(refs)));
       const errs = lintModule(pack, new Set(Object.keys(refs)));
       if (errs.length) throw new GenerationError(errs.slice(0, 3).join('; '));
       const trimmed = leaveOutModuleRepeats(pack, await readFinishedModules(actionContext, courseId, moduleNumber));
@@ -188,8 +203,11 @@ export const writeModule = internalAction({
         pack: trimmed.pack,
         codeRefs: repo ? refs : undefined,
         dropped,
-        leftOut: trimmed.leftOut
+        leftOut: trimmed.leftOut,
+        lostQuotes: cited.lostQuotes
       });
+      for (const problem of pdf ? listUnusedPages(moduleOutput, pages) : [])
+        await log(actionContext, courseId, `Module ${moduleNumber}: ${problem}`, 'warn');
     } catch (error) {
       await actionContext.runMutation(internal.generate.state.moduleResult, {
         courseId,
@@ -275,5 +293,5 @@ function keyFacts(pack: ModulePack): string {
       if (block.type === 'check') lines.push(`  · Q: ${block.q} A: ${block.options[block.answer]}`);
     }
   }
-  return lines.join('\n').slice(0, 3000);
+  return lines.join('\n').replace(CITATION_MARK, '').slice(0, 3000);
 }

@@ -2,16 +2,14 @@ import { v } from 'convex/values';
 import { internalMutation, mutation, query, type QueryCtx, type MutationCtx } from './_generated/server';
 import { internal } from './_generated/api';
 import { currentUser } from './auth';
-import { rateLimiter } from './rateLimits';
-import { isAdminUser } from './lib/admin';
+import { placeCourse } from './coursePlacement';
 import { paintCourseBrand } from './lib/brand';
 import { readCourseModuleProgress } from './lib/courseCards';
-import { COST } from './lib/pricing';
-import { pickFreeCourseSlug } from './lib/slug';
 import { parseRepoUrl } from './generate/github';
-import { WATCHDOG_MS } from './generate/state';
+import { deleteCoursePDF } from './pdf/files';
 
 import type { Doc } from './_generated/dataModel';
+import type { CourseRefusal } from './lib/types';
 
 async function userId(context: QueryCtx | MutationCtx): Promise<string | null> {
   const user = await currentUser(context);
@@ -109,9 +107,8 @@ export const events = query({
 type CreateResult =
   | { status: 'ok'; slug: string }
   | { status: 'auth' }
-  | { status: 'credits'; needed: number }
-  | { status: 'rate'; retryAfterMs: number }
-  | { status: 'invalid'; message: string };
+  | { status: 'invalid'; message: string }
+  | CourseRefusal;
 
 const createCourseArguments = {
   topic: v.string(),
@@ -149,55 +146,10 @@ async function startCourse(
   if (topic.length < 3 || topic.length > 200)
     return { status: 'invalid', message: 'The topic must be 3 to 200 characters.' };
 
-  const isAdmin = await isAdminUser(context, me);
-  if (!isAdmin) {
-    const perUser = await rateLimiter.check(context, 'generateCourse', { key: me });
-    if (!perUser.ok) return { status: 'rate', retryAfterMs: perUser.retryAfter ?? 60_000 };
-    const daily = await rateLimiter.check(context, 'generateCourseDaily', { key: me });
-    if (!daily.ok) return { status: 'rate', retryAfterMs: daily.retryAfter ?? 3_600_000 };
-  }
-  const global = await rateLimiter.check(context, 'generateCourseGlobal');
-  if (!global.ok) return { status: 'rate', retryAfterMs: global.retryAfter ?? 60_000 };
-
-  const slug = await pickFreeCourseSlug(context, topic);
-
-  const chargeReference = `course:${slug}:${Date.now()}`;
-  const charged = await context.runMutation(internal.wallet.charge, {
-    userId: me,
-    kind: 'generateCourse',
-    ref: chargeReference
-  });
-  if (!chargeOk(charged)) return { status: 'credits', needed: COST.generateCourse };
-  if (!isAdmin) {
-    await rateLimiter.limit(context, 'generateCourse', { key: me });
-    await rateLimiter.limit(context, 'generateCourseDaily', { key: me });
-  }
-  await rateLimiter.limit(context, 'generateCourseGlobal');
-
-  const courseId = await context.db.insert('courses', {
-    slug,
-    ownerId: me,
-    topic,
-    kind: courseInput.kind,
-    repo: repo ? { ...repo, sha: '' } : undefined,
-    status: 'queued',
-    chargeRef: chargeReference
-  });
-  await context.db.insert('generationEvents', {
-    courseId,
-    message: `Queued: ${topic} (${COST.generateCourse} credits)`,
-    level: 'info'
-  });
-  await context.scheduler.runAfter(0, internal.generate.actions.plan, { courseId });
-  await context.scheduler.runAfter(WATCHDOG_MS, internal.generate.state.watchdog, { courseId });
-  return { status: 'ok', slug };
-}
-
-function chargeOk(chargeResult: unknown): boolean {
-  if (typeof chargeResult === 'boolean') return chargeResult;
-  if (chargeResult && typeof chargeResult === 'object' && 'ok' in chargeResult)
-    return Boolean((chargeResult as { ok: unknown }).ok);
-  return chargeResult !== null && chargeResult !== undefined;
+  const placed = await placeCourse(context, me, { topic, kind: courseInput.kind, repo });
+  if (placed.status !== 'ok') return placed;
+  await context.scheduler.runAfter(0, internal.generate.actions.plan, { courseId: placed.courseId });
+  return { status: 'ok', slug: placed.slug };
 }
 
 export const remove = mutation({
@@ -220,6 +172,7 @@ export const remove = mutation({
       .collect())
       await context.db.delete(event._id);
     if (course.context) await context.storage.delete(course.context);
+    await deleteCoursePDF(context, course._id);
     await context.db.delete(course._id);
   }
 });

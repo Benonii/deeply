@@ -1,6 +1,7 @@
 import { readCourseBySlug } from './chatCourses';
 import { deleteCourseSearchRows } from './courseSearch/indexing';
 import { readGeneratedLearnerCourseId } from './lib/courseCards';
+import { deleteCoursePDF } from './pdf/files';
 
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx } from './_generated/server';
@@ -100,6 +101,7 @@ async function deleteCourseRows(context: MutationCtx, course: Doc<'courses'>): P
   for (const row of [...courseModules, ...events, ...edits]) await context.db.delete(row._id);
   await deleteCourseSearchRows(context, readGeneratedLearnerCourseId(course.slug));
   if (course.context) await context.storage.delete(course.context);
+  await deleteCoursePDF(context, course._id);
   await context.db.delete(course._id);
 }
 

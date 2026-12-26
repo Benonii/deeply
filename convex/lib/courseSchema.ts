@@ -242,6 +242,13 @@ export const ModuleQuizQuestion = CheckBlock.omit({ type: true }).extend({
 });
 export type ModuleQuizQuestion = z.infer<typeof ModuleQuizQuestion>;
 
+export const PageQuote = z.object({
+  page: z.number().int().min(1).describe('counted from the first page of the file'),
+  quote: z.string().min(1),
+  isChecked: z.boolean().describe('false when the page is a scan with no stored text to compare with')
+});
+export type PageQuote = z.infer<typeof PageQuote>;
+
 export const ModulePack = z.object({
   id: z.string(),
   n: z.number().int(),
@@ -253,7 +260,11 @@ export const ModulePack = z.object({
   quiz: z.array(ModuleQuizQuestion).min(1).optional().describe('the questions of the final quiz'),
   schemaVersion: z.literal(2).optional().describe('absent means version 1'),
   conceptIds: z.array(ConceptID).optional().describe('new concepts this module teaches, in teaching order'),
-  glossary: z.array(GlossaryTerm).optional().describe('terms this module introduces')
+  glossary: z.array(GlossaryTerm).optional().describe('terms this module introduces'),
+  pageQuotes: z
+    .record(z.string(), PageQuote)
+    .optional()
+    .describe('set by Deeply for a course built from a PDF: the page behind each [^id] mark')
 });
 export type ModulePack = z.infer<typeof ModulePack>;
 
@@ -315,12 +326,15 @@ export const CodeReferenceSchema = z.object({
 });
 export type CodeReferencePack = z.infer<typeof CodeReferenceSchema>;
 
+export const CourseKind = z.enum(['concept', 'repo', 'pdf']);
+export type CourseKind = z.infer<typeof CourseKind>;
+
 export const CourseMeta = z.object({
   id: z.string(),
   title: z.string().describe('e.g. "CRDTs, Deeply"'),
   tagline: z.string(),
   summary: z.string(),
-  kind: z.enum(['concept', 'repo']),
+  kind: CourseKind,
   brand: Brand,
   challenges: z.array(Challenge),
   codeRefs: z.record(z.string(), CodeReferenceSchema).optional(),
