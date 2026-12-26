@@ -45,6 +45,7 @@ export function refuseWithOutline(problem: string, section: Section): PackEditBu
 }
 
 export function describeEditedSections(pack: ModulePack, change: EditChange): string {
+  if (change.location.isInQuiz) return '';
   const editedIds = [change.location.sectionId, change.kind === 'split' ? change.oldSectionId : ''];
   return pack.sections
     .filter((section) => editedIds.includes(section.id))

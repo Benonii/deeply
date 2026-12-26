@@ -190,12 +190,18 @@ export const fixCodeSampleInput = z.object({
 });
 
 export const fixQuizQuestionInput = z.object({
+  place: z
+    .enum(['lesson', 'quiz'])
+    .optional()
+    .describe(
+      'lesson for a quick check inside a section, quiz for a question under Module quiz. Needed only when the open module has a Module quiz section'
+    ),
   question: z
     .number()
     .int()
     .min(1)
     .describe(
-      "the question's number in the open module's quiz: every quiz question of the module in reading order, counted from 1"
+      "the question's number, counted from 1 in reading order: among all quick checks of the open module, or among the questions of its Module quiz"
     ),
   currentWording: z
     .string()

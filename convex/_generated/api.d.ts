@@ -180,6 +180,7 @@ import type * as edits_editRows from "../edits/editRows.js";
 import type * as edits_editText from "../edits/editText.js";
 import type * as edits_history from "../edits/history.js";
 import type * as edits_proseDiff from "../edits/proseDiff.js";
+import type * as edits_questionEdits from "../edits/questionEdits.js";
 import type * as edits_rows from "../edits/rows.js";
 import type * as edits_run from "../edits/run.js";
 import type * as edits_sectionEdits from "../edits/sectionEdits.js";
@@ -551,6 +552,7 @@ declare const fullApi: ApiFromModules<{
   "edits/editText": typeof edits_editText;
   "edits/history": typeof edits_history;
   "edits/proseDiff": typeof edits_proseDiff;
+  "edits/questionEdits": typeof edits_questionEdits;
   "edits/rows": typeof edits_rows;
   "edits/run": typeof edits_run;
   "edits/sectionEdits": typeof edits_sectionEdits;

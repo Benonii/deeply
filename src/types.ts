@@ -432,12 +432,14 @@ export interface PaneSectionRequest {
   moduleId: string;
   sectionId: string;
   blockIndex?: number | null;
+  isInQuiz?: boolean;
 }
 
 export interface PaneSectionTarget {
   moduleId: string;
   sectionId: string;
   blockIndex: number | null;
+  isInQuiz: boolean;
   requestedAt: number;
 }
 

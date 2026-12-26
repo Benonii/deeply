@@ -1,8 +1,8 @@
 # Running the checks
 
-Fifteen checks run on every module. Ten need no answer from you: code-runs and code-logic run the
-samples on the server, order, term-order, load, readable-names, short-names, quiz-placement and
-quiz-transfer are pure code, and links-and-videos probes the network from the server. The other five
+Sixteen checks run on every module. Eleven need no answer from you: code-runs and code-logic run the
+samples on the server, order, term-order, load, readable-names, short-names, quiz-placement,
+quiz-transfer and quiz-repeats are pure code, and links-and-videos probes the network from the server. The other five
 are yours, and `submit_module` takes the pack and all five answers in one call. So run them before
 you submit, not after.
 
@@ -45,7 +45,8 @@ match a real call. The fix note names the step, line or message to change.
 python3 <this skill folder>/scripts/pack.py quiz module-1.json
 ```
 
-This prints every quiz with its options and without its `answer` or `explain`. Answer from that
+This prints every quick check, then every question of the `quiz` list, with the options and without
+`answer` or `explain`. The numbers are the ones the submission uses. Answer from that
 printout and from the lesson text, then record what you picked as a 0-based index.
 
 Answering from the stripped copy is what makes this check mean anything. You wrote the key minutes

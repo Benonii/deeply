@@ -7,7 +7,8 @@ You are given each question's text and options with the \`answer\` and \`explain
 you can see an answer key anywhere, you are reading the wrong copy: ask for the stripped copy before
 you answer.
 
-Number the \`check\` blocks of the module from 1, in the order they appear across sections.
+Number the \`check\` blocks of the module from 1, in the order they appear across sections. Then go on
+counting through the questions of the module's \`quiz\` list, in the order of the list.
 Challenges carry their own id.
 
 For each question:
