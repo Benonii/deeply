@@ -63,6 +63,14 @@ export function resolvePageQuotes(requests: PageQuoteRequest[], pages: PDFPageRe
   );
 }
 
+export function writePageNumbers<Content>(content: Content, pageQuotes: ModulePack['pageQuotes']): Content {
+  if (!pageQuotes) return content;
+  const text = JSON.stringify(content);
+  return JSON.parse(
+    text.replace(SPACED_CITATION_MARK, (_, id: string) => (pageQuotes[id] ? ` (p. ${pageQuotes[id].page})` : ''))
+  ) as Content;
+}
+
 export function removeUnknownCitations<Content>(content: Content, knownIDs: ReadonlySet<string>): Content {
   const text = JSON.stringify(content);
   return JSON.parse(

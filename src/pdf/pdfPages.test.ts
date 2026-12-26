@@ -10,6 +10,7 @@ import type { TextRun } from './types';
 const buildRun = (text: string, baseline: number, height = 10, hasEOL = false, slant = 0): TextRun => ({
   str: text,
   transform: [height, slant, slant, height, 72, baseline],
+  width: 5 * text.length,
   height,
   hasEOL
 });

@@ -358,6 +358,7 @@ import type * as pdf_limits from "../pdf/limits.js";
 import type * as pdf_pageQuotes from "../pdf/pageQuotes.js";
 import type * as pdf_pageReadings from "../pdf/pageReadings.js";
 import type * as pdf_pageUse from "../pdf/pageUse.js";
+import type * as pdf_progress from "../pdf/progress.js";
 import type * as pdf_readSlice from "../pdf/readSlice.js";
 import type * as pdf_readerModel from "../pdf/readerModel.js";
 import type * as pdf_readerPrompt from "../pdf/readerPrompt.js";
@@ -753,6 +754,7 @@ declare const fullApi: ApiFromModules<{
   "pdf/pageQuotes": typeof pdf_pageQuotes;
   "pdf/pageReadings": typeof pdf_pageReadings;
   "pdf/pageUse": typeof pdf_pageUse;
+  "pdf/progress": typeof pdf_progress;
   "pdf/readSlice": typeof pdf_readSlice;
   "pdf/readerModel": typeof pdf_readerModel;
   "pdf/readerPrompt": typeof pdf_readerPrompt;

@@ -3,6 +3,7 @@ import { v } from 'convex/values';
 import { internal } from '../_generated/api';
 import { internalMutation } from '../_generated/server';
 import { failCourse, logEvent } from '../generate/state';
+import { readProgress } from './progress';
 import { sliceNotes } from './validators';
 
 import type { Doc, Id } from '../_generated/dataModel';
@@ -68,6 +69,7 @@ export const saveSlice = internalMutation({
       return;
     }
     const slices = await patchSlice(context, file, sliceIndex, { readingStorageId });
+    await context.db.patch(course._id, { pdfReading: readProgress(file.filename, slices) });
     await logEvent(context, course._id, `Read ${describeSlice(slices[sliceIndex])}`);
     await logSliceNotes(context, course._id, notes);
     if (slices.some((slice) => !slice.readingStorageId)) return;

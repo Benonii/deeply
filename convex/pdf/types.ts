@@ -3,7 +3,7 @@ import type { z } from 'zod';
 
 import type { Doc, Id } from '../_generated/dataModel';
 import type { leftOutPageSchema, pageQuoteRequestSchema, pdfTextSchema } from './validators';
-import type { sliceNotes } from './validators';
+import type { pdfReading, sliceNotes } from './validators';
 
 export type PDFText = z.infer<typeof pdfTextSchema>;
 
@@ -53,6 +53,8 @@ export interface CheckedPage {
 }
 
 export type TranscribePages = (prompt: string) => Promise<string>;
+
+export type PDFReading = Infer<typeof pdfReading>;
 
 export type SliceNotes = Infer<typeof sliceNotes>;
 

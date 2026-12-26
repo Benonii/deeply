@@ -3591,6 +3591,33 @@ button > svg.lucide-chevron-right:only-child {
   font-size: var(--font-size-2xs);
   color: var(--text-faint);
 }
+.page-cite {
+  position: relative;
+  margin-left: 3px;
+  padding: 1px 6px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: 1px;
+  cursor: pointer;
+  transition:
+    color 0.2s var(--ease-out),
+    border-color 0.2s var(--ease-out);
+}
+.page-cite::after {
+  content: '';
+  position: absolute;
+  inset: -10px -4px;
+}
+.page-cite:hover {
+  border-color: var(--fg2);
+  color: var(--fg);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .term-ref-pop {

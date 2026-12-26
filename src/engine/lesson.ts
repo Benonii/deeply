@@ -36,6 +36,7 @@ export const NO_LESSON: LessonState = {
   masteryByConcept: new Map(),
   activityBySubject: new Map(),
   quickCheckAnswers: new Map(),
+  pageQuotes: {},
   recordActivity: () => {},
   saveQuickCheckAnswer: () => {},
   submitExplainBack: async () => ({ status: 'unsupported' })
@@ -51,6 +52,7 @@ export function useLessonState(input: LessonStateInput): LessonState {
   const { courseId, basePath, moduleId, modules, deviceId } = input;
   const terms = buildTermIndex(modules, input.parentCourse ?? null);
   const concepts = listCourseConcepts(modules);
+  const pageQuotes = modules.find((courseModule) => courseModule.id === moduleId)?.pack?.pageQuotes ?? {};
   const learning = useQuery(anyApi.mastery.listCourse, concepts.length ? { courseId, deviceId } : 'skip') as
     | CourseLearningState
     | undefined;
@@ -110,6 +112,7 @@ export function useLessonState(input: LessonStateInput): LessonState {
     concepts,
     ...saved,
     quickCheckAnswers,
+    pageQuotes,
     recordActivity,
     saveQuickCheckAnswer,
     submitExplainBack

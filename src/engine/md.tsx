@@ -2,6 +2,7 @@ import { Link } from '@farm.js/core/client';
 import { BookOpen } from 'lucide-react';
 
 import { readMarkdownSegments } from '../../convex/lib/fencedCode';
+import { CitationMark } from './CitationMark';
 import { CodeRunner } from './CodeRunner';
 import { DefinitionMark } from './DefinitionMark';
 import { readInlineTokens } from '../../convex/lib/inlineTokens';
@@ -29,11 +30,7 @@ function InlineBit({ token }: { token: InlineToken }) {
     case 'definition':
       return <DefinitionMark display={token.text} definition={token.definition} />;
     case 'citation':
-      return (
-        <sup className="cite-mark" aria-hidden>
-          ◦
-        </sup>
-      );
+      return <CitationMark citationID={token.text} />;
     case 'bold':
       return (
         <strong>

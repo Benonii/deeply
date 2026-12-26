@@ -19,6 +19,7 @@ import type { quickCheckAnswerRow, quizChoice } from './validators';
 import type { ConceptMap } from './conceptMapSchema';
 import type { Block, CodeLogic, CourseKind, CoursePack } from './courseSchema';
 import type { ModulePack } from './courseSchema';
+import type { PDFReading } from '../pdf/types';
 
 export type ModelProvider = 'openai' | 'anthropic';
 
@@ -1061,6 +1062,7 @@ export type ServerBuildOutcome =
 export type CoursePickup =
   | { kind: 'waitingForClaude'; serverBuildAt: number | null }
   | { kind: 'builtByDeeply' }
+  | ({ kind: 'builtFromPDF' } & PDFReading)
   | { kind: 'writingBrief' };
 
 export interface FlowNode {
@@ -1213,4 +1215,9 @@ export interface NewCourse {
 
 export type CourseRefusal = { status: 'credits'; needed: number } | { status: 'rate'; retryAfterMs: number };
 
-export type CoursePlacement = { status: 'ok'; courseId: Id<'courses'>; slug: string } | CourseRefusal;
+export interface PlacedCourse {
+  courseId: Id<'courses'>;
+  slug: string;
+}
+
+export type CoursePlacement = ({ status: 'ok' } & PlacedCourse) | CourseRefusal;

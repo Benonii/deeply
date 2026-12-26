@@ -4,7 +4,7 @@ import type { Attachment, CreateAttachment, RemoteThreadListAdapter } from '@ass
 import type { MessageStatus } from '@assistant-ui/react';
 import type { convexBetterAuth } from '@farm.js/convex/better-auth';
 import type { Block, Challenge, ModulePack } from '../convex/lib/courseSchema';
-import type { CodeLogic } from '../convex/lib/courseSchema';
+import type { CodeLogic, CourseKind, PageQuote } from '../convex/lib/courseSchema';
 import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/types';
 import type { ConceptActivityRow, MasteryRow, QuickCheckAnswerRow } from '../convex/lib/types';
 import type { DrawableDiagram, ChatListRow, PanePosition } from '../convex/lib/types';
@@ -40,7 +40,7 @@ export interface PublicCourseListing {
   slug: string;
   title: string;
   tagline: string;
-  kind: 'concept' | 'repo';
+  kind: CourseKind;
   brand: unknown;
   status: string;
   moduleCount: number;
@@ -352,6 +352,7 @@ export interface LessonState {
   masteryByConcept: Map<string, MasteryRow>;
   activityBySubject: Map<string, ConceptActivityRow>;
   quickCheckAnswers: Map<string, QuickCheckAnswerRow>;
+  pageQuotes: Record<string, PageQuote>;
   recordActivity: (activity: LessonActivity) => void;
   saveQuickCheckAnswer: (answer: QuickCheckChoice) => void;
   submitExplainBack: (activity: LessonActivity) => Promise<GradeResult>;
@@ -584,7 +585,8 @@ export type PaneIconName =
   | 'plus'
   | 'camera'
   | 'send'
-  | 'download';
+  | 'download'
+  | 'file';
 
 export type CourseChatState =
   | { kind: 'offline' }

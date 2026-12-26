@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { findQuote, listQuoteProblems, removeUnknownCitations, resolvePageQuotes } from './pageQuotes';
+import { findQuote, listQuoteProblems, removeUnknownCitations } from './pageQuotes';
+import { resolvePageQuotes, writePageNumbers } from './pageQuotes';
 
 import type { ModulePack } from '../lib/courseSchema';
 import type { PDFPageReading } from './types';
@@ -70,6 +71,15 @@ describe('listQuoteProblems', () => {
     assert.match(problems[0], /\[\^noise\] has no entry/);
     assert.match(problems[1], /"restart" is never used/);
     assert.match(problems[2], /"night-run" is not on page 4/);
+  });
+});
+
+describe('writePageNumbers', () => {
+  it('turns each mark into its page and drops a mark with no quote', () => {
+    const pack = writePageNumbers(buildPack('Low pressure [^low-pressure]. Noise [^noise].'), {
+      'low-pressure': { page: 4, quote: 'falls below two bars', isChecked: true }
+    });
+    assert.deepEqual(pack.sections[0].blocks[0], { type: 'p', text: 'Low pressure (p. 4). Noise.' });
   });
 });
 

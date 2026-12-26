@@ -58,6 +58,8 @@ export const pdfUploadRow = {
   createdAt: v.number()
 };
 
+export const pdfReading = v.object({ filename: v.string(), pagesRead: v.number(), pageCount: v.number() });
+
 export const sliceNotes = v.object({
   rereadPages: v.array(v.number()),
   ownTextPages: v.array(v.number()),

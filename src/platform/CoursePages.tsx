@@ -10,11 +10,18 @@ import { useProgress } from '../engine/progress';
 import { BrandShader } from './BrandShader';
 import { NotFound } from './NotFound';
 import type React from 'react';
+import type { CourseKind } from '../../convex/lib/courseSchema';
 import type { ShellCourse, ShellModule } from './model';
 
 const padTwoDigits = (digits: number) => String(digits).padStart(2, '0');
 
 type CourseNavPage = { id: string; label: string; badge?: string; Component?: React.FC };
+
+const KIND_LABELS: Record<CourseKind, string> = {
+  concept: 'A deep concept course',
+  repo: 'A deep technical course',
+  pdf: 'A course from a PDF'
+};
 
 export function coursePages(course: ShellCourse): CourseNavPage[] {
   const pages: CourseNavPage[] = [...course.pages];
@@ -37,8 +44,7 @@ export function CourseHome({ course }: { course: ShellCourse }) {
         </div>
         <div className="hero-inner">
           <div className="eyebrow">
-            {course.kind === 'repo' ? 'A deep technical course' : 'A deep concept course'} · ~
-            {Math.round((total / 60) * 10) / 10} hours
+            {KIND_LABELS[course.kind]} · ~{Math.round((total / 60) * 10) / 10} hours
           </div>
           <h1>
             {rest.length ? (

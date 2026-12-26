@@ -85,10 +85,15 @@ export function readCourseText(course: Doc<'courses'>): { title: string; tagline
   return { title, tagline };
 }
 
+function readBuildStage({ status, pdfReading }: Pick<Doc<'courses'>, 'status' | 'pdfReading'>): CourseRequestStage {
+  if (!pdfReading || status === 'writing') return COURSE_STATUS_STAGES[status];
+  return pdfReading.pagesRead < pdfReading.pageCount ? 'researching' : 'mapping';
+}
+
 export function readCourseStatus(course: Doc<'courses'>): CourseCardStatus {
   if (course.status === 'ready') return { kind: 'ready' };
   if (course.status === 'failed') return { kind: 'failed', reason: course.error ?? null };
-  const stage = COURSE_STATUS_STAGES[course.status];
+  const stage = readBuildStage(course);
   return { kind: 'building', stage, stepsDone: readStepsBefore(stage) };
 }
 
@@ -109,7 +114,8 @@ function readLinkedCourseStatus(request: Doc<'courseRequests'>, course: Doc<'cou
   return readRequestCardStatus(request);
 }
 
-export function readCoursePickup(request: Doc<'courseRequests'>): CoursePickup | null {
+export function readCoursePickup(request: Doc<'courseRequests'>, course: Doc<'courses'> | null): CoursePickup | null {
+  if (course?.pdfReading) return { kind: 'builtFromPDF', ...course.pdfReading };
   if (request.isServerBuilt) return { kind: 'builtByDeeply' };
   if (request.size === 'brief')
     return request.status === 'published' || request.status === 'failed' ? null : { kind: 'writingBrief' };
@@ -132,7 +138,7 @@ export function toRequestCard(
     origin: request.origin,
     requestId: request._id,
     modules,
-    pickup: readCoursePickup(request),
+    pickup: readCoursePickup(request, course),
     createdAt: request._creationTime,
     updatedAt: request.updatedAt
   };

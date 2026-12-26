@@ -1,4 +1,5 @@
 import type { CoursePickup } from '../../convex/lib/types';
+import type { PDFReading } from '../../convex/pdf/types';
 
 interface CoursePickupNoteProps {
   pickup: CoursePickup;
@@ -14,7 +15,13 @@ function readWaitingText(serverBuildAt: number | null): string {
   return `Waiting for your Claude. Deeply builds it itself at ${formatTime(serverBuildAt)} if no Claude picks it up.`;
 }
 
+function readPDFText({ filename, pagesRead, pageCount }: PDFReading): string {
+  if (pagesRead < pageCount) return `Reading ${filename}: ${pagesRead} of ${pageCount} pages done.`;
+  return `Deeply has read all ${pageCount} pages of ${filename} and is building the course from them.`;
+}
+
 function readPickupText(pickup: CoursePickup): string {
+  if (pickup.kind === 'builtFromPDF') return readPDFText(pickup);
   if (pickup.kind === 'builtByDeeply') return 'No Claude picked this up, so Deeply is building it itself.';
   if (pickup.kind === 'writingBrief') return 'Deeply is researching and writing this brief. It takes a few minutes.';
   return readWaitingText(pickup.serverBuildAt);

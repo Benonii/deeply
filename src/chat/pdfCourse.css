@@ -1,0 +1,80 @@
+.pdf-course {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+.pdf-course-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: var(--font-size-md);
+  color: var(--text-body);
+}
+.pdf-course-file .cpane-icon,
+.pdf-course-count {
+  flex: none;
+  color: var(--muted);
+}
+.pdf-course-filename {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pdf-course-count {
+  margin-left: auto;
+}
+.pdf-course-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pdf-course-fields:disabled {
+  opacity: 0.6;
+}
+.pdf-course-field {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--fg2);
+}
+.pdf-course-field .chat-dialog-field {
+  min-height: 44px;
+}
+.pdf-course-field textarea {
+  resize: vertical;
+}
+.pdf-course-pages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.pdf-course-note {
+  margin: 0 0 14px;
+  font-size: var(--font-size-sm);
+  color: var(--muted);
+}
+.pdf-course .chat-dialog-button {
+  min-height: 44px;
+}
+.pdf-course-opening {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.pdf-course-opening span {
+  height: 44px;
+  border-radius: 9px;
+  background: var(--panel);
+  animation: pdf-course-wait 1.6s ease-in-out infinite;
+}
+@keyframes pdf-course-wait {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdf-course-opening span {
+    animation: none;
+  }
+}

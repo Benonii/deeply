@@ -19,7 +19,7 @@ function listRequestLines(request: CourseRequestView): string[] {
     `Status: ${request.status}`,
     `Steps done: ${request.stepsDone.length > 0 ? request.stepsDone.join(', ') : 'none yet'}`,
     `Started by: ${request.origin}`,
-    ...(request.isServerBuilt ? ['Built by: Deeply, because no Claude picked it up in time'] : []),
+    ...(request.isServerBuilt ? ['Built by: Deeply'] : []),
     `Started at: ${new Date(request.createdAt).toISOString()}`,
     `Updated at: ${new Date(request.updatedAt).toISOString()}`,
     ...(request.courseId ? [`Course id: ${request.courseId}`] : []),

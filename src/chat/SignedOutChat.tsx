@@ -54,8 +54,8 @@ export const SignedOutChat = () => {
               <button
                 className="chat-image-add"
                 type="button"
-                aria-label="Attach images"
-                title="Attach images"
+                aria-label="Add images or a PDF"
+                title="Add images or a PDF"
                 onClick={() => askToSignIn()}
               >
                 <PaneIcon name="plus" />
