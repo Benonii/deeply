@@ -6,7 +6,7 @@ import { anyApi } from 'convex/server';
 import { readMessageCapMessage } from '../../convex/lib/chat';
 import { useMediaQuery } from '../lib/hooks';
 import { ChatComposerContext } from './ChatComposerContext';
-import { ComposerImageButton } from './ComposerImageButton';
+import { ComposerAttachMenu } from './ComposerAttachMenu';
 import { ComposerImageChip } from './ComposerImageChip';
 import { ComposerImageNote } from './ComposerImageNote';
 import { ComposerLiveText } from './ComposerLiveText';
@@ -26,6 +26,7 @@ import { usePaneReading } from './turnStore';
 import { useIsContainerNarrower } from './useContainerWidth';
 import { useVoiceDictation } from './voiceHooks';
 
+import type { ClipboardEvent } from 'react';
 import type { Attachment } from '@assistant-ui/react';
 import type { ChatMessageAllowance } from '../../convex/lib/types';
 
@@ -44,7 +45,12 @@ const NARROW_INPUT_WIDTH = 240;
 const renderChip = ({ attachment }: { attachment: Attachment }) =>
   isImageAttachment(attachment) ? <ComposerImageChip /> : null;
 
-export const ChatComposer = () => {
+interface ChatComposerProps {
+  onChoosePDF: (file: File) => void;
+  onPaste: (event: ClipboardEvent) => void;
+}
+
+export const ChatComposer = ({ onChoosePDF, onPaste }: ChatComposerProps) => {
   const allowance = useQuery(anyApi.chat.allowance.mine, {}) as ChatMessageAllowance | undefined;
   const activeChatId = useActiveChatId();
   const reading = usePaneReading(activeChatId);
@@ -82,7 +88,7 @@ export const ChatComposer = () => {
       <ComposerPrimitive.Root className="chat-composer">
         <div className="chat-composer-box">
           <p className="chat-drop-label" aria-hidden>
-            Drop images to add them
+            Drop images to add them, or a PDF to build a course
           </p>
           <ComposerQuotes />
           <AuiIf condition={(state) => state.composer.attachments.some(isImageAttachment)}>
@@ -110,6 +116,7 @@ export const ChatComposer = () => {
               maxRows={8}
               autoFocus={hasFinePointer}
               addAttachmentOnPaste
+              onPaste={onPaste}
               submitMode="ctrlEnter"
               onKeyDown={sendOnSecondEnter}
               placeholder={placeholder}
@@ -132,7 +139,7 @@ export const ChatComposer = () => {
           </AuiIf>
         </div>
         <div className="chat-composer-tools">
-          <ComposerImageButton />
+          <ComposerAttachMenu onChoosePDF={onChoosePDF} />
           <ComposerVoiceButton phase={voice.phase} onToggle={voice.toggle} />
         </div>
       </ComposerPrimitive.Root>

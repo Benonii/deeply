@@ -26,6 +26,8 @@ Sign-in runs on your own domain: Farm forwards `<site>/api/auth/*` to Convex, so
 | `AI_PROVIDER` | optional; `anthropic` to use Claude instead of OpenAI |
 | `ANTHROPIC_API_KEY` | your Anthropic key, when `AI_PROVIDER=anthropic` |
 | `AI_MODEL` | optional; overrides the model id (defaults: `gpt-6-luna`, `claude-opus-5-5`) |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | your Gemini API key; reads the pages of an uploaded PDF |
+| `PDF_READER_MODEL` | optional; the Gemini model that reads PDFs (default: `gemini-3.5-flash-lite`) |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | from step 2 |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | from step 2 |
 | `POLAR_ORGANIZATION_TOKEN` | from step 3 |
@@ -34,7 +36,7 @@ Sign-in runs on your own domain: Farm forwards `<site>/api/auth/*` to Convex, so
 | `POLAR_PRODUCT_CREDITS_SMALL` / `POLAR_PRODUCT_CREDITS_LARGE` | product ids |
 | `GITHUB_TOKEN` | optional; raises GitHub API limits for repo courses |
 
-Never set `GENERATOR_FAKE` or `AUTH_DEV_PASSWORD` in production.
+Never set `GENERATOR_FAKE`, `PDF_READER_FAKE` or `AUTH_DEV_PASSWORD` in production. On a dev deployment, `PDF_READER_FAKE=1` uses the text stored in the PDF instead of Gemini, so the real course writer can run without a Gemini key.
 
 ## 5. Vercel
 Import the repo; `vercel.json` sets the build. Add `CONVEX_DEPLOY_KEY` (Production), `CONVEX_URL` (Production, `https://<deployment>.convex.cloud`; the server reads it at runtime) and, optionally, `FARM_GA_MEASUREMENT_ID` (a GA4 id like `G-XXXXXXX`) to turn on Google Analytics page views. Each deploy pushes `convex/` and builds the site against that deployment.

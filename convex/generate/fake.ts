@@ -1,8 +1,10 @@
+import type { Block, CourseKind } from '../lib/courseSchema';
+import type { PageQuoteRequest } from '../pdf/types';
 import type { ModuleOutline, ModuleOutput, PlanOutput } from './shapes';
 
 export const isFake = () => process.env.GENERATOR_FAKE === '1';
 
-export function fakePlan(topic: string, kind: 'concept' | 'repo', files: string[]): PlanOutput {
+export function fakePlan(topic: string, kind: CourseKind, files: string[], pages: number[] = []): PlanOutput {
   const subject = topic.replace(/^https?:\/\/github\.com\//, '').slice(0, 40);
   const courseModule = (moduleNumber: number, id: string, title: string): ModuleOutline => ({
     id,
@@ -11,7 +13,8 @@ export function fakePlan(topic: string, kind: 'concept' | 'repo', files: string[
     summary: `A placeholder module about ${title.toLowerCase()} used to test the generator.`,
     minutes: 20,
     plan: '- intro\n- one flow diagram\n- one check',
-    files: kind === 'repo' ? files.slice(0, 2) : []
+    files: kind === 'repo' ? files.slice(0, 2) : [],
+    pages
   });
   return {
     meta: {
@@ -46,10 +49,16 @@ export function fakePlan(topic: string, kind: 'concept' | 'repo', files: string[
   };
 }
 
+function listPageQuoteBlocks(pageQuotes: PageQuoteRequest[]): Block[] {
+  if (pageQuotes.length === 0) return [];
+  return [{ type: 'list', items: pageQuotes.map(({ id, quote }) => `The PDF says: ${quote} [^${id}]`) }];
+}
+
 export function fakeModule(
   outline: ModuleOutline,
   moduleNumber: number,
-  firstFile?: { path: string; text: string }
+  firstFile?: { path: string; text: string },
+  pageQuotes: PageQuoteRequest[] = []
 ): ModuleOutput {
   const refs: ModuleOutput['codeRefs'] = firstFile
     ? [
@@ -78,6 +87,7 @@ export function fakeModule(
         id: 'overview',
         title: 'Overview',
         blocks: [
+          ...listPageQuoteBlocks(pageQuotes),
           {
             type: 'p',
             text: `This is **fixture** content for *${outline.title}*. It exercises every block type with \`inline code\`.`
@@ -156,7 +166,8 @@ export function fakeModule(
         explain: 'The constant holds 42.'
       }
     ],
-    codeRefs: refs
+    codeRefs: refs,
+    quotes: pageQuotes
   };
 }
 

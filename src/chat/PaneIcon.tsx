@@ -16,6 +16,7 @@ import {
   Square,
   Trash2,
   Feather,
+  FileText,
   X
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -39,7 +40,8 @@ const PANE_ICONS: Record<PaneIconName, LucideIcon> = {
   plus: Plus,
   camera: Camera,
   send: ArrowUp,
-  download: Download
+  download: Download,
+  file: FileText
 };
 
 interface PaneIconProps {

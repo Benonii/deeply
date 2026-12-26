@@ -232,6 +232,42 @@ describe('deleting a top-level generated course chat', () => {
     assert.deepEqual(listRows('chats'), []);
   });
 
+  it('deletes the uploaded PDF and everything read from it', async () => {
+    const { context, listRows, deletedStorageIds } = createMemoryDatabase();
+    const courseId = await context.db.insert('courses', {
+      slug: 'pump-manual',
+      ownerId: owner,
+      topic: 'Pump manual',
+      kind: 'pdf',
+      status: 'ready'
+    });
+    const storageID = (name: string) => name as Id<'_storage'>;
+    await context.db.insert('pdfFiles', {
+      ownerId: owner,
+      courseId,
+      title: 'Pump manual',
+      filename: 'pump.pdf',
+      textStorageId: storageID('text'),
+      slices: [
+        {
+          storageId: storageID('slice'),
+          firstPage: 1,
+          lastPage: 5,
+          attempts: 1,
+          readingStorageId: storageID('reading')
+        }
+      ],
+      createdAt: 1
+    });
+    await adoptOwnerCourses(context, owner);
+    const [chat] = listRows('chats') as Doc<'chats'>[];
+
+    await removeChat(context, chat, undefined);
+
+    assert.deepEqual(listRows('pdfFiles'), []);
+    assert.deepEqual([...deletedStorageIds].sort(), ['reading', 'slice', 'text']);
+  });
+
   it('never deletes a course that belongs to someone else', async () => {
     const { context, listRows } = createMemoryDatabase();
     await context.db.insert('courses', {

@@ -8,6 +8,7 @@ import { courseRequestParent, courseSize } from './lib/courseRequests';
 import { chatImageMediaType, chatMemory, chatMessageRole } from './lib/validators';
 import { conceptActivityRow, quickCheckAnswerRow } from './lib/validators';
 import { conceptScore, masteryRow, quizAttemptAnswer } from './lib/validators';
+import { pdfFileRow, pdfReading, pdfUploadRow } from './pdf/validators';
 
 export default defineSchema({
   progress: defineTable({
@@ -65,7 +66,7 @@ export default defineSchema({
     slug: v.string(),
     ownerId: v.string(),
     topic: v.string(),
-    kind: v.union(v.literal('concept'), v.literal('repo')),
+    kind: v.union(v.literal('concept'), v.literal('repo'), v.literal('pdf')),
     repo: v.optional(v.object({ owner: v.string(), name: v.string(), sha: v.string() })),
     status: v.union(
       v.literal('queued'),
@@ -86,7 +87,8 @@ export default defineSchema({
     parentCourseId: v.optional(v.string()),
     retiredCourseId: v.optional(v.string()),
     moduleProgress: v.optional(v.object({ total: v.number(), ready: v.number(), conceptCount: v.number() })),
-    size: v.optional(courseSize)
+    size: v.optional(courseSize),
+    pdfReading: v.optional(pdfReading)
   })
     .index('by_slug', ['slug'])
     .index('by_owner', ['ownerId']),
@@ -185,6 +187,10 @@ export default defineSchema({
     .index('by_message', ['messageId'])
     .index('by_chat_created', ['chatId', 'createdAt'])
     .index('by_storage', ['storageId']),
+
+  pdfFiles: defineTable(pdfFileRow).index('by_course', ['courseId']),
+
+  pdfUploads: defineTable(pdfUploadRow).index('by_storage', ['storageId']).index('by_created', ['createdAt']),
 
   quizAttempts: defineTable({
     chatId: v.id('chats'),

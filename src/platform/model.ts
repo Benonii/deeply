@@ -1,7 +1,7 @@
 import { registerRefs } from '../engine/codeRegistry';
 import type { CodeReference } from '../engine/codeTypes';
 import type React from 'react';
-import type { Brand, Challenge, ModulePack } from '../../convex/lib/courseSchema';
+import type { Brand, Challenge, CourseKind, ModulePack } from '../../convex/lib/courseSchema';
 import type { CoursePage } from '../engine/course';
 import { sanitizeBrand } from '../engine/theme';
 import { readGeneratedLearnerCourseId } from '../../convex/lib/courseCards';
@@ -27,7 +27,7 @@ export type ShellCourse = {
   subject: string;
   tagline: string;
   summary: string;
-  kind: 'concept' | 'repo';
+  kind: CourseKind;
   brand: Brand;
   modules: ShellModule[];
   pages: CoursePage[];
@@ -61,7 +61,7 @@ export type GeneratedCourseDocument = {
     slug: string;
     status: string;
     topic: string;
-    kind: 'concept' | 'repo';
+    kind: CourseKind;
     repo?: { owner: string; name: string } | null;
     meta?: GeneratedCourseMeta;
     error?: string;

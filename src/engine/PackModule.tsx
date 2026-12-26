@@ -3,6 +3,7 @@ import { ArticleCard } from './ArticleCard';
 import { ExplainBack } from './ExplainBack';
 import { ExplainBackRow } from './ExplainBackRow';
 import { layoutFlow } from '../../convex/lib/flowLayout';
+import { writePageNumbers } from '../../convex/pdf/pageQuotes';
 import { Callout, Check, Code } from './kit';
 import { Compare, Copyable, Flow } from './kit';
 import { KeyTerms, Section } from './kit';
@@ -25,7 +26,7 @@ export function PackModule({ pack, completeAction }: { pack: ModulePack; complet
           key={section.id}
           id={section.id}
           title={section.title}
-          readSource={() => writeSectionMarkdown(section.blocks)}
+          readSource={() => writeSectionMarkdown(writePageNumbers(section.blocks, pack.pageQuotes))}
         >
           {section.blocks.map((block, index) => (
             <div key={index} className="pack-block" data-block-index={index}>

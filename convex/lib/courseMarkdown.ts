@@ -1,4 +1,5 @@
 import { writeBlockMarkdown, writeInlineMarkdown, writeKeyTermsMarkdown } from './blockMarkdown';
+import { writePageNumbers } from '../pdf/pageQuotes';
 import { listSectionsWithQuiz } from './quiz';
 
 import type { ModulePack } from './courseSchema';
@@ -29,7 +30,8 @@ function writePackMarkdown(pack: ModulePack, termNames: TermNames): string[] {
 function writeModuleBody(courseModule: ModuleMarkdownSource, termNames: TermNames): string[] {
   if (courseModule.status !== 'ready' || !courseModule.pack)
     return [`*Skipped: ${SKIP_REASONS[courseModule.status]}.*`];
-  return [...(courseModule.isUnverified ? [UNVERIFIED_NOTE] : []), ...writePackMarkdown(courseModule.pack, termNames)];
+  const pack = writePageNumbers(courseModule.pack, courseModule.pack.pageQuotes);
+  return [...(courseModule.isUnverified ? [UNVERIFIED_NOTE] : []), ...writePackMarkdown(pack, termNames)];
 }
 
 export function collectTermNames(modules: ModuleMarkdownSource[]): TermNames {

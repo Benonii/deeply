@@ -5,7 +5,7 @@ import type { CourseRequestOrigin } from './types';
 const DEFAULT_SERVER_BUILD_DELAY_MS = 30 * 60 * 1000;
 
 export const SERVER_BUILT_REFUSAL =
-  'Deeply built this course itself because no Claude picked it up in time. Nothing was changed. Call start_course to build your own version.';
+  'Deeply built this course itself. Nothing was changed. Call start_course to build your own version.';
 
 export const SERVER_BUILD_NOTE = 'Deeply is building this course itself. There is nothing for you to do.';
 

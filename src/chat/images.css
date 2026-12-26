@@ -61,9 +61,14 @@
   font: inherit;
   font-size: var(--font-size-md);
   text-align: left;
+  white-space: nowrap;
   cursor: pointer;
 }
-.chat-attach-item:hover,
+.chat-attach-item:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.chat-attach-item:hover:not(:disabled),
 .chat-attach-item:focus-visible {
   background: var(--panel);
   color: var(--text-strong);

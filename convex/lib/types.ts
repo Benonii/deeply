@@ -17,8 +17,9 @@ import type { chatImageMediaType, chatMemory, conceptScore } from './validators'
 import type { quizAttemptAnswer } from './validators';
 import type { quickCheckAnswerRow, quizChoice } from './validators';
 import type { ConceptMap } from './conceptMapSchema';
-import type { Block, CodeLogic, CoursePack } from './courseSchema';
+import type { Block, CodeLogic, CourseKind, CoursePack } from './courseSchema';
 import type { ModulePack } from './courseSchema';
+import type { PDFReading } from '../pdf/types';
 
 export type ModelProvider = 'openai' | 'anthropic';
 
@@ -1061,6 +1062,7 @@ export type ServerBuildOutcome =
 export type CoursePickup =
   | { kind: 'waitingForClaude'; serverBuildAt: number | null }
   | { kind: 'builtByDeeply' }
+  | ({ kind: 'builtFromPDF' } & PDFReading)
   | { kind: 'writingBrief' };
 
 export interface FlowNode {
@@ -1204,3 +1206,18 @@ export type CodeDiagramMessage = CodeDiagram['messages'][number];
 export type CodeDiagramPartyCode = NonNullable<CodeDiagramParty['code']>[number];
 
 export type ReaderQuestion = NonNullable<FlowBlock['readerQuestions']>[number];
+
+export interface NewCourse {
+  topic: string;
+  kind: CourseKind;
+  repo?: { owner: string; name: string } | null;
+}
+
+export type CourseRefusal = { status: 'credits'; needed: number } | { status: 'rate'; retryAfterMs: number };
+
+export interface PlacedCourse {
+  courseId: Id<'courses'>;
+  slug: string;
+}
+
+export type CoursePlacement = ({ status: 'ok' } & PlacedCourse) | CourseRefusal;

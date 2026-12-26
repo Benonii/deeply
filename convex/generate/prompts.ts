@@ -4,6 +4,8 @@ import { describeQuizLength } from '../lib/quizList';
 import { EXPLAIN_BACK_RULE, PLAIN_PROSE_RULE } from '../lib/writingRules';
 import { QUIZ_LIST_RULE, QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE } from '../lib/writingRules';
 
+import type { CourseKind } from '../lib/courseSchema';
+
 export const SYSTEM = `You write "Deeply" courses: interactive, technically deep explanations of how a system or concept actually works, for strong engineers who want to become experts in a few hours.
 
 Standards:
@@ -104,9 +106,10 @@ export const MODULE_RULES = `Module requirements:
 
 export function planPrompt(input: {
   topic: string;
-  kind: 'concept' | 'repo';
+  kind: CourseKind;
   repoSummary?: string;
   brandDigest?: string;
+  pdf?: string;
 }) {
   return `Plan a Deeply course.
 
@@ -115,22 +118,23 @@ Kind: ${input.kind}
 ${input.repoSummary ? `\nRepository research:\n${input.repoSummary}\n` : ''}${
   input.brandDigest
     ? `\nBrand hints scraped from the project's homepage (use these to match the real brand: pick its primary colours as accents, map its fonts to the closest Google Fonts):\n${input.brandDigest}\n`
-    : input.kind === 'concept'
-      ? `\nThis is a concept, not a product: design a distinctive visual identity that suits the subject.\n`
-      : ''
+    : input.kind === 'repo'
+      ? ''
+      : `\nThis is a concept, not a product: design a distinctive visual identity that suits the subject.\n`
 }
 Return JSON with exactly this shape:
-${PLAN_SHAPE}`;
+${PLAN_SHAPE}${input.pdf ? `\n\n${input.pdf}` : ''}`;
 }
 
 export function modulePrompt(input: {
   courseTitle: string;
   topic: string;
-  kind: 'concept' | 'repo';
+  kind: CourseKind;
   outline: { id: string; title: string; kicker: string; summary: string; minutes: number; plan: string };
   moduleNumber: number;
   allModules: { moduleNumber: number; title: string; summary: string }[];
   files?: string;
+  pdf?: string;
 }) {
   return `Write module ${input.moduleNumber} of the course "${input.courseTitle}" (topic: ${input.topic}).
 
@@ -154,7 +158,7 @@ ${
 ${codeLogicPrompt}
 
 Return JSON with exactly this shape:
-${MODULE_SHAPE}`;
+${MODULE_SHAPE}${input.pdf ? `\n\n${input.pdf}` : ''}`;
 }
 
 export const CHALLENGE_SHAPE = `{ "challenges": [ {

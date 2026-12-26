@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Brand, Challenge, ModulePack } from '../lib/courseSchema';
+import { leftOutPageSchema, pageQuoteRequestSchema } from '../pdf/validators';
 
 export const ModuleOutline = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -8,14 +9,16 @@ export const ModuleOutline = z.object({
   summary: z.string(),
   minutes: z.number(),
   plan: z.string(),
-  files: z.array(z.string()).default([])
+  files: z.array(z.string()).default([]),
+  pages: z.array(z.number().int()).optional()
 });
 export type ModuleOutline = z.infer<typeof ModuleOutline>;
 
 export const PlanOutput = z.object({
   meta: z.object({ title: z.string(), tagline: z.string(), summary: z.string() }),
   brand: Brand,
-  modules: z.array(ModuleOutline).min(2).max(9)
+  modules: z.array(ModuleOutline).min(2).max(9),
+  leftOutPages: z.array(leftOutPageSchema).optional()
 });
 export type PlanOutput = z.infer<typeof PlanOutput>;
 
@@ -32,7 +35,11 @@ export const CodeReferenceRequest = z.object({
   notes: z.array(z.object({ line: z.number(), text: z.string() })).optional()
 });
 
-export const ModuleOutput = ModulePack.extend({ codeRefs: z.array(CodeReferenceRequest).default([]) });
+export const ModuleOutput = ModulePack.omit({ pageQuotes: true }).extend({
+  codeRefs: z.array(CodeReferenceRequest).default([]),
+  quotes: z.array(pageQuoteRequestSchema).optional(),
+  leftOutPages: z.array(leftOutPageSchema).optional()
+});
 export type ModuleOutput = z.infer<typeof ModuleOutput>;
 
 export const ChallengesOutput = z.object({ challenges: z.array(Challenge).min(4).max(40) });

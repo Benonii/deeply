@@ -12,7 +12,7 @@ function readStorageId(responseText: string): string {
   return parsed.data.storageId;
 }
 
-function sendUpload({ uploadURL, blob, signal, onProgress }: ImageUploadRequest): Promise<string> {
+export function sendUpload({ uploadURL, blob, signal, onProgress }: ImageUploadRequest): Promise<string> {
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
     request.open('POST', uploadURL);

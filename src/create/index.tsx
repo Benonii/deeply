@@ -11,9 +11,16 @@ import { LoadingState } from '../components/ai/LoadingState';
 import { ThinkingTrace } from '../components/ai/ThinkingTrace';
 import './create.css';
 
+import type { CourseKind } from '../../convex/lib/courseSchema';
 import type { TraceStep } from '../types';
 
 const api = anyApi;
+
+const RESEARCH_LABELS: Record<CourseKind, string> = {
+  concept: 'Research the topic',
+  repo: 'Research the repository',
+  pdf: 'Read the PDF'
+};
 
 function useSlugFromPath() {
   const pathname = usePathname();
@@ -252,7 +259,7 @@ function Progress({ slug }: { slug: string }) {
   const isWorking = status !== 'ready' && status !== 'failed';
   const steps: TraceStep[] = [
     {
-      label: course.kind === 'repo' ? 'Research the repository' : 'Research the topic',
+      label: RESEARCH_LABELS[course.kind as CourseKind],
       state:
         status === 'queued' || status === 'planning'
           ? 'active'

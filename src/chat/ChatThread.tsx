@@ -12,10 +12,12 @@ import { ChatReplyingBar } from './ChatReplyingBar';
 import { ChatReviewStatus } from './ChatReviewStatus';
 import { ChatSelection } from './ChatSelection';
 import { ChatThreadStart } from './ChatThreadStart';
+import { PDFCourseDialog } from './PDFCourseDialog';
 import { SubCourseDock } from './SubCourseDock';
 import { useActiveChatId } from './chatHooks';
 import { useChatLesson } from './chatLesson';
 import { useChatSpotScroll } from './chatSpotHooks';
+import { usePDFChoice } from './pdfCourseHooks';
 import { useDockHeight } from './selectionHooks';
 import { UserMessage } from './UserMessage';
 import './images.css';
@@ -36,13 +38,14 @@ interface ChatThreadProps {
 export const ChatThread = ({ row }: ChatThreadProps) => {
   const { lesson, openCourseLink, course } = useChatLesson(row);
   const chatId = useActiveChatId();
+  const { file: pdfFile, choosePDF, clearPDF, catchDroppedPDF, catchPastedPDF } = usePDFChoice();
   const dockReference = useRef<HTMLDivElement>(null);
   const viewportReference = useRef<HTMLDivElement>(null);
   useDockHeight(dockReference);
   useChatSpotScroll(viewportReference, row ? String(row.id) : undefined, 'thread');
   return (
     <LessonContext.Provider value={lesson}>
-      <ComposerPrimitive.AttachmentDropzone asChild>
+      <ComposerPrimitive.AttachmentDropzone asChild disabled={pdfFile !== null} onDropCapture={catchDroppedPDF}>
         <ThreadPrimitive.Root className="chat" onClickCapture={openCourseLink}>
           <ThreadPrimitive.Viewport
             ref={viewportReference}
@@ -70,7 +73,7 @@ export const ChatThread = ({ row }: ChatThreadProps) => {
           <div className="chat-dock" ref={dockReference}>
             <div className="chat-column">
               <SubCourseDock chatId={chatId} />
-              <ChatComposer />
+              <ChatComposer onChoosePDF={choosePDF} onPaste={catchPastedPDF} />
               {!row?.requestId && !row?.course && (
                 <AuiIf condition={(state) => state.thread.isEmpty}>
                   <HomeRecentCourses />
@@ -80,6 +83,7 @@ export const ChatThread = ({ row }: ChatThreadProps) => {
           </div>
         </ThreadPrimitive.Root>
       </ComposerPrimitive.AttachmentDropzone>
+      {pdfFile && <PDFCourseDialog file={pdfFile} onClose={clearPDF} />}
     </LessonContext.Provider>
   );
 };

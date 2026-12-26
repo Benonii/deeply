@@ -726,6 +726,9 @@
   min-height: 0;
   overflow: hidden;
 }
+.chat:has(.chat-home-recent[aria-hidden]) > .chat-dock:has(.chat-attach-menu:not([hidden])) {
+  overflow: visible;
+}
 .chat-signed-out-input {
   field-sizing: content;
   max-height: 12lh;

@@ -6,6 +6,7 @@ import { nameCourseChat } from '../chatTitleRows';
 import { scheduleCourseIndex } from '../courseSearch/indexing';
 import { saveCourseModuleProgress } from '../lib/courseCards';
 import { settleServerBuiltRequest } from '../lib/serverBuilds';
+import { startResearch } from '../pdf/research';
 import type { Doc, Id } from '../_generated/dataModel';
 
 export const MAX_CONCURRENT_WRITERS = 3;
@@ -25,7 +26,7 @@ export const getModules = internalQuery({
       .collect()
 });
 
-async function logEvent(
+export async function logEvent(
   context: MutationCtx,
   courseId: Id<'courses'>,
   message: string,
@@ -127,9 +128,13 @@ export const moduleResult = internalMutation({
     codeRefs: v.optional(v.any()),
     error: v.optional(v.string()),
     dropped: v.optional(v.number()),
-    leftOut: v.optional(v.array(v.string()))
+    leftOut: v.optional(v.array(v.string())),
+    lostQuotes: v.optional(v.array(v.string()))
   },
-  handler: async (context, { courseId, n: moduleNumber, pack, codeRefs, error, dropped, leftOut = [] }) => {
+  handler: async (
+    context,
+    { courseId, n: moduleNumber, pack, codeRefs, error, dropped, leftOut = [], lostQuotes = [] }
+  ) => {
     const courseModule = await context.db
       .query('courseModules')
       .withIndex('by_course', (indexRange) => indexRange.eq('courseId', courseId).eq('n', moduleNumber))
@@ -141,7 +146,7 @@ export const moduleResult = internalMutation({
         status: 'ready',
         pack,
         error: undefined,
-        ...(leftOut.length > 0 ? { unverified: true } : {})
+        ...(leftOut.length + lostQuotes.length > 0 ? { unverified: true } : {})
       });
       await saveCourseModuleProgress(context, courseId);
       if (codeRefs && Object.keys(codeRefs).length) {
@@ -158,6 +163,13 @@ export const moduleResult = internalMutation({
       );
       for (const question of leftOut)
         await logEvent(context, courseId, `Module ${moduleNumber} left out a repeated question: ${question}`, 'warn');
+      for (const quoteID of lostQuotes)
+        await logEvent(
+          context,
+          courseId,
+          `Module ${moduleNumber} removed a citation not in the PDF: ${quoteID}`,
+          'warn'
+        );
     } else if ((courseModule.attempts ?? 1) < MAX_ATTEMPTS) {
       await context.db.patch(courseModule._id, { status: 'pending', error });
       await logEvent(context, courseId, `Module ${moduleNumber} failed, retrying: ${error}`, 'warn');
@@ -198,7 +210,7 @@ export const challengesResult = internalMutation({
   }
 });
 
-async function failCourse(context: MutationCtx, course: Doc<'courses'>, error: string) {
+export async function failCourse(context: MutationCtx, course: Doc<'courses'>, error: string) {
   await context.db.patch(course._id, { status: 'failed', error });
   await settleServerBuiltRequest(context, course._id, { status: 'failed', error });
   await logEvent(context, course._id, `Generation failed: ${error}`, 'error');
@@ -251,7 +263,7 @@ export const watchdog = internalMutation({
       if ((course.attempts ?? 0) < MAX_ATTEMPTS) {
         await context.db.patch(courseId, { status: 'queued' });
         await logEvent(context, courseId, 'Planning stalled, retrying', 'warn');
-        await context.scheduler.runAfter(0, internal.generate.actions.plan, { courseId });
+        await startResearch(context, course);
       } else {
         await failCourse(context, course, 'Planning stalled.');
         return;
