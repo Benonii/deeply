@@ -1,4 +1,5 @@
-import { writeBlockMarkdown, writeInlineMarkdown, writeKeyTermsMarkdown } from './blockMarkdown';
+import { writeBlockMarkdown, writeKeyTermsMarkdown } from './blockMarkdown';
+import { writeInlineMarkdown } from './inlineMarkdown';
 import { listSectionsWithQuiz } from './quiz';
 
 import type { ModulePack } from './courseSchema';
