@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 
 import { getProgress, setProgress } from '../engine/progress';
-import { deviceId, readSettledLearner, settleBrowserLearner } from './browserLearner';
+import { deviceId, readProgressHydration, readSettledLearner, settleBrowserLearner } from './browserLearner';
 
 const finishedModule = { done: { 'course:one': true }, challenges: {} };
 const noProgress = { done: {}, challenges: {} };
@@ -62,5 +62,23 @@ describe('readSettledLearner', () => {
   it('gives the account, or null for a visitor', () => {
     assert.equal(readSettledLearner(false, true, account), 'first');
     assert.equal(readSettledLearner(false, false, null), null);
+  });
+});
+
+describe('readProgressHydration', () => {
+  it('saves a module finished before the saved progress arrived, when the account has none yet', () => {
+    assert.deepEqual(readProgressHydration(null, finishedModule), { kind: 'save', progress: finishedModule });
+  });
+
+  it('saves nothing for a new account with no progress', () => {
+    assert.deepEqual(readProgressHydration(null, noProgress), { kind: 'none' });
+  });
+
+  it('merges saved progress with what this browser did', () => {
+    const saved = { done: { 'course:two': true }, challenges: { 'course:two:challenge': true } };
+    assert.deepEqual(readProgressHydration(saved, finishedModule), {
+      kind: 'merge',
+      progress: { done: { 'course:two': true, 'course:one': true }, challenges: { 'course:two:challenge': true } }
+    });
   });
 });
