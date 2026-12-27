@@ -1,4 +1,6 @@
 import { setProgress } from '../engine/progress';
+
+import type { Progress } from '../engine/progress';
 import { readBrowserValue, removeBrowserValue, saveBrowserValue } from '../lib/browserStorage';
 
 const DEVICE_KEY = 'convex-academy-device';
@@ -33,4 +35,19 @@ export function settleBrowserLearner(userId: string | null) {
   tabOwner = userId;
   if (userId) saveBrowserValue(OWNER_KEY, userId);
   else removeBrowserValue(OWNER_KEY);
+}
+
+export type ProgressHydration =
+  | { kind: 'merge'; progress: Progress }
+  | { kind: 'save'; progress: Progress }
+  | { kind: 'none' };
+
+export function readProgressHydration(saved: Progress | null, local: Progress): ProgressHydration {
+  if (saved)
+    return {
+      kind: 'merge',
+      progress: { done: { ...saved.done, ...local.done }, challenges: { ...saved.challenges, ...local.challenges } }
+    };
+  const hasLocalProgress = Object.keys(local.done).length > 0 || Object.keys(local.challenges).length > 0;
+  return hasLocalProgress ? { kind: 'save', progress: local } : { kind: 'none' };
 }

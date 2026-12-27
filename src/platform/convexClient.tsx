@@ -12,7 +12,7 @@ import { AccountHost } from '../account/host';
 import { anyApi } from 'convex/server';
 import { getProgress, setProgress, useProgress } from '../engine/progress';
 import { useIsMounted } from '../lib/hooks';
-import { deviceId, readSettledLearner, settleBrowserLearner } from './browserLearner';
+import { deviceId, readProgressHydration, readSettledLearner, settleBrowserLearner } from './browserLearner';
 
 import type { AccountProfile } from '../types';
 
@@ -51,14 +51,14 @@ function ProgressSync() {
   useEffect(() => {
     if (remote === undefined || hydrated.current) return;
     hydrated.current = true;
-    if (remote) {
-      const local = getProgress();
-      setProgress({
-        done: { ...remote.done, ...local.done },
-        challenges: { ...remote.challenges, ...local.challenges }
-      });
-    }
-  }, [remote]);
+    const hydration = readProgressHydration(
+      remote && { done: remote.done, challenges: remote.challenges },
+      getProgress()
+    );
+    if (hydration.kind === 'merge') setProgress(hydration.progress);
+    if (hydration.kind === 'save' && settled)
+      save({ deviceId: settled.deviceId, ...hydration.progress }).catch(() => {});
+  }, [remote, settled, save]);
 
   useEffect(() => {
     if (!hydrated.current || !settled) return;
