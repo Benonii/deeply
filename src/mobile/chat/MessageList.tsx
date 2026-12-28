@@ -25,11 +25,14 @@ export const MessageList = ({ messages, children }: MessageListProps) => {
   const lastQuestionID = useRef<string | undefined>(undefined);
   const [shownCount, setShownCount] = useState(SHOWN_STEP);
   const questionID = messages.filter((message) => message.role === 'user').at(-1)?.id;
+  const showEnd = () => scroller.current?.scrollToEnd({ animated: false });
   const followEnd = () => {
     const hasNewQuestion = questionID !== lastQuestionID.current;
     lastQuestionID.current = questionID;
     if (hasNewQuestion) isFollowing.current = true;
-    if (isFollowing.current) scroller.current?.scrollToEnd({ animated: false });
+    if (!isFollowing.current) return;
+    showEnd();
+    requestAnimationFrame(showEnd);
   };
   const noteScroll = ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = nativeEvent;

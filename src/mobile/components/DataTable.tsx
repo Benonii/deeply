@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useColors } from '../colors';
@@ -9,15 +10,23 @@ interface DataTableProps {
   rows: string[][];
 }
 
-const COLUMN_WIDTH = 150;
+const SMALLEST_COLUMN_WIDTH = 150;
+
+const FRAME_BORDERS = 2;
 
 export const DataTable = ({ header, rows }: DataTableProps) => {
   const colors = useColors();
+  const [frameWidth, setFrameWidth] = useState(0);
+  const columnCount = Math.max(1, ...rows.map((row) => row.length));
+  const width = Math.max(SMALLEST_COLUMN_WIDTH, (frameWidth - FRAME_BORDERS) / columnCount);
   const allRows = header ? [header, ...rows] : rows;
   return (
-    <View style={[styles.frame, { borderColor: colors.line }]}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.table}>
-        <View style={styles.rows}>
+    <View
+      style={[styles.frame, { borderColor: colors.line }]}
+      onLayout={({ nativeEvent }) => setFrameWidth(nativeEvent.layout.width)}
+    >
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <View>
           {allRows.map((row, rowIndex) => {
             const isHeader = header !== null && rowIndex === 0;
             const rowStyle = isHeader
@@ -26,7 +35,7 @@ export const DataTable = ({ header, rows }: DataTableProps) => {
             return (
               <View key={rowIndex} style={[styles.row, rowStyle]}>
                 {row.map((cell, cellIndex) => (
-                  <View key={cellIndex} style={styles.cell}>
+                  <View key={cellIndex} style={[styles.cell, { width }]}>
                     <RichText
                       text={cell}
                       size="small"
@@ -46,8 +55,6 @@ export const DataTable = ({ header, rows }: DataTableProps) => {
 
 const styles = StyleSheet.create({
   frame: { overflow: 'hidden', borderWidth: 1, borderRadius: CARD_RADIUS },
-  table: { minWidth: '100%' },
-  rows: { flexGrow: 1 },
   row: { flexDirection: 'row' },
-  cell: { flexBasis: COLUMN_WIDTH, flexGrow: 1, paddingHorizontal: 12, paddingVertical: 10 }
+  cell: { paddingHorizontal: 12, paddingVertical: 10 }
 });

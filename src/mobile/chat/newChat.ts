@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Keyboard } from 'react-native';
 import { useNavigate } from '@farm.js/native';
 import { useMutation } from 'convex/react';
 import { anyApi } from 'convex/server';
@@ -19,6 +20,7 @@ export function useNewChat() {
       const chatId = (await createChat({})) as string | null;
       if (chatId === null) throw new Error('The chat was not created.');
       askQuestion(chatId, question, null);
+      Keyboard.dismiss();
       navigate(readChatPath(chatId));
       return true;
     } catch {
