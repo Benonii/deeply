@@ -17,6 +17,8 @@ const DEEPLY_RESOURCES = join('mobile', 'android', 'res');
 
 const UNSIGNED_APP = join(APP_FOLDER, 'build', 'outputs', 'apk', 'release', 'app-release-unsigned.apk');
 
+const DRAWING_LIBRARY = 'react-native-svg';
+
 const FONT_FILES = [
   'lexend/400Regular/Lexend_400Regular.ttf',
   'lexend/500Medium/Lexend_500Medium.ttf',
@@ -44,6 +46,12 @@ function copyFonts() {
     copyFileSync(join('node_modules', '@expo-google-fonts', fontFile), join(FONTS_FOLDER, basename(fontFile)));
 }
 
+function checkDrawingLibrary() {
+  const linkedLibraries = readFileSync(join(PROJECT_FOLDER, 'autolinking.json'), 'utf8');
+  if (!linkedLibraries.includes(DRAWING_LIBRARY))
+    throw new Error(`${DRAWING_LIBRARY} is not linked. Keep it in dependencies, not devDependencies.`);
+}
+
 function changeShell() {
   for (const change of [...APP_CHANGES, ...(isEmulatorBuild ? EMULATOR_CHANGES : PHONE_CHANGES)]) {
     const changedFile = join(APP_FOLDER, change.file);
@@ -58,6 +66,7 @@ function signApp() {
 }
 
 runCommand('npx', ['farm', 'build', '--mobile', '--os', 'android']);
+checkDrawingLibrary();
 copyFonts();
 cpSync(DEEPLY_RESOURCES, RESOURCES_FOLDER, { recursive: true });
 changeShell();
