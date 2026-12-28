@@ -2,6 +2,7 @@ import { ArrowRight, Check, GraduationCap, MessageSquareQuote, Sparkles } from '
 
 import { useProgress } from '../engine/progress';
 import { useCourseIcon } from './chatHooks';
+import { formatCourseLength } from './courseLength';
 import { usePaneControl } from './paneControl';
 import { usePaneCourse } from './paneHooks';
 import { formatPaneModuleParameter } from './paneParams';
@@ -10,15 +11,6 @@ import type { ChatListRow } from '../../convex/lib/types';
 
 interface ChatCourseBriefProps {
   row: ChatListRow;
-}
-
-const HOURS_ROUNDING = 10;
-const MINUTES_PER_HOUR = 60;
-
-function formatCourseLength(totalMinutes: number): string {
-  if (totalMinutes < MINUTES_PER_HOUR) return `${totalMinutes} min`;
-  const hours = Math.round((totalMinutes / MINUTES_PER_HOUR) * HOURS_ROUNDING) / HOURS_ROUNDING;
-  return `about ${hours} ${hours === 1 ? 'hour' : 'hours'}`;
 }
 
 export const ChatCourseBrief = ({ row }: ChatCourseBriefProps) => {

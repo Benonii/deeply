@@ -10,7 +10,7 @@ import { PaneQuiz } from './PaneQuiz';
 import { readNextModule } from './paneQuizResult';
 import { useChatSpotScroll } from './chatSpotHooks';
 import { openCourseLinkInPane } from './paneDom';
-import { useParentCourseLinks } from './paneHooks';
+import { useParentCourseLinks } from '../platform/generatedCourseHooks';
 import { usePaneLearningHost } from './paneLearning';
 import { useReadingPosition, useSectionTarget } from './paneReading';
 

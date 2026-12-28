@@ -111,18 +111,24 @@ const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 const LONG_AGO_DAYS = 30;
 
-const relativeTimeFormat = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
-const shortDateFormat = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' });
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function countAgo(count: number, unit: string): string {
+  return `${count} ${unit}${count === 1 ? '' : 's'} ago`;
+}
 
 export function formatUpdatedTime(updatedAt: number, now: number): string {
   const elapsed = Math.max(0, now - updatedAt);
   const minutes = Math.round(elapsed / MINUTE_MS);
-  if (minutes < 60) return relativeTimeFormat.format(-minutes, 'minute');
+  if (minutes === 0) return 'this minute';
+  if (minutes < 60) return countAgo(minutes, 'minute');
   const hours = Math.round(elapsed / HOUR_MS);
-  if (hours < 24) return relativeTimeFormat.format(-hours, 'hour');
+  if (hours < 24) return countAgo(hours, 'hour');
   const days = Math.round(elapsed / DAY_MS);
-  if (days < LONG_AGO_DAYS) return relativeTimeFormat.format(-days, 'day');
-  return shortDateFormat.format(new Date(updatedAt));
+  if (days === 1) return 'yesterday';
+  if (days < LONG_AGO_DAYS) return countAgo(days, 'day');
+  const updatedDate = new Date(updatedAt);
+  return `${MONTHS[updatedDate.getMonth()]} ${updatedDate.getDate()}`;
 }
 
 function escapeForPattern(word: string): string {

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { usePathname } from '@farm.js/core/navigation';
 
 import { PHONE_MEDIA_QUERY, TABLET_MEDIA_QUERY } from '../chat/layout';
-import { useParentCourseLinks } from '../chat/paneHooks';
+import { useParentCourseLinks } from '../platform/generatedCourseHooks';
 import { resolvePaneModuleIndex } from '../chat/paneParams';
 import { CodeDrawer } from '../engine/CodeDrawer';
 import { Toaster } from '../engine/kit';

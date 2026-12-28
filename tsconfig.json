@@ -5,5 +5,6 @@
     "noEmit": true, "resolveJsonModule": true, "types": [],
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/native", "src/mobile", "src/**/*.native.ts", "src/**/*.native.tsx"]
 }
