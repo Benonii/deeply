@@ -50,7 +50,7 @@ export const QuizReviewCard = ({ output: review }: ToolCardProps<QuizReview>) =>
       {review.items.map((reviewItem, index) => (
         <ReviewItem key={reviewItem.questionId} reviewItem={reviewItem} number={index + 1} />
       ))}
-      {review.reread.length > 0 && slug && (
+      {review.reread.length > 0 && !!slug && (
         <AppButton
           label={`Reread module ${review.moduleNumber}`}
           onPress={() => navigate(`/g/${slug}/m/${review.moduleId}`)}

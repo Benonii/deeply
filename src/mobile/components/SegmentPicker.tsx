@@ -43,11 +43,11 @@ export const SegmentPicker = <Key extends string>({ options, chosen, onChoose }:
 };
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   option: {
     height: HEIGHT,
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 11,
     borderWidth: 1,
     borderRadius: HEIGHT / 2
   }

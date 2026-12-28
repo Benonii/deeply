@@ -23,7 +23,7 @@ export default defineConfig({
   mobile: {
     id: 'app.learndeeply',
     name: 'Deeply',
-    server: process.env.DEEPLY_APP_SERVER_URL ?? PRODUCTION_WEB_URL,
+    server: PRODUCTION_WEB_URL,
     tabs: [
       { path: '/', title: 'Home', icon: 'home' },
       { path: '/chats', title: 'Chats', icon: 'notes' },

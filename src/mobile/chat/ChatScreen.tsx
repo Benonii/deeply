@@ -67,7 +67,7 @@ export const ChatScreen = ({ chatId }: ChatScreenProps) => {
             </View>
           ) : (
             <MessageList messages={messages}>
-              {messages.length === 0 && row?.requestId && <LiveRequestCard requestId={row.requestId} />}
+              {messages.length === 0 && !!row?.requestId && <LiveRequestCard requestId={row.requestId} />}
               {messages.length === 0 && <CardNote text="Ask anything about this. Your messages show up here." />}
               {isWaiting && <CardNote text="Thinking" />}
               {review?.isReviewing && <CardNote text="Quiz done, reviewing" />}

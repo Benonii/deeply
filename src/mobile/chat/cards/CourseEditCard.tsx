@@ -51,7 +51,7 @@ const EditUndo = ({ editId }: { editId: string }) => {
         isDisabled={isUndoing || blockedNote !== null}
         onPress={() => void undo()}
       />
-      {note && <CardNote text={note} />}
+      {!!note && <CardNote text={note} />}
     </>
   );
 };
@@ -66,7 +66,7 @@ const SavedEdit = ({ outcome }: { outcome: SavedEditOutcome | LegacySavedEditOut
       <CardKicker text={`Course edited: ${readEditChange(outcome).where}`} />
       <RichText text={readEditSummary(outcome)} />
       <CardNote text={outcome.reason} />
-      {slug && place?.moduleId && (
+      {!!slug && !!place?.moduleId && (
         <AppButton label="View in course" onPress={() => navigate(`/g/${slug}/m/${place.moduleId}`)} />
       )}
       <EditUndo editId={outcome.editId} />

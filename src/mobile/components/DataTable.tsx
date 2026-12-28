@@ -16,8 +16,8 @@ export const DataTable = ({ header, rows }: DataTableProps) => {
   const allRows = header ? [header, ...rows] : rows;
   return (
     <View style={[styles.frame, { borderColor: colors.line }]}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        <View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.table}>
+        <View style={styles.rows}>
           {allRows.map((row, rowIndex) => {
             const isHeader = header !== null && rowIndex === 0;
             const rowStyle = isHeader
@@ -46,6 +46,8 @@ export const DataTable = ({ header, rows }: DataTableProps) => {
 
 const styles = StyleSheet.create({
   frame: { overflow: 'hidden', borderWidth: 1, borderRadius: CARD_RADIUS },
+  table: { minWidth: '100%' },
+  rows: { flexGrow: 1 },
   row: { flexDirection: 'row' },
-  cell: { width: COLUMN_WIDTH, paddingHorizontal: 12, paddingVertical: 10 }
+  cell: { flexBasis: COLUMN_WIDTH, flexGrow: 1, paddingHorizontal: 12, paddingVertical: 10 }
 });

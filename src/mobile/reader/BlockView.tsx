@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { FLOW_CANVAS_MINIMUM_WIDTH } from '../../../convex/lib/flowGeometry';
 import { layoutFlow } from '../../../convex/lib/flowLayout';
 import { readSubjectID } from '../../engine/subjects';
 import { useColors } from '../colors';
@@ -20,6 +19,8 @@ import { VideoBlock } from './VideoBlock';
 
 import type { Block } from '../../../convex/lib/courseSchema';
 
+const READABLE_SCALE = 0.7;
+
 interface FlowBlockProps {
   block: Extract<Block, { type: 'flow' }>;
 }
@@ -34,7 +35,7 @@ const FlowBlock = ({ block }: FlowBlockProps) => {
       edges={block.edges}
       steps={block.steps}
       size={{ width, height: block.height ?? height }}
-      smallestWidth={FLOW_CANVAS_MINIMUM_WIDTH}
+      smallestWidth={width * READABLE_SCALE}
     />
   );
 };

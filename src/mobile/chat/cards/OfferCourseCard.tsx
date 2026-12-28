@@ -52,12 +52,12 @@ const CourseOffer = ({ offer, onDecided }: CourseOfferProps) => {
     <Card>
       <CardKicker text="Course" />
       <AppText weight="medium">{offer.topic}</AppText>
-      {offer.goal && (
+      {!!offer.goal && (
         <AppText size="small" color={colors.inkSoft}>
           {offer.goal}
         </AppText>
       )}
-      {problem && <CardNote isProblem text={problem} />}
+      {!!problem && <CardNote isProblem text={problem} />}
       <View style={styles.actions}>
         <AppButton label="Not now" isDisabled={isStarting} onPress={() => onDecided({ kind: 'declined' })} />
         <AppButton

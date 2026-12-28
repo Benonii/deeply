@@ -58,7 +58,13 @@ export const CoursesScreen = () => {
         </View>
       </>
     );
-  if (entries.length === 0) return <NoCourses />;
+  if (entries.length === 0)
+    return (
+      <>
+        <TabTitle title="Courses" />
+        <NoCourses />
+      </>
+    );
   return (
     <FlatList
       data={shownRows}

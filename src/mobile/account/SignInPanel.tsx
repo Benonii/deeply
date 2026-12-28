@@ -25,7 +25,7 @@ const WaitingCard = ({ pairingCode, browserProblem, onOpenBrowser, onCancel }: W
       <AppText selectable size="heading" weight="code">
         {formatCheckCode(pairingCode)}
       </AppText>
-      {browserProblem && (
+      {!!browserProblem && (
         <>
           <CardNote isProblem text={browserProblem} />
           <AppText selectable size="small" color={colors.muted}>

@@ -39,14 +39,14 @@ export const CourseCard = ({ card }: CourseCardProps) => {
     <Card>
       <CardKicker text={readStatusLabel(status)} />
       <AppText weight="medium">{card.title}</AppText>
-      {card.tagline && (
+      {!!card.tagline && (
         <AppText size="small" color={colors.inkSoft}>
           {card.tagline}
         </AppText>
       )}
       {status.kind === 'building' && <BuildProgress card={card} status={status} />}
-      {status.kind === 'failed' && status.reason && <CardNote isProblem text={status.reason} />}
-      {href && status.kind === 'ready' && <AppButton isPrimary label="Open course" onPress={() => navigate(href)} />}
+      {status.kind === 'failed' && !!status.reason && <CardNote isProblem text={status.reason} />}
+      {!!href && status.kind === 'ready' && <AppButton isPrimary label="Open course" onPress={() => navigate(href)} />}
     </Card>
   );
 };

@@ -1,3 +1,5 @@
+import { PRODUCTION_WEB_URL } from '../src/lib/deployment.ts';
+
 export interface ShellChange {
   file: string;
   find: string;
@@ -68,6 +70,8 @@ export const APP_CHANGES: ShellChange[] = [
   }
 ];
 
+const LOCAL_WEB_URL = 'http://localhost:3000';
+
 const DEFAULT_CHIPS = 'listOf("arm64-v8a", "x86_64")';
 
 export const PHONE_CHANGES: ShellChange[] = [
@@ -75,6 +79,11 @@ export const PHONE_CHANGES: ShellChange[] = [
 ];
 
 export const EMULATOR_CHANGES: ShellChange[] = [
+  {
+    file: 'src/main/assets/farm-routes.json',
+    find: `"${PRODUCTION_WEB_URL}"`,
+    replacement: `"${LOCAL_WEB_URL}"`
+  },
   { file: 'build.gradle.kts', find: DEFAULT_CHIPS, replacement: 'listOf("x86_64")' },
   {
     file: 'src/main/res/xml/network_security_config.xml',

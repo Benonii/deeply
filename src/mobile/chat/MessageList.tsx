@@ -21,18 +21,22 @@ const END_ZONE = 80;
 
 export const MessageList = ({ messages, children }: MessageListProps) => {
   const scroller = useRef<ScrollViewInstance>(null);
-  const isAtEnd = useRef(true);
+  const isFollowing = useRef(true);
   const lastQuestionID = useRef<string | undefined>(undefined);
   const [shownCount, setShownCount] = useState(SHOWN_STEP);
   const questionID = messages.filter((message) => message.role === 'user').at(-1)?.id;
   const followEnd = () => {
     const hasNewQuestion = questionID !== lastQuestionID.current;
     lastQuestionID.current = questionID;
-    if (isAtEnd.current || hasNewQuestion) scroller.current?.scrollToEnd({ animated: false });
+    if (hasNewQuestion) isFollowing.current = true;
+    if (isFollowing.current) scroller.current?.scrollToEnd({ animated: false });
   };
   const noteScroll = ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = nativeEvent;
-    isAtEnd.current = contentSize.height - contentOffset.y - layoutMeasurement.height < END_ZONE;
+    if (contentSize.height - contentOffset.y - layoutMeasurement.height < END_ZONE) isFollowing.current = true;
+  };
+  const stopFollowing = () => {
+    isFollowing.current = false;
   };
   return (
     <ScrollView
@@ -43,6 +47,7 @@ export const MessageList = ({ messages, children }: MessageListProps) => {
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.messages}
       onScroll={noteScroll}
+      onScrollBeginDrag={stopFollowing}
       onContentSizeChange={followEnd}
       onLayout={followEnd}
     >

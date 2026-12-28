@@ -30,7 +30,7 @@ const SIGNING_KEY = process.env.ANDROID_TEST_KEY ?? join(homedir(), '.android', 
 
 const SIGNING_PASSWORD = process.env.ANDROID_TEST_KEY_PASSWORD ?? 'android';
 
-const isEmulatorBuild = process.env.DEEPLY_APP_SERVER_URL !== undefined;
+const isEmulatorBuild = process.argv.includes('--emulator');
 
 const FINISHED_APP = join('.farm', 'output', 'mobile', isEmulatorBuild ? 'deeply-emulator.apk' : 'deeply.apk');
 

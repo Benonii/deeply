@@ -23,7 +23,7 @@ export const ChatHead = ({ row, title }: ChatHeadProps) => {
       <AppText accessibilityRole="header" weight="medium" numberOfLines={2} style={styles.title}>
         {title}
       </AppText>
-      {slug && <AppButton label="Course" icon={BookOpen} onPress={() => navigate(`/g/${slug}`)} />}
+      {!!slug && <AppButton label="Course" icon={BookOpen} onPress={() => navigate(`/g/${slug}`)} />}
     </View>
   );
 };
@@ -34,6 +34,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: PAGE_PADDING,
+    paddingTop: 4,
     paddingBottom: 10,
     borderBottomWidth: 1
   },

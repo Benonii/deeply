@@ -47,7 +47,7 @@ const DrawnChart = ({ chart }: { chart: ChatChart }) => {
           </AppText>
         </View>
       ))}
-      {chart.caption && <CardNote text={chart.caption} />}
+      {!!chart.caption && <CardNote text={chart.caption} />}
     </Card>
   );
 };

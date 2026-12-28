@@ -51,9 +51,9 @@ const DrawnTable = ({ input }: { input: ChatTable }) => {
   });
   return (
     <View style={styles.table}>
-      {table.title && <AppText weight="medium">{table.title}</AppText>}
+      {!!table.title && <AppText weight="medium">{table.title}</AppText>}
       <DataTable header={table.columns} rows={rows} />
-      {table.caption && (
+      {!!table.caption && (
         <AppText size="small" color={colors.muted}>
           {table.caption}
         </AppText>

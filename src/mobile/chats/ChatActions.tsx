@@ -22,7 +22,7 @@ const DeleteChoices = ({ row, subCourseCount, onClose }: ChatActionsProps) => {
     <>
       <CardNote text={readDeleteWarning(row.course?.kind ?? null)} />
       {labels && <CardNote text={labels.question} />}
-      {problem && <CardNote isProblem text={problem} />}
+      {!!problem && <CardNote isProblem text={problem} />}
       {labels ? (
         <>
           <AppButton label={labels.deleteLabel} isDisabled={isRemoving} onPress={() => void remove('delete')} />
@@ -55,7 +55,7 @@ export const ChatActions = ({ row, subCourseCount, onClose }: ChatActionsProps) 
         onChangeText={setName}
         onSubmitEditing={() => void rename(name)}
       />
-      {problem && <CardNote isProblem text={problem} />}
+      {!!problem && <CardNote isProblem text={problem} />}
       <AppButton isPrimary label="Save name" isDisabled={isSaving} onPress={() => void rename(name)} />
       <AppButton label="Delete chat" onPress={() => setIsDeleting(true)} />
     </AppSheet>
