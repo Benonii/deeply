@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 
 import { APP_CHANGES, changeShellText, EMULATOR_CHANGES, PHONE_CHANGES } from './androidShell.ts';
@@ -16,6 +16,8 @@ const RESOURCES_FOLDER = join(APP_FOLDER, 'src', 'main', 'res');
 const DEEPLY_RESOURCES = join('mobile', 'android', 'res');
 
 const UNSIGNED_APP = join(APP_FOLDER, 'build', 'outputs', 'apk', 'release', 'app-release-unsigned.apk');
+
+const BUNDLER_CACHE = join(tmpdir(), 'metro-cache');
 
 const DRAWING_LIBRARY = 'react-native-svg';
 
@@ -65,6 +67,7 @@ function signApp() {
   runCommand(join(BUILD_TOOLS, 'apksigner'), ['sign', '--ks', SIGNING_KEY, '--ks-pass', password, FINISHED_APP]);
 }
 
+rmSync(BUNDLER_CACHE, { recursive: true, force: true });
 runCommand('npx', ['farm', 'build', '--mobile', '--os', 'android']);
 checkDrawingLibrary();
 copyFonts();

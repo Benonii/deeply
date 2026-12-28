@@ -6,6 +6,7 @@ import { anyApi } from 'convex/server';
 
 import { createPairingCode, DESKTOP_CONNECT_PATH, PHONE_PAIRING_QUERY } from '../lib/desktopPairing';
 import { postOneTimeToken } from './accountRequests';
+import { forgetPendingPairing, readPendingPairing, savePendingPairing } from './pendingPairing';
 import { connectSession } from './session';
 
 import type { SignInPhase } from './types';
@@ -16,12 +17,17 @@ const EXPIRED_MESSAGE = 'That sign-in expired. Try again.';
 
 const BROWSER_FAILED_MESSAGE = 'Your browser did not open. Type the link below into it instead.';
 
+function readFirstPhase(): SignInPhase {
+  const pairingCode = readPendingPairing();
+  return pairingCode ? { kind: 'waiting', pairingCode } : { kind: 'idle' };
+}
+
 export function readConnectAddress(pairingCode: string): string {
   return serverUrl(`${DESKTOP_CONNECT_PATH}?code=${pairingCode}&${PHONE_PAIRING_QUERY}`);
 }
 
 export function useBrowserSignIn() {
-  const [phase, setPhase] = useState<SignInPhase>({ kind: 'idle' });
+  const [phase, setPhase] = useState<SignInPhase>(readFirstPhase);
   const [browserProblem, setBrowserProblem] = useState<string | null>(null);
   const pairingCode = phase.kind === 'waiting' ? phase.pairingCode : null;
   const pairing = useQuery(anyApi.desktopSignIn.status, pairingCode ? { pairingCode } : 'skip');
@@ -32,6 +38,7 @@ export function useBrowserSignIn() {
   useEffect(() => {
     if (!pairingCode || !isApproved || claimedCode.current === pairingCode) return;
     claimedCode.current = pairingCode;
+    forgetPendingPairing();
     setPhase({ kind: 'finishing' });
     claimPairing({ pairingCode })
       .then(async (oneTimeToken: string | null) => {
@@ -48,9 +55,13 @@ export function useBrowserSignIn() {
   };
   const start = () => {
     const code = createPairingCode();
+    savePendingPairing(code);
     setPhase({ kind: 'waiting', pairingCode: code });
     openBrowser(code);
   };
-  const cancel = () => setPhase({ kind: 'idle' });
+  const cancel = () => {
+    forgetPendingPairing();
+    setPhase({ kind: 'idle' });
+  };
   return { phase, browserProblem, start, cancel, openBrowser };
 }

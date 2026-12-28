@@ -10,7 +10,16 @@ const SHELL_FOLDER = 'src/main/java/dev/farmjs/mobile/shell';
 
 const MAIN_ACTIVITY = `${SHELL_FOLDER}/MainActivity.kt`;
 
+const PAGE = `${SHELL_FOLDER}/Page.kt`;
+
 const SCREEN = `${SHELL_FOLDER}/Screen.kt`;
+
+const LOST_PAGE_CODE = `            override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                host?.onLoadError(this@Page)
+                return true
+            }
+
+            override fun onPageFinished`;
 
 const SAVED_THEME_CODE = `    private fun applySavedTheme() {
         val choice = getSharedPreferences("deeply", MODE_PRIVATE).getString("deeply-color-scheme", null)
@@ -58,6 +67,8 @@ export const APP_CHANGES: ShellChange[] = [
     replacement:
       'maxOf(bars.bottom, ime.bottom) else ime.bottom\n            if (config.tabs.isNotEmpty()) bottomNav.visibility = if (ime.bottom > 0) View.GONE else View.VISIBLE'
   },
+  { file: MAIN_ACTIVITY, find: 'POOL_SIZE = 2', replacement: 'POOL_SIZE = 0' },
+  { file: PAGE, find: '            override fun onPageFinished', replacement: LOST_PAGE_CODE },
   {
     file: SCREEN,
     find: 'val toolbar = MaterialToolbar(context)',
