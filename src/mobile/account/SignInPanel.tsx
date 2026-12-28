@@ -21,7 +21,7 @@ const WaitingCard = ({ pairingCode, browserProblem, onOpenBrowser, onCancel }: W
   return (
     <Card>
       <AppText weight="medium">Finish signing in in your browser</AppText>
-      <AppText color={colors.inkSoft}>Check that it shows this code, then connect and come back here.</AppText>
+      <AppText color={colors.inkSoft}>Check that it shows this code, then sign in there and come back here.</AppText>
       <AppText selectable size="heading" weight="code">
         {formatCheckCode(pairingCode)}
       </AppText>
