@@ -1,7 +1,9 @@
 import { readModulesWritingProgress, readStageProgress, readStatusLabel, readStatusName } from './labels';
 
-import type { ChatCourseState, CourseCardStatus } from '../../convex/lib/types';
+import type { ChatCourseState, ChatListRow, CourseCardStatus } from '../../convex/lib/types';
 import type { ChatRowProgress } from '../types';
+
+const RECENT_COURSE_LIMIT = 3;
 
 type BuildingStatus = Extract<CourseCardStatus, { kind: 'building' }>;
 
@@ -53,4 +55,11 @@ export function readChatInitials(title: string): string {
 
 export function readChatItemLabel(title: string, course: ChatCourseState | null): string {
   return course ? `${title}, ${readStatusName(course.status).toLowerCase()}` : title;
+}
+
+export function listRecentCourseRows(rows: ChatListRow[]): ChatListRow[] {
+  return rows
+    .filter((row) => row.course?.status.kind === 'ready' && !row.parentChatId)
+    .sort((first, second) => second.updatedAt - first.updatedAt)
+    .slice(0, RECENT_COURSE_LIMIT);
 }

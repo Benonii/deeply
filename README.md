@@ -33,6 +33,19 @@ On Linux the window uses the system WebKitGTK, so install `libwebkit2gtk-4.1-0` 
 
 Sign-in on desktop goes through your browser: **Sign in with your browser** opens `/desktop/connect` on the website, you approve there, and the app picks up the session. The session cookie stays in the app's data folder on the local server and never reaches the window.
 
+## Android app
+
+The home, chat, courses, lesson, quiz and account screens have a native version for Android, built with Farm.js mobile. A `page.native.tsx` next to a `page.tsx` replaces that page in the app. A route without one shows the web page.
+
+```bash
+npm run build:android                 # phone app in .farm/output/mobile/deeply.apk
+npm run build:android -- --emulator   # x86_64 app that talks to a server on localhost:3000
+```
+
+The build needs JDK 17 in `JAVA_HOME` and the Android SDK (API 36, build tools 36.0.0, NDK) in `ANDROID_HOME`. It signs with `~/.android/debug.keystore` unless `ANDROID_TEST_KEY` names another keystore. A phone only installs an update signed with the same key. Set `DEEPLY_APP_CONVEX_URL` to use another Convex backend.
+
+Sign-in goes through the browser, as on desktop: the app shows a code, you approve it on the website, and the app gets its own session.
+
 ## How it's organized
 | Path | What |
 |---|---|
@@ -41,6 +54,7 @@ Sign-in on desktop goes through your browser: **Sign in with your browser** open
 | `src/pages/` | Page components and the root layout |
 | `src/platform/` | App shell, navigation, catalog |
 | `convex/lib/retiredCourses/` | The two retired hand-written courses, kept only as data: anyone who studied one gets it converted to their own stored course on sign-in (`convex/retiredCourses.ts`) |
+| `src/mobile/` | Native screens, components and app-only logic for Android. Shared logic stays in the folders above |
 | `src/desktop/` | Desktop-only server code: forwards auth to Convex with the session kept on disk |
 | `src/create/`, `src/account/` | Course generator UI; sign-in, credits, buying credits |
 | `convex/lib/courseSchema.ts` | The course pack format (zod), shared by hand-written and generated courses |

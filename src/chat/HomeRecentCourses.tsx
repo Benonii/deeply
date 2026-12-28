@@ -4,10 +4,8 @@ import { CourseMark, readCourseColorStyle } from './CourseMark';
 import { CourseProgressRing } from './CourseProgressRing';
 import { HomeRecentCoursesSkeleton } from './HomeRecentCoursesSkeleton';
 import { useChatRows } from './chatHooks';
-import { readChatRowProgress } from './chatRows';
+import { listRecentCourseRows, readChatRowProgress } from './chatRows';
 import { readChatSpotPath } from './chatSpots';
-
-const RECENT_COURSE_LIMIT = 3;
 
 const SPACE_CARD_KEYS = ['first', 'second', 'third'];
 
@@ -28,10 +26,7 @@ export const HomeRecentCoursesSpace = () => (
 export const HomeRecentCourses = () => {
   const { rows } = useChatRows();
   if (rows === undefined) return <HomeRecentCoursesSkeleton />;
-  const recentCourseRows = rows
-    .filter((row) => row.course?.status.kind === 'ready' && !row.parentChatId)
-    .sort((first, second) => second.updatedAt - first.updatedAt)
-    .slice(0, RECENT_COURSE_LIMIT);
+  const recentCourseRows = listRecentCourseRows(rows);
   if (recentCourseRows.length === 0) return <HomeRecentCoursesSpace />;
   return (
     <section className="chat-home-recent" aria-labelledby="chat-home-recent-head">

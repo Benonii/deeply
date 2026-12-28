@@ -1,13 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useQuery } from 'convex/react';
-import { anyApi } from 'convex/server';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from '@farm.js/core/navigation';
 import { asString, useQueryState } from '@farm.js/core/query/client';
 
 import { useMediaQuery } from '../lib/hooks';
 import { readChatPath } from '../lib/routes';
-import { DEEPLY_BRAND } from '../engine/theme';
-import { fromGenerated, listGeneratedModuleLinks } from '../platform/model';
+import { useGeneratedCourse } from '../platform/generatedCourseHooks';
 import { PANE_CLOSE_MILLISECONDS, REDUCED_MOTION_QUERY } from './layout';
 import { isOtherLayerOpen, isTypingInPane } from './paneDom';
 import { PANE_MODULE_PARAMETER, readPaneModuleValue } from './paneParams';
@@ -16,8 +13,7 @@ import { readReleaseVelocity, shouldCloseSheet, shouldStartSheetDrag } from './s
 
 import type { PointerEvent } from 'react';
 import type { ChatListRow } from '../../convex/lib/types';
-import type { GeneratedCourseDocument, ShellCourse } from '../platform/model';
-import type { ParentCourseLinks } from '../types';
+import type { ShellCourse } from '../platform/model';
 
 export function usePaneModuleParameter(routeChatId: string | undefined) {
   const [, pushModuleParameter] = useQueryState(PANE_MODULE_PARAMETER, asString);
@@ -30,28 +26,9 @@ export function usePaneModuleParameter(routeChatId: string | undefined) {
 }
 
 export function usePaneCourse(row: ChatListRow | undefined): ShellCourse | null | undefined {
-  const isGenerated = row?.course?.kind === 'generated';
-  const slug = isGenerated ? row?.courseId : null;
-  const generatedCourse = useQuery(anyApi.courses.getBySlug, slug ? { slug } : 'skip') as
-    | GeneratedCourseDocument
-    | null
-    | undefined;
-  const generated = useMemo(
-    () => (generatedCourse ? fromGenerated(generatedCourse, DEEPLY_BRAND) : generatedCourse),
-    [generatedCourse]
-  );
-  return isGenerated ? generated : null;
-}
-
-export function useParentCourseLinks(parentCourseId: string | null | undefined): ParentCourseLinks | null {
-  const generated = useQuery(anyApi.courses.getBySlug, parentCourseId ? { slug: parentCourseId } : 'skip') as
-    | GeneratedCourseDocument
-    | null
-    | undefined;
-  return useMemo(() => {
-    if (!generated) return null;
-    return { base: `/g/${generated.course.slug}`, modules: listGeneratedModuleLinks(generated) };
-  }, [generated]);
+  const slug = row?.course?.kind === 'generated' ? row.courseId : null;
+  const course = useGeneratedCourse(slug);
+  return slug ? course : null;
 }
 
 export function usePanePresence(isOpen: boolean) {
