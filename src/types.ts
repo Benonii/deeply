@@ -1,4 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import type { z } from 'zod';
 import type { Attachment, CreateAttachment, RemoteThreadListAdapter } from '@assistant-ui/react';
 import type { MessageStatus } from '@assistant-ui/react';
@@ -17,7 +18,7 @@ import type { CodeDiagram, CodeDiagramMessage } from '../convex/lib/types';
 import type { RunnableLanguage } from '../convex/lib/types';
 import type { GradeResult } from '../convex/player/types';
 import type { realtimeServerEventSchema } from './lib/validators';
-import type { ShellCourse } from './platform/model';
+import type { ShellCourse, ShellModule } from './platform/model';
 
 export interface GeneratedCourseMeta {
   title?: string;
@@ -942,7 +943,7 @@ export interface FinishedCourseSearch {
 
 export type ShortcutID =
   | 'new-chat'
-  | 'find-course'
+  | 'open-palette'
   | 'toggle-sidebar'
   | 'show-shortcuts'
   | 'toggle-course'
@@ -966,4 +967,33 @@ export type ShortcutKeyPress = Pick<
   'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'isComposing'
 >;
 
-export type ShortcutHandlers = Partial<Record<ShortcutID, () => void>>;
+export type ShortcutHandlers = Partial<Record<ShortcutID, (() => void) | undefined>>;
+
+export interface PaletteEntry {
+  id: string;
+  title: string;
+  Icon: LucideIcon;
+  detail?: string;
+  keywords?: string;
+  shortcutID?: ShortcutID;
+  run: () => void;
+}
+
+export interface PaletteGroup {
+  title: string;
+  entries: PaletteEntry[];
+}
+
+export interface PaletteCourse {
+  modules: ShellModule[];
+  moduleIndex: number | null;
+  onOpenModule: (index: number) => void;
+}
+
+export interface ToastOptions {
+  isTip?: boolean;
+}
+
+export interface ShownToast extends ToastOptions {
+  message: string;
+}

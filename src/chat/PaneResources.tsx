@@ -42,6 +42,7 @@ export const PaneResources = ({ modules }: PaneResourcesProps) => {
         aria-label="Videos and articles in this course"
         data-tooltip="Videos and articles"
         data-shortcut={resourcesKeys}
+        data-shortcut-id="toggle-resources"
         aria-expanded={isOpen}
         aria-controls={popoverID}
         onClick={() => setIsOpen(!isOpen)}

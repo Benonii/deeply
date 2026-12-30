@@ -3,6 +3,7 @@ import { groupSubCourses, listTopLevelRows } from '../chat/chatTree';
 import { readModulesWritingProgress, readStatusLabel } from '../chat/labels';
 
 import type { ChatListRow } from '../../convex/lib/types';
+import type { CoursePageHit } from '../../convex/courseSearch/types';
 import type { CourseEntry, CourseFilter, CourseOption } from '../types';
 import type { CourseSort, ShownCourseEntry, SnippetPart } from '../types';
 
@@ -150,4 +151,8 @@ export function splitSnippet(snippet: string, searchText: string): SnippetPart[]
     .split(pattern)
     .map((text, partIndex) => ({ text, isMatch: partIndex % 2 === 1 }))
     .filter((part) => part.text.length > 0);
+}
+
+export function readHitKey(hit: CoursePageHit): string {
+  return `${hit.courseId}:${hit.moduleId ?? ''}:${hit.sectionId ?? ''}:${hit.kind}:${hit.title}`;
 }

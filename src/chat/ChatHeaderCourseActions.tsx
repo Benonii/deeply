@@ -25,6 +25,7 @@ export const ChatHeaderCourseActions = ({ row }: ChatHeaderCourseActionsProps) =
         aria-label="Open course"
         data-tooltip="Open course"
         data-shortcut={courseKeys}
+        data-shortcut-id="toggle-course"
         onClick={() => openPane()}
       >
         <GraduationCap size={17} strokeWidth={1.75} aria-hidden />

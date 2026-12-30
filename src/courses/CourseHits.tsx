@@ -1,7 +1,7 @@
 import { Link } from '@farm.js/core/client';
 
 import { CourseMark, readCourseColorStyle } from '../chat/CourseMark';
-import { splitSnippet } from './courseList';
+import { readHitKey, splitSnippet } from './courseList';
 
 import type { ChatListRow } from '../../convex/lib/types';
 import type { CoursePageHit } from '../../convex/courseSearch/types';
@@ -16,10 +16,6 @@ function readHitPlace(hit: CoursePageHit): string {
   if (hit.moduleNumber === undefined) return hit.courseTitle;
   const moduleName = hit.moduleTitle ? `Module ${hit.moduleNumber}: ${hit.moduleTitle}` : `Module ${hit.moduleNumber}`;
   return hit.courseTitle ? `${hit.courseTitle}, ${moduleName}` : moduleName;
-}
-
-function readHitKey(hit: CoursePageHit): string {
-  return `${hit.courseId}:${hit.moduleId ?? ''}:${hit.sectionId ?? ''}:${hit.kind}:${hit.title}`;
 }
 
 export const CourseHits = ({ hits, searchText, rowsByID }: CourseHitsProps) => (

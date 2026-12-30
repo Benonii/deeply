@@ -1,9 +1,11 @@
-let showMessage: ((message: string | null) => void) | null = null;
+import type { ShownToast, ToastOptions } from '../types';
 
-export function registerToast(setter: ((message: string | null) => void) | null) {
+let showMessage: ((toast: ShownToast) => void) | null = null;
+
+export function registerToast(setter: ((toast: ShownToast) => void) | null) {
   showMessage = setter;
 }
 
-export function showToast(message: string) {
-  showMessage?.(message);
+export function showToast(message: string, options: ToastOptions = {}) {
+  showMessage?.({ message, ...options });
 }

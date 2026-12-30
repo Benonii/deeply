@@ -8,9 +8,7 @@ let syncOwner: object | null = null;
 
 const waitingScreens = new Set<() => void>();
 
-registerToast((message) => {
-  if (message !== null) ToastAndroid.show(message, ToastAndroid.SHORT);
-});
+registerToast(({ message }) => ToastAndroid.show(message, ToastAndroid.SHORT));
 
 export function useAppStart() {
   useEffect(startSession, []);

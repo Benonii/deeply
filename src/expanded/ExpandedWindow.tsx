@@ -5,8 +5,9 @@ import { usePathname } from '@farm.js/core/navigation';
 import { PHONE_MEDIA_QUERY, TABLET_MEDIA_QUERY } from '../chat/layout';
 import { useParentCourseLinks } from '../platform/generatedCourseHooks';
 import { readAdjacentModuleIndex, resolvePaneModuleIndex } from '../chat/paneParams';
+import { ShortcutTips } from '../components/ShortcutTips';
 import { ShortcutsHelp } from '../components/ShortcutsHelp';
-import { openCourseSearch } from '../courses/courseSearchFocus';
+import { useAskInNewChat } from '../chat/newChatHooks';
 import { CodeDrawer } from '../engine/CodeDrawer';
 import { Toaster } from '../engine/kit';
 import { LearningHostContext } from '../engine/learningHost';
@@ -16,6 +17,7 @@ import { DEEPLY_BRAND } from '../engine/theme';
 import { useMediaQuery } from '../lib/hooks';
 import { useShortcuts } from '../lib/shortcutHooks';
 import { deviceId } from '../platform/browserLearner';
+import { CommandPalette } from '../palette/CommandPalette';
 import { Themed } from '../platform/Themed';
 import { ChatDrawer } from './ChatDrawer';
 import { ChatDrawerTab } from './ChatDrawerTab';
@@ -90,17 +92,17 @@ export const ExpandedWindow = ({ course, routeSection, chatLink }: ExpandedWindo
     const courseModule = course.modules[index];
     if (courseModule) openExpandedPath(`${course.base}/m/${courseModule.id}`, shouldKeepChat);
   };
-  const stepModule = (step: -1 | 1) => {
+  const readModuleStep = (step: -1 | 1) => {
     const nextIndex = readAdjacentModuleIndex(course.modules.length, moduleIndex ?? -1, step);
-    if (nextIndex !== null) openModuleAt(nextIndex, isChatOpen);
+    return nextIndex === null ? undefined : () => openModuleAt(nextIndex, isChatOpen);
   };
   useShortcuts({
     'new-chat': () => navigateTo('/'),
-    'find-course': openCourseSearch,
-    'toggle-chat': () => chatId !== null && drawer.setIsOpen(!isChatOpen),
-    'next-module': () => stepModule(1),
-    'previous-module': () => stepModule(-1)
+    'toggle-chat': chatId === null ? undefined : () => drawer.setIsOpen(!isChatOpen),
+    'next-module': readModuleStep(1),
+    'previous-module': readModuleStep(-1)
   });
+  const askInNewChat = useAskInNewChat();
   const openModuleFromChat = (moduleParameter: string | undefined) => {
     if (moduleParameter === undefined) {
       if (isModal) closeChat();
@@ -153,6 +155,16 @@ export const ExpandedWindow = ({ course, routeSection, chatLink }: ExpandedWindo
         </div>
         <CodeDrawer />
         <ShortcutsHelp />
+        <ShortcutTips />
+        <CommandPalette
+          course={{
+            modules: course.modules,
+            moduleIndex,
+            onOpenModule: (index) => openModuleAt(index, isChatOpen)
+          }}
+          openChatID={undefined}
+          onAsk={askInNewChat}
+        />
         <Toaster />
       </Themed>
     </LessonContext.Provider>

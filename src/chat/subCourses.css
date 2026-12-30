@@ -481,6 +481,20 @@
   padding: 0 10px;
   font-size: var(--font-size-md);
 }
+.chat-side-keys {
+  margin-left: auto;
+  color: var(--text-faint);
+  font: var(--font-weight-regular) var(--font-size-xs) / 1 var(--font-sans);
+  white-space: nowrap;
+}
+.is-rail .chat-side-keys {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .chat-side-keys {
+    display: none;
+  }
+}
 .chat-side:not(.is-rail) .chat-side-heading {
   margin-top: 2px;
 }

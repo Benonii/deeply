@@ -52,6 +52,7 @@ export const CoursePaneSheetHeader = ({ course, index, onSelect, onClose }: Cour
           aria-label={isChatDocked ? 'Hide the chat' : 'Show the chat'}
           aria-pressed={isChatDocked}
           title={`${isChatDocked ? 'Hide the chat' : 'Show the chat'} (${chatKeys})`}
+          data-shortcut-id="toggle-chat"
           onClick={toggleChatDock}
         >
           {isChatDocked ? (

@@ -1,6 +1,7 @@
 import { ChatCrashed } from './ChatCrashed';
 import { ChatOffline } from './ChatOffline';
 import { ChatWorkspace } from './ChatWorkspace';
+import { ShortcutTips } from '../components/ShortcutTips';
 import { ShortcutsHelp } from '../components/ShortcutsHelp';
 import { CodeDrawer } from '../engine/CodeDrawer';
 import { Toaster } from '../engine/kit';
@@ -45,6 +46,7 @@ export const ChatShell = ({ routeChatId, page }: ChatShellProps) => {
       </ErrorBoundary>
       <CodeDrawer />
       <ShortcutsHelp />
+      <ShortcutTips />
       <Toaster />
     </Themed>
   );
