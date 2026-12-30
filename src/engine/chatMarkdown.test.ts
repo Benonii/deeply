@@ -64,7 +64,7 @@ describe('chat reply markdown', () => {
     assert.match(html, /<code class="ic">fetch<\/code>/);
     assert.match(html, /<ul><li>one<\/li><li><a href="https:\/\/example.com"/);
     assert.match(html, /<ol><li>first<\/li><li>second<\/li><\/ol>/);
-    assert.match(html, /<pre class="md-code"><code>let total = 1;<\/code><\/pre>/);
+    assert.match(html, /<pre class="md-code"><code><span class="tk-kw">let<\/span> total = /);
     assert.doesNotMatch(html, /\*\*|```|## /);
   });
 
@@ -141,6 +141,19 @@ describe('simplified markdown with runnable code', () => {
 
   it('keeps a plain fenced block as a code block', () => {
     const html = render('```js\nlet total = 1;\nlet more = 2;\n```');
-    assert.match(html, /<pre class="md-code"><code>let total = 1;\nlet more = 2;<\/code><\/pre>/);
+    assert.match(html, /<pre class="md-code">/);
+    assert.equal(html.replace(/<[^>]+>/g, ''), 'let total = 1;\nlet more = 2;');
+  });
+
+  it('colors a fenced block by the language it names', () => {
+    const python = render('```python\ndef seal(key):\n    # keep it\n    return "sealed"\n```');
+    assert.match(python, /<span class="tk-kw">def<\/span> <span class="tk-fn">seal<\/span>/);
+    assert.match(python, /<span class="tk-com"># keep it<\/span>/);
+    assert.match(python, /<span class="tk-str">&quot;sealed&quot;<\/span>/);
+    assert.doesNotMatch(render('```text\nreturn the key\n```'), /tk-/);
+  });
+
+  it('colors a fenced block that is still streaming in', () => {
+    assert.match(render('```ts\nconst opening = ind'), /<span class="tk-kw">const<\/span> opening = ind/);
   });
 });

@@ -4,6 +4,7 @@ import { BookOpen } from 'lucide-react';
 import { readMarkdownSegments } from '../../convex/lib/fencedCode';
 import { CodeRunner } from './CodeRunner';
 import { DefinitionMark } from './DefinitionMark';
+import { highlight } from './highlight';
 import { readInlineTokens } from '../../convex/lib/inlineTokens';
 import { readProseBlocks } from './proseBlocks';
 import { ScriptText } from './ScriptText';
@@ -83,7 +84,7 @@ function CodeSegmentView({ segment }: { segment: CodeSegment }) {
     );
   return (
     <pre className="md-code">
-      <code>{segment.text}</code>
+      <code>{highlight(segment.text, segment.language)}</code>
     </pre>
   );
 }
