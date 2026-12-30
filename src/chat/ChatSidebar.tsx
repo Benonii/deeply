@@ -4,6 +4,7 @@ import { usePathname } from '@farm.js/core/navigation';
 import { ThreadListPrimitive } from '@assistant-ui/react';
 
 import { AccountButton } from '../account';
+import { useShortcutLabel } from '../lib/shortcutHooks';
 import { Wordmark } from '../platform/Shell';
 import { ChatList } from './ChatList';
 import { useAdoptCourseChats, useChatListReload, useChatRows, useUnfoldOpenSubCourse } from './chatHooks';
@@ -18,6 +19,9 @@ interface ChatSidebarProps {
 export const ChatSidebar = ({ isHidden, isRail, onOpenChat, onCollapse }: ChatSidebarProps) => {
   const { rows } = useChatRows();
   const route = usePathname();
+  const newChatKeys = useShortcutLabel('new-chat');
+  const coursesKeys = useShortcutLabel('find-course');
+  const sidebarKeys = useShortcutLabel('toggle-sidebar');
   useChatListReload(rows);
   useAdoptCourseChats();
   useUnfoldOpenSubCourse();
@@ -30,6 +34,7 @@ export const ChatSidebar = ({ isHidden, isRail, onOpenChat, onCollapse }: ChatSi
           type="button"
           aria-label={isRail ? 'Expand the sidebar' : 'Contract the sidebar'}
           data-tooltip={isRail ? 'Expand' : 'Contract'}
+          data-shortcut={sidebarKeys}
           onClick={onCollapse}
         >
           {isRail ? (
@@ -40,13 +45,17 @@ export const ChatSidebar = ({ isHidden, isRail, onOpenChat, onCollapse }: ChatSi
         </button>
       </div>
       <ThreadListPrimitive.Root className="chat-side-list">
-        <ThreadListPrimitive.New className="chat-new" title="New chat" onClick={() => onOpenChat(undefined)}>
+        <ThreadListPrimitive.New
+          className="chat-new"
+          title={`New chat (${newChatKeys})`}
+          onClick={() => onOpenChat(undefined)}
+        >
           <SquarePen size={18} aria-hidden /> <span className="chat-new-label">New chat</span>
         </ThreadListPrimitive.New>
         <Link
           className="chat-new chat-side-courses"
           href="/courses"
-          title="Courses"
+          title={`Courses (${coursesKeys})`}
           aria-current={route === '/courses' ? 'page' : undefined}
         >
           <Library size={18} aria-hidden /> <span className="chat-new-label">Courses</span>

@@ -1,6 +1,7 @@
 import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 
 import { useCourseIcon } from './chatHooks';
+import { useShortcutLabel } from '../lib/shortcutHooks';
 import { PaneCourseLinks } from './PaneCourseLinks';
 import { PaneIcon } from './PaneIcon';
 import { PaneModuleMenu } from './PaneModuleMenu';
@@ -25,6 +26,7 @@ export const CoursePaneHeader = ({ course, index, onSelect, onClose }: CoursePan
   const expandedPath = readExpandedModulePath(course.base, course.modules[index]?.id ?? '');
   const { isChatDocked, toggleChatDock, activeRow } = usePaneControl();
   const CourseIcon = useCourseIcon(activeRow, course.title);
+  const chatKeys = useShortcutLabel('toggle-chat');
   return (
     <header className="cpane-head">
       <span
@@ -61,7 +63,7 @@ export const CoursePaneHeader = ({ course, index, onSelect, onClose }: CoursePan
           type="button"
           aria-label={isChatDocked ? 'Hide the chat' : 'Show the chat'}
           aria-pressed={isChatDocked}
-          title={isChatDocked ? 'Hide the chat' : 'Show the chat'}
+          title={`${isChatDocked ? 'Hide the chat' : 'Show the chat'} (${chatKeys})`}
           onClick={toggleChatDock}
         >
           {isChatDocked ? (

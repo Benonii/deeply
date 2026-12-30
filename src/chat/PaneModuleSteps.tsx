@@ -1,3 +1,4 @@
+import { useShortcutLabel, useShortcuts } from '../lib/shortcutHooks';
 import { PaneIcon } from './PaneIcon';
 import { readAdjacentModuleIndex } from './paneParams';
 
@@ -13,15 +14,20 @@ interface PaneModuleStepsProps {
 export const PaneModuleSteps = ({ index, moduleCount, label, onSelect }: PaneModuleStepsProps) => {
   const previousIndex = readAdjacentModuleIndex(moduleCount, index, -1);
   const nextIndex = readAdjacentModuleIndex(moduleCount, index, 1);
+  const previousKeys = useShortcutLabel('previous-module');
+  const nextKeys = useShortcutLabel('next-module');
+  const selectPrevious = () => previousIndex !== null && onSelect(previousIndex);
+  const selectNext = () => nextIndex !== null && onSelect(nextIndex);
+  useShortcuts({ 'previous-module': selectPrevious, 'next-module': selectNext });
   return (
     <div className="cpane-steps">
       <button
         className="cpane-button"
         type="button"
         aria-label="Previous module"
-        title="Previous module"
+        title={`Previous module (${previousKeys})`}
         disabled={previousIndex === null}
-        onClick={() => previousIndex !== null && onSelect(previousIndex)}
+        onClick={selectPrevious}
       >
         <PaneIcon name="previous" />
       </button>
@@ -30,9 +36,9 @@ export const PaneModuleSteps = ({ index, moduleCount, label, onSelect }: PaneMod
         className="cpane-button"
         type="button"
         aria-label="Next module"
-        title="Next module"
+        title={`Next module (${nextKeys})`}
         disabled={nextIndex === null}
-        onClick={() => nextIndex !== null && onSelect(nextIndex)}
+        onClick={selectNext}
       >
         <PaneIcon name="next" />
       </button>

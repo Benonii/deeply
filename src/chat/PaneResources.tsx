@@ -1,7 +1,8 @@
 import { FileText, Library, PlayCircle } from 'lucide-react';
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 import { listCourseResources } from './paneResources';
+import { useShortcutLabel, useShortcuts } from '../lib/shortcutHooks';
 import { usePopover } from '../lib/usePopover';
 
 import type { ShellModule } from '../platform/model';
@@ -13,14 +14,34 @@ interface PaneResourcesProps {
 export const PaneResources = ({ modules }: PaneResourcesProps) => {
   const { isOpen, setIsOpen, rootReference } = usePopover<HTMLDivElement>();
   const popoverID = useId();
+  const resourcesKeys = useShortcutLabel('toggle-resources');
+  const buttonReference = useRef<HTMLButtonElement>(null);
+  const returnFocusReference = useRef<HTMLElement | null>(null);
+  useShortcuts({
+    'toggle-resources': () => {
+      if (!isOpen) {
+        returnFocusReference.current = document.activeElement as HTMLElement | null;
+        buttonReference.current?.focus();
+      }
+      setIsOpen(!isOpen);
+    }
+  });
+  useEffect(() => {
+    if (isOpen) return;
+    const isFocusLeftBehind = [document.body, buttonReference.current].includes(document.activeElement as HTMLElement);
+    if (isFocusLeftBehind) returnFocusReference.current?.focus({ preventScroll: true });
+    returnFocusReference.current = null;
+  }, [isOpen]);
   const groups = listCourseResources(modules);
   return (
     <div className="cpane-menu cpane-resources" ref={rootReference}>
       <button
+        ref={buttonReference}
         className="cpane-button"
         type="button"
         aria-label="Videos and articles in this course"
         data-tooltip="Videos and articles"
+        data-shortcut={resourcesKeys}
         aria-expanded={isOpen}
         aria-controls={popoverID}
         onClick={() => setIsOpen(!isOpen)}
