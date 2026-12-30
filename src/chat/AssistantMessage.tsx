@@ -1,7 +1,7 @@
 import { ActionBarPrimitive, MessagePrimitive } from '@assistant-ui/react';
-import { Check, Copy } from 'lucide-react';
 
 import { ChatReplyError } from './ChatReplyError';
+import { CopyReplyButton } from './CopyReplyButton';
 import { MessageSources } from './MessageSources';
 import { ASSISTANT_PARTS } from './parts';
 
@@ -12,10 +12,7 @@ export const AssistantMessage = () => (
       <MessageSources />
       <ChatReplyError />
       <ActionBarPrimitive.Root className="chat-actions" hideWhenRunning>
-        <ActionBarPrimitive.Copy className="chat-action" aria-label="Copy reply" title="Copy reply">
-          <Copy className="chat-action-copy" size={14} aria-hidden />
-          <Check className="chat-action-copied" size={14} aria-hidden />
-        </ActionBarPrimitive.Copy>
+        <CopyReplyButton />
       </ActionBarPrimitive.Root>
     </div>
   </MessagePrimitive.Root>

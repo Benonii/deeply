@@ -1,6 +1,6 @@
 import { chatQuotePart } from '../chat/validators';
 import { CHAT_QUOTE_LIMIT, QUOTE_PART_TYPE, TOO_MANY_QUOTES_MESSAGE } from './chatParts';
-import { parseDefinitionMark, TERM_MARK } from './lessonMarks';
+import { stripLessonMarks } from './lessonMarks';
 
 import type { ChatQuoteData, QuoteReading } from './types';
 
@@ -33,12 +33,8 @@ export function readTurnTitleText(text: string, quotes: ChatQuoteData[]): string
   return [text, firstQuote?.note, firstQuote?.text].find((candidate) => candidate?.trim()) ?? '';
 }
 
-function readMarkDisplay(mark: string, id: string, display: string | undefined): string {
-  return parseDefinitionMark(mark)?.display ?? display ?? id;
-}
-
 export function readReplyStart(replyText: string): string {
-  const plain = replyText.replace(TERM_MARK, readMarkDisplay).replace(/[`*#>]/g, '');
+  const plain = stripLessonMarks(replyText).replace(/[`*#>]/g, '');
   const flat = plain.replace(/\s+/g, ' ').trim();
   return flat.length > REPLY_START_LENGTH ? `${flat.slice(0, REPLY_START_LENGTH).trimEnd()}…` : flat;
 }

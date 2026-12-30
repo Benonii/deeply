@@ -3520,6 +3520,8 @@ button > svg.lucide-chevron-right:only-child {
   background: var(--panel);
   box-shadow: 0 14px 34px color-mix(in oklab, var(--bg) 72%, transparent);
   font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+  font-style: normal;
   line-height: 1.55;
   color: var(--text-body);
   text-align: left;

@@ -17,9 +17,9 @@ function writeInlineToken(token: InlineToken, termNames: TermNames): string {
     case 'code':
       return `\`${token.text}\``;
     case 'bold':
-      return `**${escapeMarkdownText(token.text)}**`;
+      return `**${writeInlineMarkdown(token.text, termNames)}**`;
     case 'emphasis':
-      return `*${escapeMarkdownText(token.text)}*`;
+      return `*${writeInlineMarkdown(token.text, termNames)}*`;
     case 'link':
       return `[${escapeMarkdownText(token.text)}](${token.href})`;
     case 'definition':

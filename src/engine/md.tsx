@@ -37,13 +37,13 @@ function InlineBit({ token }: { token: InlineToken }) {
     case 'bold':
       return (
         <strong>
-          <ScriptText text={token.text} />
+          <Inline text={token.text} />
         </strong>
       );
     case 'emphasis':
       return (
         <em>
-          <ScriptText text={token.text} />
+          <Inline text={token.text} />
         </em>
       );
     case 'link':
