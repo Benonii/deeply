@@ -40,9 +40,6 @@
   height: var(--card-height);
   border-right: 0;
 }
-.has-pane-split .chat-side.is-rail .chat-side-collapse {
-  display: grid;
-}
 .is-rail .chat-side-collapse[data-tooltip]::after {
   right: auto;
   left: 0;
@@ -114,7 +111,6 @@
   height: 52px;
   padding: 0 10px;
 }
-.has-pane-split .chat-menu,
 .has-pane-split .chat-head-title,
 .has-pane-split .chat-head-back,
 .has-pane-split .chat-head-more {
