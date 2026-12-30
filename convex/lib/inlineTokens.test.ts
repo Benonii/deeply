@@ -66,6 +66,15 @@ describe('inline marks', () => {
     ]);
   });
 
+  it('reads a link with a space, line break or invisible space around its address', () => {
+    for (const gap of [' ', '\n', '\u200B']) {
+      assert.deepEqual(readInlineTokens(`[The section](${gap}/chat/abc123?m=3${gap}) explains it.`), [
+        { kind: 'link', text: 'The section', href: '/chat/abc123?m=3' },
+        { kind: 'text', text: ' explains it.' }
+      ]);
+    }
+  });
+
   it('leaves a link to any other app path as plain text', () => {
     assert.deepEqual(readInlineTokens('[settings](/settings)'), [{ kind: 'text', text: '[settings](/settings)' }]);
   });

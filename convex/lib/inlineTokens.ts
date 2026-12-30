@@ -3,7 +3,7 @@ import { parseDefinitionMark, parseTermReferences } from './lessonMarks';
 import type { InlineToken } from './types';
 
 const INLINE =
-  /(`[^`\n]+`)|(\[\[[^\]\n]+\]\])|(\[\^[A-Za-z0-9_-]+\])|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(\[[^\]\n]+\]\(((?:https?:\/\/|\/chat\/)[^)\s]+)\))/g;
+  /(`[^`\n]+`)|(\[\[[^\]\n]+\]\])|(\[\^[A-Za-z0-9_-]+\])|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(\[[^\]\n]+\]\([\s\u200B\u2060\uFEFF]*((?:https?:\/\/|\/chat\/)[^)\s\u200B\u2060\uFEFF]+)[\s\u200B\u2060\uFEFF]*\))/g;
 
 function readToken(match: RegExpExecArray): InlineToken {
   const [token, code, termMark, citation, bold, emphasis, link, href] = match;
