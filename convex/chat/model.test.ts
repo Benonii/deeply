@@ -125,9 +125,15 @@ describe('the chat prompt order', () => {
 });
 
 describe('the chat model options', () => {
-  it('keys the OpenAI prompt cache by chat id and keeps the reasoning effort', () => {
-    const { providerOptions } = selectChatModel('chat-1');
-    assert.equal(providerOptions?.openai.promptCacheKey, 'chat-1');
-    assert.equal(providerOptions?.openai.reasoningEffort, 'low');
+  it('keys the OpenAI prompt cache by chat id', () => {
+    assert.equal(selectChatModel('low', 'chat-1').providerOptions?.openai.promptCacheKey, 'chat-1');
+  });
+
+  it('asks either provider for the effort the caller chose', () => {
+    for (const effort of ['low', 'medium'] as const) {
+      const { providerOptions } = selectChatModel(effort);
+      assert.equal(providerOptions?.openai.reasoningEffort, effort);
+      assert.equal(providerOptions?.anthropic.effort, effort);
+    }
   });
 });

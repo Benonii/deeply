@@ -8,6 +8,33 @@ const ORDERED_LINE = /^(\d+)[.)]\s+(.*)$/;
 
 const INDENTED_LINE = /^\s{2,}\S/;
 
+const TABLE_LINE = /^\|.*\|$/;
+
+const TABLE_DIVIDER_CELL = /^:?-{3,}:?$/;
+
+function readTableCells(text: string): string[] {
+  return text
+    .slice(1, -1)
+    .split('|')
+    .map((cell) => cell.trim());
+}
+
+function addTableLine(blocks: ProseBlock[], text: string) {
+  const cells = readTableCells(text);
+  const last = blocks.at(-1);
+  const isDivider = cells.every((cell) => TABLE_DIVIDER_CELL.test(cell));
+  if (last?.kind !== 'table') {
+    blocks.push({ kind: 'table', header: null, rows: [cells] });
+    return;
+  }
+  if (isDivider && last.header === null && last.rows.length === 1) {
+    last.header = last.rows[0] ?? null;
+    last.rows = [];
+    return;
+  }
+  if (!isDivider) last.rows.push(cells);
+}
+
 type ListBlock = Extract<ProseBlock, { kind: 'unordered' | 'ordered' }>;
 
 function isListBlock(block: ProseBlock): block is ListBlock {
@@ -23,6 +50,10 @@ function appendToLastEntry(block: ProseBlock, text: string): boolean {
 
 function addLine(blocks: ProseBlock[], line: string) {
   const text = line.trim();
+  if (TABLE_LINE.test(text)) {
+    addTableLine(blocks, text);
+    return;
+  }
   const last = blocks.at(-1);
   const heading = HEADING_LINE.exec(text);
   if (heading) {

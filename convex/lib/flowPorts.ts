@@ -13,24 +13,28 @@ function addPortRequest(groups: Map<string, FlowPortRequest[]>, groupKey: string
 function groupPortRequests(
   edges: FlowEdge[],
   choices: Map<string, FlowRouteCandidate>,
-  boxes: Map<string, FlowNodeBox>
+  boxes: Map<string, FlowNodeBox>,
+  joinsPlainArrows: boolean
 ): Map<string, FlowPortRequest[]> {
   const groups = new Map<string, FlowPortRequest[]>();
   edges.forEach((edge, order) => {
     const choice = choices.get(edge.id)!;
+    const isJoined = joinsPlainArrows && !edge.label && edge.from !== edge.to;
     addPortRequest(groups, `${edge.from}:${choice.startSide}`, {
       key: `${edge.id}:start`,
       side: choice.startSide,
       farBox: boxes.get(edge.to)!,
       baseOffset: choice.startOffset,
-      order
+      order,
+      slot: isJoined ? 'start' : `${edge.id}:start`
     });
     addPortRequest(groups, `${edge.to}:${choice.endSide}`, {
       key: `${edge.id}:end`,
       side: choice.endSide,
       farBox: boxes.get(edge.from)!,
       baseOffset: choice.endOffset,
-      order
+      order,
+      slot: isJoined ? 'end' : `${edge.id}:end`
     });
   });
   return groups;
@@ -52,13 +56,12 @@ function assignGroupOffsets(
   }
   const isHorizontal = isHorizontalSide(requests[0].side);
   const sideLength = isHorizontal ? box.bottom - box.top : box.right - box.left;
-  const spacing = Math.min(PORT_SPACING, (sideLength - 2 * cornerMargin) / (requests.length - 1));
   const sorted = [...requests].sort(
     (first, second) => readSortPosition(first) - readSortPosition(second) || first.order - second.order
   );
-  sorted.forEach((request, index) => {
-    offsets.set(request.key, (index - (requests.length - 1) / 2) * spacing);
-  });
+  const slots = [...new Set(sorted.map((request) => request.slot))];
+  const spacing = Math.min(PORT_SPACING, (sideLength - 2 * cornerMargin) / Math.max(1, slots.length - 1));
+  for (const { key, slot } of sorted) offsets.set(key, (slots.indexOf(slot) - (slots.length - 1) / 2) * spacing);
 }
 
 const OPPOSITE_SIDES: Record<FlowSide, FlowSide> = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
@@ -117,10 +120,11 @@ export function spreadPorts(
   edges: FlowEdge[],
   choices: Map<string, FlowRouteCandidate>,
   boxes: Map<string, FlowNodeBox>,
-  cornerMargin: number
+  cornerMargin: number,
+  joinsPlainArrows: boolean
 ): Map<string, number> {
   const offsets = new Map<string, number>();
-  const groups = groupPortRequests(edges, choices, boxes);
+  const groups = groupPortRequests(edges, choices, boxes, joinsPlainArrows);
   for (const [groupKey, requests] of groups) {
     const nodeID = groupKey.slice(0, groupKey.lastIndexOf(':'));
     assignGroupOffsets(requests, boxes.get(nodeID)!, cornerMargin, offsets);

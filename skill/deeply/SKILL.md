@@ -38,7 +38,7 @@ found when it ends. The person is waiting on a URL, not on a running commentary.
 
 ## Never fake a result
 
-Five of the fifteen checks run on your side. Deeply cannot see your shell, so it takes your word. That
+Five of the sixteen checks run on your side. Deeply cannot see your shell, so it takes your word. That
 is exactly why inventing a result is worthless: a module that passes on imagined output ships broken
 code to the person who asked you for the course.
 
@@ -65,6 +65,7 @@ Code rejects these before anything is stored, so check them yourself first.
 - Every `[[term]]` mark resolves to a glossary entry, here or in an earlier module. Every
   `[^source-id]` resolves to a source in the map.
 - Every quiz tags a concept this module or an earlier one teaches, and has 3 to 5 options.
+- Every module has a `quiz` list of 3 to 5 questions of its own, or 2 in a brief.
 - Three attempts per module. After the third it publishes with an unverified mark.
 
 A rejection message lists the problems one per line. Fix all of them in one pass, then resubmit. A
@@ -72,7 +73,7 @@ schema or lint rejection stores nothing and does not spend an attempt.
 
 Server checks then fail a module, and spend an attempt, when a quick check sits before the
 content it tests or all checks are grouped at the end, when a check reuses the lesson's own
-scenario, or when a term or abbreviation appears before it is marked or explained, including inside
+scenario, when a quiz question repeats a quick check of any module, or when a term or abbreviation appears before it is marked or explained, including inside
 a glossary definition.
 
 ## When sources are out of reach

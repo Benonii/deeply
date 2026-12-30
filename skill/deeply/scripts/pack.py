@@ -85,8 +85,11 @@ def report_code(pack):
 
 def report_quiz(pack):
     quizzes = list_blocks(pack, lambda block: block.get("type") == "check")
+    quizzes += [(question.get("sectionId", "?"), question) for question in pack.get("quiz", [])]
     if not quizzes:
-        print("this pack has no check block, so it cannot pass the quiz checks", file=sys.stderr)
+        print("this pack has no quiz questions, so it cannot pass the quiz checks", file=sys.stderr)
+    if not pack.get("quiz"):
+        print("this pack has no quiz list, so submit_module will refuse it", file=sys.stderr)
     for position, (section, block) in enumerate(quizzes, start=1):
         print(f"quiz {position} in section {section}, concept {block.get('conceptId', 'none')}")
         print(f"  {block.get('q', '')}")

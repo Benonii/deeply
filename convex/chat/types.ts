@@ -21,6 +21,8 @@ export interface ChatToolContext {
 
 export type SubCourseSource = Pick<ChatToolContext, 'course' | 'pane' | 'learnerCourseId'>;
 
+export type SubCourseOfferSource = SubCourseSource & Pick<ChatToolContext, 'actionContext' | 'userId'>;
+
 export type SubCourseRequest = z.infer<typeof startSubCourseInput>;
 
 export interface ChatCourseRequestBrief {
@@ -150,4 +152,9 @@ export interface CaptionRequest {
   image: ChatImageContent;
   attempt: number;
   ownerId: string;
+}
+
+export interface ChatOpening {
+  ownerId: string;
+  text: string;
 }

@@ -3,7 +3,7 @@ import { v } from 'convex/values';
 import { COURSE_REQUEST_STAGES } from './courseRequests';
 
 import type { Doc, Id } from '../_generated/dataModel';
-import type { QueryCtx } from '../_generated/server';
+import type { MutationCtx, QueryCtx } from '../_generated/server';
 import type { CourseCardFilter, CourseCardStatus, CoursePickup } from './types';
 import type { CourseCardView, CourseModuleProgress, CourseRequestProgress } from './types';
 import type { CourseRequestStage } from './types';
@@ -50,10 +50,7 @@ function readConceptIds(pack: unknown): string[] {
   return conceptIds.filter((entry): entry is string => typeof entry === 'string');
 }
 
-export async function readCourseModuleProgress(
-  context: QueryCtx,
-  courseId: Id<'courses'>
-): Promise<CourseModuleProgress> {
+async function countCourseModules(context: QueryCtx, courseId: Id<'courses'>): Promise<CourseModuleProgress> {
   const courseModules = await context.db
     .query('courseModules')
     .withIndex('by_course', (indexRange) => indexRange.eq('courseId', courseId))
@@ -67,6 +64,17 @@ export async function readCourseModuleProgress(
     ready: courseModules.filter((courseModule) => courseModule.status === 'ready').length,
     conceptCount: conceptIds.size
   };
+}
+
+export async function readCourseModuleProgress(
+  context: QueryCtx,
+  course: Doc<'courses'>
+): Promise<CourseModuleProgress> {
+  return course.moduleProgress ?? (await countCourseModules(context, course._id));
+}
+
+export async function saveCourseModuleProgress(context: MutationCtx, courseId: Id<'courses'>): Promise<void> {
+  await context.db.patch(courseId, { moduleProgress: await countCourseModules(context, courseId) });
 }
 
 export function readCourseText(course: Doc<'courses'>): { title: string; tagline: string } {
@@ -85,7 +93,7 @@ export function readCourseStatus(course: Doc<'courses'>): CourseCardStatus {
 }
 
 function isWaitingForPickup(request: CourseRequestProgress): boolean {
-  return request.status === 'queued' && request.origin === 'chat';
+  return request.status === 'queued' && request.origin === 'chat' && request.size !== 'brief';
 }
 
 export function readRequestCardStatus(request: CourseRequestProgress): CourseCardStatus {
@@ -103,6 +111,8 @@ function readLinkedCourseStatus(request: Doc<'courseRequests'>, course: Doc<'cou
 
 export function readCoursePickup(request: Doc<'courseRequests'>): CoursePickup | null {
   if (request.isServerBuilt) return { kind: 'builtByDeeply' };
+  if (request.size === 'brief')
+    return request.status === 'published' || request.status === 'failed' ? null : { kind: 'writingBrief' };
   if (!isWaitingForPickup(request) || request.stepsDone.length > 0) return null;
   return { kind: 'waitingForClaude', serverBuildAt: request.serverBuildAt ?? null };
 }

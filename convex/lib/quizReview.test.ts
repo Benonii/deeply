@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { quizRepeatsExamples } from '../checks/quizRepeats/examples';
 import { writingGeneratorsModule } from './fixtures/pythonGeneratorsModules';
 import { listModuleQuestions } from './quiz';
 import { buildQuizReview, formatFallbackSummary, formatQuizReviewForModel } from './quizReview';
@@ -59,6 +60,17 @@ describe('buildQuizReview', () => {
     const perfect = buildQuizReview(attemptWith(true), writingGeneratorsModule);
     assert.deepEqual(perfect.reread, []);
     assert.equal(formatFallbackSummary(perfect), 'All 2 right. Nothing to reread in this module.');
+  });
+});
+
+describe('the review of a quiz taken before the module got a quiz list', () => {
+  it('still finds every answer', () => {
+    const { quiz } = quizRepeatsExamples.passing;
+    const withQuizList = { ...writingGeneratorsModule, quiz };
+    assert.deepEqual(
+      buildQuizReview(attemptWith(false), withQuizList),
+      buildQuizReview(attemptWith(false), writingGeneratorsModule)
+    );
   });
 });
 

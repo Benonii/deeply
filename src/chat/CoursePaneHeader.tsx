@@ -1,8 +1,7 @@
 import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 
-import { useChatRows } from './chatHooks';
-import { readListedParent } from './chatTree';
-import { readCourseIcon } from './courseIcons';
+import { useCourseIcon } from './chatHooks';
+import { useShortcutLabel } from '../lib/shortcutHooks';
 import { PaneCourseLinks } from './PaneCourseLinks';
 import { PaneIcon } from './PaneIcon';
 import { PaneModuleMenu } from './PaneModuleMenu';
@@ -10,7 +9,7 @@ import { PaneModuleSteps } from './PaneModuleSteps';
 import { PaneResources } from './PaneResources';
 import { usePaneControl } from './paneControl';
 import { readExpandedModulePath } from './paneParams';
-import { CourseColorPicker } from './CourseColorPicker';
+import { CourseMenuFooter } from './CourseMenuFooter';
 import { readCourseMarkColor } from '../engine/theme';
 
 import type { CSSProperties } from 'react';
@@ -26,8 +25,8 @@ interface CoursePaneHeaderProps {
 export const CoursePaneHeader = ({ course, index, onSelect, onClose }: CoursePaneHeaderProps) => {
   const expandedPath = readExpandedModulePath(course.base, course.modules[index]?.id ?? '');
   const { isChatDocked, toggleChatDock, activeRow } = usePaneControl();
-  const { rowsByID } = useChatRows();
-  const CourseIcon = readCourseIcon(course.title, readListedParent(activeRow, rowsByID)?.title);
+  const CourseIcon = useCourseIcon(activeRow, course.title);
+  const chatKeys = useShortcutLabel('toggle-chat');
   return (
     <header className="cpane-head">
       <span
@@ -43,18 +42,20 @@ export const CoursePaneHeader = ({ course, index, onSelect, onClose }: CoursePan
         label={course.title}
         className="cpane-title"
         onSelect={onSelect}
-        footer={<CourseColorPicker course={course} />}
+        footer={<CourseMenuFooter course={course} />}
       />
-      <PaneModuleSteps
-        index={index}
-        moduleCount={course.modules.length}
-        label={
-          <span className="cpane-count">
-            Module {index + 1} of {course.modules.length}
-          </span>
-        }
-        onSelect={onSelect}
-      />
+      {course.modules.length > 1 && (
+        <PaneModuleSteps
+          index={index}
+          moduleCount={course.modules.length}
+          label={
+            <span className="cpane-count">
+              Module {index + 1} of {course.modules.length}
+            </span>
+          }
+          onSelect={onSelect}
+        />
+      )}
       <div className="cpane-actions">
         <PaneResources modules={course.modules} />
         <button
@@ -62,7 +63,8 @@ export const CoursePaneHeader = ({ course, index, onSelect, onClose }: CoursePan
           type="button"
           aria-label={isChatDocked ? 'Hide the chat' : 'Show the chat'}
           aria-pressed={isChatDocked}
-          title={isChatDocked ? 'Hide the chat' : 'Show the chat'}
+          title={`${isChatDocked ? 'Hide the chat' : 'Show the chat'} (${chatKeys})`}
+          data-shortcut-id="toggle-chat"
           onClick={toggleChatDock}
         >
           {isChatDocked ? (

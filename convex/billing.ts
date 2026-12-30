@@ -1,6 +1,6 @@
 import { v } from 'convex/values';
-import { internal } from './_generated/api';
-import { action, internalQuery, query, type ActionCtx } from './_generated/server';
+import { components, internal } from './_generated/api';
+import { action, internalMutation, internalQuery, query, type ActionCtx } from './_generated/server';
 import { currentUser } from './auth';
 import { PLAN_NAMES, readPlan } from './lib/billingPolicy';
 import { requestPolar } from './lib/polarApi';
@@ -8,11 +8,12 @@ import { readPlanChange, readPlanProductIDs } from './lib/polarPlans';
 import { polarCheckout, polarCustomerSession } from './lib/polarValidators';
 import { plan } from './lib/validators';
 import { rateLimiter } from './rateLimits';
-import { getWallet } from './wallet';
+import { ensureWallet, getWallet } from './wallet';
 
 import type { BillingLinkResult, BillingWallet, CheckoutInput } from './lib/polarTypes';
 import type { PlanChange, PlanChangeResult, PlanProductIDs } from './lib/polarTypes';
 import type { PolarRequest } from './lib/polarTypes';
+import type { PlanOverrideResult } from './lib/types';
 
 const UNAVAILABLE_MESSAGE = 'Billing is unavailable right now. Try again shortly.';
 
@@ -164,5 +165,19 @@ export const openBillingPortal = action({
       },
       (body) => polarCustomerSession.safeParse(body).data?.customer_portal_url
     );
+  }
+});
+
+export const setPlanByEmail = internalMutation({
+  args: { email: v.string(), plan },
+  handler: async (context, { email, plan: target }): Promise<PlanOverrideResult> => {
+    const user = await context.runQuery(components.betterAuth.adapter.findOne, {
+      model: 'user',
+      where: [{ field: 'email', value: email.trim().toLowerCase() }]
+    });
+    if (!user) return { kind: 'missing' };
+    const wallet = await ensureWallet(context, String(user._id));
+    await context.db.patch(wallet._id, { plan: target });
+    return { kind: 'set', plan: target };
   }
 });

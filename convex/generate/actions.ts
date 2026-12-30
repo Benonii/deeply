@@ -7,7 +7,9 @@ import { makeBrandMonochrome } from '../lib/brandContrast';
 import { fetchRepoContext, MONOCHROME_HINT, numbered, RepoError } from './github';
 import { resolveCodeReference, type RepoContext, type RepoFile } from './github';
 import { MAX_RETRIES } from '../checks/runner';
+import { lintQuizLength } from '../lib/quizList';
 import { checkModuleCodeLogic } from './codeLogicNotes';
+import { leaveOutModuleRepeats, listModuleRepeatNotes, readFinishedModules } from './quizRepeatNotes';
 import { GenerationError, generateJson } from './llm';
 import { fakeChallenges, fakeModule, fakePlan, isFake } from './fake';
 import { challengesPrompt, modulePrompt, planPrompt } from './prompts';
@@ -148,9 +150,15 @@ export const writeModule = internalAction({
               files: fileText
             }),
             schema: ModuleOutput,
-            lint: async (pack) => [
+            lint: async (pack, isLastAttempt) => [
               ...lintModule(pack, new Set(pack.codeRefs.map((codeReference) => codeReference.id))),
-              ...(await checkModuleCodeLogic(actionContext, pack))
+              ...(await checkModuleCodeLogic(actionContext, pack)),
+              ...lintQuizLength(pack),
+              ...listModuleRepeatNotes(
+                pack,
+                await readFinishedModules(actionContext, courseId, moduleNumber),
+                isLastAttempt
+              )
             ],
             attempts: MAX_RETRIES + 1
           })
@@ -173,12 +181,14 @@ export const writeModule = internalAction({
       );
       const errs = lintModule(pack, new Set(Object.keys(refs)));
       if (errs.length) throw new GenerationError(errs.slice(0, 3).join('; '));
+      const trimmed = leaveOutModuleRepeats(pack, await readFinishedModules(actionContext, courseId, moduleNumber));
       await actionContext.runMutation(internal.generate.state.moduleResult, {
         courseId,
         n: moduleNumber,
-        pack,
+        pack: trimmed.pack,
         codeRefs: repo ? refs : undefined,
-        dropped
+        dropped,
+        leftOut: trimmed.leftOut
       });
     } catch (error) {
       await actionContext.runMutation(internal.generate.state.moduleResult, {

@@ -3,7 +3,8 @@ import type { z } from 'zod';
 import type { Infer, ObjectType } from 'convex/values';
 
 import type { Doc, Id } from '../_generated/dataModel';
-import type { drawChartInput, drawDiagramInput } from '../chat/validators';
+import type { drawChartInput, drawDiagramInput, drawTableInput } from '../chat/validators';
+import type { CoursePageHit } from '../courseSearch/types';
 import type { courseCardFilter } from './courseCards';
 import type { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './courseRequests';
 import type { courseRequestFields } from './courseRequests';
@@ -29,6 +30,16 @@ export interface TermReference {
   id: string;
   display: string;
 }
+
+export type InlineToken =
+  | { kind: 'text'; text: string }
+  | { kind: 'code'; text: string }
+  | { kind: 'bold'; text: string }
+  | { kind: 'emphasis'; text: string }
+  | { kind: 'citation'; text: string }
+  | { kind: 'term'; text: string; termId: string }
+  | { kind: 'definition'; text: string; definition: string }
+  | { kind: 'link'; text: string; href: string };
 
 export interface DefinitionReference {
   display: string;
@@ -83,6 +94,8 @@ export interface CourseRequestView {
   updatedAt: number;
   parent: ParentCourseView | null;
   isServerBuilt: boolean;
+  size: 'brief' | null;
+  material: string | null;
 }
 
 export type CourseModuleStatus = 'pending' | 'writing' | 'ready' | 'failed';
@@ -93,6 +106,30 @@ export interface CourseModuleView {
   status: CourseModuleStatus;
   attempts: number;
   isUnverified: boolean;
+}
+
+export interface ModuleMarkdownSource {
+  n: number;
+  title: string;
+  summary: string;
+  status: CourseModuleStatus;
+  isUnverified?: boolean;
+  pack?: ModulePack;
+}
+
+export interface OwnedCourseSummary {
+  slug: string;
+  title: string;
+  status: string;
+  readyModuleCount: number;
+  moduleCount: number;
+}
+
+export interface CourseMarkdownSource {
+  title: string;
+  tagline: string;
+  summary: string;
+  modules: ModuleMarkdownSource[];
 }
 
 export interface EngineCourseView {
@@ -144,7 +181,7 @@ export type FinishAttemptResult =
   | { status: 'unknownModule' };
 
 export type SaveResearchResult =
-  | { status: 'saved' }
+  | { status: 'saved'; size: 'brief' | null }
   | { status: 'unknownRequest' }
   | { status: 'serverBuilt' }
   | { status: 'wrongStage'; stage: CourseRequestStatus };
@@ -207,6 +244,7 @@ export type CourseCardStatus =
 export interface CourseRequestProgress {
   status: CourseRequestStatus;
   origin: CourseRequestOrigin;
+  size?: 'brief';
   error?: string;
 }
 
@@ -232,6 +270,16 @@ export interface CourseCardView {
 
 export type CreateCourseRequestOutcome =
   | { kind: 'created'; requestId: string; topic: string; chatId: string; isInNewChat: boolean }
+  | { kind: 'rejected'; problem: string };
+
+export type OfferCourseOutcome =
+  | { kind: 'offered'; topic: string; goal?: string }
+  | { kind: 'rejected'; problem: string };
+
+export type OfferNewChatOutcome = { kind: 'offered'; question: string } | { kind: 'rejected'; problem: string };
+
+export type StartOfferedCourseOutcome =
+  | { kind: 'started'; requestId: string; chatId: string; isInNewChat: boolean }
   | { kind: 'rejected'; problem: string };
 
 export type CourseRequestFields = ObjectType<typeof courseRequestFields>;
@@ -317,7 +365,8 @@ export interface SubCourseProposal {
 }
 
 export type ProposeSubCourseOutcome =
-  | ({ kind: 'proposed' } & SubCourseProposal)
+  | ({ kind: 'proposed'; otherCourses?: 'noMatch' } & SubCourseProposal)
+  | { kind: 'covered'; match: CoursePageHit; proposal: SubCourseProposal }
   | { kind: 'rejected'; problem: string };
 
 export interface SubCourseLineData {
@@ -371,7 +420,7 @@ export interface ChatQuoteData {
 
 export type TurnInput =
   | { kind: 'accepted'; text: string; imageIds: string[]; quotes: ChatQuoteData[] }
-  | { kind: 'rejected'; status: 400 | 413; message: string };
+  | { kind: 'rejected'; status: 400; message: string };
 
 export type QuoteReading = { kind: 'read'; quotes: ChatQuoteData[] } | { kind: 'rejected'; message: string };
 
@@ -450,6 +499,10 @@ export interface ChatListRow extends ChatSummary {
   course: ChatCourseState | null;
 }
 
+export interface SubCourseListRow extends ChatListRow {
+  topic: string;
+}
+
 export interface ChatWithMessages {
   chat: ChatSummary;
   messages: UIMessage[];
@@ -461,7 +514,56 @@ export type DrawDiagramOutcome = { kind: 'drawn' } | { kind: 'rejected'; problem
 
 export type ChatChart = z.infer<typeof drawChartInput>;
 
-export type PlacedDiagramNode = ChatDiagram['nodes'][number] & { column: number; row: number };
+export type ChatTable = z.infer<typeof drawTableInput>;
+
+export type ChatTableCell = ChatTable['rows'][number][number];
+
+export interface DrawableDiagramNode {
+  id: string;
+  label: string;
+  sub?: string;
+  tone?: FlowNode['tone'];
+  column?: number;
+  row?: number;
+}
+
+export interface DrawableDiagram {
+  title: string;
+  caption?: string;
+  nodes: DrawableDiagramNode[];
+  edges: FlowEdge[];
+  steps: FlowStep[];
+}
+
+export interface DiagramCell {
+  column: number;
+  row: number;
+}
+
+export type DiagramPlacement = Map<string, DiagramCell>;
+
+export interface DiagramColumns {
+  nodeWidth: number;
+  gap: number;
+}
+
+export interface DiagramFrame {
+  width: number;
+  sideMargin: number;
+  topMargin: number;
+}
+
+export interface DiagramArrangement {
+  placement: DiagramPlacement;
+  splitCount: number;
+  isRearranged: boolean;
+}
+
+export interface ChatDiagramLayout {
+  nodes: FlowNode[];
+  width: number;
+  height: number;
+}
 
 export interface ShowCoursesOutcome {
   kind: 'listed';
@@ -949,7 +1051,10 @@ export type ServerBuildOutcome =
   | { kind: 'claimed' }
   | { kind: 'missing' };
 
-export type CoursePickup = { kind: 'waitingForClaude'; serverBuildAt: number | null } | { kind: 'builtByDeeply' };
+export type CoursePickup =
+  | { kind: 'waitingForClaude'; serverBuildAt: number | null }
+  | { kind: 'builtByDeeply' }
+  | { kind: 'writingBrief' };
 
 export interface FlowNode {
   id: string;
@@ -959,6 +1064,8 @@ export interface FlowNode {
   y: number;
   w?: number;
   h?: number;
+  labelLines?: string[];
+  subLines?: string[];
   tone?: 'yellow' | 'red' | 'purple' | 'plain';
   code?: string[];
 }
@@ -1026,6 +1133,7 @@ export interface FlowPortRequest {
   farBox: FlowNodeBox;
   baseOffset: number;
   order: number;
+  slot: string;
 }
 
 export interface FlowLabelPlacement {
@@ -1039,6 +1147,10 @@ export interface FlowLabelCandidate {
   placement: FlowLabelPlacement;
   box: FlowBox;
   baseCost: number;
+}
+
+export interface FlowRouteOptions {
+  joinsPlainArrows: boolean;
 }
 
 export interface RoutedFlowEdge {
@@ -1059,7 +1171,27 @@ export interface LabelledDiagramShape extends DiagramShape {
   edges: { id: string; from: string; to: string; label?: string }[];
 }
 
+export type DiagramBox = Pick<FlowNode, 'id' | 'label' | 'sub'>;
+
+export type DiagramArrow = Pick<FlowEdge, 'from' | 'to' | 'label'>;
+
 export type FlowBlock = Extract<Block, { type: 'flow' }>;
+
+export type CalloutBlock = Extract<Block, { type: 'callout' }>;
+
+export type CompareBlock = Extract<Block, { type: 'compare' }>;
+
+export type CheckBlock = Extract<Block, { type: 'check' }>;
+
+export type KeyTerm = Extract<Block, { type: 'keyterms' }>['terms'][number];
+
+export type TermNames = ReadonlyMap<string, string>;
+
+export interface TitledStep {
+  title: string;
+  text: string;
+  holds?: { claim: string }[];
+}
 
 export type CodeDiagram = NonNullable<CodeLogic['diagram']>;
 
@@ -1176,3 +1308,5 @@ export interface RewriteRequest {
 }
 
 export type ProfilePhotoSaveResult = { kind: 'saved'; url: string } | { kind: 'rejected'; message: string };
+
+export type PlanOverrideResult = { kind: 'set'; plan: Plan } | { kind: 'missing' };

@@ -1,6 +1,8 @@
 import { CODE_LOGIC_RULE, codeLogicPrompt } from '../checks/codeLogic/prompt';
 import { readableNamesRule } from '../checks/readableNames/prompt';
-import { EXPLAIN_BACK_RULE, PLAIN_PROSE_RULE, QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE } from '../lib/writingRules';
+import { describeQuizLength } from '../lib/quizList';
+import { EXPLAIN_BACK_RULE, PLAIN_PROSE_RULE } from '../lib/writingRules';
+import { QUIZ_LIST_RULE, QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE } from '../lib/writingRules';
 
 export const SYSTEM = `You write "Deeply" courses: interactive, technically deep explanations of how a system or concept actually works, for strong engineers who want to become experts in a few hours.
 
@@ -65,10 +67,17 @@ const BLOCK_SHAPE = `Block (one of):
 export const MODULE_SHAPE = `{
   "id": string, "n": number, "title": string, "kicker": string, "minutes": number, "summary": string,
   "sections": [ { "id": string (kebab-case), "title": string, "blocks": Block[] } ],   // 6-10 sections
+  "quiz": QuizQuestion[],           // the module quiz, ${describeQuizLength()}
   "codeRefs": RefRequest[]          // repo courses only, else []
 }
 
 ${BLOCK_SHAPE}
+
+QuizQuestion = {
+  "id": string (kebab-case, unique in this module),
+  "sectionId": string,               // id of the section that teaches the answer
+  "q": string, "options": string[] (3-4), "answer": index, "explain": string
+}
 
 RefRequest = {                       // a pointer to real code in the repository; the code itself is copied by our system
   "id": string,                      // e.g. "store.commit"; referenced from flow node/edge "code" arrays
@@ -84,6 +93,7 @@ export const MODULE_RULES = `Module requirements:
 - At least 2 "flow" blocks, each with 5-8 steps, showing real step-by-step data flow.
 - At least 3 "check" blocks; wrong options must be plausible misconceptions.
 - ${QUIZ_PLACEMENT_RULE}
+- ${QUIZ_LIST_RULE}
 - ${QUIZ_TRANSFER_RULE}
 - ${EXPLAIN_BACK_RULE}
 - Explain every term of art and abbreviation in plain words the first time it appears, never after its first use.

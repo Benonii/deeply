@@ -1,4 +1,5 @@
-import type { MouseEvent } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import type { z } from 'zod';
 import type { Attachment, CreateAttachment, RemoteThreadListAdapter } from '@assistant-ui/react';
 import type { MessageStatus } from '@assistant-ui/react';
@@ -7,17 +8,18 @@ import type { Block, Challenge, ModulePack } from '../convex/lib/courseSchema';
 import type { CodeLogic } from '../convex/lib/courseSchema';
 import type { ConceptActivityDetail, ConceptActivityInput } from '../convex/lib/types';
 import type { ConceptActivityRow, MasteryRow, QuickCheckAnswerRow } from '../convex/lib/types';
-import type { ChatDiagram, ChatListRow, PanePosition } from '../convex/lib/types';
+import type { DrawableDiagram, ChatListRow, PanePosition } from '../convex/lib/types';
 import type { QuizQuestion, QuizResult } from '../convex/lib/types';
 import type { SubCourseProposal } from '../convex/lib/types';
-import type { ChatChart, ChatImageMediaType } from '../convex/lib/types';
+import type { CoursePageHit } from '../convex/courseSearch/types';
+import type { ChatChart, ChatImageMediaType, ChatTable } from '../convex/lib/types';
 import type { PaidPlan, Plan, SpendDecision, SpendingSummary as SpendingView } from '../convex/lib/types';
 import type { CodeSegment } from '../convex/lib/types';
 import type { CodeDiagram, CodeDiagramMessage } from '../convex/lib/types';
 import type { RunnableLanguage } from '../convex/lib/types';
 import type { GradeResult } from '../convex/player/types';
 import type { realtimeServerEventSchema } from './lib/validators';
-import type { ShellCourse } from './platform/model';
+import type { ShellCourse, ShellModule } from './platform/model';
 
 export interface GeneratedCourseMeta {
   title?: string;
@@ -105,17 +107,8 @@ export type ProseBlock =
   | { kind: 'heading'; text: string }
   | { kind: 'paragraph'; text: string }
   | { kind: 'unordered'; entries: string[] }
-  | { kind: 'ordered'; entries: string[]; start: number };
-
-export type InlineToken =
-  | { kind: 'text'; text: string }
-  | { kind: 'code'; text: string }
-  | { kind: 'bold'; text: string }
-  | { kind: 'emphasis'; text: string }
-  | { kind: 'citation'; text: string }
-  | { kind: 'term'; text: string; termId: string }
-  | { kind: 'definition'; text: string; definition: string }
-  | { kind: 'link'; text: string; href: string };
+  | { kind: 'ordered'; entries: string[]; start: number }
+  | { kind: 'table'; header: string[] | null; rows: string[][] };
 
 export type CodeBlockData = Extract<Block, { type: 'code' }>;
 
@@ -435,7 +428,8 @@ export interface PaneControl {
   closePane: () => void;
   isChatDocked: boolean;
   toggleChatDock: () => void;
-  openDiagram: ((diagram: ChatDiagram) => void) | null;
+  showChatDock: () => void;
+  openDiagram: ((diagram: DrawableDiagram) => void) | null;
 }
 
 export interface PaneSectionRequest {
@@ -443,12 +437,14 @@ export interface PaneSectionRequest {
   moduleId: string;
   sectionId: string;
   blockIndex?: number | null;
+  isInQuiz?: boolean;
 }
 
 export interface PaneSectionTarget {
   moduleId: string;
   sectionId: string;
   blockIndex: number | null;
+  isInQuiz: boolean;
   requestedAt: number;
 }
 
@@ -592,7 +588,8 @@ export type PaneIconName =
   | 'deeper'
   | 'plus'
   | 'camera'
-  | 'send';
+  | 'send'
+  | 'download';
 
 export type CourseChatState =
   | { kind: 'offline' }
@@ -670,6 +667,10 @@ export interface SubCourseConfirmRequest {
   proposal: SubCourseProposal;
 }
 
+export type CourseOfferDecision =
+  | { kind: 'started'; requestId: string; chatId: string; isInNewChat: boolean }
+  | { kind: 'declined' };
+
 export type SubCourseDecision = { kind: 'started'; chatId: string } | { kind: 'cancelled' };
 
 export type SubCourseStartState = { kind: 'idle' } | { kind: 'starting' } | { kind: 'problem'; message: string };
@@ -713,6 +714,20 @@ export interface ChartSelectionProps {
   visibleSeriesIndexes: number[];
   selectedIndex: number | null;
   onSelect: (categoryIndex: number) => void;
+}
+
+export interface DrawnTableProps {
+  table: ChatTable;
+}
+
+export interface TableCellTextProps {
+  text: string | null;
+}
+
+export interface TableArrowsProps {
+  hasMoreBefore: boolean;
+  hasMoreAfter: boolean;
+  onScroll: (direction: -1 | 1) => void;
 }
 
 export interface ImageSize {
@@ -853,6 +868,13 @@ export interface VoiceRecordingOptions {
 
 export type ChatDeleteStep = { kind: 'confirm' } | { kind: 'choose'; subCourseCount: number };
 
+export type ChatHeaderDialog = 'rename' | 'delete';
+
+export type ChatRename =
+  | { kind: 'changed'; title: string }
+  | { kind: 'unchanged' }
+  | { kind: 'rejected'; problem: string };
+
 export interface SubCourseChoiceLabels {
   question: string;
   deleteLabel: string;
@@ -880,3 +902,101 @@ export interface ReplyNoticeInput {
 }
 
 export type ReplyProblem = { kind: 'cut off'; message: string } | { kind: 'server'; message: string };
+
+export interface ChatPage {
+  title: string;
+  content: ReactNode;
+}
+
+export type CourseFilter = 'all' | 'started' | 'fresh' | 'finished';
+
+export type CourseSort = 'opened' | 'progress' | 'name';
+
+export interface CourseEntry {
+  row: ChatListRow;
+  subCourses: ChatListRow[];
+}
+
+export interface ShownCourseEntry extends CourseEntry {
+  visibleSubCourses: ChatListRow[];
+  hasSubCourseMatch: boolean;
+}
+
+export interface CourseOption<Key extends string> {
+  key: Key;
+  label: string;
+}
+
+export interface SnippetPart {
+  text: string;
+  isMatch: boolean;
+}
+
+export type CourseHitsStatus = 'idle' | 'searching' | 'searched' | 'rateLimited' | 'failed';
+
+export interface CourseHitsState {
+  hits: CoursePageHit[];
+  status: CourseHitsStatus;
+}
+
+export interface FinishedCourseSearch {
+  query: string;
+  hitsState: CourseHitsState;
+}
+
+export type ShortcutID =
+  | 'new-chat'
+  | 'open-palette'
+  | 'toggle-sidebar'
+  | 'show-shortcuts'
+  | 'toggle-course'
+  | 'toggle-chat'
+  | 'next-module'
+  | 'previous-module'
+  | 'toggle-resources';
+
+export type ShortcutPlace = 'Anywhere' | 'In a course';
+
+export interface Shortcut {
+  id: ShortcutID;
+  key: string;
+  label: string;
+  place: ShortcutPlace;
+  worksWithShift?: boolean;
+}
+
+export type ShortcutKeyPress = Pick<
+  KeyboardEvent,
+  'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'isComposing'
+>;
+
+export type ShortcutHandlers = Partial<Record<ShortcutID, (() => void) | undefined>>;
+
+export interface PaletteEntry {
+  id: string;
+  title: string;
+  Icon: LucideIcon;
+  detail?: string;
+  keywords?: string;
+  shortcutID?: ShortcutID;
+  run: () => void;
+}
+
+export interface PaletteGroup {
+  title: string;
+  entries: PaletteEntry[];
+}
+
+export interface PaletteCourse {
+  modules: ShellModule[];
+  moduleIndex: number | null;
+  onOpenModule: (index: number) => void;
+}
+
+export interface ToastOptions {
+  isTip?: boolean;
+}
+
+export interface ShownToast extends ToastOptions {
+  message: string;
+}

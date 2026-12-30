@@ -4,6 +4,7 @@ import { internalMutation, mutation, query } from './_generated/server';
 import { insertChat, loadChatForOwner, readOwnerId, toChatListRow } from './chats';
 import { insertRequest } from './courseRequests';
 import { rateLimiter } from './rateLimits';
+import { readSubCourseTopic } from './subCourseParents';
 import { listSubCourseChats, postSubCourseLine } from './subCourseRows';
 import { isAdminUser } from './lib/admin';
 import { readOwnedChat } from './lib/chats';
@@ -12,7 +13,7 @@ import { checkSubCourseStart, MISSING_CHAT_PROBLEM, NO_COURSE_PROBLEM } from './
 
 import type { Doc } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
-import type { ChatListRow, StartSubCourseOutcome, SubCourseStart } from './lib/types';
+import type { StartSubCourseOutcome, SubCourseListRow, SubCourseStart } from './lib/types';
 
 const HOUR_MILLISECONDS = 3_600_000;
 
@@ -81,13 +82,17 @@ export const startForOwner = internalMutation({
     startLimitedSubCourse(context, ownerId, start)
 });
 
+export async function toSubCourseListRow(context: QueryCtx, child: Doc<'chats'>): Promise<SubCourseListRow> {
+  return { ...(await toChatListRow(context, child)), topic: await readSubCourseTopic(context, child) };
+}
+
 export const list = query({
   args: { chatId: v.string() },
-  handler: async (context, { chatId }): Promise<ChatListRow[]> => {
+  handler: async (context, { chatId }): Promise<SubCourseListRow[]> => {
     const ownerId = await readOwnerId(context);
     const chat = ownerId ? await loadChatForOwner(context, ownerId, chatId) : null;
     if (!chat) return [];
     const children = await listSubCourseChats(context, chat._id);
-    return Promise.all(children.map((child) => toChatListRow(context, child)));
+    return Promise.all(children.map((child) => toSubCourseListRow(context, child)));
   }
 });

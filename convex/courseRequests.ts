@@ -1,16 +1,17 @@
 import { v } from 'convex/values';
 
-import { internalMutation, internalQuery } from './_generated/server';
-import { insertChat, loadChatForOwner } from './chats';
+import { internal } from './_generated/api';
+import { internalMutation, internalQuery, mutation } from './_generated/server';
+import { insertChat, loadChatForOwner, readOwnerId } from './chats';
 import { readRequestParent } from './subCourseParents';
 import { scheduleServerBuild } from './serverBuilds';
 import { hasCourse } from './lib/chats';
-import { courseRequestFields } from './lib/courseRequests';
+import { courseRequestFields, normalizeTopic, readGoalProblem, readTopicProblem } from './lib/courseRequests';
 
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
 import type { CourseRequestFields, CourseRequestPlacement, CourseRequestView } from './lib/types';
-import type { CourseRequestParent } from './lib/types';
+import type { CourseRequestParent, StartOfferedCourseOutcome } from './lib/types';
 
 const LIST_LIMIT = 25;
 
@@ -41,7 +42,9 @@ export async function toCourseRequestView(
     createdAt: request._creationTime,
     updatedAt: request.updatedAt,
     parent: await readRequestParent(context, request),
-    isServerBuilt: request.isServerBuilt === true
+    isServerBuilt: request.isServerBuilt === true,
+    size: request.size ?? null,
+    material: request.material ?? null
   };
 }
 
@@ -80,10 +83,13 @@ export async function insertRequest(
     origin: fields.origin,
     chatId,
     ...(parent ? { parent } : {}),
+    ...(fields.size ? { size: fields.size } : {}),
+    ...(fields.material ? { material: fields.material } : {}),
     updatedAt: Date.now()
   });
   await context.db.patch(chatId, { requestId, updatedAt: Date.now() });
-  await scheduleServerBuild(context, requestId, fields.origin);
+  if (fields.size === 'brief') await context.scheduler.runAfter(0, internal.briefEngine.build, { requestId });
+  else await scheduleServerBuild(context, requestId, fields.origin);
   return requestId;
 }
 
@@ -98,12 +104,39 @@ export const createForOwner = internalMutation({
   handler: async (context, fields): Promise<Id<'courseRequests'>> => (await placeInNewChat(context, fields)).requestId
 });
 
+async function placeInChat(
+  context: MutationCtx,
+  fields: CourseRequestFields,
+  chatId: string
+): Promise<CourseRequestPlacement> {
+  const chat = await loadChatForOwner(context, fields.ownerId, chatId);
+  if (!chat || hasCourse(chat)) return placeInNewChat(context, fields);
+  const requestId = await insertRequest(context, fields, chat._id);
+  return { requestId, chatId: chat._id, isInNewChat: false };
+}
+
 export const createInChat = internalMutation({
   args: { ...courseRequestFields, chatId: v.string() },
-  handler: async (context, { chatId, ...fields }): Promise<CourseRequestPlacement> => {
-    const chat = await loadChatForOwner(context, fields.ownerId, chatId);
-    if (!chat || hasCourse(chat)) return placeInNewChat(context, fields);
-    const requestId = await insertRequest(context, fields, chat._id);
-    return { requestId, chatId: chat._id, isInNewChat: false };
+  handler: async (context, { chatId, ...fields }): Promise<CourseRequestPlacement> =>
+    placeInChat(context, fields, chatId)
+});
+
+export const startOffered = mutation({
+  args: { chatId: v.string(), topic: v.string(), goal: v.optional(v.string()) },
+  handler: async (context, { chatId, topic, goal }): Promise<StartOfferedCourseOutcome> => {
+    const ownerId = await readOwnerId(context);
+    if (!ownerId) return { kind: 'rejected', problem: 'Sign in to build a course.' };
+    const normalizedTopic = normalizeTopic(topic);
+    const normalizedGoal = goal?.trim() ?? '';
+    const problem = readTopicProblem(normalizedTopic) ?? readGoalProblem(normalizedGoal);
+    if (problem) return { kind: 'rejected', problem };
+    if (!(await loadChatForOwner(context, ownerId, chatId)))
+      return { kind: 'rejected', problem: 'That chat is not here.' };
+    const placement = await placeInChat(
+      context,
+      { ownerId, topic: normalizedTopic, ...(normalizedGoal ? { goal: normalizedGoal } : {}), origin: 'chat' },
+      chatId
+    );
+    return { kind: 'started', ...placement };
   }
 });

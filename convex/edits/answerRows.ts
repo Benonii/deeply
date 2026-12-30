@@ -1,5 +1,7 @@
+import { listBlockMoves } from '../lib/checkIdMoves';
 import { ModulePack } from '../lib/courseSchema';
 import { readQuizDraftId, readQuizSubjectId, sumConceptScores } from '../lib/quiz';
+import { moveSavedCheckAnswers } from './answerMoves';
 import { listChangedQuestionIds } from './answers';
 
 import type { MutationCtx } from '../_generated/server';
@@ -39,12 +41,16 @@ async function dropQuizAnswers(context: MutationCtx, change: ChangedModule, modu
   }
 }
 
-export async function dropChangedAnswers(context: MutationCtx, change: ChangedModule): Promise<void> {
+export async function matchSavedAnswers(context: MutationCtx, change: ChangedModule): Promise<void> {
   const before = ModulePack.safeParse(change.before);
   const after = ModulePack.safeParse(change.after);
   if (!before.success || !after.success) return;
-  const questionIds = listChangedQuestionIds(before.data, after.data);
-  if (questionIds.length === 0) return;
-  await deleteQuickCheckAnswers(context, change, questionIds);
-  await dropQuizAnswers(context, change, before.data.id, questionIds);
+  const moves = listBlockMoves(before.data, after.data);
+  const questionIds = listChangedQuestionIds(before.data, after.data).filter((questionId) => !moves.has(questionId));
+  if (questionIds.length > 0) {
+    await deleteQuickCheckAnswers(context, change, questionIds);
+    await dropQuizAnswers(context, change, before.data.id, questionIds);
+  }
+  const { ownerId, learnerCourseId } = change;
+  await moveSavedCheckAnswers(context, { ownerId, learnerCourseId, moves, shouldWrite: true });
 }

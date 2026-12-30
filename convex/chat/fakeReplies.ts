@@ -8,7 +8,9 @@ const PREVIEW_LENGTH = 220;
 
 const SUMMARY_LINE_LIMIT = 6;
 
-const FIXTURE_NOTE = 'This reply came from the offline fixture model.';
+export const FAKE_CHAT_TITLE = 'Named by the fixture model';
+
+export const FIXTURE_NOTE = 'This reply came from the offline fixture model.';
 
 export function readTag(text: string, tag: string): string {
   const match = new RegExp(`<${tag}[^>]*>\\n?([\\s\\S]*?)</${tag}>`).exec(text);
@@ -185,3 +187,46 @@ export const FAKE_CHART: ChatChart = {
     { name: '64-bit nonce', values: [0.001, 0.195, 39.347, 100, 100, 100, 100] }
   ]
 };
+
+export const FAKE_WEB_ANSWER =
+  'From the web: the thing works in three steps. It reads the input, checks it, then writes the result.';
+
+interface FakeCourseHit {
+  title: string;
+  courseTitle: string;
+  link: string;
+  moduleNumber?: number;
+}
+
+export function readFakeCourseHit(searchOutput: unknown): FakeCourseHit | null {
+  if (typeof searchOutput !== 'object' || searchOutput === null || !('hits' in searchOutput)) return null;
+  const { hits } = searchOutput as { hits: unknown };
+  if (!Array.isArray(hits)) return null;
+  const hit = hits.find(
+    (candidate): candidate is FakeCourseHit =>
+      typeof candidate === 'object' && candidate !== null && 'link' in candidate && candidate.kind === 'section'
+  );
+  return hit ?? null;
+}
+
+export function buildFakeCourseHitAnswer(hit: FakeCourseHit): string {
+  const label = hit.moduleNumber === undefined ? hit.courseTitle : `Module ${hit.moduleNumber} of ${hit.courseTitle}`;
+  return `Your course covers this in "${hit.title}". See [${label}](${hit.link}).`;
+}
+
+export const FAKE_WEB_RESULTS = [
+  {
+    title: 'How the thing works, explained',
+    url: 'https://docs.example.com/how-it-works',
+    snippet: 'The thing works in three steps: it reads the input, checks it, then writes the result.'
+  },
+  {
+    title: 'A short guide to the thing',
+    url: 'https://guide.example.org/the-thing',
+    snippet: 'Most people meet the thing when a write fails. The guide shows the three steps in order.'
+  }
+];
+
+export const FAKE_COURSE_OFFER_FOLLOW_UP = 'Want a course on this?';
+
+export const FAKE_NEW_SUBJECT_ANSWER = 'That is a different subject, so here is the short answer.';

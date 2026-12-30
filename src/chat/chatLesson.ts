@@ -2,9 +2,10 @@ import { useCallback, useMemo } from 'react';
 
 import { NO_LESSON } from '../engine/lesson';
 import { buildTermIndex } from '../engine/lessonIndex';
+import { useParentCourseLinks } from '../platform/generatedCourseHooks';
 import { usePaneControl } from './paneControl';
 import { openCourseLinkInPane } from './paneDom';
-import { usePaneCourse, useParentCourseLinks } from './paneHooks';
+import { usePaneCourse } from './paneHooks';
 import { formatPaneModuleParameter } from './paneParams';
 
 import type { MouseEvent } from 'react';

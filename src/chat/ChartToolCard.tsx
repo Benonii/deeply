@@ -1,42 +1,14 @@
 import { useState } from 'react';
 
-import { buildValueScale, formatChartValue, readLabelStride } from './chartScale';
+import { BAR_GROUP_SHARE, buildGeometry, CATEGORY_LABEL_OFFSET, PLOT_MARGIN, readCanvasHeight } from './chartGeometry';
+import { formatChartValue, readLabelStride } from './chartScale';
+import { stripChartMarkers } from './chartText';
 import { useContainerWidth } from './useContainerWidth';
 
 import type { PointerEvent } from 'react';
 import type { ToolCallMessagePartProps } from '@assistant-ui/react';
 import type { ChatChart, DrawDiagramOutcome } from '../../convex/lib/types';
 import type { ChartGeometry, ChartPartProps, ChartSelectionProps } from '../types';
-
-const COMPACT_WIDTH = 480;
-
-const COMPACT_HEIGHT = 220;
-
-const WIDE_HEIGHT = 280;
-
-const PLOT_MARGIN = { left: 46, right: 14, top: 14, bottom: 34 };
-
-const BAR_GROUP_SHARE = 0.72;
-
-const CATEGORY_LABEL_OFFSET = 18;
-
-function buildGeometry(chart: ChatChart, canvasWidth: number, canvasHeight: number, plottedValues: number[]) {
-  const scale = buildValueScale(plottedValues);
-  const plotWidth = canvasWidth - PLOT_MARGIN.left - PLOT_MARGIN.right;
-  const plotHeight = canvasHeight - PLOT_MARGIN.top - PLOT_MARGIN.bottom;
-  const slotWidth = plotWidth / chart.categories.length;
-  const geometry: ChartGeometry = {
-    plotWidth,
-    plotHeight,
-    plotBottom: PLOT_MARGIN.top + plotHeight,
-    slotWidth,
-    scale,
-    categoryCenter: (categoryIndex) => PLOT_MARGIN.left + slotWidth * (categoryIndex + 0.5),
-    valueHeight: (pointValue) =>
-      PLOT_MARGIN.top + plotHeight - ((pointValue - scale.bottom) / (scale.top - scale.bottom)) * plotHeight
-  };
-  return geometry;
-}
 
 function readCategoryAtPointer(event: PointerEvent<SVGSVGElement>, geometry: ChartGeometry, categoryCount: number) {
   const pointerLeft = event.clientX - event.currentTarget.getBoundingClientRect().left - PLOT_MARGIN.left;
@@ -141,7 +113,7 @@ const ChartCanvas = ({
   canvasWidth: number;
 }) => {
   const { chart, visibleSeriesIndexes, selectedIndex, onSelect } = selection;
-  const canvasHeight = canvasWidth < COMPACT_WIDTH ? COMPACT_HEIGHT : WIDE_HEIGHT;
+  const canvasHeight = readCanvasHeight(canvasWidth);
   const plottedValues = visibleSeriesIndexes.flatMap((seriesIndex) => chart.series[seriesIndex].values);
   const geometry = buildGeometry(chart, canvasWidth, canvasHeight, plottedValues);
   const selectAtPointer = (event: PointerEvent<SVGSVGElement>) => {
@@ -290,5 +262,5 @@ export const ChartToolCard = ({ args, result, status }: ToolCallMessagePartProps
       </div>
     );
   if (result?.kind !== 'drawn') return null;
-  return <DrawnChart chart={args} />;
+  return <DrawnChart chart={stripChartMarkers(args)} />;
 };

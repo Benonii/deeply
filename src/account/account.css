@@ -462,6 +462,11 @@
   text-decoration: none;
   cursor: pointer;
 }
+@media (hover: none) and (pointer: coarse) {
+  .acc-quick-shortcuts {
+    display: none;
+  }
+}
 .acc-quick-item:hover,
 .acc-quick-item:focus-visible {
   background: var(--panel);

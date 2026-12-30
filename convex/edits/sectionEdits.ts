@@ -1,5 +1,5 @@
 import { isTeachingBlock } from '../lib/quiz';
-import { describeMissingSection, describeSectionOutline, findSection } from './editText';
+import { describeMissingSection, findSection, refuseWithOutline } from './editText';
 import { describePreviousBlock, replaceSection, toCardBlock } from './editText';
 import { findFirstChangedIndex } from './blockDiff';
 
@@ -12,13 +12,6 @@ const FIXED_BLOCK_TYPES = new Set<Block['type']>(['check', 'explainback', 'video
 type ResolvedBlocks =
   | { kind: 'resolved'; blocks: Block[]; keptIndexes: Set<number> }
   | { kind: 'refused'; problem: string };
-
-function refuseWithOutline(problem: string, section: Section): PackEditBuild {
-  return {
-    kind: 'refused',
-    problem: `${problem}\nThe blocks of "${section.title}" now:\n${describeSectionOutline(section)}`
-  };
-}
 
 type ReferencedBlockInput = Extract<SectionBlockInput, { type: 'keep' | 'explainback' }>;
 

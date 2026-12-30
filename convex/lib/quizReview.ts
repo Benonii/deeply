@@ -1,6 +1,6 @@
 import { shorten } from '../checks/moduleText';
 import { QUIZ_REVIEW_PART_TYPE } from './chatParts';
-import { listModuleQuestions, readOptionLetter } from './quiz';
+import { listEveryQuestion, readOptionLetter } from './quiz';
 
 import type { ModulePack } from './courseSchema';
 import type { QuizAttemptView, QuizQuestion, QuizReview } from './types';
@@ -35,7 +35,7 @@ function listRereadSections(reviewItems: QuizReviewItem[]): QuizReviewSection[] 
 }
 
 export function buildQuizReview(attempt: QuizAttemptView, pack: ModulePack, summary = ''): QuizReview {
-  const questionById = new Map(listModuleQuestions(pack).map((question) => [question.id, question]));
+  const questionById = new Map(listEveryQuestion(pack).map((question) => [question.id, question]));
   const reviewItems = attempt.answers.flatMap((answer) => {
     const question = questionById.get(answer.questionId);
     return question ? [toReviewItem(question, answer.choice, answer.isCorrect)] : [];

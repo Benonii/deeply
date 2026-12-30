@@ -53,6 +53,8 @@ describe('a course edit card', () => {
       }
     };
     assert.deepEqual(readEditPlace(saved), { moduleNumber: 3, moduleId: 'keys', sectionId: 'hkdf', blockIndex: 4 });
+    const inQuiz = { ...saved.change, location: { ...saved.change.location, blockIndex: null, isInQuiz: true } };
+    assert.equal(readEditPlace({ ...saved, change: inQuiz })?.isInQuiz, true);
     assert.equal(readEditSummary(saved), 'Added 1 paragraph');
   });
 });

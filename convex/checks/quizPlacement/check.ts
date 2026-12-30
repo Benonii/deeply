@@ -97,7 +97,7 @@ function checkQuizPlacement(input: CheckInput): CheckOutcome {
   const notes = [
     ...(grouping.length > 0
       ? [
-          'quick checks go inline: put each check block right after the paragraphs that teach what it tests, and never group them in a closing section; the module quiz at the end is built from them'
+          'quick checks go inline: put each check block right after the paragraphs that teach what it tests, and never group them in a closing section; the module quiz has its own list'
         ]
       : []),
     ...coverage.map(

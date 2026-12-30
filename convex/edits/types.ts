@@ -5,10 +5,10 @@ import type { Id } from '../_generated/dataModel';
 import type { ActionCtx } from '../_generated/server';
 import type { CheckResult } from '../checks/types';
 import type { ConceptMap } from '../lib/conceptMapSchema';
-import type { Block, ModulePack, Section } from '../lib/courseSchema';
+import type { Block, GlossaryTerm, ModulePack, ModuleQuizQuestion, Section } from '../lib/courseSchema';
 import type { addExampleInput, addTermInput, fixCodeSampleInput } from './validators';
 import type { courseEditStatus, courseEditTool, fixQuizQuestionInput, rewriteSectionInput } from './validators';
-import type { sectionBlock } from './validators';
+import type { sectionBlock, splitSectionInput } from './validators';
 
 export type CourseEditTool = Infer<typeof courseEditTool>;
 
@@ -25,6 +25,7 @@ export interface EditLocation {
   moduleId: string;
   sectionId: string;
   blockIndex: number | null;
+  isInQuiz?: boolean;
 }
 
 interface EditChangeBase {
@@ -38,6 +39,14 @@ export interface SectionChange extends EditChangeBase {
   titleAfter: string;
   before: CardBlock[];
   after: CardBlock[];
+}
+
+export interface SplitChange extends EditChangeBase {
+  kind: 'split';
+  oldSectionId: string;
+  oldTitle: string;
+  newTitle: string;
+  blocks: CardBlock[];
 }
 
 export interface ExampleChange extends EditChangeBase {
@@ -87,7 +96,13 @@ export interface TermChange extends EditChangeBase {
   firstUse: TermFirstUse;
 }
 
-export type EditChange = SectionChange | ExampleChange | CodeSampleChange | QuizQuestionChange | TermChange;
+export type EditChange =
+  | SectionChange
+  | SplitChange
+  | ExampleChange
+  | CodeSampleChange
+  | QuizQuestionChange
+  | TermChange;
 
 export interface LegacyEditChange {
   where: string;
@@ -124,11 +139,25 @@ export interface ChangeCounts {
 
 export type RewriteSectionInput = z.infer<typeof rewriteSectionInput>;
 
+export type SplitSectionInput = z.infer<typeof splitSectionInput>;
+
 export type AddExampleInput = z.infer<typeof addExampleInput>;
 
 export type FixCodeSampleInput = z.infer<typeof fixCodeSampleInput>;
 
 export type FixQuizQuestionInput = z.infer<typeof fixQuizQuestionInput>;
+
+export type QuestionPlace = NonNullable<FixQuizQuestionInput['place']>;
+
+export type QuestionFields = Pick<ModuleQuizQuestion, 'q' | 'options' | 'answer' | 'explain'>;
+
+export interface EditableQuestion {
+  place: QuestionPlace;
+  position: number;
+  fields: QuestionFields;
+  location: EditLocation;
+  replace: (fields: QuestionFields) => ModulePack;
+}
 
 export type AddTermInput = z.infer<typeof addTermInput>;
 
@@ -136,6 +165,7 @@ export type SectionBlockInput = z.infer<typeof sectionBlock>;
 
 export type CourseEditInput =
   | { tool: 'rewrite_section'; input: RewriteSectionInput }
+  | { tool: 'split_section'; input: SplitSectionInput }
   | { tool: 'add_example'; input: AddExampleInput }
   | { tool: 'fix_code_sample'; input: FixCodeSampleInput }
   | { tool: 'fix_quiz_question'; input: FixQuizQuestionInput }
@@ -146,13 +176,27 @@ export interface OpenModule {
   sectionId: string | null;
 }
 
-export type PackEditBuild =
-  | { kind: 'built'; pack: ModulePack; change: EditChange }
-  | { kind: 'refused'; problem: string };
+export interface BuiltEdit {
+  kind: 'built';
+  pack: ModulePack;
+  change: EditChange;
+}
+
+export type PackEditBuild = BuiltEdit | { kind: 'refused'; problem: string };
 
 export interface EditCheckReport {
   checkResults: CheckResult[];
   lintProblems: string[];
+}
+
+export interface CourseContext {
+  termsTaughtEarlier: GlossaryTerm[];
+  otherModules: ModulePack[];
+}
+
+export interface MovedSection {
+  oldSectionId: string;
+  newSectionId: string;
 }
 
 export interface StoredModule {
@@ -183,6 +227,7 @@ export type CourseEditOutcome =
       moduleNumber: number;
       moduleTitle: string;
       change: EditChange;
+      blocksNow?: string;
     }
   | { kind: 'refused'; notes: string[]; triesLeft: number; message: string };
 

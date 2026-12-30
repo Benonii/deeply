@@ -4,7 +4,7 @@ import { askRow } from './player/validators';
 import { checkMode } from './checks/validators';
 import { courseEditStatus, courseEditTool } from './edits/validators';
 import { courseRequestOrigin, courseRequestStage, courseRequestStatus } from './lib/courseRequests';
-import { courseRequestParent } from './lib/courseRequests';
+import { courseRequestParent, courseSize } from './lib/courseRequests';
 import { chatImageMediaType, chatMemory, chatMessageRole } from './lib/validators';
 import { conceptActivityRow, quickCheckAnswerRow } from './lib/validators';
 import { conceptScore, masteryRow, quizAttemptAnswer } from './lib/validators';
@@ -96,10 +96,47 @@ export default defineSchema({
       v.union(v.literal('pending'), v.literal('writing'), v.literal('ready'), v.literal('failed'))
     ),
     parentCourseId: v.optional(v.string()),
-    retiredCourseId: v.optional(v.string())
+    retiredCourseId: v.optional(v.string()),
+    moduleProgress: v.optional(v.object({ total: v.number(), ready: v.number(), conceptCount: v.number() })),
+    size: v.optional(courseSize)
   })
     .index('by_slug', ['slug'])
     .index('by_owner', ['ownerId']),
+
+  courseSearchRows: defineTable({
+    ownerId: v.string(),
+    courseId: v.string(),
+    rowKey: v.string(),
+    kind: v.union(v.literal('course'), v.literal('section'), v.literal('term'), v.literal('claim')),
+    title: v.string(),
+    text: v.string(),
+    textHash: v.string(),
+    moduleNumber: v.optional(v.number()),
+    moduleId: v.optional(v.string()),
+    moduleTitle: v.optional(v.string()),
+    sectionId: v.optional(v.string()),
+    url: v.optional(v.string()),
+    embedding: v.optional(v.array(v.float64()))
+  })
+    .index('by_course', ['courseId', 'rowKey'])
+    .searchIndex('search_text', { searchField: 'text', filterFields: ['ownerId', 'courseId'] })
+    .vectorIndex('by_embedding', {
+      vectorField: 'embedding',
+      dimensions: 1536,
+      filterFields: ['ownerId', 'courseId']
+    }),
+
+  courseSearchSummaries: defineTable({
+    courseId: v.string(),
+    rows: v.array(
+      v.object({
+        rowID: v.id('courseSearchRows'),
+        rowKey: v.string(),
+        textHash: v.string(),
+        hasEmbedding: v.boolean()
+      })
+    )
+  }).index('by_course', ['courseId']),
 
   courseRequests: defineTable({
     ownerId: v.string(),
@@ -114,6 +151,8 @@ export default defineSchema({
     parent: v.optional(courseRequestParent),
     serverBuildAt: v.optional(v.number()),
     isServerBuilt: v.optional(v.boolean()),
+    size: v.optional(courseSize),
+    material: v.optional(v.string()),
     updatedAt: v.number()
   })
     .index('by_owner', ['ownerId'])

@@ -1,7 +1,7 @@
 import { TERM_MARK } from '../lib/lessonMarks';
 import { isTeachingBlock } from '../lib/quiz';
 import { listCodeVersions } from '../lib/codeVersions';
-import type { Block, ModulePack, Section } from '../lib/courseSchema';
+import type { Block, ModulePack, ModuleQuizQuestion, Section } from '../lib/courseSchema';
 import type { AuthoredCodeBlock, LinkTarget, PlacedBlock, QuizQuestion } from './types';
 import type { ReadingField } from './types';
 import type { RunnableCodeBlock, TextField, VideoTarget } from './types';
@@ -17,6 +17,7 @@ const KEYS_OUTSIDE_PROSE = new Set([
   'url',
   'conceptId',
   'conceptIds',
+  'sectionId',
   'type',
   'kind',
   'id',
@@ -69,8 +70,12 @@ export function listTeachingFields(pack: ModulePack): TextField[] {
     ]);
 }
 
+function readQuizPlace(pack: ModulePack, question: ModuleQuizQuestion): string {
+  return `${pack.id}/quiz ${question.id}`;
+}
+
 export function listReadingFields(pack: ModulePack): ReadingField[] {
-  return listPlacedBlocks(pack)
+  const lessonFields = listPlacedBlocks(pack)
     .filter((placed) => !BLOCKS_OUTSIDE_READING.has(placed.block.type))
     .flatMap((placed): ReadingField[] => {
       const { block, where } = placed;
@@ -81,6 +86,14 @@ export function listReadingFields(pack: ModulePack): ReadingField[] {
         ]);
       return collectStringsOutside(block, KEYS_OUTSIDE_READING).map((text) => ({ where, text, isKeyTerm: false }));
     });
+  const quizFields = listQuizFields(pack).map((field) => ({ ...field, isKeyTerm: false }));
+  return [...lessonFields, ...quizFields];
+}
+
+function listQuizFields(pack: ModulePack): TextField[] {
+  return (pack.quiz ?? []).flatMap((question) =>
+    collectProseStrings(question).map((text) => ({ where: readQuizPlace(pack, question), text }))
+  );
 }
 
 export function listSectionTextFields(section: Section): TextField[] {
@@ -100,7 +113,7 @@ export function listTextFields(pack: ModulePack): TextField[] {
   for (const term of pack.glossary ?? [])
     fields.push({ where: `${pack.id}/glossary ${term.id}`, text: `${term.term}: ${term.definition}` });
   for (const section of pack.sections) fields.push(...listSectionTextFields(section));
-  return fields;
+  return [...fields, ...listQuizFields(pack)];
 }
 
 export function listRunnableCodeBlocks(pack: ModulePack): RunnableCodeBlock[] {
@@ -141,7 +154,7 @@ export function listCodeBlocks(pack: ModulePack): AuthoredCodeBlock[] {
   return blocks;
 }
 
-export function listQuizQuestions(pack: ModulePack): QuizQuestion[] {
+export function listQuickChecks(pack: ModulePack): QuizQuestion[] {
   const questions: QuizQuestion[] = [];
   for (const section of pack.sections)
     for (const block of section.blocks) {
@@ -156,6 +169,26 @@ export function listQuizQuestions(pack: ModulePack): QuizQuestion[] {
       });
     }
   return questions;
+}
+
+export function listFinalQuiz(pack: ModulePack): QuizQuestion[] {
+  return (pack.quiz ?? []).map((question, index) => ({
+    position: index + 1,
+    where: readQuizPlace(pack, question),
+    question: question.q,
+    options: question.options,
+    answer: question.answer,
+    conceptId: question.conceptId
+  }));
+}
+
+export function listQuizQuestions(pack: ModulePack): QuizQuestion[] {
+  const quickChecks = listQuickChecks(pack);
+  const finalQuiz = listFinalQuiz(pack);
+  return [
+    ...quickChecks,
+    ...finalQuiz.map((question) => ({ ...question, position: quickChecks.length + question.position }))
+  ];
 }
 
 export function listVideoTargets(pack: ModulePack): VideoTarget[] {

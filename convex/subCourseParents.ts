@@ -27,7 +27,7 @@ export async function readRequestParent(
   return request.parent ? readParentCourse(context, request.ownerId, request.parent) : null;
 }
 
-async function readSubCourseTopic(context: QueryCtx, child: Doc<'chats'>): Promise<string> {
+export async function readSubCourseTopic(context: QueryCtx, child: Doc<'chats'>): Promise<string> {
   const request = child.requestId ? await context.db.get(child.requestId) : null;
   return request?.ownerId === child.ownerId ? request.topic : child.title;
 }

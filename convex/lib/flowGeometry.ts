@@ -12,7 +12,9 @@ export const NODE_LABEL_CHARACTER_WIDTH = measureTextWidth('x', NODE_LABEL_FONT_
 export const NODE_SUB_CHARACTER_WIDTH = 6.95;
 export const FLOW_CANVAS_PADDING = 10;
 export const FLOW_CANVAS_MINIMUM_WIDTH = 620;
-const NODE_TEXT_INSET = 14;
+export const NODE_TEXT_INSET = 14;
+export const NODE_LABEL_LINE_HEIGHT = 18;
+export const NODE_SUB_LINE_HEIGHT = 14;
 const CORNER_RADIUS = 10;
 const ALIGNMENT_TOLERANCE = 0.5;
 

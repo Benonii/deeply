@@ -2,6 +2,10 @@ import { v } from 'convex/values';
 import { internalMutation, internalQuery, type MutationCtx } from '../_generated/server';
 import { internal } from '../_generated/api';
 import { SERVER_COURSE_BUILD_MICROS } from '../lib/billingPolicy';
+import { findCourseChat } from '../chats';
+import { nameCourseChat } from '../chatTitleRows';
+import { scheduleCourseIndex } from '../courseSearch/indexing';
+import { saveCourseModuleProgress } from '../lib/courseCards';
 import { settleServerBuiltRequest } from '../lib/serverBuilds';
 import type { Doc, Id } from '../_generated/dataModel';
 
@@ -75,8 +79,11 @@ export const savePlan = internalMutation({
           attempts: 0
         });
       }
+      await saveCourseModuleProgress(mutationContext, courseId);
     }
     await mutationContext.db.patch(courseId, { meta, status: 'writing', challengesStatus: 'pending', context, repo });
+    const chat = course.ownerId ? await findCourseChat(mutationContext, course.ownerId, course.slug) : null;
+    await nameCourseChat(mutationContext, chat, { ...course, meta });
     await logEvent(
       mutationContext,
       courseId,
@@ -135,9 +142,10 @@ export const moduleResult = internalMutation({
     pack: v.optional(v.any()),
     codeRefs: v.optional(v.any()),
     error: v.optional(v.string()),
-    dropped: v.optional(v.number())
+    dropped: v.optional(v.number()),
+    leftOut: v.optional(v.array(v.string()))
   },
-  handler: async (context, { courseId, n: moduleNumber, pack, codeRefs, error, dropped }) => {
+  handler: async (context, { courseId, n: moduleNumber, pack, codeRefs, error, dropped, leftOut = [] }) => {
     const courseModule = await context.db
       .query('courseModules')
       .withIndex('by_course', (indexRange) => indexRange.eq('courseId', courseId).eq('n', moduleNumber))
@@ -145,7 +153,13 @@ export const moduleResult = internalMutation({
     const course = await context.db.get(courseId);
     if (!courseModule || !course || courseModule.status !== 'writing') return;
     if (pack) {
-      await context.db.patch(courseModule._id, { status: 'ready', pack, error: undefined });
+      await context.db.patch(courseModule._id, {
+        status: 'ready',
+        pack,
+        error: undefined,
+        ...(leftOut.length > 0 ? { unverified: true } : {})
+      });
+      await saveCourseModuleProgress(context, courseId);
       if (codeRefs && Object.keys(codeRefs).length) {
         const meta = course.meta ?? {};
         await context.db.patch(courseId, { meta: { ...meta, codeRefs: { ...(meta.codeRefs ?? {}), ...codeRefs } } });
@@ -158,6 +172,8 @@ export const moduleResult = internalMutation({
         courseId,
         `Module ${moduleNumber} ready: ${pack.title} (${pack.sections.length} sections${refsNote})`
       );
+      for (const question of leftOut)
+        await logEvent(context, courseId, `Module ${moduleNumber} left out a repeated question: ${question}`, 'warn');
     } else if ((courseModule.attempts ?? 1) < MAX_ATTEMPTS) {
       await context.db.patch(courseModule._id, { status: 'pending', error });
       await logEvent(context, courseId, `Module ${moduleNumber} failed, retrying: ${error}`, 'warn');
@@ -187,6 +203,7 @@ export const challengesResult = internalMutation({
       .collect();
     const failed = courseModules.filter((courseModule) => courseModule.status === 'failed').length;
     await context.db.patch(courseId, { status: 'ready' });
+    await scheduleCourseIndex(context, courseId);
     await publishBuiltCourse(context, course);
     await logEvent(
       context,

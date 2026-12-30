@@ -366,3 +366,44 @@
 .cedit.is-refused {
   border-color: color-mix(in oklab, var(--accent2) 45%, var(--line));
 }
+
+/* ---------------- chat: sources and course citations ---------------- */
+.chat-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.chat-source,
+.course-cite-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: var(--font-size-sm);
+  color: var(--fg2);
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.chat-source span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-source:hover,
+.course-cite-link:hover {
+  border-color: var(--line2);
+  color: var(--fg);
+}
+.course-cite-link {
+  padding: 1px 9px;
+  vertical-align: baseline;
+}

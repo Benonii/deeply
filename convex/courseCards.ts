@@ -19,7 +19,7 @@ async function readLinkedCourse(context: QueryCtx, courseId: Id<'courses'> | und
 
 async function buildRequestCard(context: QueryCtx, request: Doc<'courseRequests'>): Promise<CourseCardView> {
   const course = await readLinkedCourse(context, request.courseId);
-  const modules = course ? await readCourseModuleProgress(context, course._id) : null;
+  const modules = course ? await readCourseModuleProgress(context, course) : null;
   return toRequestCard(request, course, modules);
 }
 
@@ -40,7 +40,7 @@ async function readCards(context: QueryCtx, ownerId: string, filter: CourseCardF
   for (const request of requests) cards.push(await buildRequestCard(context, request));
   for (const course of courses) {
     if (linkedCourseIds.has(course._id)) continue;
-    cards.push(toCourseCard(course, await readCourseModuleProgress(context, course._id)));
+    cards.push(toCourseCard(course, await readCourseModuleProgress(context, course)));
   }
 
   return cards

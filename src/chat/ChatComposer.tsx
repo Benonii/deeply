@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { AuiIf, ComposerPrimitive, useAui } from '@assistant-ui/react';
 
 import { useSpending } from '../account/billingHooks';
+import { useMediaQuery } from '../lib/hooks';
 import { ChatComposerContext } from './ChatComposerContext';
 import { ComposerImageButton } from './ComposerImageButton';
 import { ComposerImageChip } from './ComposerImageChip';
@@ -16,10 +17,12 @@ import { ComposerVoiceStatus } from './ComposerVoiceStatus';
 import { useActiveChatId, useSendOnSecondEnter } from './chatHooks';
 import { useExplainBackAnswer } from './explainBackAnswer';
 import { useHasFailedImage } from './imageHooks';
+import { takePendingQuestion } from './pendingQuestion';
+import { FINE_POINTER_MEDIA_QUERY } from './layout';
 import { takeSignedOutDraft } from './signedOutDraft';
 import { PaneIcon } from './PaneIcon';
 import { usePaneReading } from './turnStore';
-import { useContainerWidth } from './useContainerWidth';
+import { useIsContainerNarrower } from './useContainerWidth';
 import { useVoiceDictation } from './voiceHooks';
 
 import type { FormEvent } from 'react';
@@ -42,11 +45,14 @@ const renderChip = ({ attachment }: { attachment: Attachment }) =>
 
 export const ChatComposer = () => {
   const spending = useSpending();
-  const reading = usePaneReading(useActiveChatId());
+  const activeChatId = useActiveChatId();
+  const reading = usePaneReading(activeChatId);
   const explainBack = useExplainBackAnswer();
   const hasFailedImage = useHasFailedImage();
   const sendOnSecondEnter = useSendOnSecondEnter();
-  const { containerReference: inputReference, containerWidth: inputWidth } = useContainerWidth<HTMLTextAreaElement>();
+  const hasFinePointer = useMediaQuery(FINE_POINTER_MEDIA_QUERY);
+  const { containerReference: inputReference, isNarrow } =
+    useIsContainerNarrower<HTMLTextAreaElement>(NARROW_INPUT_WIDTH);
   const voice = useVoiceDictation(inputReference);
   const aui = useAui();
 
@@ -56,7 +62,12 @@ export const ChatComposer = () => {
     if (draftText && !composer.getState().text) composer.setText(draftText);
   }, [aui]);
 
-  const isNarrow = inputWidth !== null && inputWidth < NARROW_INPUT_WIDTH;
+  useEffect(() => {
+    if (activeChatId !== undefined) return;
+    const question = takePendingQuestion();
+    if (question) aui.thread().append({ role: 'user', content: [{ type: 'text', text: question }] });
+  }, [aui, activeChatId]);
+
   const answerPlaceholder = isNarrow ? SHORT_ANSWER_PLACEHOLDER : ANSWER_PLACEHOLDER;
   const askPlaceholder = isNarrow ? SHORT_PLACEHOLDER : PLACEHOLDER;
   const placeholder = explainBack.prompt ? answerPlaceholder : reading ? COURSE_PLACEHOLDER : askPlaceholder;
@@ -96,7 +107,7 @@ export const ChatComposer = () => {
               data-live={voice.pendingRange ? '' : undefined}
               rows={1}
               maxRows={8}
-              autoFocus
+              autoFocus={hasFinePointer}
               addAttachmentOnPaste
               submitMode="ctrlEnter"
               onKeyDown={sendOnSecondEnter}

@@ -15,6 +15,7 @@ const SERVER_INSTRUCTIONS = [
   'While writing a module, find_videos and score_videos pick its video, vet_articles and score_articles pick its reading.',
   'submit_challenges is optional and belongs before publish_course.',
   'Every tool answers with the next step. Read course_status for one request, or list_course_requests for the recent ones.',
+  'To answer from what a finished course teaches, call list_courses, then read_course for the whole course as Markdown or read_course_module for one module.',
   'Every request belongs to the signed-in account: the one that connected this server, or the owner of the API key.'
 ].join(' ');
 
@@ -27,8 +28,16 @@ function toCallToolResult(toolResult: AgentToolResult): CallToolResult {
 
 export function defineAgentTool<TInput extends ZodType>(definition: AgentToolDefinition<TInput>): AgentTool {
   const advertisedSchema: ZodType = definition.inputSchema;
+  const call = async (input: unknown, context: AgentToolContext): Promise<AgentToolResult> => {
+    const parsed = definition.inputSchema.safeParse(input);
+    if (!parsed.success) return { status: 'failed', message: z.prettifyError(parsed.error) };
+    return await definition.run(parsed.data, context);
+  };
   return {
     name: definition.name,
+    description: definition.description,
+    inputSchema: advertisedSchema,
+    call,
     registerOn: (server, context) => {
       server.registerTool(
         definition.name,
@@ -37,13 +46,7 @@ export function defineAgentTool<TInput extends ZodType>(definition: AgentToolDef
           description: definition.description,
           inputSchema: advertisedSchema
         },
-        async (input) => {
-          const parsed = definition.inputSchema.safeParse(input);
-          if (!parsed.success) {
-            return toCallToolResult({ status: 'failed', message: z.prettifyError(parsed.error) });
-          }
-          return toCallToolResult(await definition.run(parsed.data, context));
-        }
+        async (input) => toCallToolResult(await call(input, context))
       );
     }
   };

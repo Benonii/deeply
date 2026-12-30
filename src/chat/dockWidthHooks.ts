@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 
+import { readBrowserValue, removeBrowserValue, saveBrowserValue } from '../lib/browserStorage';
 import { DOCK_KEYBOARD_STEP, DOCK_WIDTH_KEY, clampDockWidth, readStoredDockWidth } from './dockWidth';
 
 import type { KeyboardEvent, PointerEvent, RefObject } from 'react';
@@ -20,19 +21,25 @@ function readSplitEdges(shell: HTMLElement): SplitEdges | null {
 
 function readInitialWidth(): number | null {
   if (typeof window === 'undefined') return null;
-  return readStoredDockWidth(window.localStorage.getItem(DOCK_WIDTH_KEY));
+  return readStoredDockWidth(readBrowserValue(DOCK_WIDTH_KEY));
+}
+
+interface DockDrag {
+  edges: SplitEdges;
+  sideWidth: number;
+  grabOffset: number;
+  width: number;
+  frameRequest: number;
 }
 
 export function useDockWidth(shellReference: RefObject<HTMLDivElement | null>) {
   const [dockWidth, setDockWidth] = useState<number | null>(readInitialWidth);
-  const dragReference = useRef<{ edges: SplitEdges; grabOffset: number; width: number; frameRequest: number } | null>(
-    null
-  );
+  const dragReference = useRef<DockDrag | null>(null);
 
   const saveWidth = (width: number | null) => {
     setDockWidth(width);
-    if (width === null) window.localStorage.removeItem(DOCK_WIDTH_KEY);
-    else window.localStorage.setItem(DOCK_WIDTH_KEY, String(width));
+    if (width === null) removeBrowserValue(DOCK_WIDTH_KEY);
+    else saveBrowserValue(DOCK_WIDTH_KEY, String(width));
   };
 
   const applyWidth = (width: number) => shellReference.current?.style.setProperty(DOCK_WIDTH_PROPERTY, `${width}px`);
@@ -46,6 +53,7 @@ export function useDockWidth(shellReference: RefObject<HTMLDivElement | null>) {
     const chatLeft = shell.querySelector('.chat-main')?.getBoundingClientRect().left ?? event.clientX;
     dragReference.current = {
       edges,
+      sideWidth: shell.querySelector('.chat-side')?.getBoundingClientRect().width ?? 0,
       grabOffset: event.clientX - chatLeft,
       width: edges.right - chatLeft,
       frameRequest: 0
@@ -61,7 +69,8 @@ export function useDockWidth(shellReference: RefObject<HTMLDivElement | null>) {
     if (drag.frameRequest !== 0) return;
     drag.frameRequest = requestAnimationFrame(() => {
       drag.frameRequest = 0;
-      applyWidth(drag.width);
+      const shell = shellReference.current;
+      if (shell) shell.style.gridTemplateColumns = `${drag.sideWidth}px minmax(0, 1fr) ${drag.width}px`;
     });
   };
 
@@ -70,6 +79,7 @@ export function useDockWidth(shellReference: RefObject<HTMLDivElement | null>) {
     if (!drag) return;
     dragReference.current = null;
     cancelAnimationFrame(drag.frameRequest);
+    shellReference.current?.style.removeProperty('grid-template-columns');
     applyWidth(drag.width);
     shellReference.current?.classList.remove('is-dock-resizing');
     saveWidth(drag.width);

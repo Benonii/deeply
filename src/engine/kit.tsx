@@ -2,7 +2,6 @@ import { Check as CheckIcon, ChevronLeft, ChevronRight, Copy, FileCode, Pause, P
 import type { LucideIcon } from 'lucide-react';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { readableText, SimplifiedView, SimplifyMenu, useSimplify } from './simplify';
-import { writeCodeFence } from '../../convex/lib/fencedCode';
 import { CodeRunner } from './CodeRunner';
 import { CodeLanguageSwitch } from './CodeLanguageSwitch';
 import { CodeLogicViews } from './CodeLogicViews';
@@ -13,14 +12,16 @@ import { listCodeVersions, normalizeLanguage } from '../../convex/lib/codeVersio
 import { GlassLayer } from './GlassLayer';
 import { highlight } from './highlight';
 import { FlowEdgeLabel } from './FlowEdgeLabel';
+import { FlowNodeText } from './FlowNodeText';
 import { FLOW_NODE_WIDTH, measureNode } from '../../convex/lib/flowGeometry';
-import { fitNodeText, NODE_LABEL_CHARACTER_WIDTH, NODE_SUB_CHARACTER_WIDTH } from '../../convex/lib/flowGeometry';
 import { routeFlowEdges } from '../../convex/lib/flowRouting';
+import { CALLOUT_LABELS } from '../../convex/lib/blockMarkdown';
 import { Inline } from './md';
 import { useQuickCheckAnswer } from './quickCheckHooks';
 import { useLearningHost } from './learningHost';
 import { registerToast, showToast } from './toast';
 
+import type { ShownToast } from '../types';
 import type { FlowEdge, FlowNode, FlowStep, RunnableLanguage } from '../types';
 import type { CodeRequest, LearningHost, SampleCodeRequest } from '../types';
 import type { CodeLogic, CodeVariant } from '../../convex/lib/courseSchema';
@@ -50,22 +51,30 @@ export function openSampleCode(request: SampleCodeRequest) {
   codeOpener?.(request);
 }
 
+const TOAST_MILLISECONDS = 1800;
+
+const TIP_MILLISECONDS = 5000;
+
 export function Toaster() {
-  const [message, setMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<ShownToast | null>(null);
+  const [isShown, setIsShown] = useState(false);
   useEffect(() => {
-    registerToast(setMessage);
+    registerToast((nextToast) => {
+      setToast(nextToast);
+      setIsShown(true);
+    });
     return () => {
       registerToast(null);
     };
   }, []);
   useEffect(() => {
-    if (!message) return;
-    const timer = setTimeout(() => setMessage(null), 1800);
+    if (!toast) return;
+    const timer = setTimeout(() => setIsShown(false), toast.isTip ? TIP_MILLISECONDS : TOAST_MILLISECONDS);
     return () => clearTimeout(timer);
-  }, [message]);
+  }, [toast]);
   return (
-    <div className={`toast ${message ? 'show' : ''}`} role="status">
-      {message}
+    <div className={`toast ${toast?.isTip ? 'is-tip' : ''} ${isShown ? 'show' : ''}`} role="status">
+      {toast?.message}
     </div>
   );
 }
@@ -199,13 +208,6 @@ export function Section({
 }
 
 type CalloutKind = 'insight' | 'warn' | 'deep' | 'analogy' | 'rule';
-const calloutLabel: Record<CalloutKind, string> = {
-  insight: 'Key insight',
-  warn: 'Gotcha',
-  deep: 'Under the hood',
-  analogy: 'Mental model',
-  rule: 'Rule of thumb'
-};
 export function Callout({
   kind = 'insight',
   title,
@@ -216,9 +218,9 @@ export function Callout({
   children: React.ReactNode;
 }) {
   return (
-    <Copyable label={title ?? calloutLabel[kind]} className={`callout callout-${kind}`}>
+    <Copyable label={title ?? CALLOUT_LABELS[kind]} className={`callout callout-${kind}`}>
       {(kind === 'insight' || kind === 'warn') && <GlassLayer />}
-      <div className="callout-kicker">{calloutLabel[kind]}</div>
+      <div className="callout-kicker">{CALLOUT_LABELS[kind]}</div>
       {title && <div className="callout-title">{title}</div>}
       <div className="callout-text">{children}</div>
     </Copyable>
@@ -299,12 +301,6 @@ export function Code({
   const shown = versions.find((version) => normalizeLanguage(version.lang) === chosenLanguage) ?? versions[0];
   const body = shown.code.replace(/^\n/, '').replace(/\s+$/, '');
   const highlighted = useMemo(() => highlight(body, shown.lang), [body, shown.lang]);
-  const noteReference = useRef<HTMLDivElement>(null);
-  const simp = useBlockSimplify(
-    title ?? 'code',
-    () =>
-      `Explain what this code does.\n\n${title ? `${title}\n\n` : ''}${writeCodeFence(shown.lang, body, shown.runnable)}\n\n${readableText(noteReference.current)}`
-  );
   return (
     <figure className={logic ? 'code has-logic' : 'code'}>
       <figcaption>
@@ -314,7 +310,6 @@ export function Code({
         )}
         <span className="code-actions">
           {versions.length > 1 && <CodeLanguageSwitch versions={versions} shownLanguage={shown.lang} />}
-          <SimplifyMenu onPick={simp.run} busy={simp.state.kind === 'loading'} />
           <CopyButton label="Copy raw code" icon={FileCode} get={() => body} />
           <CopyButton
             label="Copy code as a prompt for Claude"
@@ -366,15 +361,12 @@ export function Code({
           <code>{highlighted}</code>
         </pre>
       )}
-      {note && (
-        <div className="code-note" ref={noteReference}>
-          {note}
-        </div>
-      )}
-      <SimplifiedView state={simp.state} onClose={simp.clear} onLevel={simp.run} />
+      {note && <div className="code-note">{note}</div>}
     </figure>
   );
 }
+
+const EMPTY_STEP: FlowStep = { title: '', text: '' };
 
 export function Flow({
   title,
@@ -385,7 +377,8 @@ export function Flow({
   height = 420,
   caption,
   showsActions = true,
-  selectsStepOnNodeTap = false
+  selectsStepOnNodeTap = false,
+  joinsPlainArrows = false
 }: {
   title: string;
   nodes: FlowNode[];
@@ -396,12 +389,13 @@ export function Flow({
   caption?: string;
   showsActions?: boolean;
   selectsStepOnNodeTap?: boolean;
+  joinsPlainArrows?: boolean;
 }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const courseModule = useContext(ModuleContext);
   const learningHost = useLearningHost();
-  const step = steps[stepIndex];
+  const step = steps[stepIndex] ?? EMPTY_STEP;
   const isLastStep = stepIndex === steps.length - 1;
   const playLabel = playing ? 'Pause' : isLastStep ? 'Replay' : 'Play';
   const PlayIcon = playing ? Pause : isLastStep ? RotateCcw : Play;
@@ -431,7 +425,16 @@ export function Flow({
 
   const openEdgeCode = (edge: FlowEdge) =>
     openCode(edge.code ?? [], `${title}: ${edge.label ?? `${edge.from} → ${edge.to}`}`, learningHost);
-  const paths = useMemo(() => routeFlowEdges(nodes, edges, { width, height }), [nodes, edges, width, height]);
+  const paths = useMemo(
+    () => routeFlowEdges(nodes, edges, { width, height }, { joinsPlainArrows }),
+    [nodes, edges, width, height, joinsPlainArrows]
+  );
+  const drawnPaths = joinsPlainArrows
+    ? [...paths].sort(
+        (first, second) =>
+          Number(step.edges?.includes(first.edge.id) ?? false) - Number(step.edges?.includes(second.edge.id) ?? false)
+      )
+    : paths;
 
   const simp = useBlockSimplify(title, () => describe());
   const describe = () =>
@@ -443,7 +446,7 @@ export function Flow({
     <figure className="flow reveal">
       <figcaption className="flow-head">
         <div>
-          <div className="flow-kicker">Interactive diagram</div>
+          <div className="flow-kicker">{steps.length > 0 ? 'Interactive diagram' : 'Diagram'}</div>
           <div className="flow-title">{title}</div>
         </div>
         {showsActions && (
@@ -483,7 +486,7 @@ export function Flow({
               <path d="M0,0 L10,5 L0,10 z" className="arrow-head on" />
             </marker>
           </defs>
-          {paths.map(({ edge, path: pathData }) => {
+          {drawnPaths.map(({ edge, path: pathData }) => {
             const on = step.edges?.includes(edge.id);
             const hasCode = !!edge.code?.length;
             return (
@@ -559,26 +562,7 @@ export function Flow({
                     </text>
                   </g>
                 )}
-                <text
-                  x={nodeWidth / 2}
-                  y={node.sub ? nodeHeight / 2 - 4 : nodeHeight / 2 + 5}
-                  textAnchor="middle"
-                  className="node-label"
-                  {...fitNodeText(node.label, NODE_LABEL_CHARACTER_WIDTH, nodeWidth)}
-                >
-                  {node.label}
-                </text>
-                {node.sub && (
-                  <text
-                    x={nodeWidth / 2}
-                    y={nodeHeight / 2 + 15}
-                    textAnchor="middle"
-                    className="node-sub"
-                    {...fitNodeText(node.sub, NODE_SUB_CHARACTER_WIDTH, nodeWidth)}
-                  >
-                    {node.sub}
-                  </text>
-                )}
+                <FlowNodeText node={node} width={nodeWidth} height={nodeHeight} />
               </g>
             );
           })}
@@ -594,65 +578,71 @@ export function Flow({
           )}
         </svg>
       </div>
-      <div className="flow-steps">
-        <div className="flow-controls">
-          <button
-            onClick={() => {
-              setPlaying(false);
-              setStepIndex(Math.max(0, stepIndex - 1));
-            }}
-            disabled={stepIndex === 0}
-            aria-label="Previous step"
-            title="Previous step"
-          >
-            <ChevronLeft size={16} aria-hidden />
-          </button>
-          <button
-            className="play"
-            aria-label={playLabel}
-            title={playLabel}
-            onClick={() => {
-              if (stepIndex === steps.length - 1) setStepIndex(0);
-              setPlaying(!playing);
-            }}
-          >
-            <PlayIcon size={16} aria-hidden />
-          </button>
-          <button
-            onClick={() => {
-              setPlaying(false);
-              setStepIndex(Math.min(steps.length - 1, stepIndex + 1));
-            }}
-            disabled={stepIndex === steps.length - 1}
-            aria-label="Next step"
-            title="Next step"
-          >
-            <ChevronRight size={16} aria-hidden />
-          </button>
-          <div className="dots">
-            {steps.map((_, index) => (
+      {steps.length > 0 && (
+        <div className="flow-steps">
+          {steps.length > 1 && (
+            <div className="flow-controls">
               <button
-                key={index}
-                className={index === stepIndex ? 'on' : index < stepIndex ? 'past' : ''}
                 onClick={() => {
                   setPlaying(false);
-                  setStepIndex(index);
+                  setStepIndex(Math.max(0, stepIndex - 1));
                 }}
-                aria-label={`Step ${index + 1}`}
-              />
-            ))}
+                disabled={stepIndex === 0}
+                aria-label="Previous step"
+                title="Previous step"
+              >
+                <ChevronLeft size={16} aria-hidden />
+              </button>
+              <button
+                className="play"
+                aria-label={playLabel}
+                title={playLabel}
+                onClick={() => {
+                  if (stepIndex === steps.length - 1) setStepIndex(0);
+                  setPlaying(!playing);
+                }}
+              >
+                <PlayIcon size={16} aria-hidden />
+              </button>
+              <button
+                onClick={() => {
+                  setPlaying(false);
+                  setStepIndex(Math.min(steps.length - 1, stepIndex + 1));
+                }}
+                disabled={stepIndex === steps.length - 1}
+                aria-label="Next step"
+                title="Next step"
+              >
+                <ChevronRight size={16} aria-hidden />
+              </button>
+              <div className="dots">
+                {steps.map((_, index) => (
+                  <button
+                    key={index}
+                    className={index === stepIndex ? 'on' : index < stepIndex ? 'past' : ''}
+                    onClick={() => {
+                      setPlaying(false);
+                      setStepIndex(index);
+                    }}
+                    aria-label={`Step ${index + 1}`}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="flow-text" key={stepIndex}>
+            {steps.length > 1 && (
+              <div className="flow-step-n">
+                Step {stepIndex + 1} / {steps.length}
+              </div>
+            )}
+            <div className="flow-step-title">{step.title}</div>
+            <p>
+              <Inline text={step.text} />
+            </p>
           </div>
         </div>
-        <div className="flow-text" key={stepIndex}>
-          <div className="flow-step-n">
-            Step {stepIndex + 1} / {steps.length}
-          </div>
-          <div className="flow-step-title">{step.title}</div>
-          <p>
-            <Inline text={step.text} />
-          </p>
-        </div>
-      </div>
+      )}
       {(nodes.some((node) => node.code?.length) || edges.some((edge) => edge.code?.length)) && (
         <div className="flow-caption code-hint">
           <span className="code-mark">{'</>'}</span> Click a marked box or arrow to read the real {courseModule.subject}{' '}

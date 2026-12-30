@@ -7,36 +7,37 @@ import { codeLogicPrompt } from '../checks/codeLogic/prompt';
 import { codeRunsPrompt } from '../checks/codeRuns/prompt';
 import { loadThresholds } from '../checks/load/thresholds';
 import { readableNamesRule } from '../checks/readableNames/prompt';
+import { BRIEF_MODULE_RULES } from '../lib/briefRules';
 import { SHORT_TITLE_RULE } from '../lib/titles';
 import { DEFAULT_SAMPLE_LANGUAGES, PRODUCTION_SECTION_TITLE } from '../lib/codeSampleRules';
 import { hasCodeSamples, isLastModule } from '../lib/codeSampleRules';
 import { ModulePack } from '../lib/courseSchema';
 import { JARGON_RULE, PLAIN_PROSE_RULE, TAUGHT_BEFORE_USE_RULE } from '../lib/writingRules';
-import { EXPLAIN_BACK_RULE, QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE } from '../lib/writingRules';
+import { describeQuizLength, FEWEST_QUIZ_QUESTIONS } from '../lib/quizList';
+import { EXPLAIN_BACK_RULE, QUIZ_LIST_RULE, QUIZ_PLACEMENT_RULE, QUIZ_TRANSFER_RULE } from '../lib/writingRules';
 import { MARK_SYNTAX } from './engineText';
 import { describeAnchorPlace } from '../lib/subCourseParents';
 import { listParentTermLines, PARENT_TERMS_RULE } from './parentText';
 
 import type { Concept, ConceptMap, ModulePlan, Source } from '../lib/conceptMapSchema';
-import type { GlossaryTerm, ModulePack as ModulePackType } from '../lib/courseSchema';
+import type { GlossaryTerm } from '../lib/courseSchema';
 import type { ParentCourseView } from '../lib/types';
+import type { PlannedModule } from './types';
 
-const PACK_SCHEMA = JSON.stringify(z.toJSONSchema(ModulePack, { io: 'input', unrepresentable: 'any' }));
+const PACK_SCHEMA = JSON.stringify(
+  z.toJSONSchema(ModulePack.required({ quiz: true }), { io: 'input', unrepresentable: 'any' })
+);
 
 export const SUBMISSION_SCHEMA = JSON.stringify(
   z.toJSONSchema(CheckSubmission, { io: 'input', unrepresentable: 'any' })
 );
 
-export interface EarlierModule {
-  plan: ModulePlan;
-  pack: ModulePackType;
-}
-
 interface BriefInput {
   map: ConceptMap;
   plan: ModulePlan;
-  earlierModules: EarlierModule[];
+  earlierModules: PlannedModule[];
   parent?: ParentCourseView | null;
+  size?: 'brief' | null;
 }
 
 function describeSourceOfConcept(source: Source, conceptId: string): string[] {
@@ -58,7 +59,7 @@ function describeConcept(concept: Concept, map: ConceptMap): string[] {
   ];
 }
 
-function listEarlierTerms(earlierModules: EarlierModule[]): string[] {
+function listEarlierTerms(earlierModules: PlannedModule[]): string[] {
   const lines: string[] = [];
   for (const earlier of earlierModules)
     for (const term of earlier.pack.glossary ?? [])
@@ -74,7 +75,7 @@ function listConceptNames(map: ConceptMap, conceptIds: string[]): string {
 }
 
 function listServerCheckIds(): string {
-  return CHECK_REGISTRY.filter((registration) => registration.check.stage !== 'agent')
+  return CHECK_REGISTRY.filter(({ check }) => check.stage !== 'agent')
     .map((registration) => registration.check.checkId)
     .join(', ');
 }
@@ -99,7 +100,7 @@ function listParentSection(parent: ParentCourseView | null | undefined): string[
   ];
 }
 
-function listCodeSampleRules(earlierModules: EarlierModule[], isClosingModule: boolean): string[] {
+function listCodeSampleRules(earlierModules: PlannedModule[], isClosingModule: boolean): string[] {
   const hasEarlierSamples = earlierModules.some((earlier) => hasCodeSamples(earlier.pack));
   return [
     '## Code samples',
@@ -120,7 +121,7 @@ function listCodeSampleRules(earlierModules: EarlierModule[], isClosingModule: b
   ];
 }
 
-export function buildModuleBrief({ map, plan, earlierModules, parent }: BriefInput): string {
+export function buildModuleBrief({ map, plan, earlierModules, parent, size }: BriefInput): string {
   const taughtHere = plan.conceptIds
     .map((conceptId) => map.concepts.find((concept) => concept.id === conceptId))
     .filter((concept): concept is Concept => concept !== undefined);
@@ -161,10 +162,12 @@ export function buildModuleBrief({ map, plan, earlierModules, parent }: BriefInp
     '',
     '## Quizzes',
     `- ${QUIZ_PLACEMENT_RULE}`,
+    `- ${QUIZ_LIST_RULE}`,
     `- ${QUIZ_TRANSFER_RULE}`,
     `- ${EXPLAIN_BACK_RULE}`,
     '',
     ...listCodeSampleRules(earlierModules, isLastModule(map, plan)),
+    ...(size === 'brief' ? [BRIEF_MODULE_RULES] : []),
     '## Marks',
     MARK_SYNTAX,
     '',
@@ -175,14 +178,16 @@ export function buildModuleBrief({ map, plan, earlierModules, parent }: BriefInp
     `- pack.id must be "${plan.id}" and pack.n must be ${plan.order}, matching the concept map.`,
     `- pack.schemaVersion must be 2.`,
     `- At most ${loadThresholds.maxNewConcepts} new concepts per module, at most ${loadThresholds.maxWordsPerSection} words per section.`,
-    '- Every check block needs a conceptId from this module or an earlier one.',
+    '- Every check block and every quiz question needs a conceptId from this module or an earlier one.',
+    `- The quiz list has ${describeQuizLength(size)}. Each has an id of its own and the sectionId of the section that teaches the answer. A module without the list is refused.`,
+    '- A quiz question that repeats a quick check of any module in the course fails, and so does a quick check that repeats a quiz question of another module.',
     '- Every check block sits right after the content it tests and asks only about what the module taught before it. Checks grouped in the last section fail when the module has two or more teaching sections.',
     '- A quiz question that shares the lesson’s numbers, code names or phrases with its examples fails as a copied scenario.',
     '- A glossary term used before its first mark, an abbreviation used with no definition, and a popover that leans on an untaught term all fail.',
     '- Every video block needs endSec greater than startSec, and every link must load.',
     `- ${readableNamesRule}`,
     `- ${SHORT_TITLE_RULE}`,
-    `- ${MAX_RETRIES} rewrites are allowed. After that the module publishes with an unverified mark, unless a runnable block still fails in the browser.`,
+    `- ${MAX_RETRIES} rewrites are allowed. After that the module publishes with an unverified mark, unless a runnable block still fails in the browser. Quiz questions that still repeat a quick check are left out, and a module that would keep fewer than ${FEWEST_QUIZ_QUESTIONS} stays out of the course.`,
     '',
     codeRunsPrompt,
     '',
@@ -204,7 +209,7 @@ export function buildModuleBrief({ map, plan, earlierModules, parent }: BriefInp
   ].join('\n');
 }
 
-export function listGlossaryTerms(earlierModules: EarlierModule[]): GlossaryTerm[] {
+export function listGlossaryTerms(earlierModules: PlannedModule[]): GlossaryTerm[] {
   return earlierModules.flatMap((earlier) =>
     (earlier.pack.glossary ?? []).map((term) =>
       term.taughtInParent ? term : { ...term, taughtIn: term.taughtIn ?? earlier.plan.id }

@@ -88,6 +88,24 @@ describe('readSavableParts', () => {
     ]);
   });
 
+  it('keeps web sources and drops the web search call, which only the provider can replay', () => {
+    const source = { type: 'source-url', sourceId: 'source-1', url: 'https://docs.example.com/a', title: 'A' } as const;
+    const webSearch = {
+      type: 'tool-web_search',
+      toolCallId: 'search-1',
+      state: 'output-available',
+      input: {},
+      output: {},
+      providerExecuted: true
+    } as UIMessage['parts'][number];
+    const text = { type: 'text', text: 'From the web.' } as const;
+    assert.deepEqual(readSavableParts([{ type: 'step-start' }, webSearch, source, text]), [
+      { type: 'step-start' },
+      source,
+      text
+    ]);
+  });
+
   it('saves nothing when the reply was empty', () => {
     assert.deepEqual(readSavableParts([{ type: 'step-start' }, { type: 'text', text: '  ' }]), []);
   });
@@ -140,6 +158,12 @@ describe('quoted passages', () => {
     ]);
     assert.equal(input.kind, 'accepted');
     assert.equal(input.kind === 'accepted' ? input.quotes.length : 0, 2);
+  });
+
+  it('accepts a long pasted message whole', () => {
+    const pastedCode = 'const encoded = new Uint8Array(4);\n'.repeat(3000).trim();
+    const input = readTurnInput([{ type: 'text', text: pastedCode }]);
+    assert.equal(input.kind === 'accepted' ? input.text : input.message, pastedCode);
   });
 
   it('turns away a quote it cannot read and more quotes than the limit', () => {

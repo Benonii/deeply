@@ -93,9 +93,16 @@ support fails the facts check just as hard as no source.
 
 - Quick checks go inline. Put each `check` block right after the paragraphs that teach what it
   tests, and never ask about something taught after it. Never group the checks in a closing
-  section such as "Check yourself": the app adds the module quiz at the end and builds it from
-  these same checks. The quiz-placement check fails a module whose checks all sit in its last
+  section such as "Check yourself": the module quiz comes at the end by itself, with its own
+  questions. The quiz-placement check fails a module whose checks all sit in its last
   section when it has two or more teaching sections. An `explainback` may close the module.
+- The module quiz lives in the pack's `quiz` list, next to `sections`: 3 to 5 questions, or 2 in a
+  brief. Each one has the fields of a `check` without `type`, plus an `id` that is unique in the
+  module and the `sectionId` of the section that teaches the answer. A module without the list is
+  refused and nothing is stored.
+- A quiz question asks something no quick check of the course asks, with a different answer. A new
+  question about a situation from a quick check is fine. The same question with new words, names or
+  numbers fails the quiz-repeats check, and it stays a repeat when you only change the wording again.
 - Every question brings its own scenario: new names, numbers, code and setting, testing the same
   idea as the lesson. Never reuse the lesson's function, values, snippet or story. The quiz-transfer
   check fails a question that shares them.

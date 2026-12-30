@@ -1,8 +1,10 @@
 import { v } from 'convex/values';
 
 import { internalMutation } from './_generated/server';
+import { nameCourseChat } from './chatTitleRows';
 import { listCourseModules, reachStage, toModuleView } from './courseBuilds';
 import { loadRequestForOwner } from './courseRequests';
+import { scheduleCourseIndex } from './courseSearch/indexing';
 
 import type { PublishCourseResult, SaveChallengesResult } from './lib/types';
 
@@ -49,7 +51,10 @@ export const publishCourse = internalMutation({
       message: `Published: ${title}`,
       level: 'info'
     });
+    const chat = request.chatId ? await context.db.get(request.chatId) : null;
+    await nameCourseChat(context, chat, await context.db.get(course._id));
     await reachStage(context, request, 'published');
+    await scheduleCourseIndex(context, course._id);
     return {
       status: 'published',
       slug: course.slug,

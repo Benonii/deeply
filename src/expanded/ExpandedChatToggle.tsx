@@ -23,6 +23,7 @@ export const ExpandedChatToggle = ({ chat, isChatOpen, hasUnseen, onToggle }: Ex
     <button
       className="btn ghost xwin-chat-toggle"
       type="button"
+      data-shortcut-id="toggle-chat"
       aria-controls="xchat"
       aria-expanded={isChatOpen}
       aria-label={readChatToggleLabel(isChatOpen, hasUnseen)}

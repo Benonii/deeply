@@ -1,14 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useConvexAuth } from 'convex/react';
+import { navigateTo } from '@farm.js/core/client';
 
 import { useMediaQuery } from '../lib/hooks';
+import { runShortcut } from '../lib/shortcutHooks';
 import { ChatDockResizer } from './ChatDockResizer';
 import { ChatHeader } from './ChatHeader';
 import { ChatHome } from './ChatHome';
+import { ChatPalette } from './ChatPalette';
 import { ChatSidebar } from './ChatSidebar';
 import { CoursePane } from './CoursePane';
 import { DiagramPane } from './DiagramPane';
 import { useChatRows } from './chatHooks';
+import { useChatShortcuts } from './chatShortcutHooks';
 import { useDockWidth } from './dockWidthHooks';
 import { useKeyboardViewport } from './keyboardHooks';
 import { useSavePaneModule } from './chatSpotHooks';
@@ -18,11 +22,12 @@ import { PaneControlContext, useCoursePane } from './paneControl';
 import { usePanePresence, useSheetDrag } from './paneHooks';
 
 import type { CSSProperties, TransitionEvent } from 'react';
-import type { ChatDiagram, ChatListRow } from '../../convex/lib/types';
-import type { PaneSectionRequest, PaneSectionTarget, ShownPane } from '../types';
+import type { DrawableDiagram, ChatListRow } from '../../convex/lib/types';
+import type { ChatPage, PaneSectionRequest, PaneSectionTarget, ShownPane } from '../types';
 
 interface ChatLayoutProps {
   routeChatId: string | undefined;
+  page?: ChatPage;
 }
 
 function isSamePane(shownPane: ShownPane | null, row: ChatListRow | undefined, moduleParameter: string): boolean {
@@ -34,7 +39,7 @@ function readPaneClass(isShown: boolean, isSheet: boolean): string {
   return isSheet ? 'has-pane-sheet' : 'has-pane-split';
 }
 
-export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
+export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
   useKeyboardViewport();
   const isPhone = useMediaQuery(PHONE_MEDIA_QUERY);
   const isTablet = useMediaQuery(TABLET_MEDIA_QUERY);
@@ -45,13 +50,13 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
   const activeRow = routeChatId ? rowsByID.get(routeChatId) : undefined;
   const isRowLoading = isAuthLoading || (isAuthenticated && rows === undefined);
   const pane = useCoursePane(routeChatId, activeRow, isRowLoading);
-  const [openedDiagram, setOpenedDiagram] = useState<ChatDiagram | null>(null);
+  const [openedDiagram, setOpenedDiagram] = useState<DrawableDiagram | null>(null);
   const [diagramChatId, setDiagramChatId] = useState(routeChatId);
   if (diagramChatId !== routeChatId) {
     setDiagramChatId(routeChatId);
     setOpenedDiagram(null);
   }
-  const [shownDiagram, setShownDiagram] = useState<ChatDiagram | null>(null);
+  const [shownDiagram, setShownDiagram] = useState<DrawableDiagram | null>(null);
   if (openedDiagram && openedDiagram !== shownDiagram) setShownDiagram(openedDiagram);
   const openKind = openedDiagram ? 'diagram' : pane.moduleParameter !== null ? 'course' : null;
   const [lastOpenKind, setLastOpenKind] = useState(openKind);
@@ -84,8 +89,9 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
       setIsSidebarMoving(false);
     }
   };
-  const openChat = () => {
+  const openChat = (chatId: string | undefined) => {
     closeDrawer();
+    if (page && chatId === undefined) navigateTo('/');
   };
   const [sectionTarget, setSectionTarget] = useState<PaneSectionTarget | null>(null);
   const [isChatDocked, setIsChatDocked] = useState(true);
@@ -101,9 +107,9 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
     () => ({
       activeRow,
       openPane,
-      openSection: ({ moduleNumber, moduleId, sectionId, blockIndex = null }: PaneSectionRequest) => {
+      openSection: ({ moduleNumber, moduleId, sectionId, blockIndex = null, isInQuiz = false }: PaneSectionRequest) => {
         openPane(formatPaneModuleParameter(moduleNumber - 1));
-        setSectionTarget({ moduleId, sectionId, blockIndex, requestedAt: Date.now() });
+        setSectionTarget({ moduleId, sectionId, blockIndex, isInQuiz, requestedAt: Date.now() });
       },
       isPaneOpen,
       isPaneSplit: isSplit,
@@ -111,7 +117,8 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
       isChatDocked: isSheet ? isChatOverlayOpen : isChatDocked,
       toggleChatDock: () =>
         isSheet ? setIsChatOverlayOpen((wasOpen) => !wasOpen) : setIsChatDocked((wasDocked) => !wasDocked),
-      openDiagram: (diagram: ChatDiagram) => {
+      showChatDock: () => setIsChatDocked(true),
+      openDiagram: (diagram: DrawableDiagram) => {
         setIsChatDocked(true);
         setIsChatOverlayOpen(false);
         setOpenedDiagram(diagram);
@@ -119,6 +126,15 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
     }),
     [activeRow, openPane, closePane, isSplit, isPaneOpen, isChatDocked, isChatOverlayOpen, isSheet]
   );
+
+  useChatShortcuts({
+    paneControl,
+    hasComposer: !page,
+    isDiagramOpen: openedDiagram !== null,
+    onOpenNewChat: () => openChat(undefined),
+    onToggleSidebar: toggleSidebar,
+    onCloseDiagram: () => setOpenedDiagram(null)
+  });
 
   useEffect(() => {
     if (!isDrawerOpen) return;
@@ -141,6 +157,10 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
           isHidden={!isSidebarShown && !isRail}
           isRail={isRail}
           onOpenChat={openChat}
+          onOpenSearch={() => {
+            closeDrawer();
+            runShortcut('open-palette');
+          }}
           onCollapse={toggleSidebar}
         />
         {isPhone && isDrawerOpen && (
@@ -185,11 +205,12 @@ export const ChatLayout = ({ routeChatId }: ChatLayoutProps) => {
               <span className="cpane-grab-bar" aria-hidden />
             </div>
           )}
-          <ChatHeader isSidebarShown={isSidebarShown} onToggleSidebar={toggleSidebar} />
+          <ChatHeader isSidebarShown={isSidebarShown} onToggleSidebar={toggleSidebar} pageTitle={page?.title} />
           <div className="chat-body">
-            <ChatHome isHome={routeChatId === undefined} />
+            {page ? <div className="chat-page">{page.content}</div> : <ChatHome isHome={routeChatId === undefined} />}
           </div>
         </div>
+        <ChatPalette routeChatId={routeChatId} page={page} />
       </div>
     </PaneControlContext.Provider>
   );

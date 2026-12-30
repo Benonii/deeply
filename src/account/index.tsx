@@ -1,7 +1,8 @@
-import { FolderGit2, Gauge, LogIn, LogOut } from 'lucide-react';
-import { useId } from 'react';
+import { FolderGit2, Gauge, Keyboard, LogIn, LogOut } from 'lucide-react';
+import { useId, useState } from 'react';
 import { useConvexAuth, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
+import { ShortcutsDialog } from '../components/ShortcutsDialog';
 import { useConvexClient } from '../platform/convexClient';
 import { getAuthClient } from '../lib/authClient';
 import { FREE_PLAN_TEXT } from '../lib/allowance';
@@ -68,6 +69,7 @@ export function Avatar({ me, size = 24 }: { me: Pick<AccountProfile, 'image' | '
 function AccountQuickMenu({ me }: { me: AccountProfile }) {
   const { isOpen, setIsOpen, rootReference } = usePopover<HTMLDivElement>();
   const menuID = useId();
+  const [isShowingShortcuts, setIsShowingShortcuts] = useState(false);
   return (
     <div className="acc-quick" ref={rootReference}>
       <button
@@ -89,6 +91,18 @@ function AccountQuickMenu({ me }: { me: AccountProfile }) {
             <Gauge size={15} strokeWidth={1.75} aria-hidden />
             Usage
           </SettingsLink>
+          <button
+            className="acc-quick-item acc-quick-shortcuts"
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setIsOpen(false);
+              setIsShowingShortcuts(true);
+            }}
+          >
+            <Keyboard size={15} strokeWidth={1.75} aria-hidden />
+            Keyboard shortcuts
+          </button>
           <a
             className="acc-quick-item"
             role="menuitem"
@@ -114,6 +128,7 @@ function AccountQuickMenu({ me }: { me: AccountProfile }) {
           <p className="acc-quick-note">Course content about third-party projects is unofficial.</p>
         </div>
       )}
+      {isShowingShortcuts && <ShortcutsDialog onClose={() => setIsShowingShortcuts(false)} />}
     </div>
   );
 }

@@ -1,10 +1,12 @@
-import { Ellipsis, Trash2 } from 'lucide-react';
-import { useId, useState } from 'react';
+import { Ellipsis, Pencil, Trash2 } from 'lucide-react';
+import { useId, useRef, useState } from 'react';
 
 import { ChatDeleteDialog } from './ChatDeleteDialog';
+import { ChatRenameDialog } from './ChatRenameDialog';
 import { usePopover } from '../lib/usePopover';
 
 import type { ChatCourseKind } from '../../convex/lib/types';
+import type { ChatHeaderDialog } from '../types';
 
 interface ChatHeaderMenuProps {
   chatId: string;
@@ -15,11 +17,21 @@ interface ChatHeaderMenuProps {
 
 export const ChatHeaderMenu = ({ chatId, title, subCourseCount, courseKind }: ChatHeaderMenuProps) => {
   const { isOpen, setIsOpen, rootReference } = usePopover<HTMLDivElement>();
-  const [isAskingToDelete, setIsAskingToDelete] = useState(false);
+  const [shownDialog, setShownDialog] = useState<ChatHeaderDialog | null>(null);
+  const menuButtonReference = useRef<HTMLButtonElement>(null);
   const menuID = useId();
+  const showDialog = (dialog: ChatHeaderDialog) => {
+    setIsOpen(false);
+    setShownDialog(dialog);
+  };
+  const closeDialog = () => {
+    setShownDialog(null);
+    menuButtonReference.current?.focus();
+  };
   return (
     <div className="cpane-menu chat-head-more" ref={rootReference}>
       <button
+        ref={menuButtonReference}
         className="chat-head-button"
         type="button"
         aria-label="More actions"
@@ -34,26 +46,33 @@ export const ChatHeaderMenu = ({ chatId, title, subCourseCount, courseKind }: Ch
       {isOpen && (
         <div id={menuID} className="cpane-menu-list chat-head-menu" role="menu">
           <button
+            className="cpane-menu-item chat-head-menu-item"
+            type="button"
+            role="menuitem"
+            onClick={() => showDialog('rename')}
+          >
+            <Pencil size={15} strokeWidth={1.75} aria-hidden />
+            <span>Rename chat</span>
+          </button>
+          <button
             className="cpane-menu-item chat-head-menu-item is-danger"
             type="button"
             role="menuitem"
-            onClick={() => {
-              setIsOpen(false);
-              setIsAskingToDelete(true);
-            }}
+            onClick={() => showDialog('delete')}
           >
             <Trash2 size={15} strokeWidth={1.75} aria-hidden />
             <span>Delete chat</span>
           </button>
         </div>
       )}
-      {isAskingToDelete && (
+      {shownDialog === 'rename' && <ChatRenameDialog chatId={chatId} title={title} onClose={closeDialog} />}
+      {shownDialog === 'delete' && (
         <ChatDeleteDialog
           chatId={chatId}
           title={title}
           subCourseCount={subCourseCount}
           courseKind={courseKind}
-          onClose={() => setIsAskingToDelete(false)}
+          onClose={closeDialog}
         />
       )}
     </div>

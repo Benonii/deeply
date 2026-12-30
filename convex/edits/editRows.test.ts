@@ -5,6 +5,7 @@ import { iteratorProtocolModule } from '../lib/fixtures/pythonGeneratorsModules'
 import { COURSE_OWNER, LEARNER_COURSE_ID, seedEditableCourse } from './courseEdits.fixture';
 import { readCourseEditView, readEditTarget, saveCourseEdit, undoCourseEdit } from './editRows';
 import { hashPack } from './history';
+import { splitSection } from './sectionSplit';
 
 import type { Id } from '../_generated/dataModel';
 import type { ModulePack } from '../lib/courseSchema';
@@ -133,6 +134,29 @@ describe('saving a checked edit', () => {
     const [attempt] = seeded.listRows('quizAttempts');
     assert.deepEqual(attempt?.answers, []);
     assert.deepEqual(attempt?.scoreByConcept, {});
+  });
+
+  it('moves saved answers with a question that a split moves unchanged, and back again on undo', async () => {
+    const seeded = await seedEditableCourse();
+    await seedAnswers(seeded);
+    const build = splitSection(
+      { pack: iteratorProtocolModule, sectionId: 'running-out' },
+      { moveBlocks: [2, 3], newTitle: 'Reading it twice', reason: 'Too long.' }
+    );
+    if (build.kind !== 'built') throw new Error(build.problem);
+    const editId = expectSaved(await saveEdit(seeded, build.pack));
+    const movedQuestionId = 'iterator-protocol/reading-it-twice/0';
+    const listCheckIds = () => seeded.listRows('quickCheckAnswers').map((row) => row.checkId);
+    const readAttempt = () => seeded.listRows('quizAttempts')[0];
+    assert.ok(listCheckIds().includes(`check:${movedQuestionId}`));
+    assert.deepEqual(readAttempt()?.answers, [
+      { questionId: movedQuestionId, conceptId: 'iterator', choice: 1, isCorrect: true }
+    ]);
+    assert.deepEqual(readAttempt()?.scoreByConcept, { iterator: { correct: 1, total: 1 } });
+
+    await undoCourseEdit(seeded.context, COURSE_OWNER, editId);
+    assert.ok(listCheckIds().includes(`check:${changedQuestionId}`));
+    assert.equal(seeded.listRows('quickCheckAnswers').length, 2);
   });
 
   it('keeps every saved answer when no question changed', async () => {

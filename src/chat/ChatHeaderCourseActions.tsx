@@ -1,5 +1,6 @@
 import { GraduationCap } from 'lucide-react';
 
+import { useShortcutLabel } from '../lib/shortcutHooks';
 import { PaneResources } from './PaneResources';
 import { usePaneControl } from './paneControl';
 import { usePaneCourse } from './paneHooks';
@@ -13,6 +14,7 @@ interface ChatHeaderCourseActionsProps {
 
 export const ChatHeaderCourseActions = ({ row }: ChatHeaderCourseActionsProps) => {
   const { openPane, isPaneOpen } = usePaneControl();
+  const courseKeys = useShortcutLabel('toggle-course');
   const course = usePaneCourse(isCourseReady(row) ? row : undefined);
   if (isPaneOpen || !course) return null;
   return (
@@ -22,6 +24,8 @@ export const ChatHeaderCourseActions = ({ row }: ChatHeaderCourseActionsProps) =
         type="button"
         aria-label="Open course"
         data-tooltip="Open course"
+        data-shortcut={courseKeys}
+        data-shortcut-id="toggle-course"
         onClick={() => openPane()}
       >
         <GraduationCap size={17} strokeWidth={1.75} aria-hidden />

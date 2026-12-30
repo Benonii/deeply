@@ -1,9 +1,13 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { navigateTo } from '@farm.js/core/client';
 import { usePathname } from '@farm.js/core/navigation';
 
 import { PHONE_MEDIA_QUERY, TABLET_MEDIA_QUERY } from '../chat/layout';
-import { useParentCourseLinks } from '../chat/paneHooks';
-import { resolvePaneModuleIndex } from '../chat/paneParams';
+import { useParentCourseLinks } from '../platform/generatedCourseHooks';
+import { readAdjacentModuleIndex, resolvePaneModuleIndex } from '../chat/paneParams';
+import { ShortcutTips } from '../components/ShortcutTips';
+import { ShortcutsHelp } from '../components/ShortcutsHelp';
+import { useAskInNewChat } from '../chat/newChatHooks';
 import { CodeDrawer } from '../engine/CodeDrawer';
 import { Toaster } from '../engine/kit';
 import { LearningHostContext } from '../engine/learningHost';
@@ -11,8 +15,10 @@ import { LessonContext, useLessonState } from '../engine/lesson';
 import { setProgressNamespace } from '../engine/progress';
 import { DEEPLY_BRAND } from '../engine/theme';
 import { useMediaQuery } from '../lib/hooks';
-import { deviceId } from '../platform/convexClient';
-import { Themed } from '../platform/Shell';
+import { useShortcuts } from '../lib/shortcutHooks';
+import { deviceId } from '../platform/browserLearner';
+import { CommandPalette } from '../palette/CommandPalette';
+import { Themed } from '../platform/Themed';
 import { ChatDrawer } from './ChatDrawer';
 import { ChatDrawerTab } from './ChatDrawerTab';
 import { ExpandedHeader } from './ExpandedHeader';
@@ -37,7 +43,7 @@ interface ExpandedWindowProps {
 }
 
 function useExpandedLesson(course: ShellCourse, section: CourseSection | undefined) {
-  const learnerDeviceID = useMemo(deviceId, []);
+  const learnerDeviceID = deviceId();
   setProgressNamespace(course.id);
   const parentCourse = useParentCourseLinks(course.parentCourseId);
   return useLessonState({
@@ -86,6 +92,17 @@ export const ExpandedWindow = ({ course, routeSection, chatLink }: ExpandedWindo
     const courseModule = course.modules[index];
     if (courseModule) openExpandedPath(`${course.base}/m/${courseModule.id}`, shouldKeepChat);
   };
+  const readModuleStep = (step: -1 | 1) => {
+    const nextIndex = readAdjacentModuleIndex(course.modules.length, moduleIndex ?? -1, step);
+    return nextIndex === null ? undefined : () => openModuleAt(nextIndex, isChatOpen);
+  };
+  useShortcuts({
+    'new-chat': () => navigateTo('/'),
+    'toggle-chat': chatId === null ? undefined : () => drawer.setIsOpen(!isChatOpen),
+    'next-module': readModuleStep(1),
+    'previous-module': readModuleStep(-1)
+  });
+  const askInNewChat = useAskInNewChat();
   const openModuleFromChat = (moduleParameter: string | undefined) => {
     if (moduleParameter === undefined) {
       if (isModal) closeChat();
@@ -137,6 +154,17 @@ export const ExpandedWindow = ({ course, routeSection, chatLink }: ExpandedWindo
           <ChatDrawerTab chat={chat} hasUnseen={hasUnseen} onOpen={openChat} />
         </div>
         <CodeDrawer />
+        <ShortcutsHelp />
+        <ShortcutTips />
+        <CommandPalette
+          course={{
+            modules: course.modules,
+            moduleIndex,
+            onOpenModule: (index) => openModuleAt(index, isChatOpen)
+          }}
+          openChatID={undefined}
+          onAsk={askInNewChat}
+        />
         <Toaster />
       </Themed>
     </LessonContext.Provider>

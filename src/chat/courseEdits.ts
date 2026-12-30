@@ -53,8 +53,7 @@ export function readEditSummary(outcome: SavedEditOutcome | LegacySavedEditOutco
 
 export function readEditPlace(outcome: SavedEditOutcome | LegacySavedEditOutcome): PaneSectionRequest | null {
   if (isLegacyOutcome(outcome)) return null;
-  const { moduleId, sectionId, blockIndex } = outcome.change.location;
-  return { moduleNumber: outcome.moduleNumber, moduleId, sectionId, blockIndex };
+  return { moduleNumber: outcome.moduleNumber, ...outcome.change.location };
 }
 
 export function isLongCode(lineCount: number): boolean {

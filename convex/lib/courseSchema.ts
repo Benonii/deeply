@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ConceptID, KEBAB_ID } from './conceptMapSchema';
+import { lintQuizList } from './quizList';
 
 export const RunnableLanguage = z.enum(['python', 'javascript', 'typescript']);
 
@@ -169,6 +170,15 @@ export const CodeLogic = z.object({
 });
 export type CodeLogic = z.infer<typeof CodeLogic>;
 
+export const CheckBlock = z.object({
+  type: z.literal('check'),
+  q: z.string(),
+  options: z.array(z.string()).min(2).max(5),
+  answer: z.number().int().min(0),
+  explain: z.string(),
+  conceptId: ConceptID.optional().describe('required in schemaVersion 2')
+});
+
 export const Block = z.discriminatedUnion('type', [
   z.object({ type: z.literal('p'), text: z.string() }),
   z.object({ type: z.literal('h3'), text: z.string() }),
@@ -210,14 +220,7 @@ export const Block = z.discriminatedUnion('type', [
     steps: z.array(FlowStep).min(3).max(9),
     readerQuestions: ReaderQuestions.optional()
   }),
-  z.object({
-    type: z.literal('check'),
-    q: z.string(),
-    options: z.array(z.string()).min(2).max(5),
-    answer: z.number().int().min(0),
-    explain: z.string(),
-    conceptId: ConceptID.optional().describe('required in schemaVersion 2')
-  }),
+  CheckBlock,
   VideoBlock,
   ArticleBlock,
   ExplainBackBlock
@@ -233,6 +236,12 @@ export const Section = z.object({
 });
 export type Section = z.infer<typeof Section>;
 
+export const ModuleQuizQuestion = CheckBlock.omit({ type: true }).extend({
+  id: z.string().regex(KEBAB_ID).describe('a short name, unique in this module'),
+  sectionId: z.string().describe('the section that teaches the answer')
+});
+export type ModuleQuizQuestion = z.infer<typeof ModuleQuizQuestion>;
+
 export const ModulePack = z.object({
   id: z.string(),
   n: z.number().int(),
@@ -241,6 +250,7 @@ export const ModulePack = z.object({
   minutes: z.number(),
   summary: z.string(),
   sections: z.array(Section).min(1),
+  quiz: z.array(ModuleQuizQuestion).min(1).optional().describe('the questions of the final quiz'),
   schemaVersion: z.literal(2).optional().describe('absent means version 1'),
   conceptIds: z.array(ConceptID).optional().describe('new concepts this module teaches, in teaching order'),
   glossary: z.array(GlossaryTerm).optional().describe('terms this module introduces')
@@ -358,5 +368,5 @@ export function lintModule(pack: ModulePack, codeReferenceIds: Set<string> = new
           if (row.length !== block.head.length)
             errs.push(`${pack.id}/${section.id}: compare row has ${row.length} cells, header has ${block.head.length}`);
     }
-  return errs;
+  return [...errs, ...lintQuizList(pack)];
 }

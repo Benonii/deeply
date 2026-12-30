@@ -14,17 +14,20 @@ import { loadChatContext } from './images';
 import { admitTurn, recordModelUsage } from './meter';
 import { buildChatPrompt, logChatContext, logChatUsage } from './model';
 import { selectChatModel } from './model';
+import { endInWords } from './lastStep';
 import { buildChatTools } from './tools';
 import { readCourseEditScope } from './courseEditTools';
 import { chatRequestBody } from './validators';
 
 import type { Id } from '../_generated/dataModel';
 import type { ActionCtx } from '../_generated/server';
-import type { MeteredUsage, PanePosition } from '../lib/types';
+import type { MeteredUsage, ModelEffort, PanePosition } from '../lib/types';
 
-const MAX_OUTPUT_TOKENS = 2400;
+const MAX_OUTPUT_TOKENS = 6000;
 
-const MAX_STEPS = 5;
+const MAX_STEPS = 8;
+
+const REPLY_EFFORT: ModelEffort = 'medium';
 
 const FALLBACK_DEVICE_ID = 'chat';
 
@@ -81,7 +84,7 @@ async function streamReply(actionContext: ActionCtx, replyRequest: ReplyRequest)
   const context = await loadChatContext(actionContext, turnData);
   const prompt = buildChatPrompt(context);
   logChatContext('chat context', chatId, context, prompt);
-  const { model, providerOptions } = selectChatModel(chatId);
+  const { model, providerOptions } = selectChatModel(REPLY_EFFORT, chatId);
   const stream = streamText({
     model,
     providerOptions,
@@ -96,6 +99,7 @@ async function streamReply(actionContext: ActionCtx, replyRequest: ReplyRequest)
       learnerCourseId: turnData.learnerCourseId
     }),
     stopWhen: stepCountIs(MAX_STEPS),
+    prepareStep: endInWords(MAX_STEPS),
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     abortSignal,
     onEnd: ({ totalUsage }) => recordTurnUsage(actionContext, replyRequest, totalUsage),
@@ -105,6 +109,7 @@ async function streamReply(actionContext: ActionCtx, replyRequest: ReplyRequest)
   return stream.toUIMessageStreamResponse({
     headers: { [CHAT_ID_HEADER]: chatId },
     generateMessageId: generateId,
+    sendSources: true,
     onEnd: async ({ responseMessage, outcome }) => {
       const parts = readSavableParts(responseMessage.parts);
       const isCutOff = outcome.status !== 'completed';

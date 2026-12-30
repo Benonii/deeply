@@ -130,6 +130,32 @@ export function fakeModule(
         ]
       }
     ],
+    quiz: [
+      {
+        id: 'first-sender',
+        sectionId: 'overview',
+        q: 'Which part of the diagram sends the first message?',
+        options: ['The client', 'The store', 'The server'],
+        answer: 0,
+        explain: 'Step 1 starts at the client.'
+      },
+      {
+        id: 'safe-option',
+        sectionId: 'details',
+        q: 'A team accepts slower work in exchange for safety. Which row of the table fits?',
+        options: ['Row A', 'Row B', 'Neither row'],
+        answer: 1,
+        explain: 'Row B trades speed for safety.'
+      },
+      {
+        id: 'example-value',
+        sectionId: 'details',
+        q: 'Which number does example.ts export?',
+        options: ['24', '0', '42'],
+        answer: 2,
+        explain: 'The constant holds 42.'
+      }
+    ],
     codeRefs: refs
   };
 }

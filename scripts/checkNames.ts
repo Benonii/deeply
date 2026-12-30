@@ -41,8 +41,10 @@ const STORED_COURSE_FIELDS: Record<string, string[]> = {
   'convex/chat/diagramLayout.ts': ['col'],
   'convex/checks/diagramLayout/check.test.ts': ['col'],
   'convex/courseRemoval.test.ts': ['n'],
+  'convex/generate/quizRepeatNotes.test.ts': ['n'],
   'convex/edits/editRows.test.ts': ['q'],
   'convex/lib/courseSchema.test.ts': ['n', 'q'],
+  'convex/chat/diagramSizes.ts': ['w', 'h'],
   'convex/lib/types.ts': ['n', 'w', 'h', 'col'],
   'convex/mcp/researchTools.ts': ['n'],
   'convex/subCourses.test.ts': ['n'],
@@ -70,8 +72,12 @@ const CONVEX_FUNCTION_SHAPES: Record<string, string[]> = {
 };
 
 const AI_SDK_MESSAGE_PARTS: Record<string, string[]> = {
+  'src/mobile/chat/replyReducer.test.ts': ['data', 'output'],
+  'src/mobile/types.ts': ['output'],
   'convex/chat/context.test.ts': ['data'],
+  'convex/chat/courseEditRetries.test.ts': ['output'],
   'convex/chat/diagram.test.ts': ['output'],
+  'convex/chat/table.test.ts': ['output'],
   'convex/chat/explainBackTurn.ts': ['output'],
   'convex/explainBacks.ts': ['output'],
   'convex/lib/chatHistory.ts': ['data', 'output'],
@@ -413,7 +419,13 @@ function main() {
   const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
   const { problems, uncovered } = checkNames({
     root,
-    projects: ['tsconfig.json', 'convex/tsconfig.json', 'evals/tsconfig.json', 'scripts/tsconfig.json'],
+    projects: [
+      'tsconfig.json',
+      'tsconfig.native.json',
+      'convex/tsconfig.json',
+      'evals/tsconfig.json',
+      'scripts/tsconfig.json'
+    ],
     directories: ['src', 'convex', 'scripts', 'evals'],
     excludedPaths: EXCLUDED_PATHS,
     exceptions: EXCEPTIONS

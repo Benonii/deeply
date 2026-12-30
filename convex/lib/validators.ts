@@ -132,6 +132,7 @@ export const usageKind = v.union(
   v.literal('explainBack'),
   v.literal('quizReview'),
   v.literal('chatMemory'),
+  v.literal('chatTitle'),
   v.literal('imageCaption'),
   v.literal('voice'),
   v.literal('simplify'),

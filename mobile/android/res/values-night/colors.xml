@@ -1,0 +1,6 @@
+<resources>
+    <color name="farm_background">#000000</color>
+    <color name="farm_surface">#000000</color>
+    <color name="farm_accent">#C9F0FF</color>
+    <color name="farm_text">#F5F5F5</color>
+</resources>

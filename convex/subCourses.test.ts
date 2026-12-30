@@ -7,7 +7,7 @@ import { saveMap } from './courseBuilds';
 import { createMemoryDatabase } from './lib/memoryDatabase.fixture';
 import { MISSING_CHAT_PROBLEM, NO_COURSE_PROBLEM } from './lib/subCourses';
 import { listSubCourseChats, removeChat } from './subCourseRows';
-import { startSubCourse } from './subCourses';
+import { startSubCourse, toSubCourseListRow } from './subCourses';
 
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx } from './_generated/server';
@@ -67,6 +67,18 @@ describe('starting a sub-course', () => {
     assert.deepEqual(lines[0]?.parts, [
       { type: 'data-sub-course', data: { chatId: started.chatId, topic: 'AES-GCM and GF(2^128) multiply' } }
     ]);
+  });
+
+  it('still lists the topic it was started with after its chat is renamed', async () => {
+    const { context } = createMemoryDatabase();
+    const parentChatId = await insertChat(context, { courseId: 'split-custody-secret-storage' });
+    const started = expectStarted(await startFrom(context, parentChatId));
+    await context.db.patch(started.chatId, { title: 'Exam prep' });
+    const child = await readChat(context, started.chatId);
+    if (!child) throw new Error('Sub-course chat missing');
+    const row = await toSubCourseListRow(context, child);
+    assert.equal(row.title, 'Exam prep');
+    assert.equal(row.topic, 'AES-GCM and GF(2^128) multiply');
   });
 
   it('posts the building line in the top parent when started from a sub-course', async () => {

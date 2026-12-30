@@ -5,10 +5,10 @@ import { DrawnDiagram } from './DiagramToolCard';
 import { PaneIcon } from './PaneIcon';
 import { useEscapeToClose } from './paneHooks';
 
-import type { ChatDiagram } from '../../convex/lib/types';
+import type { DrawableDiagram } from '../../convex/lib/types';
 
 interface DiagramPaneProps {
-  diagram: ChatDiagram;
+  diagram: DrawableDiagram;
   isSheet: boolean;
   isClosing: boolean;
   onClose: () => void;
@@ -40,7 +40,7 @@ export const DiagramPane = ({ diagram, isSheet, isClosing, onClose }: DiagramPan
         </div>
       </header>
       <div className="cpane-read cpane-diagram-body">
-        <DrawnDiagram diagram={diagram} />
+        <DrawnDiagram key={JSON.stringify(diagram)} diagram={diagram} />
       </div>
     </section>
   );

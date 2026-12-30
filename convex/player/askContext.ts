@@ -1,4 +1,5 @@
 import { collapseSpaces, shorten } from '../checks/moduleText';
+import { listSectionsWithQuiz } from '../lib/quiz';
 import { findModule, listCourseGlossary } from './courseSource';
 
 import type { Block, GlossaryTerm, ModulePack, Section } from '../lib/courseSchema';
@@ -55,8 +56,16 @@ export function renderBlock(block: Block): string {
   }
 }
 
-export function renderSection(section: Section, limit: number, marker = '') {
-  const body = section.blocks.map(renderBlock).join('\n\n');
+function renderNumberedBlock(block: Block, index: number): string {
+  return `${nameBlockPosition(block, index)}:\n${renderBlock(block)}`;
+}
+
+export function nameBlockPosition(block: Block, index: number): string {
+  return `block ${index + 1} (${block.type})`;
+}
+
+export function renderSection(section: Section, limit: number, marker = '', hasBlockNumbers = false) {
+  const body = section.blocks.map(hasBlockNumbers ? renderNumberedBlock : renderBlock).join('\n\n');
   const head = `## ${section.title}${marker}`;
   if (body.length <= limit) return { text: `${head}\n${body}`, isTrimmed: false };
   return { text: `${head}\n${body.slice(0, limit)}\n[trimmed]`, isTrimmed: true };
@@ -111,11 +120,13 @@ const ASK_MODULE_LIMITS: ModuleTextLimits = {
   budget: MAXIMUM_CONTEXT_CHARACTERS,
   selectedCharacters: SELECTED_SECTION_CHARACTERS,
   nearbyCharacters: NEARBY_SECTION_CHARACTERS,
-  selectedMarker: ''
+  selectedMarker: '',
+  hasBlockNumbers: false
 };
 
 export function buildModuleText(pack: ModulePack, sectionId: string, limits: ModuleTextLimits) {
-  const ordered = orderSectionsByDistance(pack, sectionId);
+  const sections = listSectionsWithQuiz(pack);
+  const ordered = [...orderSectionsByDistance(pack, sectionId), ...sections.slice(pack.sections.length)];
   const kept = new Map<string, string>();
   const budget = limits.budget;
   let used = 0;
@@ -123,7 +134,8 @@ export function buildModuleText(pack: ModulePack, sectionId: string, limits: Mod
   for (const section of ordered) {
     const isSelected = section.id === sectionId;
     const limit = isSelected ? limits.selectedCharacters : limits.nearbyCharacters;
-    const rendered = renderSection(section, limit, isSelected ? limits.selectedMarker : '');
+    const hasBlockNumbers = limits.hasBlockNumbers && pack.sections.includes(section);
+    const rendered = renderSection(section, limit, isSelected ? limits.selectedMarker : '', hasBlockNumbers);
     if (used + rendered.text.length > budget) {
       isTrimmed = true;
       continue;
@@ -132,7 +144,7 @@ export function buildModuleText(pack: ModulePack, sectionId: string, limits: Mod
     kept.set(section.id, rendered.text);
     used += rendered.text.length;
   }
-  const inOrder = pack.sections
+  const inOrder = sections
     .filter((section) => kept.has(section.id))
     .map((section) => kept.get(section.id) ?? '')
     .join('\n\n');

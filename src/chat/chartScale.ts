@@ -23,9 +23,19 @@ export function buildValueScale(plottedValues: number[]): ChartValueScale {
   return { bottom, top, ticks };
 }
 
-const valueFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 3 });
+let valueFormat: Intl.NumberFormat | null = null;
 
-const largeValueFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 1, notation: 'compact' });
+let largeValueFormat: Intl.NumberFormat | null = null;
+
+function formatPlainValue(pointValue: number): string {
+  valueFormat ??= new Intl.NumberFormat('en', { maximumFractionDigits: 3 });
+  return valueFormat.format(pointValue);
+}
+
+function formatLargeValue(pointValue: number): string {
+  largeValueFormat ??= new Intl.NumberFormat('en', { maximumFractionDigits: 1, notation: 'compact' });
+  return largeValueFormat.format(pointValue);
+}
 
 const SUPERSCRIPT_DIGITS: Record<string, string> = {
   '-': '⁻',
@@ -53,9 +63,9 @@ function formatPowerOfTen(pointValue: number): string {
 export function formatChartValue(pointValue: number): string {
   const size = Math.abs(pointValue);
   if (size === 0) return '0';
-  if (size >= 100000) return largeValueFormat.format(pointValue);
+  if (size >= 100000) return formatLargeValue(pointValue);
   if (size < 0.01) return formatPowerOfTen(pointValue);
-  return valueFormat.format(pointValue);
+  return formatPlainValue(pointValue);
 }
 
 export function readLabelStride(categoryCount: number, longestLabelLength: number, plotWidth: number): number {

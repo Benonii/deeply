@@ -4,7 +4,7 @@ import { anyApi } from 'convex/server';
 
 import { listModuleQuestions, readQuizDraftId } from '../../convex/lib/quiz';
 import { useLesson } from '../engine/lesson';
-import { deviceId } from '../platform/convexClient';
+import { deviceId } from '../platform/browserLearner';
 import { readFirstOpenIndex, readQuizDraftChoices } from './paneQuizDraft';
 
 import type { QuizSubmitResult } from '../../convex/lib/types';

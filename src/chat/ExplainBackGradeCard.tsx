@@ -1,5 +1,6 @@
 import { Check, X } from 'lucide-react';
 import { GlassLayer } from '../engine/GlassLayer';
+import { Inline } from '../engine/md';
 import type { ToolCallMessagePartProps } from '@assistant-ui/react';
 import type { ExplainBackGradeView } from '../../convex/lib/types';
 
@@ -24,7 +25,7 @@ export const ExplainBackGradeCard = ({ result, status }: ToolCallMessagePartProp
               <span className="lcard-mark" role="img" aria-label={point.isMet ? 'Met' : 'Missed'}>
                 {point.isMet ? <Check size={14} aria-hidden /> : <X size={14} aria-hidden />}
               </span>
-              {point.note}
+              <Inline text={point.note} />
             </span>
           </li>
         ))}

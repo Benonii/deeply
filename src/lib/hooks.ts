@@ -103,7 +103,7 @@ export function useDesktopPairing() {
   };
 }
 
-function readMediaQueryMatch(query: string) {
+export function readMediaQueryMatch(query: string) {
   return window.matchMedia?.(query).matches ?? false;
 }
 

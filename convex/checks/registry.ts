@@ -10,12 +10,13 @@ import { loadCheck } from './load/check';
 import { orderCheck } from './order/check';
 import { quizPlacementCheck } from './quizPlacement/check';
 import { quizQualityCheck } from './quizQuality/check';
+import { quizRepeatsCheck } from './quizRepeats/check';
 import { quizTransferCheck } from './quizTransfer/check';
 import { readableNamesCheck } from './readableNames/check';
 import { shortNamesCheck } from './shortNames/check';
 import { teachingQualityCheck } from './teachingQuality/check';
 import { termOrderCheck } from './termOrder/check';
-import type { CheckRegistration } from './types';
+import type { CheckID, CheckRegistration } from './types';
 
 export const CHECK_REGISTRY: CheckRegistration[] = [
   { check: codeRunsCheck, mode: 'on' },
@@ -32,7 +33,12 @@ export const CHECK_REGISTRY: CheckRegistration[] = [
   { check: quizQualityCheck, mode: 'shadow' },
   { check: quizPlacementCheck, mode: 'on' },
   { check: quizTransferCheck, mode: 'on' },
+  { check: quizRepeatsCheck, mode: 'on' },
   { check: linksAndVideosCheck, mode: 'on' },
   { check: diagramHelpsCheck, mode: 'shadow' },
   { check: teachingQualityCheck, mode: 'on' }
 ];
+
+export function isBlocking(checkId: CheckID): boolean {
+  return CHECK_REGISTRY.some(({ check, mode }) => check.checkId === checkId && mode === 'on');
+}
