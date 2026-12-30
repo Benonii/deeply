@@ -424,6 +424,7 @@ export interface PaneControl {
   closePane: () => void;
   isChatDocked: boolean;
   toggleChatDock: () => void;
+  showChatDock: () => void;
   openDiagram: ((diagram: DrawableDiagram) => void) | null;
 }
 

@@ -19,6 +19,7 @@ export const PaneControlContext = createContext<PaneControl>({
   closePane: () => {},
   isChatDocked: true,
   toggleChatDock: () => {},
+  showChatDock: () => {},
   openDiagram: null
 });
 

@@ -114,6 +114,7 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
       isChatDocked: isSheet ? isChatOverlayOpen : isChatDocked,
       toggleChatDock: () =>
         isSheet ? setIsChatOverlayOpen((wasOpen) => !wasOpen) : setIsChatDocked((wasDocked) => !wasDocked),
+      showChatDock: () => setIsChatDocked(true),
       openDiagram: (diagram: DrawableDiagram) => {
         setIsChatDocked(true);
         setIsChatOverlayOpen(false);
