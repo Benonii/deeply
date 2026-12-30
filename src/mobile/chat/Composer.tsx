@@ -4,13 +4,13 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 
-import { readMessageCapMessage } from '../../../convex/lib/chat';
+import { formatAllowanceUsedMessage } from '../../lib/allowance';
 import { useColors } from '../colors';
 import { IconButton } from '../components/IconButton';
 import { FONTS, TEXT_SIZES, TOUCH_SIZE } from '../sizes';
 import { CardNote } from './cards/CardNote';
 
-import type { ChatMessageAllowance } from '../../../convex/lib/types';
+import type { SpendingView } from '../../types';
 
 interface ComposerProps {
   placeholder: string;
@@ -25,8 +25,9 @@ const LARGEST_HEIGHT = 160;
 export const Composer = ({ placeholder, isReplying = false, isBusy = false, onSend, onStop }: ComposerProps) => {
   const colors = useColors();
   const [text, setText] = useState('');
-  const allowance = useQuery(anyApi.chat.allowance.mine, {}) as ChatMessageAllowance | null | undefined;
-  if (allowance && !allowance.isAllowed) return <CardNote text={readMessageCapMessage(allowance.retryAfterMs)} />;
+  const spending = useQuery(anyApi.spending.mine, {}) as SpendingView | null | undefined;
+  if (spending?.decision.kind === 'allowance_used')
+    return <CardNote text={formatAllowanceUsedMessage(spending.decision)} />;
   const typedText = text.trim();
   const send = async () => {
     const isSent = await onSend(typedText);

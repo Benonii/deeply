@@ -10,6 +10,7 @@ import { useConvexClient } from '../platform/convexClient';
 import { ErrorBoundary } from '../platform/ErrorBoundary';
 import { PlatformScreen } from '../platform/Shell';
 import { Themed } from '../platform/Themed';
+import { SettingsDialog } from '../settings/SettingsDialog';
 import type { ChatPage } from '../types';
 import './chat.css';
 import './pane.css';
@@ -44,6 +45,7 @@ export const ChatShell = ({ routeChatId, page }: ChatShellProps) => {
       >
         <ChatWorkspace routeChatId={routeChatId} page={page} />
       </ErrorBoundary>
+      <SettingsDialog />
       <CodeDrawer />
       <ShortcutsHelp />
       <ShortcutTips />

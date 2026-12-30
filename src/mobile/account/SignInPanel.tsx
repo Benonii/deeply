@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { FREE_COURSES_TEXT } from '../../../convex/lib/pricing';
+import { FREE_PLAN_TEXT } from '../../lib/allowance';
 import { formatCheckCode } from '../../lib/desktopPairing';
 import { CardNote } from '../chat/cards/CardNote';
 import { useColors } from '../colors';
@@ -58,7 +58,7 @@ export const SignInPanel = () => {
         Sign in to Deeply
       </AppText>
       <AppText color={colors.inkSoft}>
-        Your chats, courses and progress follow you here. New accounts get {FREE_COURSES_TEXT}.
+        Your chats, courses and progress follow you here. New accounts get {FREE_PLAN_TEXT}.
       </AppText>
       {phase.kind === 'problem' && <CardNote isProblem text={phase.message} />}
       <AppButton isPrimary label={isFinishing ? 'Signing in' : 'Sign in'} isDisabled={isFinishing} onPress={start} />

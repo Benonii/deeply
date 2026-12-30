@@ -1,17 +1,21 @@
-import { generateText } from 'ai';
+import { generateId, generateText } from 'ai';
 import { v } from 'convex/values';
 import { internal } from './_generated/api';
 import { action, internalMutation, internalQuery } from './_generated/server';
 import { currentUser } from './auth';
+import { readSpendProblem, recordModelUsage } from './chat/meter';
 import { isAdminEmail } from './lib/admin';
 import { measureCollapsedLength, normalizePassage, restoreCodeBlocks } from './lib/simplifyPassage';
 import { selectModel } from './lib/model';
 import { rateLimiter } from './rateLimits';
 
+import type { ActionCtx } from './_generated/server';
+import type { RewriteRequest } from './lib/types';
+
 export type SimplifyResult =
-  | { status: 'ok'; text: string; cached: boolean; credits?: number }
+  | { status: 'ok'; text: string; cached: boolean }
   | { status: 'auth' }
-  | { status: 'credits' }
+  | { status: 'spend'; message: string }
   | { status: 'rate'; retryAfterMs: number }
   | { status: 'error'; message: string };
 
@@ -80,6 +84,8 @@ export const simplify = action({
     const user = await currentUser(actionContext);
     if (!user) return { status: 'auth' };
 
+    const spendProblem = await readSpendProblem(actionContext, user._id);
+    if (spendProblem) return { status: 'spend', message: spendProblem };
     if (!isAdminEmail(user.email)) {
       const mine = await rateLimiter.limit(actionContext, 'simplify', { key: user._id });
       if (!mine.ok) return { status: 'rate', retryAfterMs: mine.retryAfter };
@@ -87,32 +93,18 @@ export const simplify = action({
     const global = await rateLimiter.limit(actionContext, 'simplifyGlobal');
     if (!global.ok) return { status: 'rate', retryAfterMs: global.retryAfter };
 
-    const chargeReference = `simplify:${key.slice(0, 16)}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
-    const charged = await actionContext.runMutation(internal.wallet.charge, {
-      userId: user._id,
-      kind: 'simplify',
-      ref: chargeReference
-    });
-    if (!charged.ok) return { status: 'credits' };
-
     try {
-      const rewritten = await rewritePassage(source, level, context);
+      const rewritten = await rewritePassage(actionContext, { userId: user._id, key, source, level, context });
       await actionContext.runMutation(internal.simplify.store, {
         key,
         level,
         text: rewritten,
         sourceChars: source.length
       });
-      return { status: 'ok', text: rewritten, cached: false, credits: charged.credits };
+      return { status: 'ok', text: rewritten, cached: false };
     } catch (error) {
-      await actionContext.runMutation(internal.wallet.refund, {
-        userId: user._id,
-        kind: 'simplify',
-        ref: chargeReference
-      });
-      console.error('simplify failed', error);
-      const message =
-        error instanceof RefusalError ? error.message : 'Simplify is unavailable right now. Your credit was refunded.';
+      console.error('simplify failed', error instanceof Error ? error.message : String(error));
+      const message = error instanceof RefusalError ? error.message : 'Simplify is unavailable right now.';
       return { status: 'error', message };
     }
   }
@@ -120,7 +112,8 @@ export const simplify = action({
 
 class RefusalError extends Error {}
 
-async function rewritePassage(source: string, level: 1 | 2 | 3, context: string): Promise<string> {
+async function rewritePassage(actionContext: ActionCtx, request: RewriteRequest): Promise<string> {
+  const { userId, key, source, level, context } = request;
   const { model, providerOptions } = selectModel('low');
   const generated = await generateText({
     model,
@@ -129,9 +122,11 @@ async function rewritePassage(source: string, level: 1 | 2 | 3, context: string)
     system: SYSTEM,
     prompt: `${LEVELS[level]}\n\nWhere this passage appears: ${context || 'a technical course'}\n\n<passage>\n${source}\n</passage>`
   });
+  const reference = `simplify:${key.slice(0, 16)}:${generateId()}`;
+  await recordModelUsage(actionContext, { userId, kind: 'simplify', reference, usage: generated.totalUsage });
 
   if (generated.finishReason === 'content-filter') {
-    throw new RefusalError("This passage couldn't be simplified. Your credit was refunded.");
+    throw new RefusalError("This passage couldn't be simplified.");
   }
   const text = generated.text.trim();
   if (!text) throw new Error('Empty response');

@@ -4,12 +4,14 @@ import { internal } from '../_generated/api';
 import { httpAction } from '../_generated/server';
 import { currentUser } from '../auth';
 import { CHAT_ID_HEADER, CHAT_MISSING_MESSAGE, CHAT_SIGNED_OUT_MESSAGE } from '../lib/chat';
-import { CHAT_UNAVAILABLE_MESSAGE, readAskCapMessage, readMessageCapMessage } from '../lib/chat';
+import { CHAT_UNAVAILABLE_MESSAGE, readTurnRateMessage } from '../lib/chat';
 import { isCourseQuote } from '../lib/chatQuotes';
 import { readSavableParts, readTurnInput } from '../lib/chats';
+import { sumMeteredUsage } from '../lib/meteredUsage';
 import { rateLimiter } from '../rateLimits';
 import { respondWithExplainBackGrade } from './explainBackTurn';
 import { loadChatContext } from './images';
+import { admitTurn, recordModelUsage } from './meter';
 import { buildChatPrompt, logChatContext, logChatUsage } from './model';
 import { selectChatModel } from './model';
 import { endInWords } from './lastStep';
@@ -19,7 +21,7 @@ import { chatRequestBody } from './validators';
 
 import type { Id } from '../_generated/dataModel';
 import type { ActionCtx } from '../_generated/server';
-import type { ModelEffort, PanePosition } from '../lib/types';
+import type { MeteredUsage, ModelEffort, PanePosition } from '../lib/types';
 
 const MAX_OUTPUT_TOKENS = 6000;
 
@@ -44,31 +46,35 @@ export async function readUserId(actionContext: ActionCtx): Promise<string | nul
   }
 }
 
-async function readAskProblem(actionContext: ActionCtx, userId: string): Promise<Response | null> {
-  const mine = await rateLimiter.limit(actionContext, 'askDaily', { key: userId });
-  if (!mine.ok) return textResponse(429, readAskCapMessage(mine.retryAfter));
-  const everyone = await rateLimiter.limit(actionContext, 'askGlobal');
-  if (everyone.ok) return null;
-  await rateLimiter.credit(actionContext, 'askDaily', { key: userId, count: 1 });
-  return textResponse(429, CHAT_UNAVAILABLE_MESSAGE);
+async function readGlobalProblem(actionContext: ActionCtx, isAsk: boolean): Promise<Response | null> {
+  const askLimit = isAsk ? await rateLimiter.limit(actionContext, 'askGlobal') : null;
+  if (askLimit && !askLimit.ok) return textResponse(429, CHAT_UNAVAILABLE_MESSAGE);
+  const everyone = await rateLimiter.limit(actionContext, 'chatMessageGlobal');
+  return everyone.ok ? null : textResponse(429, CHAT_UNAVAILABLE_MESSAGE);
 }
 
 async function readLimitProblem(actionContext: ActionCtx, userId: string, isAsk: boolean): Promise<Response | null> {
-  const askProblem = isAsk ? await readAskProblem(actionContext, userId) : null;
-  if (askProblem) return askProblem;
-  const mine = await rateLimiter.limit(actionContext, 'chatMessageDaily', { key: userId });
-  const everyone = mine.ok ? await rateLimiter.limit(actionContext, 'chatMessageGlobal') : null;
-  if (mine.ok && everyone?.ok) return null;
-  if (isAsk) await rateLimiter.credit(actionContext, 'askDaily', { key: userId, count: 1 });
-  return textResponse(429, mine.ok ? CHAT_UNAVAILABLE_MESSAGE : readMessageCapMessage(mine.retryAfter));
+  const admission = await admitTurn(actionContext, userId);
+  if (admission.kind === 'spend') return textResponse(402, admission.message);
+  if (admission.kind === 'rate') return textResponse(429, readTurnRateMessage(admission.retryAfterMs));
+  return readGlobalProblem(actionContext, isAsk);
 }
 
 interface ReplyRequest {
   userId: string;
   chatId: Id<'chats'>;
   turnMessageId: Id<'chatMessages'> | null;
+  isAsk: boolean;
   pane: PanePosition | undefined;
   abortSignal: AbortSignal;
+}
+
+async function recordTurnUsage(actionContext: ActionCtx, replyRequest: ReplyRequest, usage: MeteredUsage | null) {
+  if (!usage) return;
+  const { userId, chatId, turnMessageId, isAsk } = replyRequest;
+  logChatUsage(chatId, usage);
+  const kind = isAsk ? 'ask' : 'chat';
+  await recordModelUsage(actionContext, { userId, kind, reference: `${kind}:${turnMessageId ?? generateId()}`, usage });
 }
 
 async function streamReply(actionContext: ActionCtx, replyRequest: ReplyRequest): Promise<Response> {
@@ -96,7 +102,9 @@ async function streamReply(actionContext: ActionCtx, replyRequest: ReplyRequest)
     prepareStep: endInWords(MAX_STEPS),
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     abortSignal,
-    onEnd: ({ totalUsage }) => logChatUsage(chatId, totalUsage)
+    onEnd: ({ totalUsage }) => recordTurnUsage(actionContext, replyRequest, totalUsage),
+    onAbort: ({ steps }) =>
+      recordTurnUsage(actionContext, replyRequest, sumMeteredUsage(steps.map((step) => step.usage)))
   });
   return stream.toUIMessageStreamResponse({
     headers: { [CHAT_ID_HEADER]: chatId },
@@ -125,7 +133,8 @@ export const handleChatRequest = httpAction(async (actionContext, request) => {
   const { text, imageIds, quotes } = input;
   const explainBack = quotes.length > 0 ? null : body.data.explainBack;
 
-  const limitProblem = await readLimitProblem(actionContext, userId, quotes.some(isCourseQuote));
+  const isAsk = quotes.some(isCourseQuote);
+  const limitProblem = await readLimitProblem(actionContext, userId, isAsk);
   if (limitProblem) return limitProblem;
 
   const turn = await actionContext.runMutation(internal.chats.beginTurn, {
@@ -148,6 +157,7 @@ export const handleChatRequest = httpAction(async (actionContext, request) => {
     userId,
     chatId: turn.chatId,
     turnMessageId: turn.messageId,
+    isAsk,
     pane: body.data.pane ?? undefined,
     abortSignal: request.signal
   });

@@ -7,8 +7,11 @@ import { hasOpeningTitle } from '../chatTitleRows';
 import { renderStoredMessage } from '../lib/chatHistory';
 import { fitText, wrapInTag } from '../lib/textBudget';
 import { readWrittenTitle } from '../lib/titles';
+import { recordModelUsage } from './meter';
 import { generateChatText } from './model';
 import { TITLE_SYSTEM } from './titlePrompt';
+
+import type { ChatOpening } from './types';
 
 const OPENING_ROW_LIMIT = 6;
 
@@ -18,7 +21,7 @@ const TITLE_OUTPUT_TOKENS = 500;
 
 export const readOpening = internalQuery({
   args: { chatId: v.id('chats') },
-  handler: async (context, { chatId }): Promise<string | null> => {
+  handler: async (context, { chatId }): Promise<ChatOpening | null> => {
     const chat = await context.db.get(chatId);
     if (!chat || !(await hasOpeningTitle(context, chat))) return null;
     const rows = await context.db
@@ -27,9 +30,10 @@ export const readOpening = internalQuery({
       .take(OPENING_ROW_LIMIT);
     const storedRows = rows.map((row) => ({ ...row, id: row._id }));
     const captions = readCaptions(await listHistoryImages(context, storedRows));
-    return storedRows
+    const text = storedRows
       .map((row) => wrapInTag(row.role, fitText(renderStoredMessage(row, captions), MESSAGE_CHARACTERS).text))
       .join('\n');
+    return { ownerId: chat.ownerId, text };
   }
 });
 
@@ -47,11 +51,13 @@ export const write = internalAction({
     const opening = await actionContext.runQuery(internal.chat.titles.readOpening, { chatId });
     if (!opening) return;
     try {
-      const written = await generateChatText({
+      const { text: written, usage } = await generateChatText({
         instructions: TITLE_SYSTEM,
-        messages: [{ role: 'user', content: wrapInTag('chat-opening', opening) }],
+        messages: [{ role: 'user', content: wrapInTag('chat-opening', opening.text) }],
         maxOutputTokens: TITLE_OUTPUT_TOKENS
       });
+      const reference = `chatTitle:${chatId}`;
+      await recordModelUsage(actionContext, { userId: opening.ownerId, kind: 'chatTitle', reference, usage });
       const title = readWrittenTitle(written);
       if (title) await actionContext.runMutation(internal.chat.titles.save, { chatId, title });
     } catch (error) {

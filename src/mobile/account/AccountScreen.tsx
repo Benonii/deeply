@@ -5,7 +5,8 @@ import { serverUrl } from '@farm.js/native';
 import { useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
 
-import { countCourses } from '../../../convex/lib/pricing';
+import { PLAN_NAMES } from '../../lib/allowance';
+import { formatResetMoment, readWeekProgress } from '../../settings/usagePace';
 import { showToast } from '../../engine/toast';
 import { useColors } from '../colors';
 import { AppButton } from '../components/AppButton';
@@ -17,9 +18,28 @@ import { PAGE_PADDING } from '../sizes';
 import { AppearancePicker } from './AppearancePicker';
 import { SignInPanel } from './SignInPanel';
 
-import type { AccountProfile } from '../../types';
+import type { AccountProfile, SpendingView } from '../../types';
 
 const SIGN_OUT_FAILED_MESSAGE = "Couldn't sign out. Check your connection.";
+
+const WeeklyUsageCard = () => {
+  const colors = useColors();
+  const spending = useQuery(anyApi.spending.mine, {}) as SpendingView | null | undefined;
+  if (!spending) return null;
+  return (
+    <Card>
+      <AppText size="small" weight="medium" color={colors.muted}>
+        {PLAN_NAMES[spending.plan]} plan
+      </AppText>
+      <AppText size="heading" weight="strong">
+        {readWeekProgress(spending, Date.now()).usedPercent}% used this week
+      </AppText>
+      <AppText size="small" color={colors.muted}>
+        Resets {formatResetMoment(spending.resetsAt)}
+      </AppText>
+    </Card>
+  );
+};
 
 const SignedInPanel = ({ profile }: { profile: AccountProfile }) => {
   const colors = useColors();
@@ -46,19 +66,7 @@ const SignedInPanel = ({ profile }: { profile: AccountProfile }) => {
           {profile.email}
         </AppText>
       </View>
-      <Card>
-        <AppText size="small" weight="medium" color={colors.muted}>
-          Credits
-        </AppText>
-        <AppText size="heading" weight="strong">
-          {profile.isUnlimited ? 'Unlimited' : String(profile.credits)}
-        </AppText>
-        {!profile.isUnlimited && (
-          <AppText size="small" color={colors.muted}>
-            Enough for {countCourses(profile.credits)} courses
-          </AppText>
-        )}
-      </Card>
+      <WeeklyUsageCard />
       <AppearancePicker />
       <AppButton label="More on the website" icon={ArrowUpRight} onPress={openWebsite} />
       <AppButton label="Sign out" icon={LogOut} isDisabled={isLeaving} onPress={() => void signOut()} />

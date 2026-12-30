@@ -10,6 +10,5 @@ export const AccountButtonSkeleton = ({ hasMenu }: AccountButtonSkeletonProps) =
     <span className="acc-btn-name">
       <SkeletonText width="7em" />
     </span>
-    <span className="acc-pill skel-fill">00 cr</span>
   </div>
 );

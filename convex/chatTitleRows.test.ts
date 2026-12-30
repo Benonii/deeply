@@ -6,6 +6,7 @@ import { readOpening, save } from './chat/titles';
 import { publishCourse } from './coursePublish';
 import { createMemoryDatabase } from './lib/memoryDatabase.fixture';
 
+import type { ChatOpening } from './chat/types';
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx } from './_generated/server';
 import type { ChatTurn } from './lib/types';
@@ -67,8 +68,9 @@ describe('naming a chat after its first reply', () => {
     assert.equal(await readTitle(context, chatId), pastedCodeTitle);
     await reply(context, chatId);
     assert.deepEqual(scheduledCalls.at(-1)?.functionArguments, { chatId });
-    const opening = await run(readOpening, context, { chatId });
-    assert.match(String(opening), /<user>\nimport \{ fail[\s\S]*<assistant>\nThis wraps a key\./);
+    const opening = (await run(readOpening, context, { chatId })) as ChatOpening | null;
+    assert.equal(opening?.ownerId, owner);
+    assert.match(String(opening?.text), /<user>\nimport \{ fail[\s\S]*<assistant>\nThis wraps a key\./);
     await run(save, context, { chatId, title: 'Wrapping a key' });
     assert.equal(await readTitle(context, chatId), 'Wrapping a key');
   });

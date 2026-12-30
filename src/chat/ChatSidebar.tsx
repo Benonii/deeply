@@ -1,6 +1,7 @@
 import { Library, PanelLeftClose, PanelLeftOpen, Search, Settings, SquarePen } from 'lucide-react';
 import { Link } from '@farm.js/core/client';
 import { usePathname } from '@farm.js/core/navigation';
+import { openSettings } from '../settings/settingsStore';
 import { ThreadListPrimitive } from '@assistant-ui/react';
 
 import { AccountButton } from '../account';
@@ -78,9 +79,9 @@ export const ChatSidebar = ({ isHidden, isRail, onOpenChat, onOpenSearch, onColl
         <ChatList rows={rows} onOpenChat={onOpenChat} />
       </ThreadListPrimitive.Root>
       <div className="chat-side-foot">
-        <Link className="chat-new chat-side-settings" href="/account" title="Settings">
+        <button className="chat-new chat-side-settings" type="button" title="Settings" onClick={() => openSettings()}>
           <Settings size={18} aria-hidden /> <span className="chat-new-label">Settings</span>
-        </Link>
+        </button>
         <hr className="chat-side-divider" />
         <AccountButton hasMenu />
       </div>

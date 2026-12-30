@@ -3,6 +3,7 @@ import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import { internalAction, internalMutation, internalQuery } from './_generated/server';
+import { recordModelUsage } from './chat/meter';
 import { buildWebSearchTool } from './chat/webSearch';
 import { BRIEF_MATERIAL_RULE } from './lib/briefRules';
 import { findMissingAPIKey, selectModel } from './lib/model';
@@ -111,13 +112,19 @@ export const build = internalAction({
     }
     const { model, providerOptions } = selectModel('medium');
     try {
-      await generateText({
+      const generated = await generateText({
         model,
         providerOptions,
         prompt: buildEnginePrompt(request),
         tools: buildEngineTools({ actionContext, userId: request.ownerId }),
         stopWhen: stepCountIs(MAX_STEPS),
         maxOutputTokens: MAX_OUTPUT_TOKENS
+      });
+      await recordModelUsage(actionContext, {
+        userId: request.ownerId,
+        kind: 'serverCourseBuild',
+        reference: `brief:${requestId}`,
+        usage: generated.totalUsage
       });
     } catch (error) {
       console.error('brief engine failed', error);

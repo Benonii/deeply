@@ -1,3 +1,6 @@
+import type { PaidPlan, Plan } from './types';
+import type { PolarSubscriptionStatus } from './polarTypes';
+
 const encoder = new TextEncoder();
 const TOLERANCE_SECONDS = 5 * 60;
 
@@ -12,12 +15,8 @@ function decodeBase64(encoded: string): Uint8Array<ArrayBuffer> | null {
   }
 }
 
-function encodeBase64(bytes: ArrayBuffer): string {
-  return btoa(String.fromCharCode(...new Uint8Array(bytes)));
-}
-
-function importHmacKey(key: Uint8Array<ArrayBuffer>, usage: 'sign' | 'verify') {
-  return crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, [usage]);
+function importVerifyKey(key: Uint8Array<ArrayBuffer>) {
+  return crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
 }
 
 function listCandidateKeys(secret: string): Uint8Array<ArrayBuffer>[] {
@@ -33,26 +32,41 @@ async function hasValidSignature(content: Uint8Array<ArrayBuffer>, signatures: s
     .filter((signature) => signature.startsWith('v1,'))
     .flatMap((signature) => decodeBase64(signature.slice(3)) ?? []);
   for (const key of listCandidateKeys(secret)) {
-    const verifier = await importHmacKey(key, 'verify');
+    const verifier = await importVerifyKey(key);
     for (const signature of givenSignatures)
       if (await crypto.subtle.verify('HMAC', verifier, signature, content)) return true;
   }
   return false;
 }
 
-export async function resignPolarWebhook(request: Request, secret: string): Promise<Request | null> {
+export async function readVerifiedPolarWebhook(request: Request, secret: string, now: number): Promise<string | null> {
   const webhookID = request.headers.get('webhook-id');
   const timestamp = Number(request.headers.get('webhook-timestamp'));
   const signatures = request.headers.get('webhook-signature');
   if (!secret || !webhookID || !signatures || !Number.isFinite(timestamp)) return null;
-  if (Math.abs(Date.now() / 1000 - timestamp) > TOLERANCE_SECONDS) return null;
-
+  if (Math.abs(now / 1000 - timestamp) > TOLERANCE_SECONDS) return null;
   const body = await request.text();
   const content = encoder.encode(`${webhookID}.${Math.floor(timestamp)}.${body}`);
-  if (!(await hasValidSignature(content, signatures, secret))) return null;
+  return (await hasValidSignature(content, signatures, secret)) ? body : null;
+}
 
-  const signer = await importHmacKey(encoder.encode(secret), 'sign');
-  const headers = new Headers(request.headers);
-  headers.set('webhook-signature', `v1,${encodeBase64(await crypto.subtle.sign('HMAC', signer, content))}`);
-  return new Request(request.url, { method: 'POST', headers, body });
+export function readPlanForSubscription(status: PolarSubscriptionStatus, productPlan: PaidPlan): Plan | null {
+  switch (status) {
+    case 'active':
+    case 'trialing':
+      return productPlan;
+    case 'past_due':
+    case 'unpaid':
+    case 'canceled':
+    case 'incomplete_expired':
+    case 'paused':
+    case 'trial_ended':
+      return 'free';
+    case 'incomplete':
+      return null;
+    default: {
+      const unhandledStatus: never = status;
+      throw new Error(`Unknown subscription status ${unhandledStatus}`);
+    }
+  }
 }
