@@ -75,6 +75,41 @@ describe('inline marks', () => {
     }
   });
 
+  it('keeps bold and italic whole around each other and around code with stars', () => {
+    assert.deepEqual(readInlineTokens('**a *b* c**'), [{ kind: 'bold', text: 'a *b* c' }]);
+    assert.deepEqual(readInlineTokens('*a **b** c*'), [{ kind: 'emphasis', text: 'a **b** c' }]);
+    assert.deepEqual(readInlineTokens('***both***'), [{ kind: 'bold', text: '*both*' }]);
+    assert.deepEqual(readInlineTokens('**`**kwargs` collects names**'), [
+      { kind: 'bold', text: '`**kwargs` collects names' }
+    ]);
+  });
+
+  it('leaves stars used as a times sign alone', () => {
+    assert.deepEqual(readInlineTokens('2 * 3 * 4'), [{ kind: 'text', text: '2 * 3 * 4' }]);
+  });
+
+  it('drops marks from the words of a link, a term and a definition', () => {
+    assert.deepEqual(readInlineTokens('[**How** [[iterator|iterators]] use `next()`](/chat/abc)'), [
+      { kind: 'link', text: 'How iterators use next()', href: '/chat/abc' }
+    ]);
+    assert.deepEqual(readInlineTokens('[[store|`stores`]]'), [{ kind: 'term', termId: 'store', text: 'stores' }]);
+    assert.deepEqual(readInlineTokens('[[`await`::waits for *one* promise]]'), [
+      { kind: 'definition', text: 'await', definition: 'waits for one promise' }
+    ]);
+  });
+
+  it('reads a definition with brackets in it and one that also names a term', () => {
+    assert.deepEqual(readInlineTokens('[[index::the 0 in list[0]]] and [[store|stores::named places]]'), [
+      { kind: 'definition', text: 'index', definition: 'the 0 in list[0]' },
+      { kind: 'text', text: ' and ' },
+      { kind: 'definition', text: 'stores', definition: 'named places' }
+    ]);
+  });
+
+  it('leaves nested lists of numbers alone', () => {
+    assert.deepEqual(readInlineTokens('[[1, 2], [3, 4]]'), [{ kind: 'text', text: '[[1, 2], [3, 4]]' }]);
+  });
+
   it('leaves a link to any other app path as plain text', () => {
     assert.deepEqual(readInlineTokens('[settings](/settings)'), [{ kind: 'text', text: '[settings](/settings)' }]);
   });

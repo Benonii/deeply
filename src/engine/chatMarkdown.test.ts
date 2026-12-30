@@ -45,6 +45,16 @@ describe('chat reply markdown', () => {
     assert.doesNotMatch(html, /\[\[|::/);
   });
 
+  it('renders course marks, code and links inside bold and italic words', () => {
+    const html = render(
+      '“Layout” means **which [[object-store|object stores]] the database has**. *An [[iterator]] uses `next()`*. **See [the docs](https://docs.example).**'
+    );
+    assert.match(html, /<strong>which object stores the database has<\/strong>/);
+    assert.match(html, /<em>An .*>iterator<\/button>.*<code class="ic">next\(\)<\/code><\/em>/);
+    assert.match(html, /<strong>See <a href="https:\/\/docs\.example"[^>]*>the docs<\/a>\.<\/strong>/);
+    assert.doesNotMatch(html, /\[\[|\]\]|\*|`/);
+  });
+
   it('renders bold, code, links, lists and headings without raw markdown', () => {
     const html = render(
       '## Keys\nUse **API keys** with `fetch`:\n- one\n- [two](https://example.com)\n\n1. first\n2. second\n\n```js\nlet total = 1;\n```'

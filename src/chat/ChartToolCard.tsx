@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { BAR_GROUP_SHARE, buildGeometry, CATEGORY_LABEL_OFFSET, PLOT_MARGIN, readCanvasHeight } from './chartGeometry';
 import { formatChartValue, readLabelStride } from './chartScale';
+import { stripChartMarkers } from './chartText';
 import { useContainerWidth } from './useContainerWidth';
 
 import type { PointerEvent } from 'react';
@@ -261,5 +262,5 @@ export const ChartToolCard = ({ args, result, status }: ToolCallMessagePartProps
       </div>
     );
   if (result?.kind !== 'drawn') return null;
-  return <DrawnChart chart={args} />;
+  return <DrawnChart chart={stripChartMarkers(args)} />;
 };

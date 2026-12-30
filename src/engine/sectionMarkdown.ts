@@ -10,9 +10,9 @@ function writeInlineToken(token: InlineToken): string {
     case 'code':
       return `\`${token.text}\``;
     case 'bold':
-      return `**${token.text}**`;
+      return `**${writeInline(token.text)}**`;
     case 'emphasis':
-      return `*${token.text}*`;
+      return `*${writeInline(token.text)}*`;
     case 'link':
       return `[${token.text}](${token.href})`;
     case 'citation':

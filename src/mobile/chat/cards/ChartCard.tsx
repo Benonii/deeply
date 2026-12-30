@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { formatChartValue } from '../../../chat/chartScale';
+import { stripChartMarkers } from '../../../chat/chartText';
 import { useColors } from '../../colors';
 import { AppText } from '../../components/AppText';
 import { Card } from '../../components/Card';
@@ -54,7 +55,7 @@ const DrawnChart = ({ chart }: { chart: ChatChart }) => {
 
 export const ChartCard = ({ input, output }: ToolCardProps<DrawDiagramOutcome>) => {
   if (!output) return <CardNote text="Drawing a chart" />;
-  return output.kind === 'drawn' ? <DrawnChart chart={input as ChatChart} /> : null;
+  return output.kind === 'drawn' ? <DrawnChart chart={stripChartMarkers(input as ChatChart)} /> : null;
 };
 
 const styles = StyleSheet.create({
