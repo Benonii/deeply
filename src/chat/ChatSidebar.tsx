@@ -1,4 +1,4 @@
-import { Library, PanelLeftClose, PanelLeftOpen, Settings, SquarePen } from 'lucide-react';
+import { Library, PanelLeftClose, PanelLeftOpen, Search, Settings, SquarePen } from 'lucide-react';
 import { Link } from '@farm.js/core/client';
 import { usePathname } from '@farm.js/core/navigation';
 import { ThreadListPrimitive } from '@assistant-ui/react';
@@ -13,14 +13,15 @@ interface ChatSidebarProps {
   isHidden: boolean;
   isRail: boolean;
   onOpenChat: (chatId: string | undefined) => void;
+  onOpenSearch: () => void;
   onCollapse: () => void;
 }
 
-export const ChatSidebar = ({ isHidden, isRail, onOpenChat, onCollapse }: ChatSidebarProps) => {
+export const ChatSidebar = ({ isHidden, isRail, onOpenChat, onOpenSearch, onCollapse }: ChatSidebarProps) => {
   const { rows } = useChatRows();
   const route = usePathname();
   const newChatKeys = useShortcutLabel('new-chat');
-  const coursesKeys = useShortcutLabel('find-course');
+  const searchKeys = useShortcutLabel('open-palette');
   const sidebarKeys = useShortcutLabel('toggle-sidebar');
   useChatListReload(rows);
   useAdoptCourseChats();
@@ -35,6 +36,7 @@ export const ChatSidebar = ({ isHidden, isRail, onOpenChat, onCollapse }: ChatSi
           aria-label={isRail ? 'Expand the sidebar' : 'Contract the sidebar'}
           data-tooltip={isRail ? 'Expand' : 'Contract'}
           data-shortcut={sidebarKeys}
+          data-shortcut-id="toggle-sidebar"
           onClick={onCollapse}
         >
           {isRail ? (
@@ -46,16 +48,27 @@ export const ChatSidebar = ({ isHidden, isRail, onOpenChat, onCollapse }: ChatSi
       </div>
       <ThreadListPrimitive.Root className="chat-side-list">
         <ThreadListPrimitive.New
+          data-shortcut-id="new-chat"
           className="chat-new"
           title={`New chat (${newChatKeys})`}
           onClick={() => onOpenChat(undefined)}
         >
           <SquarePen size={18} aria-hidden /> <span className="chat-new-label">New chat</span>
         </ThreadListPrimitive.New>
+        <button
+          className="chat-new chat-side-search"
+          type="button"
+          title={`Search (${searchKeys})`}
+          data-shortcut-id="open-palette"
+          onClick={onOpenSearch}
+        >
+          <Search size={18} aria-hidden /> <span className="chat-new-label">Search</span>
+          <kbd className="chat-side-keys">{searchKeys}</kbd>
+        </button>
         <Link
           className="chat-new chat-side-courses"
           href="/courses"
-          title={`Courses (${coursesKeys})`}
+          title="Courses"
           aria-current={route === '/courses' ? 'page' : undefined}
         >
           <Library size={18} aria-hidden /> <span className="chat-new-label">Courses</span>

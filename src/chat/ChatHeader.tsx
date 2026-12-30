@@ -54,6 +54,7 @@ export const ChatHeader = ({ isSidebarShown, onToggleSidebar, pageTitle }: ChatH
           aria-label="Close the course"
           data-tooltip="Close course"
           data-shortcut={courseKeys}
+          data-shortcut-id="toggle-course"
           onClick={closePane}
         >
           <X size={16} strokeWidth={1.75} aria-hidden />

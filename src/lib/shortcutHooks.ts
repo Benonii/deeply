@@ -1,14 +1,33 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 
-import { listShortcutKeys, matchShortcut } from './shortcuts';
+import { SHORTCUTS, listShortcutKeys, matchShortcut } from './shortcuts';
+import { rememberShortcutUse } from './shortcutTips';
 
-import type { ShortcutHandlers, ShortcutID } from '../types';
+import type { RefObject } from 'react';
+import type { Shortcut, ShortcutHandlers, ShortcutID } from '../types';
 
 const APPLE_PLATFORM_PATTERN = /Mac|iPhone|iPad/;
 
 const BLOCKING_LAYER_SELECTOR = 'dialog[open], .acc-dialog, .cd.open';
 
 const subscribeToNothing = () => () => {};
+
+const mountedHandlers = new Set<RefObject<ShortcutHandlers>>();
+
+function findHandler(id: ShortcutID): (() => void) | undefined {
+  for (const { current: handlers } of mountedHandlers) {
+    if (handlers[id]) return handlers[id];
+  }
+  return undefined;
+}
+
+export function listAvailableShortcuts(): Shortcut[] {
+  return SHORTCUTS.filter(({ id }) => findHandler(id) !== undefined);
+}
+
+export function runShortcut(id: ShortcutID) {
+  findHandler(id)?.();
+}
 
 export function isAppleComputer(): boolean {
   return APPLE_PLATFORM_PATTERN.test(navigator.userAgent);
@@ -26,16 +45,22 @@ export function useShortcuts(handlers: ShortcutHandlers) {
   const handlersReference = useRef(handlers);
   handlersReference.current = handlers;
   useEffect(() => {
-    const runShortcut = (event: KeyboardEvent) => {
+    mountedHandlers.add(handlersReference);
+    const runPressedShortcut = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
       const shortcutID = matchShortcut(event, isAppleComputer());
-      const handler = shortcutID && handlersReference.current[shortcutID];
-      if (!handler) return;
+      if (!shortcutID || !(shortcutID in handlersReference.current)) return;
       event.preventDefault();
       if (event.repeat || document.querySelector(BLOCKING_LAYER_SELECTOR)) return;
+      const handler = handlersReference.current[shortcutID];
+      if (!handler) return;
+      rememberShortcutUse(shortcutID);
       handler();
     };
-    window.addEventListener('keydown', runShortcut);
-    return () => window.removeEventListener('keydown', runShortcut);
+    window.addEventListener('keydown', runPressedShortcut);
+    return () => {
+      mountedHandlers.delete(handlersReference);
+      window.removeEventListener('keydown', runPressedShortcut);
+    };
   }, []);
 }

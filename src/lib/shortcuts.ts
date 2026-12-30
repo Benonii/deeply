@@ -2,7 +2,7 @@ import type { Shortcut, ShortcutID, ShortcutKeyPress } from '../types';
 
 export const SHORTCUTS: Shortcut[] = [
   { id: 'new-chat', key: 'o', label: 'New chat', place: 'Anywhere', worksWithShift: true },
-  { id: 'find-course', key: 'k', label: 'Find a course', place: 'Anywhere' },
+  { id: 'open-palette', key: 'k', label: 'Search or run a command', place: 'Anywhere' },
   { id: 'toggle-sidebar', key: 'b', label: 'Expand or collapse the sidebar', place: 'Anywhere' },
   { id: 'show-shortcuts', key: '/', label: 'Show these shortcuts', place: 'Anywhere' },
   { id: 'toggle-chat', key: 'j', label: 'Show or hide the chat', place: 'In a course' },

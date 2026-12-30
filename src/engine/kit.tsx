@@ -21,6 +21,7 @@ import { useQuickCheckAnswer } from './quickCheckHooks';
 import { useLearningHost } from './learningHost';
 import { registerToast, showToast } from './toast';
 
+import type { ShownToast } from '../types';
 import type { FlowEdge, FlowNode, FlowStep, RunnableLanguage } from '../types';
 import type { CodeRequest, LearningHost, SampleCodeRequest } from '../types';
 import type { CodeLogic, CodeVariant } from '../../convex/lib/courseSchema';
@@ -50,22 +51,30 @@ export function openSampleCode(request: SampleCodeRequest) {
   codeOpener?.(request);
 }
 
+const TOAST_MILLISECONDS = 1800;
+
+const TIP_MILLISECONDS = 5000;
+
 export function Toaster() {
-  const [message, setMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<ShownToast | null>(null);
+  const [isShown, setIsShown] = useState(false);
   useEffect(() => {
-    registerToast(setMessage);
+    registerToast((nextToast) => {
+      setToast(nextToast);
+      setIsShown(true);
+    });
     return () => {
       registerToast(null);
     };
   }, []);
   useEffect(() => {
-    if (!message) return;
-    const timer = setTimeout(() => setMessage(null), 1800);
+    if (!toast) return;
+    const timer = setTimeout(() => setIsShown(false), toast.isTip ? TIP_MILLISECONDS : TOAST_MILLISECONDS);
     return () => clearTimeout(timer);
-  }, [message]);
+  }, [toast]);
   return (
-    <div className={`toast ${message ? 'show' : ''}`} role="status">
-      {message}
+    <div className={`toast ${toast?.isTip ? 'is-tip' : ''} ${isShown ? 'show' : ''}`} role="status">
+      {toast?.message}
     </div>
   );
 }

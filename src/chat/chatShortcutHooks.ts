@@ -1,7 +1,6 @@
 import { flushSync } from 'react-dom';
 import { useAui } from '@assistant-ui/react';
 
-import { openCourseSearch } from '../courses/courseSearchFocus';
 import { useShortcuts } from '../lib/shortcutHooks';
 import { focusChatComposer, focusCoursePane } from './paneDom';
 import { isCourseReady } from './paneParams';
@@ -10,6 +9,7 @@ import type { PaneControl } from '../types';
 
 interface ChatShortcutActions {
   paneControl: PaneControl;
+  hasComposer: boolean;
   isDiagramOpen: boolean;
   onOpenNewChat: () => void;
   onToggleSidebar: () => void;
@@ -18,6 +18,7 @@ interface ChatShortcutActions {
 
 export function useChatShortcuts({
   paneControl,
+  hasComposer,
   isDiagramOpen,
   onOpenNewChat,
   onToggleSidebar,
@@ -38,13 +39,13 @@ export function useChatShortcuts({
   const toggleCourse = () => {
     if (isDiagramOpen) onCloseDiagram();
     else if (isPaneOpen) closePane();
-    else if (isCourseReady(activeRow)) openPane();
+    else openPane();
   };
+  const hasCourse = isDiagramOpen || isPaneOpen || isCourseReady(activeRow);
   useShortcuts({
     'new-chat': openNewChat,
-    'find-course': openCourseSearch,
     'toggle-sidebar': onToggleSidebar,
-    'toggle-chat': toggleChat,
-    'toggle-course': toggleCourse
+    'toggle-chat': hasComposer ? toggleChat : undefined,
+    'toggle-course': hasCourse ? toggleCourse : undefined
   });
 }

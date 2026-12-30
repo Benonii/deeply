@@ -578,6 +578,15 @@ button > svg.lucide-chevron-right:only-child {
   transform: translate(-50%, 0);
 }
 
+.toast.is-tip {
+  top: 62px;
+  bottom: auto;
+  transform: translate(-50%, -12px);
+}
+.toast.is-tip.show {
+  transform: translate(-50%, 0);
+}
+
 /* ---------------- reveal ---------------- */
 .reveal {
   transition:

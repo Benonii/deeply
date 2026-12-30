@@ -3,9 +3,11 @@ import { useConvexAuth } from 'convex/react';
 import { navigateTo } from '@farm.js/core/client';
 
 import { useMediaQuery } from '../lib/hooks';
+import { runShortcut } from '../lib/shortcutHooks';
 import { ChatDockResizer } from './ChatDockResizer';
 import { ChatHeader } from './ChatHeader';
 import { ChatHome } from './ChatHome';
+import { ChatPalette } from './ChatPalette';
 import { ChatSidebar } from './ChatSidebar';
 import { CoursePane } from './CoursePane';
 import { DiagramPane } from './DiagramPane';
@@ -127,6 +129,7 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
 
   useChatShortcuts({
     paneControl,
+    hasComposer: !page,
     isDiagramOpen: openedDiagram !== null,
     onOpenNewChat: () => openChat(undefined),
     onToggleSidebar: toggleSidebar,
@@ -154,6 +157,10 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
           isHidden={!isSidebarShown && !isRail}
           isRail={isRail}
           onOpenChat={openChat}
+          onOpenSearch={() => {
+            closeDrawer();
+            runShortcut('open-palette');
+          }}
           onCollapse={toggleSidebar}
         />
         {isPhone && isDrawerOpen && (
@@ -203,6 +210,7 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
             {page ? <div className="chat-page">{page.content}</div> : <ChatHome isHome={routeChatId === undefined} />}
           </div>
         </div>
+        <ChatPalette routeChatId={routeChatId} page={page} />
       </div>
     </PaneControlContext.Provider>
   );
