@@ -5,6 +5,7 @@ import { anyApi } from 'convex/server';
 
 import { countQuestions, postExplainBackToChat, readSelectionQuote } from './chatLearning';
 import { addQuoteToComposer } from './chatQuotes';
+import { usePaneControl } from './paneControl';
 import { focusChatComposer } from './paneDom';
 import { buildSelectionProposal } from './subCourseProposal';
 import { openSubCourseConfirm } from './subCourseStore';
@@ -14,11 +15,13 @@ import type { AskSelection, LearningHost, PaneLearningInput } from '../types';
 
 export function usePaneLearningHost({ chatId, course, moduleId, isSheet, onOpenQuiz, onClose }: PaneLearningInput) {
   const aui = useAui();
+  const { showChatDock } = usePaneControl();
   const postExplainBack = useMutation(anyApi.explainBacks.post);
   const quizResults = useQuery(anyApi.quizzes.listResults, { chatId }) as QuizResult[] | undefined;
   return useMemo((): LearningHost => {
+    const revealChat = () => (isSheet ? onClose() : showChatDock());
     const landInChat = () => {
-      if (isSheet) onClose();
+      revealChat();
       requestAnimationFrame(focusChatComposer);
     };
     return {
@@ -44,9 +47,9 @@ export function usePaneLearningHost({ chatId, course, moduleId, isSheet, onOpenQ
               const proposal = buildSelectionProposal(course, position, selection.quote);
               window.getSelection()?.removeAllRanges();
               if (proposal) openSubCourseConfirm({ chatId, proposal });
-              if (isSheet) onClose();
+              revealChat();
             }
           })
     };
-  }, [aui, chatId, course, moduleId, isSheet, onOpenQuiz, onClose, postExplainBack, quizResults]);
+  }, [aui, chatId, course, moduleId, isSheet, onOpenQuiz, onClose, showChatDock, postExplainBack, quizResults]);
 }
