@@ -42,6 +42,10 @@ export function focusChatComposer() {
   document.querySelector<HTMLElement>('.chat-input')?.focus();
 }
 
+export function focusCoursePane() {
+  document.querySelector<HTMLElement>('.cpane')?.focus({ preventScroll: true });
+}
+
 export function focusChatComposerOnFinePointer() {
   if (!readMediaQueryMatch(FINE_POINTER_MEDIA_QUERY)) return;
   focusChatComposer();

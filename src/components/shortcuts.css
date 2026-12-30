@@ -1,0 +1,97 @@
+.shortcuts {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  background: var(--bg2);
+  color: var(--fg);
+}
+.shortcuts[open] {
+  animation: shortcuts-rise 240ms var(--ease-out) both;
+}
+.shortcuts::backdrop {
+  background: var(--scrim);
+}
+@keyframes shortcuts-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.shortcuts-body {
+  padding: 22px;
+}
+.shortcuts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.shortcuts-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-strong);
+}
+.shortcuts-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-body);
+  cursor: pointer;
+}
+.shortcuts-close:hover {
+  background: var(--panel);
+}
+.shortcuts-place {
+  margin: 20px 0 4px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--muted);
+}
+.shortcuts-list {
+  margin: 0;
+}
+.shortcuts-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+  font-size: var(--font-size-md);
+  color: var(--text-body);
+}
+.shortcuts-row + .shortcuts-row {
+  border-top: 1px solid var(--line);
+}
+.shortcuts-row dd {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  margin: 0;
+}
+.shortcuts-row kbd {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid var(--line2);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--text-strong);
+  font: var(--font-weight-medium) var(--font-size-sm) / 1 var(--font-sans);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shortcuts[open] {
+    animation: none;
+  }
+}

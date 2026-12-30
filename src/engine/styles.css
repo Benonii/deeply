@@ -400,6 +400,9 @@ li {
     opacity 0.15s var(--ease-out),
     transform 0.15s var(--ease-out);
 }
+[data-tooltip][data-shortcut]::after {
+  content: attr(data-tooltip) '\00a0\00a0\00a0' attr(data-shortcut);
+}
 @media (hover: hover) {
   [data-tooltip]:hover:not([aria-expanded='true'])::after {
     opacity: 1;

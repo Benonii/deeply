@@ -939,3 +939,31 @@ export interface FinishedCourseSearch {
   query: string;
   hitsState: CourseHitsState;
 }
+
+export type ShortcutID =
+  | 'new-chat'
+  | 'find-course'
+  | 'toggle-sidebar'
+  | 'show-shortcuts'
+  | 'toggle-course'
+  | 'toggle-chat'
+  | 'next-module'
+  | 'previous-module'
+  | 'toggle-resources';
+
+export type ShortcutPlace = 'Anywhere' | 'In a course';
+
+export interface Shortcut {
+  id: ShortcutID;
+  key: string;
+  label: string;
+  place: ShortcutPlace;
+  worksWithShift?: boolean;
+}
+
+export type ShortcutKeyPress = Pick<
+  KeyboardEvent,
+  'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'isComposing'
+>;
+
+export type ShortcutHandlers = Partial<Record<ShortcutID, () => void>>;

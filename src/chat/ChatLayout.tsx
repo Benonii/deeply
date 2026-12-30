@@ -10,6 +10,7 @@ import { ChatSidebar } from './ChatSidebar';
 import { CoursePane } from './CoursePane';
 import { DiagramPane } from './DiagramPane';
 import { useChatRows } from './chatHooks';
+import { useChatShortcuts } from './chatShortcutHooks';
 import { useDockWidth } from './dockWidthHooks';
 import { useKeyboardViewport } from './keyboardHooks';
 import { useSavePaneModule } from './chatSpotHooks';
@@ -123,6 +124,14 @@ export const ChatLayout = ({ routeChatId, page }: ChatLayoutProps) => {
     }),
     [activeRow, openPane, closePane, isSplit, isPaneOpen, isChatDocked, isChatOverlayOpen, isSheet]
   );
+
+  useChatShortcuts({
+    paneControl,
+    isDiagramOpen: openedDiagram !== null,
+    onOpenNewChat: () => openChat(undefined),
+    onToggleSidebar: toggleSidebar,
+    onCloseDiagram: () => setOpenedDiagram(null)
+  });
 
   useEffect(() => {
     if (!isDrawerOpen) return;
