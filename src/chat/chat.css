@@ -441,11 +441,11 @@
   .chat-shell {
     --chat-side-width: 248px;
   }
+}
+@media (max-width: 640px) {
   .chat-menu {
     display: grid;
   }
-}
-@media (max-width: 640px) {
   .chat-shell,
   .chat-shell.is-sidebar-hidden {
     grid-template-columns: minmax(0, 1fr);

@@ -594,9 +594,6 @@
   background: var(--panel);
   color: var(--text-strong);
 }
-.is-rail .chat-side-collapse {
-  display: none;
-}
 .is-rail .chat-side-top {
   flex-direction: column;
   gap: 0;
@@ -606,9 +603,6 @@
 }
 .is-sidebar-hidden.is-sidebar-rail .chat-side {
   display: flex;
-}
-.is-sidebar-hidden .chat-menu {
-  display: grid;
 }
 .chat-menu[data-tooltip]::after {
   right: auto;
