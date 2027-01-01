@@ -7,6 +7,7 @@ import { trackPageView } from '../lib/analytics';
 import { installSelectionScope } from '../lib/selectionScope';
 import { redirectLegacyHashURL } from './legacyRedirect';
 import { useConvexClient } from './convexClient';
+import { usePhoneAppShell } from './phoneAppHooks';
 
 function useReveal(dependency: unknown) {
   useEffect(() => {
@@ -42,6 +43,7 @@ export function AppEffects() {
   const route = usePathname();
   const client = useConvexClient();
   useReveal(route);
+  usePhoneAppShell();
   useEffect(() => redirectLegacyHashURL(), []);
   useEffect(() => installSelectionScope(), []);
   useEffect(() => trackPageView(route), [route]);

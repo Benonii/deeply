@@ -1000,3 +1000,8 @@ export interface ToastOptions {
 export interface ShownToast extends ToastOptions {
   message: string;
 }
+
+export type PhoneAppRequest =
+  | { action: 'theme'; choice: 'light' | 'dark' | 'system' }
+  | { action: 'open-browser'; path: string }
+  | { action: 'save-text'; fileName: string; text: string };

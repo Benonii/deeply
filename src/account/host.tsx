@@ -4,7 +4,10 @@ import { anyApi } from 'convex/server';
 import { platform } from '@farm.js/core/platform';
 import { getAuthClient } from '../lib/authClient';
 import { FREE_PLAN_TEXT } from '../lib/allowance';
+import { forgetPendingPairing, readPendingPairing } from '../lib/pendingPairing';
+import { isPhoneApp } from '../lib/phoneApp';
 import { DesktopSignIn } from './DesktopSignIn';
+import { PhoneSignIn } from './PhoneSignIn';
 import './account.css';
 
 const api = anyApi;
@@ -15,8 +18,12 @@ export function requestSignIn(request: SignInRequest = {}) {
   listeners.forEach((listener) => listener(request));
 }
 
+function readWaitingRequest(): SignInRequest | null {
+  return isPhoneApp() && readPendingPairing() ? {} : null;
+}
+
 export function AccountHost() {
-  const [request, setRequest] = useState<SignInRequest | null>(null);
+  const [request, setRequest] = useState<SignInRequest | null>(readWaitingRequest);
   const { isAuthenticated } = useConvexAuth();
   const ensure = useMutation(api.wallet.ensure);
 
@@ -35,7 +42,11 @@ export function AccountHost() {
   }, [isAuthenticated, ensure]);
 
   if (!request) return null;
-  return <SignInDialog reason={request.reason} onClose={() => setRequest(null)} />;
+  const closeDialog = () => {
+    forgetPendingPairing();
+    setRequest(null);
+  };
+  return <SignInDialog reason={request.reason} onClose={closeDialog} />;
 }
 
 function SignInDialog({ reason, onClose }: { reason?: string; onClose: () => void }) {
@@ -84,6 +95,8 @@ function SignInDialog({ reason, onClose }: { reason?: string; onClose: () => voi
         </p>
         {platform() === 'desktop' ? (
           <DesktopSignIn />
+        ) : isPhoneApp() ? (
+          <PhoneSignIn />
         ) : (
           <div className="acc-providers">
             {providers?.github && (

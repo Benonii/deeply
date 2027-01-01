@@ -25,7 +25,7 @@ import { usePaneReading } from './turnStore';
 import { useIsContainerNarrower } from './useContainerWidth';
 import { useVoiceDictation } from './voiceHooks';
 
-import type { FormEvent } from 'react';
+import type { FormEvent, MouseEvent } from 'react';
 import type { Attachment } from '@assistant-ui/react';
 
 export const PLACEHOLDER = 'Ask for a course on anything…';
@@ -42,6 +42,14 @@ const NARROW_INPUT_WIDTH = 240;
 
 const renderChip = ({ attachment }: { attachment: Attachment }) =>
   isImageAttachment(attachment) ? <ComposerImageChip /> : null;
+
+function keepInputFocus(event: MouseEvent<HTMLFormElement>) {
+  if (event.target instanceof Element && event.target.closest('button')) event.preventDefault();
+}
+
+function closeKeyboard() {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+}
 
 export const ChatComposer = () => {
   const spending = useSpending();
@@ -78,7 +86,7 @@ export const ChatComposer = () => {
   return (
     <>
       <ChatComposerContext reading={reading} explainBack={explainBack.prompt} onSkipExplainBack={explainBack.dismiss} />
-      <ComposerPrimitive.Root className="chat-composer" onSubmit={blockSubmit}>
+      <ComposerPrimitive.Root className="chat-composer" onSubmit={blockSubmit} onMouseDown={keepInputFocus}>
         <div className="chat-composer-box">
           <p className="chat-drop-label" aria-hidden>
             Drop images to add them
@@ -120,6 +128,7 @@ export const ChatComposer = () => {
               disabled={hasFailedImage || isSpendBlocked}
               aria-label="Send"
               title="Send"
+              onClick={hasFinePointer ? undefined : closeKeyboard}
             >
               <PaneIcon name="send" />
             </ComposerPrimitive.Send>

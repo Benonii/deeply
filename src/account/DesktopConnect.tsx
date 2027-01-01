@@ -10,9 +10,14 @@ import './account.css';
 
 const api = anyApi;
 
-const DESKTOP_APP = { name: 'desktop app', place: 'on your computer', nextStep: 'You can close this tab.' };
+const DESKTOP_APP = {
+  name: 'desktop app',
+  place: 'on your computer',
+  nextStep: 'You can close this tab.',
+  returnURL: null
+};
 
-const PHONE_APP = { name: 'phone app', place: 'on your phone', nextStep: 'Go back to it to carry on.' };
+const PHONE_APP = { name: 'phone app', place: 'on your phone', nextStep: '', returnURL: 'deeply://signed-in' };
 
 export const DesktopConnect = () => {
   const [pairingCode] = useState(readPairingCodeFromURL);
@@ -33,6 +38,7 @@ export const DesktopConnect = () => {
       if (!oneTimeToken) throw new Error(`Could not create a sign-in for the ${pairedApp.name}.`);
       await approve({ pairingCode, oneTimeToken });
       setIsConnected(true);
+      if (pairedApp.returnURL) location.assign(pairedApp.returnURL);
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : String(caughtError));
     } finally {
@@ -53,6 +59,11 @@ export const DesktopConnect = () => {
         <p className="acc-lede">
           You're signed in on the {pairedApp.name}. {pairedApp.nextStep}
         </p>
+        {pairedApp.returnURL && (
+          <a className="acc-primary" href={pairedApp.returnURL}>
+            Back to Deeply
+          </a>
+        )}
       </ConnectFrame>
     );
   }

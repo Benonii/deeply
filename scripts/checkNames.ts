@@ -72,8 +72,6 @@ const CONVEX_FUNCTION_SHAPES: Record<string, string[]> = {
 };
 
 const AI_SDK_MESSAGE_PARTS: Record<string, string[]> = {
-  'src/mobile/chat/replyReducer.test.ts': ['data', 'output'],
-  'src/mobile/types.ts': ['output'],
   'convex/chat/context.test.ts': ['data'],
   'convex/chat/courseEditRetries.test.ts': ['output'],
   'convex/chat/diagram.test.ts': ['output'],
@@ -419,13 +417,7 @@ function main() {
   const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
   const { problems, uncovered } = checkNames({
     root,
-    projects: [
-      'tsconfig.json',
-      'tsconfig.native.json',
-      'convex/tsconfig.json',
-      'evals/tsconfig.json',
-      'scripts/tsconfig.json'
-    ],
+    projects: ['tsconfig.json', 'convex/tsconfig.json', 'evals/tsconfig.json', 'scripts/tsconfig.json'],
     directories: ['src', 'convex', 'scripts', 'evals'],
     excludedPaths: EXCLUDED_PATHS,
     exceptions: EXCEPTIONS
