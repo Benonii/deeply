@@ -2,6 +2,7 @@ package dev.farmjs.mobile.shell
 
 import android.content.ActivityNotFoundException
 import android.net.Uri
+import android.webkit.MimeTypeMap
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient.FileChooserParams
 import android.widget.Toast
@@ -35,7 +36,7 @@ class PhoneFiles(private val activity: AppCompatActivity) {
     fun choose(page: ValueCallback<Array<Uri>>, request: FileChooserParams): Boolean {
         answerPage(emptyList())
         waitingPage = page
-        val isForImages = request.acceptTypes.any { it.isNotEmpty() } && request.acceptTypes.all { it.startsWith(IMAGE_TYPE) }
+        val isForImages = request.acceptTypes.isNotEmpty() && request.acceptTypes.all(::isImageType)
         val images = PickVisualMediaRequest(PickVisualMedia.ImageOnly)
         return open {
             when {
@@ -50,6 +51,11 @@ class PhoneFiles(private val activity: AppCompatActivity) {
     fun saveText(fileName: String, text: String) {
         textToSave = text
         open { savePlace.launch(fileName) }
+    }
+
+    private fun isImageType(type: String): Boolean {
+        val namedType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(type.removePrefix(".")) ?: type
+        return namedType.startsWith(IMAGE_TYPE)
     }
 
     private fun open(launch: () -> Unit): Boolean = try {
