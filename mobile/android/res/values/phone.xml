@@ -1,0 +1,6 @@
+<resources>
+    <dimen name="cover_mark">288dp</dimen>
+    <string name="no_app_for_this">No app on this phone can do that</string>
+    <string name="file_saved">Saved</string>
+    <string name="file_not_saved">Could not save the file</string>
+</resources>

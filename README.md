@@ -35,16 +35,18 @@ Sign-in on desktop goes through your browser: **Sign in with your browser** open
 
 ## Android app
 
-The home, chat, courses, lesson, quiz and account screens have a native version for Android, built with Farm.js mobile. A `page.native.tsx` next to a `page.tsx` replaces that page in the app. A route without one shows the web page.
+The Android app shows the website full screen, built with Farm.js mobile, so it always looks and works like the website and needs no new build when a page changes. The phone does what a page cannot: the back gesture, the photo picker, the camera, the microphone permission, saving a file, full screen video, the start screen and the page for no connection. That code is in `mobile/android/java/`, and `scripts/androidShell.ts` connects it to the generated app.
 
 ```bash
 npm run build:android                 # phone app in .farm/output/mobile/deeply.apk
 npm run build:android -- --emulator   # x86_64 app that talks to a server on localhost:3000
 ```
 
-The build needs JDK 17 in `JAVA_HOME` and the Android SDK (API 36, build tools 36.0.0, NDK) in `ANDROID_HOME`. It signs with `~/.android/debug.keystore` unless `ANDROID_TEST_KEY` names another keystore. A phone only installs an update signed with the same key. Set `DEEPLY_APP_CONVEX_URL` to use another Convex backend.
+The build needs JDK 17 in `JAVA_HOME` and the Android SDK (API 36, build tools 36.0.0) in `ANDROID_HOME`. It signs with `~/.android/debug.keystore` unless `ANDROID_TEST_KEY` names another keystore. A phone only installs an update signed with the same key. Raise `APP_VERSION` in `scripts/androidShell.ts` for each app you hand out.
 
-Sign-in goes through the browser, as on desktop: the app shows a code, you approve it on the website, and the app gets its own session.
+Google does not allow sign-in inside an app's web page. The sign-in button opens the phone's browser instead: the app shows a code, you approve it there, and the browser returns to the app, which gets its own session.
+
+A page checks `isPhoneApp()` and sends requests with `askPhoneApp()`, both in `src/lib/phoneApp.ts`. The back gesture first asks the page to close its top layer (`src/lib/phoneBack.ts`).
 
 ## How it's organized
 | Path | What |
@@ -54,7 +56,7 @@ Sign-in goes through the browser, as on desktop: the app shows a code, you appro
 | `src/pages/` | Page components and the root layout |
 | `src/platform/` | App shell, navigation, catalog |
 | `convex/lib/retiredCourses/` | The two retired hand-written courses, kept only as data: anyone who studied one gets it converted to their own stored course on sign-in (`convex/retiredCourses.ts`) |
-| `src/mobile/` | Native screens, components and app-only logic for Android. Shared logic stays in the folders above |
+| `mobile/android/` | The Android app's own code, icons and colors |
 | `src/desktop/` | Desktop-only server code: forwards auth to Convex with the session kept on disk |
 | `src/create/`, `src/account/` | Course generator UI; sign-in, credits, buying credits |
 | `convex/lib/courseSchema.ts` | The course pack format (zod), shared by hand-written and generated courses |

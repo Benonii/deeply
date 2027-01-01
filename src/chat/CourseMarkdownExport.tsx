@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { writeCourseMarkdown } from '../../convex/lib/courseMarkdown';
 import { readGeneratedCourseSlug } from '../../convex/player/courseSource';
+import { askPhoneApp, isPhoneApp } from '../lib/phoneApp';
 import { PaneIcon } from './PaneIcon';
 
 import type { ShellCourse } from '../platform/model';
@@ -13,6 +14,7 @@ interface CourseMarkdownExportProps {
 }
 
 function downloadMarkdownFile(fileName: string, markdown: string) {
+  if (isPhoneApp()) return askPhoneApp({ action: 'save-text', fileName, text: markdown });
   const fileURL = URL.createObjectURL(new Blob([markdown], { type: 'text/markdown;charset=utf-8' }));
   const link = document.createElement('a');
   link.href = fileURL;

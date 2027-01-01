@@ -3,17 +3,13 @@ import { anyApi } from 'convex/server';
 
 import { SkeletonText } from '../components/SkeletonText';
 import { HomeAnimation } from './HomeAnimation';
+import { readGreetingName } from './welcomeName';
 
 import type { AccountProfile } from '../types';
 
-function readFirstName(profile: AccountProfile | null | undefined): string | null {
-  const firstName = profile?.name?.trim().split(/\s+/)[0];
-  return firstName ? firstName : null;
-}
-
 export const ChatWelcome = () => {
   const profile = useQuery(anyApi.wallet.me) as AccountProfile | null | undefined;
-  const firstName = readFirstName(profile);
+  const greetingName = readGreetingName(profile?.name);
   return (
     <div className="chat-welcome">
       <HomeAnimation />
@@ -24,8 +20,8 @@ export const ChatWelcome = () => {
       <p className="chat-welcome-lede">
         {profile === undefined ? (
           <SkeletonText width="18em" />
-        ) : firstName ? (
-          `Hey ${firstName}, what are we learning today?`
+        ) : greetingName ? (
+          `Hey ${greetingName}, what are we learning today?`
         ) : (
           'What are we learning today?'
         )}

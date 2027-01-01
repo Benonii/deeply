@@ -175,6 +175,7 @@
   font: var(--font-weight-semibold) var(--font-size-base) / 1 var(--font-sans);
   cursor: pointer;
   justify-self: start;
+  text-decoration: none;
 }
 .acc-primary:disabled {
   opacity: 0.6;
