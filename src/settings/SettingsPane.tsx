@@ -1,5 +1,6 @@
 import { ColorSchemeChoices } from '../account/ColorSchemeChoices';
 import { openSignIn } from '../account';
+import { closeSettings } from './settingsStore';
 import { ConnectSettings } from './ConnectSettings';
 import { PlanSettings } from './PlanSettings';
 import { ProfileSettings } from './ProfileSettings';
@@ -36,13 +37,18 @@ const AppearanceSettings = () => (
   </section>
 );
 
+function openSignInOverPage() {
+  closeSettings();
+  openSignIn();
+}
+
 const SignInPrompt = () => (
   <section className="settings-section">
     <h3 className="settings-heading">Sign in to see this</h3>
     <p className="settings-row-detail">
       Sign in to keep your progress across devices, see your usage and connect Claude.
     </p>
-    <button className="acc-primary settings-sign-in" type="button" onClick={() => openSignIn()}>
+    <button className="acc-primary settings-sign-in" type="button" onClick={openSignInOverPage}>
       <span>Sign in</span>
     </button>
   </section>
